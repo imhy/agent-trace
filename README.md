@@ -81,6 +81,23 @@ docker compose exec -T query trajectory sql "AT RELEASE 'R2' SELECT project_id, 
 
 Run `make infra-up && make test-stage-d` to reproduce the MemWAL position trial against MinIO. On Lance 14.0.3, independent readers recovered every test request. Grouped and separate writes returned identical batch ranges for different physical WAL locations. The plan’s step 12 stop rule applied, and the segment journal remains the default. [Stage D results and E7 decision](doc/Agent_Trajectory_MemWAL_Trial_v0.1.md)
 
+## Run the Stage E benchmark
+
+The scored segment-journal run offers 1,000 events/s for 30 minutes and then drains the writer. Use a fresh database and a fresh MinIO data directory. The infrastructure target bind-mounts both under `STAGE_E_DIR`. The benchmark starts its own application processes on loopback. It needs the host build prerequisites and `psql`. The MinIO container runs as UID 1000 and needs write access to its data directory.
+
+```sh
+export STAGE_E_DIR="$(mktemp -d /mnt/nvme0n1/agent-trace-step15.XXXXXXXX)"
+export POSTGRES_PORT=28432 MINIO_PORT=28433
+export DATABASE_URL="postgres://trajectory:trajectory-local@127.0.0.1:$POSTGRES_PORT/trajectory"
+export AWS_ENDPOINT_URL="http://127.0.0.1:$MINIO_PORT"
+export STAGE_E_MINIO_VERSION=RELEASE.2025-10-15T17-29-55Z
+export TOKIO_WORKER_THREADS=4 MALLOC_ARENA_MAX=4
+make stage-e-infra
+make bench-stage-e
+```
+
+For a smoke run, set `STAGE_E_SECONDS=4` in a fresh benchmark directory. The producer ledger, process logs, query samples and `results.json` are under `$STAGE_E_DIR/measurement`. To repeat just the readback and query measurements, run `python3 crates/trajectory-conformance/tests/stage_e.py --collect --output "$STAGE_E_DIR/measurement"` with the same environment and backing services. Stop the infrastructure with `docker compose -p trajectory-stage-e -f compose.yaml -f dev/compose.stage-e.yaml down`. [Stage E measurements and decision record](doc/Agent_Trajectory_Stage_E_Review_v0.1.md)
+
 ## Generate inputs and expected results
 
 ```sh

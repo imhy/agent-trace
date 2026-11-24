@@ -1,4 +1,4 @@
-.PHONY: up infra-up down test test-stage-b test-stage-c test-stage-d check-memwal
+.PHONY: up infra-up down test test-stage-b test-stage-c test-stage-d check-memwal stage-e-infra bench-stage-e
 
 up: infra-up
 	docker compose --profile stage-b build ingest
@@ -29,3 +29,15 @@ test-stage-c:
 
 test-stage-d:
 	cargo run --locked -p trajectory-conformance --features memwal-probe --example memwal_positions
+
+STAGE_E_SECONDS ?= 1800
+stage-e-infra:
+	@test -n "$(STAGE_E_DIR)" || { echo "Set STAGE_E_DIR to the benchmark directory"; exit 1; }
+	mkdir -p "$(STAGE_E_DIR)/pgdata" "$(STAGE_E_DIR)/minio-data"
+	docker compose -p trajectory-stage-e -f compose.yaml -f dev/compose.stage-e.yaml up --build --detach --wait postgres minio
+	python3 dev/check_minio.py
+
+bench-stage-e:
+	@test -n "$(STAGE_E_DIR)" || { echo "Set STAGE_E_DIR to the benchmark directory"; exit 1; }
+	cargo build --locked -p trajectory-ingest -p trajectory-writer -p trajectory-query --bins
+	python3 crates/trajectory-conformance/tests/stage_e.py --output "$(STAGE_E_DIR)/measurement" --seconds "$(STAGE_E_SECONDS)"

@@ -1,0 +1,8 @@
+services:
+  postgres:
+    command: ["postgres", "-c", "track_commit_timestamp=on"]
+    volumes:
+      - "${STAGE_E_DIR:?set STAGE_E_DIR to an absolute benchmark directory}/pgdata:/var/lib/postgresql/data"
+  minio:
+    volumes:
+      - "${STAGE_E_DIR:?set STAGE_E_DIR to an absolute benchmark directory}/minio-data:/data"

@@ -9,6 +9,28 @@ from random import Random
 PARCEL = Path(__file__).resolve().parents[1] / "fixtures" / "parcel.json"
 
 
+def trace_events(i, rng, start):
+    duration_ms = rng.randint(50, 900)
+    status = rng.choice(["ok", "ok", "error"])
+    events = []
+    for j, (kind, offset) in enumerate([
+        ("run.started", 0), ("tool.started", 10),
+        ("tool.finished", duration_ms), ("run.finished", duration_ms + 5),
+    ]):
+        timestamp = start + timedelta(milliseconds=offset)
+        event = {
+            "trace_id": f"generated-trace-{i}", "run_id": f"generated-run-{i}",
+            "event_id": f"generated-event-{i}-{j}", "kind": kind,
+            "event_time": timestamp.isoformat(timespec="milliseconds").replace("+00:00", "Z"),
+        }
+        if kind.startswith("tool."):
+            event["attempt_id"] = f"generated-attempt-{i}"
+        if kind.endswith(".finished"):
+            event["status"] = status
+        events.append(event)
+    return events
+
+
 def generate(seed, traces):
     if traces < 0:
         raise ValueError("traces must be nonnegative")
@@ -17,24 +39,7 @@ def generate(seed, traces):
     tokens = []
     for i in range(traces):
         start = datetime(2026, 11, 20, 12, tzinfo=timezone.utc) + timedelta(seconds=i * 60)
-        duration_ms = rng.randint(50, 900)
-        status = rng.choice(["ok", "ok", "error"])
-        events = []
-        for j, (kind, offset) in enumerate([
-            ("run.started", 0), ("tool.started", 10),
-            ("tool.finished", duration_ms), ("run.finished", duration_ms + 5),
-        ]):
-            timestamp = start + timedelta(milliseconds=offset)
-            event = {
-                "trace_id": f"generated-trace-{i}", "run_id": f"generated-run-{i}",
-                "event_id": f"generated-event-{i}-{j}", "kind": kind,
-                "event_time": timestamp.isoformat(timespec="milliseconds").replace("+00:00", "Z"),
-            }
-            if kind.startswith("tool."):
-                event["attempt_id"] = f"generated-attempt-{i}"
-            if kind.endswith(".finished"):
-                event["status"] = status
-            events.append(event)
+        events = trace_events(i, rng, start)
         token = f"generated-batch-{i}"
         scenario["batches"][token] = {"partition": i % 2, "events": events}
         tokens.append(token)

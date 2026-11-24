@@ -178,6 +178,8 @@ Stage E turns the MVP into numbers and one decision record.
 | 15 · Measure | Run the demo script as a timed test at a small fixed load. The agreed load is 1,000 events per second for 30 minutes, followed by the investigation queries. Record ACK time, ACK-to-visible time, query time for the failed-runs page and for one trace page, bytes read per query, and catalog commits per second. | The numbers are in the repository with the seed, the versions and the machine type. | M |
 | 16 · Review | Compare the numbers with the candidate values in framework v0.12: freshness tier F1, the catalog write budget and the P0S window. Write the decision record: the default journal, what failed, and the next stage. | The plan owner approves the decision record. | S |
 
+**Recorded outcome (24 November 2026).** Step 15 verified all 1,800,000 acknowledged events on the segment journal. P95 ingest ACK was 15.0 ms. P95 ACK to committed run was 337.9 s against the 5 s F1 candidate. The step 16 record proposes incremental projection first and awaits @Sergio’s approval. [Stage E decision record](Agent_Trajectory_Stage_E_Review_v0.1.md) · [Benchmark results](benchmarks/stage-e-segment.json)
+
 Candidates for the next stage, to choose in step 16:
 
 - Bounded WAL collection for MemWAL
