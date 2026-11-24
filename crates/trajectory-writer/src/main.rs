@@ -13,8 +13,11 @@ async fn main() -> Result<()> {
     let catalog = Catalog::connect(&database_url()).await?;
     let storage = Storage::from_env();
     let journal = SegmentJournal::new(catalog.clone(), &storage)?;
+    let mut state = trajectory_writer::WriterState::default();
     loop {
-        if let Some(id) = trajectory_writer::project_once(&catalog, &journal, &storage).await? {
+        if let Some(id) =
+            trajectory_writer::project_once(&catalog, &journal, &storage, &mut state).await?
+        {
             println!("Published R{id}");
         }
         if once {

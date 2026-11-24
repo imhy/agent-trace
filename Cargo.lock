@@ -6690,6 +6690,7 @@ version = "0.1.0"
 dependencies = [
  "anyhow",
  "chrono",
+ "object_store 0.14.2",
  "serde",
 ]
 
@@ -6709,6 +6710,7 @@ dependencies = [
  "futures",
  "hmac 0.12.1",
  "lance",
+ "object_store 0.14.2",
  "prost",
  "reqwest 0.13.4",
  "serde",
@@ -6733,8 +6735,14 @@ version = "0.1.0"
 name = "trajectory-trace"
 version = "0.1.0"
 dependencies = [
+ "anyhow",
+ "chrono",
+ "hex",
+ "object_store 0.14.2",
  "serde",
  "serde_json",
+ "sha2 0.10.9",
+ "trajectory-catalog",
 ]
 
 [[package]]
@@ -6746,6 +6754,8 @@ dependencies = [
  "arrow-json",
  "arrow-schema",
  "chrono",
+ "datafusion",
+ "futures",
  "hex",
  "lance",
  "lance-io",
@@ -6756,6 +6766,7 @@ dependencies = [
  "trajectory-catalog",
  "trajectory-journal",
  "trajectory-model",
+ "trajectory-trace",
 ]
 
 [[package]]

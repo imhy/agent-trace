@@ -1,4 +1,4 @@
-.PHONY: up infra-up down test test-stage-b test-stage-c test-stage-d check-memwal stage-e-infra bench-stage-e
+.PHONY: up infra-up down test test-stage-b test-stage-c test-stage-d check-memwal stage-e-infra bench-stage-e test-stage-f bench-stage-f
 
 up: infra-up
 	docker compose --profile stage-b build ingest
@@ -40,4 +40,12 @@ stage-e-infra:
 bench-stage-e:
 	@test -n "$(STAGE_E_DIR)" || { echo "Set STAGE_E_DIR to the benchmark directory"; exit 1; }
 	cargo build --locked -p trajectory-ingest -p trajectory-writer -p trajectory-query --bins
-	python3 crates/trajectory-conformance/tests/stage_e.py --output "$(STAGE_E_DIR)/measurement" --seconds "$(STAGE_E_SECONDS)"
+	python3 crates/trajectory-conformance/tests/stage_e.py --output "$(STAGE_E_DIR)/measurement" --seconds "$(STAGE_E_SECONDS)" $(STAGE_E_ARGS)
+
+test-stage-f:
+	cargo build --locked -p trajectory-ingest -p trajectory-writer -p trajectory-query --bins
+	python3 crates/trajectory-conformance/tests/stage_f.py
+
+bench-stage-f: STAGE_E_ARGS = --concurrent-reads
+bench-stage-f: bench-stage-e
+	python3 crates/trajectory-conformance/tests/stage_f_scale.py --output "$(STAGE_E_DIR)/measurement"

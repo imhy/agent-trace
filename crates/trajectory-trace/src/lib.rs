@@ -16,3 +16,14 @@ pub struct TracePage {
     pub nodes: Vec<Value>,
     pub next_cursor: Option<String>,
 }
+
+pub mod directory;
+
+#[derive(Serialize, Deserialize)]
+pub struct RunRequest {
+    pub project: String,
+    pub source_ns: String,
+    pub trace_id: String,
+    pub run_id: String,
+    pub release: Option<String>,
+}

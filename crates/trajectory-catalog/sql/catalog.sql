@@ -44,3 +44,19 @@ CREATE TABLE IF NOT EXISTS release_head (
     current_id bigint NOT NULL DEFAULT 0
 );
 INSERT INTO release_head(singleton) VALUES (true) ON CONFLICT DO NOTHING;
+
+-- One catalog row per packed index page. Trace and run keys live in object storage.
+ALTER TABLE release ADD COLUMN IF NOT EXISTS index_base bigint;
+CREATE TABLE IF NOT EXISTS release_index_page (
+    release_id bigint NOT NULL REFERENCES release(id),
+    kind smallint NOT NULL,
+    lo bytea NOT NULL,
+    hi bytea NOT NULL,
+    object_key text NOT NULL,
+    byte_offset bigint NOT NULL,
+    byte_length bigint NOT NULL CHECK (byte_length > 0),
+    PRIMARY KEY(kind, release_id, byte_offset)
+);
+CREATE INDEX IF NOT EXISTS release_index_page_bounds ON release_index_page(kind, lo, release_id, byte_offset);
+CREATE INDEX IF NOT EXISTS release_index_page_upper ON release_index_page(kind, hi);
+ALTER TABLE release_index_page ADD COLUMN IF NOT EXISTS trace_filter bytea;

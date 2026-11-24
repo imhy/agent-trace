@@ -98,6 +98,16 @@ make bench-stage-e
 
 For a smoke run, set `STAGE_E_SECONDS=4` in a fresh benchmark directory. The producer ledger, process logs, query samples and `results.json` are under `$STAGE_E_DIR/measurement`. To repeat just the readback and query measurements, run `python3 crates/trajectory-conformance/tests/stage_e.py --collect --output "$STAGE_E_DIR/measurement"` with the same environment and backing services. Stop the infrastructure with `docker compose -p trajectory-stage-e -f compose.yaml -f dev/compose.stage-e.yaml down`. [Stage E measurements and decision record](doc/Agent_Trajectory_Stage_E_Review_v0.1.md)
 
+## Run Stage F
+
+Stage F keeps immutable Lance versions for SQL and stores ordered trace-node and failed-run pages in MinIO. PostgreSQL publishes each page directory in the same transaction as its table versions and input cut. The writer restores its trace-membership and window-count hints from the pinned tables after restart. The first publication after a legacy release bootstraps the directory. Older releases remain readable through the SQL path. The prepared failed-runs query and the two keyed CLI commands use the directory. General SQL reads the pinned Lance tables.
+
+- `trajectory run tr7 p7 --source native --release R2` reads a run by its scoped identity.
+- `make test-stage-f` tests late corrections, tied top-20 ordering, multi-page traces, stale retries and upgrades against the local stack.
+- To qualify a fresh build, use the Stage E environment and infrastructure commands above, then run `make bench-stage-f` with the default 1,800-second workload. The command samples investigations during minutes 13–17, reconciles every event, repeats the original page measurements after the load, and reads the same traces at two pinned history sizes. It writes `results.json`, `stage-f-scale.json` and the underlying samples to the measurement directory. The short CI fixture exercises correctness separately.
+
+The Stage F qualification record describes the workload, measurement boundaries and local results. [Stage F qualification](doc/Agent_Trajectory_Stage_F_Qualification_v0.1.md)
+
 ## Generate inputs and expected results
 
 ```sh

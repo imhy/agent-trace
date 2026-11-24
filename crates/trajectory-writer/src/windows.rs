@@ -1,83 +1,78 @@
-//! Five-minute UTC windows over effective terminal tool attempts.
-use anyhow::{Context, Result};
+//! Counts of all terminal attempts let a correction remove a window's last row.
+use anyhow::{Context, Result, ensure};
 use chrono::{DateTime, Utc};
+use datafusion::{
+    common::ScalarValue,
+    prelude::{Expr, col, lit},
+};
 use serde_json::{Value, json};
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::BTreeMap;
+use trajectory_model::PROJECT;
 
-type Attempt<'a> = (&'a str, &'a str, &'a str, &'a str, &'a str);
-type Window<'a> = (&'a str, DateTime<Utc>);
+#[derive(Default)]
+pub struct Windows(BTreeMap<i64, (i64, i64)>);
 
-fn field<'a>(row: &'a Value, key: &str) -> Result<&'a str> {
-    row[key]
-        .as_str()
-        .with_context(|| format!("missing {key} in window input"))
+fn accumulate(totals: &mut BTreeMap<i64, (i64, i64)>, edges: &[Value], sign: i64) -> Result<()> {
+    for edge in edges
+        .iter()
+        .filter(|e| e["kind"] == "attempt_of" && !e["end_time"].is_null())
+    {
+        let t: DateTime<Utc> = edge["end_time"]
+            .as_str()
+            .context("missing end time")?
+            .parse()?;
+        let bucket = t.timestamp().div_euclid(300) * 300;
+        let value = totals.entry(bucket).or_default();
+        value.0 += sign;
+        if matches!(edge["status"].as_str(), Some("error" | "timeout")) {
+            value.1 += sign;
+        }
+    }
+    Ok(())
 }
 
-fn contributions(edges: &[Value]) -> Result<BTreeMap<Attempt<'_>, (Window<'_>, bool)>> {
-    let mut result = BTreeMap::new();
-    for edge in edges {
-        if edge["kind"] != "attempt_of" || edge["end_time"].is_null() {
-            continue;
+impl Windows {
+    pub fn restore(edges: &[Value]) -> Result<Self> {
+        let mut state = Self::default();
+        accumulate(&mut state.0, edges, 1)?;
+        Ok(state)
+    }
+    pub fn change(&mut self, old: &[Value], new: &[Value]) -> Result<(Option<Expr>, Vec<Value>)> {
+        let mut diff = BTreeMap::new();
+        accumulate(&mut diff, old, -1)?;
+        accumulate(&mut diff, new, 1)?;
+        let mut remove = Vec::new();
+        let mut rows = Vec::new();
+        for (bucket, (all, errors)) in diff {
+            let previous = self.0.get(&bucket).copied().unwrap_or_default();
+            let next = (previous.0 + all, previous.1 + errors);
+            ensure!(next.0 >= next.1 && next.1 >= 0, "invalid aggregate delta");
+            if next.0 > 0 {
+                self.0.insert(bucket, next);
+            } else {
+                self.0.remove(&bucket);
+            }
+            if previous.1 == next.1 && (previous.0 > 0) == (next.0 > 0) {
+                continue;
+            }
+            let start = DateTime::<Utc>::from_timestamp(bucket, 0).context("invalid bucket")?;
+            if previous.0 > 0 {
+                remove.push(lit(ScalarValue::TimestampNanosecond(
+                    Some(
+                        start
+                            .timestamp_nanos_opt()
+                            .context("window outside nanos")?,
+                    ),
+                    Some("UTC".into()),
+                )));
+            }
+            if next.0 > 0 {
+                rows.push(json!({"project_id":PROJECT,"window_start":start,"error_count":next.1}));
+            }
         }
-        let end: DateTime<Utc> = field(edge, "end_time")?.parse()?;
-        let start = end.timestamp().div_euclid(300) * 300;
-        let window =
-            DateTime::from_timestamp(start, 0).context("window outside timestamp range")?;
-        let project = field(edge, "project_id")?;
-        let key = (
-            project,
-            field(edge, "source_ns")?,
-            field(edge, "trace_id")?,
-            field(edge, "run_id")?,
-            field(edge, "from_id")?,
-        );
-        let failed = matches!(field(edge, "status")?, "error" | "timeout");
-        result.insert(key, ((project, window), failed));
+        Ok((
+            (!remove.is_empty()).then(|| col("window_start").in_list(remove, false)),
+            rows,
+        ))
     }
-    Ok(result)
-}
-
-/// None means the previous aggregate version can be reused verbatim.
-pub fn update(
-    previous_edges: &[Value],
-    edges: &[Value],
-    previous_rows: &[Value],
-) -> Result<Option<Vec<Value>>> {
-    let old = contributions(previous_edges)?;
-    let current = contributions(edges)?;
-    let mut dirty = BTreeSet::new();
-    for (key, (window, failed)) in &old {
-        if current.get(key) != Some(&(*window, *failed)) {
-            dirty.insert(*window);
-        }
-    }
-    for (key, (window, failed)) in &current {
-        if old.get(key) != Some(&(*window, *failed)) {
-            dirty.insert(*window);
-        }
-    }
-    if dirty.is_empty() {
-        return Ok(None);
-    }
-
-    let mut rows = Vec::new();
-    for row in previous_rows {
-        let key = (
-            field(row, "project_id")?,
-            field(row, "window_start")?.parse()?,
-        );
-        if !dirty.contains(&key) {
-            rows.push(row.clone());
-        }
-    }
-    let mut counts = BTreeMap::<_, i64>::new();
-    for (window, failed) in current.values() {
-        if dirty.contains(window) {
-            *counts.entry(*window).or_default() += i64::from(*failed);
-        }
-    }
-    for ((project, start), count) in counts {
-        rows.push(json!({"project_id":project, "window_start":start, "error_count":count}));
-    }
-    Ok(Some(rows))
 }

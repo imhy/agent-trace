@@ -48,6 +48,15 @@ enum Command {
         #[arg(long)]
         end: Option<DateTime<Utc>>,
     },
+    /// Read a single run by its complete scoped identity.
+    Run {
+        trace_id: String,
+        run_id: String,
+        #[arg(long, default_value = "native")]
+        source: String,
+        #[arg(long)]
+        release: Option<String>,
+    },
     /// Retrieve a bounded page of trace nodes, including parent and retry links.
     Trace {
         trace_id: String,
@@ -166,6 +175,30 @@ async fn main() -> Result<()> {
             let info = prepared.execute().await?;
             prepared.close().await?;
             results(&mut client, info).await?
+        }
+        Command::Run {
+            trace_id,
+            run_id,
+            source,
+            release,
+        } => {
+            let req = trajectory_trace::RunRequest {
+                trace_id,
+                run_id,
+                source_ns: source,
+                release,
+                project: PROJECT.into(),
+            };
+            let mut stream = client
+                .do_action(Action::new("GetRun", serde_json::to_vec(&req)?))
+                .await?;
+            serde_json::from_slice(
+                &stream
+                    .message()
+                    .await?
+                    .context("empty GetRun response")?
+                    .body,
+            )?
         }
         Command::Trace {
             trace_id,

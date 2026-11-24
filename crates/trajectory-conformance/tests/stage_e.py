@@ -182,7 +182,7 @@ def commits(url):
     return int(sql_admin(url, "SELECT xact_commit FROM pg_stat_database WHERE datname=current_database()"))
 
 
-def run(output, seconds, seed):
+def run(output, seconds, seed, concurrent_reads=False):
     env = local_env()
     url = env["DATABASE_URL"]
     if sql_admin(url, "SELECT to_regclass('release_head') IS NULL") != "t":
@@ -197,8 +197,16 @@ def run(output, seconds, seed):
         services.start("query")
         warmup = demo(env)
         print("Parcel retry, OTLP and late-event demo passed. Starting paced load.", flush=True)
+        if concurrent_reads:
+            from stage_f_live import observe
+            observer_pool = stack.enter_context(ThreadPoolExecutor(max_workers=1))
+            stop_observer = threading.Event()
+            stack.callback(stop_observer.set)
+            observation = observer_pool.submit(observe, output, seconds, seed, stop_observer)
         before = commits(url)
         workload = load(env, output, seconds, seed, services, ingest, writer)
+        if concurrent_reads:
+            observation.result()
         workload.update(demo=warmup, database_commits=commits(url)-before,
                         database_version=sql_admin(url, "SHOW server_version"),
                         kernel=platform.release(), architecture=platform.machine())
@@ -223,6 +231,7 @@ if __name__ == "__main__":
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--seconds", type=int, default=1800)
     parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument("--concurrent-reads", action="store_true", help="sample Stage F investigation queries during load")
     parser.add_argument("--collect", action="store_true", help="repeat verification and queries on a completed load")
     args = parser.parse_args()
     if not __debug__:
@@ -233,4 +242,4 @@ if __name__ == "__main__":
     else:
         if args.seconds < 1:
             parser.error("--seconds must be positive")
-        run(args.output, args.seconds, args.seed)
+        run(args.output, args.seconds, args.seed, args.concurrent_reads)

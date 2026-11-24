@@ -28,3 +28,4 @@ tonic.workspace = true
 trajectory-catalog = { path = "../trajectory-catalog" }
 trajectory-model = { path = "../trajectory-model" }
 trajectory-trace = { path = "../trajectory-trace" }
+object_store.workspace = true

@@ -14,10 +14,10 @@ Four decisions are fixed for this plan.
 | --- | --- |
 | Journal | The object-plus-catalog segment journal is built first. Lance MemWAL is built second, behind the same interface, inside this MVP. |
 | User interface | Command line and SQL only. No GUI. |
-| Order of work | All 16 steps run one after another. No parallel work. |
+| Order of work | Steps 1–16 retain their original order. Stage F implements the requested performance follow-up and records its own evidence. |
 | Object storage | MinIO for all stages, including the MemWAL trial. No cloud account is needed. |
 
-The plan has five stages and three milestones.
+The original MVP has five stages and three milestones. Stage F extends it with steps 17–20.
 
 &#91;embedded content: MVP roadmap · 5 stages, 3 milestones\]
 
@@ -187,6 +187,19 @@ Candidates for the next stage, to choose in step 16:
 - A text search index
 - Fast/repair ownership for aggregates
 - Governance: roles, deletion and holds
+
+## Stage F · Incremental publication and indexed investigation
+
+| Step | Implementation | Acceptance |
+| --- | --- | --- |
+| 17 · Incremental publication | Resume each partition at the predecessor cut. Append receipts and replace only affected facts, runs, edges and windows. Fence the staged versions and publish one release. | The Stage C crash and correction suite passes. Replay the 30-minute Stage E load on the NVMe, match every acknowledged event, and measure P95 ACK to committed run against 5 s. |
+| 18 · Trace and run lookup | Cache pinned query contexts. Build an ordered object-storage directory for trace nodes and individual runs. Resume pages from their last key at the same release. | SQL and indexed reads agree across releases, including late corrections. Compare page bytes with at least ten times as much unrelated history. |
+| 19 · Latest failed runs | Maintain a narrow, newest-first index with stable ties. Retire stale entries when status or start time changes. | The public failed-runs query returns the same ordered results as a scan at the pinned release and stops reading once the top 20 are determined. |
+| 20 · Qualification | Repeat the seeded local measurements and record hardware, cache state, timings and bytes. Use the framework's separate paired protocol for a SmithDB comparison. | Report local results against Stage E and the 75 ms whole-tree and 65 ms filtered-page median design targets. A comparative win requires equivalent full-tree, single-run, scoped-filter and phrase-search answers, matched durability, and the four P95 bounds in Part V §2. Record unavailable cells explicitly. |
+
+**Local outcome (24 November 2026).** Readback verified all 1,800,000 events after the ingest restart. P95 ACK to committed run was 1.822 s. The repeated parcel trace page took 11.436 ms at P95 and the latest 20 failed runs took 21.790 ms. Reading the same 21 traces at 10.03× history gave a P95 object-byte ratio of 1.00×. [Stage F qualification](Agent_Trajectory_Stage_F_Qualification_v0.1.md) · [Load report](benchmarks/stage-f-segment.json) · [History test](benchmarks/stage-f-scale.json)
+
+Step 16 retains its separate plan-owner sign-off. A paired SmithDB trial remains open. [Competitive measurement protocol](Agent_Trajectory_Framework_v0.12.md#2-definition-of-better-than-langsmith)
 
 ## Risks and stop rules
 

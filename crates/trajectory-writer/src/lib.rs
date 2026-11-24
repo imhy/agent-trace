@@ -1,17 +1,25 @@
 //! Materialize a complete, immutable snapshot for a claimed batch cut.
 mod projection;
 mod windows;
-use anyhow::Result;
+use anyhow::{Context, Result};
 use arrow_array::{RecordBatch, RecordBatchIterator};
 use arrow_schema::{DataType, Field, Schema, TimeUnit};
+use datafusion::prelude::{Expr, col, lit};
 use lance::dataset::builder::DatasetBuilder;
-use lance::{Dataset, dataset::WriteParams};
+use lance::{
+    Dataset,
+    dataset::{CommitBuilder, DeleteBuilder, InsertBuilder, WriteMode, WriteParams},
+};
 use lance_io::object_store::{ObjectStoreParams, StorageOptionsAccessor};
 use serde_json::Value;
-use std::{collections::BTreeMap, sync::Arc};
+use std::{
+    collections::{BTreeMap, HashSet},
+    sync::Arc,
+};
 use trajectory_catalog::{Catalog, TableVersion, Tables};
 use trajectory_journal::Journal;
 use trajectory_model::{Storage, TOOL_ERRORS};
+use trajectory_trace::directory;
 
 fn schema(name: &str) -> Arc<Schema> {
     use DataType::{Int64, Utf8};
@@ -83,7 +91,20 @@ fn schema(name: &str) -> Arc<Schema> {
     Arc::new(Schema::new(fields))
 }
 
-async fn seal(storage: &Storage, uri: &str, name: &str, rows: Vec<Value>) -> Result<TableVersion> {
+async fn seal(
+    storage: &Storage,
+    uri: &str,
+    name: &str,
+    previous: Option<&TableVersion>,
+    remove: Option<Expr>,
+    rows: Vec<Value>,
+) -> Result<TableVersion> {
+    if let Some(table) = previous
+        && remove.is_none()
+        && rows.is_empty()
+    {
+        return Ok(table.clone());
+    }
     let schema = schema(name);
     let mut decoder = arrow_json::ReaderBuilder::new(schema.clone()).build_decoder()?;
     let mut batches = Vec::new();
@@ -96,7 +117,7 @@ async fn seal(storage: &Storage, uri: &str, name: &str, rows: Vec<Value>) -> Res
     if batches.is_empty() {
         batches.push(Ok(RecordBatch::new_empty(schema.clone())));
     }
-    let reader = RecordBatchIterator::new(batches, schema);
+
     let params = WriteParams {
         store_params: Some(ObjectStoreParams {
             storage_options_accessor: Some(Arc::new(StorageOptionsAccessor::with_static_options(
@@ -106,20 +127,73 @@ async fn seal(storage: &Storage, uri: &str, name: &str, rows: Vec<Value>) -> Res
         }),
         ..Default::default()
     };
-    let dataset = Dataset::write(reader, uri, Some(params)).await?;
+    let dataset = if let Some(table) = previous {
+        let mut ds = Arc::new(open(storage, table).await?);
+        if let Some(expr) = remove {
+            let deleted = DeleteBuilder::from_expr(ds.clone(), expr)
+                .execute_uncommitted()
+                .await?;
+            ds = Arc::new(
+                CommitBuilder::new(ds)
+                    .with_detached(true)
+                    .execute(deleted.transaction)
+                    .await?,
+            );
+        }
+        if !rows.is_empty() {
+            let append = WriteParams {
+                mode: WriteMode::Append,
+                ..params
+            };
+            let txn = InsertBuilder::new(ds.clone())
+                .with_params(&append)
+                .execute_uncommitted(
+                    batches
+                        .into_iter()
+                        .collect::<std::result::Result<Vec<_>, arrow_schema::ArrowError>>()?,
+                )
+                .await?;
+            ds = Arc::new(
+                CommitBuilder::new(ds)
+                    .with_detached(true)
+                    .execute(txn)
+                    .await?,
+            );
+        }
+        return Ok(TableVersion {
+            uri: table.uri.clone(),
+            version: ds.version_id(),
+        });
+    } else {
+        Dataset::write(RecordBatchIterator::new(batches, schema), uri, Some(params)).await?
+    };
     Ok(TableVersion {
         uri: uri.into(),
         version: dataset.version_id(),
     })
 }
-
-async fn read_rows(storage: &Storage, table: &TableVersion) -> Result<Vec<Value>> {
-    let dataset = DatasetBuilder::from_uri(&table.uri)
+async fn open(storage: &Storage, table: &TableVersion) -> Result<Dataset> {
+    Ok(DatasetBuilder::from_uri(&table.uri)
         .with_version(table.version)
         .with_storage_options(storage.options())
         .load()
-        .await?;
-    let batch = dataset.scan().try_into_batch().await?;
+        .await?)
+}
+async fn read_rows(
+    storage: &Storage,
+    table: &TableVersion,
+    columns: &[&str],
+    filter: Option<Expr>,
+) -> Result<Vec<Value>> {
+    let dataset = open(storage, table).await?;
+    let mut scan = dataset.scan();
+    if !columns.is_empty() {
+        scan.project(columns)?;
+    }
+    if let Some(expr) = filter {
+        scan.filter_expr(expr).with_row_address();
+    }
+    let batch = scan.try_into_batch().await?;
     let mut writer = arrow_json::ArrayWriter::new(Vec::new());
     writer.write(&batch)?;
     writer.finish()?;
@@ -146,60 +220,216 @@ fn assign_revisions(runs: &mut [Value], previous: &[Value], release: i64) {
     }
 }
 
+/// Compare rows by their stable logical key, then delete changed or removed rows
+/// by physical address in the exact predecessor manifest we scanned.
+fn changes(
+    old: Vec<Value>,
+    new: Vec<Value>,
+    key_fields: &[&str],
+) -> Result<(Option<Expr>, Vec<Value>)> {
+    if old.is_empty() {
+        return Ok((None, new));
+    }
+    let key = |row: &Value| -> Result<Vec<String>> {
+        key_fields
+            .iter()
+            .map(|field| {
+                row[*field]
+                    .as_str()
+                    .map(str::to_owned)
+                    .context("missing projection key")
+            })
+            .collect()
+    };
+    let mut previous = BTreeMap::new();
+    for mut row in old {
+        let addr = row
+            .as_object_mut()
+            .context("expected row")?
+            .remove("_rowaddr")
+            .and_then(|v| v.as_u64())
+            .context("missing predecessor row address")?;
+        previous.insert(key(&row)?, (row, addr));
+    }
+    let mut remove = vec![];
+    let mut insert = vec![];
+    for mut row in new {
+        row.as_object_mut()
+            .context("expected row")?
+            .retain(|_, v| !v.is_null());
+        if let Some((old, addr)) = previous.remove(&key(&row)?) {
+            if old == row {
+                continue;
+            }
+            remove.push(lit(addr));
+        }
+        insert.push(row);
+    }
+    remove.extend(previous.into_values().map(|(_, addr)| lit(addr)));
+    Ok((
+        (!remove.is_empty()).then(|| col("_rowaddr").in_list(remove, false)),
+        insert,
+    ))
+}
+
+/// Rebuildable hints. Only advance the cached predecessor after fenced publication.
+#[derive(Default)]
+pub struct WriterState {
+    at: Option<i64>,
+    traces: HashSet<String>,
+    windows: windows::Windows,
+}
+
 pub async fn project_once(
     catalog: &Catalog,
     journal: &dyn Journal,
     storage: &Storage,
+    state: &mut WriterState,
 ) -> Result<Option<i64>> {
     let Some(claim) = catalog.claim().await? else {
         return Ok(None);
     };
-    // The claimed prefix excludes concurrent appends.
-    let mut batches = Vec::new();
-    for (partition, end) in claim.cut.iter().enumerate() {
-        batches.extend(journal.read_range(partition as i16, 1..*end).await?);
-    }
-    let mut tables = Tables::new();
     let previous = if claim.predecessor > 0 {
-        catalog.release(Some(claim.predecessor)).await?.tables
+        Some(catalog.release(Some(claim.predecessor)).await?)
     } else {
-        Tables::new()
+        None
     };
-    let [raw, events, mut runs, edges] = projection::project(batches)?;
-    let previous_runs = if let Some(table) = previous.get("runs") {
-        read_rows(storage, table).await?
+    let base = previous.as_ref().and_then(|r| r.index_base);
+    let incremental = base.is_some();
+    let tables = previous.as_ref().map(|r| &r.tables);
+    if incremental && state.at != Some(claim.predecessor) {
+        let tables = tables.unwrap();
+        state.traces = read_rows(storage, &tables["runs"], &["trace_id"], None)
+            .await?
+            .into_iter()
+            .filter_map(|r| r["trace_id"].as_str().map(str::to_owned))
+            .collect();
+        state.windows = windows::Windows::restore(
+            &read_rows(
+                storage,
+                &tables["trace_edges"],
+                &["kind", "end_time", "status"],
+                None,
+            )
+            .await?,
+        )?;
+    } else if !incremental {
+        *state = WriterState::default();
+    }
+    state.at = None;
+    let starts = if incremental {
+        claim.previous_cut
     } else {
-        Vec::new()
+        [1, 1]
     };
-    assign_revisions(&mut runs, &previous_runs, claim.predecessor + 1);
-
-    let mut output = Vec::new();
-    if let Some(aggregate) = previous.get(TOOL_ERRORS) {
-        let previous_edges = read_rows(storage, &previous["trace_edges"]).await?;
-        let previous_windows = read_rows(storage, aggregate).await?;
-        if let Some(updated) = windows::update(&previous_edges, &edges, &previous_windows)? {
-            output.push((TOOL_ERRORS, updated));
-        } else {
-            tables.insert(TOOL_ERRORS.to_owned(), aggregate.clone());
+    let mut batches = Vec::new();
+    for (p, start) in starts.into_iter().enumerate() {
+        if start < claim.cut[p] {
+            batches.extend(journal.read_range(p as i16, start..claim.cut[p]).await?);
         }
+    }
+    let (raw, incoming) = projection::decode(batches)?;
+    let touched: HashSet<_> = incoming.iter().map(|f| f.event.trace_id.clone()).collect();
+    let existing: Vec<_> = touched
+        .intersection(&state.traces)
+        .map(|id| lit(id.clone()))
+        .collect();
+    let filter = (!existing.is_empty()).then(|| col("trace_id").in_list(existing, false));
+    let (prior_events, mut prior_runs, prior_edges) = if let Some(expr) = &filter {
+        let t = tables.unwrap();
+        tokio::try_join!(
+            read_rows(storage, &t["events"], &[], Some(expr.clone())),
+            read_rows(storage, &t["runs"], &[], Some(expr.clone())),
+            read_rows(storage, &t["trace_edges"], &[], Some(expr.clone()))
+        )?
     } else {
-        output.push((
-            TOOL_ERRORS,
-            windows::update(&[], &edges, &[])?.unwrap_or_default(),
-        ));
+        (vec![], vec![], vec![])
+    };
+    let [events, mut runs, edges] = projection::fold(incoming, &prior_events)?;
+    if !incremental && let Some(t) = tables {
+        prior_runs = read_rows(storage, &t["runs"], &[], None).await?;
     }
-    output.extend([
-        ("raw_receipts", raw),
-        ("events", events),
-        ("runs", runs),
-        ("trace_edges", edges),
-    ]);
-    for (name, rows) in output {
-        let uri = format!("s3://{}/releases/{}/{name}.lance", storage.bucket, claim.id);
-        tables.insert(name.to_owned(), seal(storage, &uri, name, rows).await?);
+    assign_revisions(&mut runs, &prior_runs, claim.predecessor + 1);
+    let (window_filter, windows) = state.windows.change(&prior_edges, &edges)?;
+    let [old_nodes, old_failures] = if incremental {
+        directory::entries(&prior_runs, &prior_edges)?
+    } else {
+        Default::default()
+    };
+    let [nodes, failures] = directory::entries(&runs, &edges)?;
+    let store = storage.object_store()?;
+    let table = |name: &str| {
+        if incremental {
+            tables.and_then(|t| t.get(name))
+        } else {
+            None
+        }
+    };
+    let root = format!("releases/{}", claim.id);
+    if !incremental {
+        prior_runs.clear();
     }
+    let (event_delete, events) =
+        changes(prior_events, events, &["source_ns", "trace_id", "event_id"])?;
+    let (run_delete, runs) = changes(prior_runs, runs, &["source_ns", "trace_id", "run_id"])?;
+    let (edge_delete, edges) = changes(
+        prior_edges,
+        edges,
+        &[
+            "source_ns",
+            "trace_id",
+            "run_id",
+            "kind",
+            "from_id",
+            "to_id",
+        ],
+    )?;
+    let output = [
+        ("raw_receipts", None, raw),
+        ("events", event_delete, events),
+        ("runs", run_delete, runs),
+        ("trace_edges", edge_delete, edges),
+        (TOOL_ERRORS, window_filter, windows),
+    ];
+    let datasets = futures::future::try_join_all(output.into_iter().map(|(name, remove, rows)| {
+        let uri = format!("s3://{}/{root}/{name}.lance", storage.bucket);
+        async move {
+            Ok::<_, anyhow::Error>((
+                name.to_string(),
+                seal(storage, &uri, name, table(name), remove, rows).await?,
+            ))
+        }
+    }));
+    let (versions, mut pages, failed_pages) = tokio::try_join!(
+        datasets,
+        directory::pack(
+            store.as_ref(),
+            format!("{root}/nodes"),
+            directory::NODES,
+            old_nodes,
+            nodes
+        ),
+        directory::pack(
+            store.as_ref(),
+            format!("{root}/failures"),
+            directory::FAILURES,
+            old_failures,
+            failures
+        )
+    )?;
+    pages.extend(failed_pages);
+    let manifest: Tables = versions.into_iter().collect();
     trajectory_model::crash_checkpoint("after-staging");
-    let release = catalog.publish(&claim, &tables).await?;
+    let id = catalog
+        .publish_with_index(
+            &claim,
+            &manifest,
+            Some(base.unwrap_or(claim.predecessor + 1)),
+            &pages,
+        )
+        .await?;
     trajectory_model::crash_checkpoint("after-publish");
-    Ok(Some(release))
+    state.at = Some(id);
+    state.traces.extend(touched);
+    Ok(Some(id))
 }

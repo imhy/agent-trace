@@ -21,3 +21,6 @@ trajectory-catalog = { path = "../trajectory-catalog" }
 trajectory-journal = { path = "../trajectory-journal" }
 trajectory-model = { path = "../trajectory-model" }
 lance-io = { version = "=14.0.3", default-features = false, features = ["aws"] }
+datafusion.workspace = true
+futures.workspace = true
+trajectory-trace = { path = "../trajectory-trace" }

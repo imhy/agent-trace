@@ -8,3 +8,9 @@ publish.workspace = true
 [dependencies]
 serde.workspace = true
 serde_json.workspace = true
+anyhow.workspace = true
+chrono.workspace = true
+hex.workspace = true
+object_store.workspace = true
+trajectory-catalog = { path = "../trajectory-catalog" }
+sha2.workspace = true

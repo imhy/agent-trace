@@ -2,7 +2,7 @@
 use anyhow::{Result, ensure};
 use async_trait::async_trait;
 use bytes::Bytes;
-use object_store::{ObjectStore, ObjectStoreExt, PutMode, aws::AmazonS3Builder, path::Path};
+use object_store::{ObjectStore, ObjectStoreExt, PutMode, path::Path};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use sqlx::{PgConnection, Row};
@@ -58,17 +58,9 @@ pub struct SegmentJournal {
 }
 impl SegmentJournal {
     pub fn new(catalog: Catalog, storage: &Storage) -> Result<Self> {
-        let store = AmazonS3Builder::new()
-            .with_bucket_name(&storage.bucket)
-            .with_region(&storage.region)
-            .with_endpoint(&storage.endpoint)
-            .with_allow_http(storage.endpoint.starts_with("http://"))
-            .with_access_key_id(&storage.key)
-            .with_secret_access_key(&storage.secret)
-            .build()?;
         Ok(Self {
             catalog,
-            store: Arc::new(store),
+            store: storage.object_store()?,
         })
     }
 }

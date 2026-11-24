@@ -4,6 +4,8 @@ use hmac::{Hmac, Mac};
 use serde::{Serialize, de::DeserializeOwned};
 use sha2::Sha256;
 
+pub const MAX_HANDLE_BYTES: usize = 512 * 1024;
+
 type Tag = Hmac<Sha256>;
 fn tag(secret: &str, purpose: &str, payload: &[u8]) -> Tag {
     let mut mac =
@@ -22,7 +24,7 @@ pub fn sign<T: Serialize>(secret: &str, purpose: &str, value: &T) -> Result<Stri
     ))
 }
 pub fn open<T: DeserializeOwned>(secret: &str, purpose: &str, token: &str) -> Result<T> {
-    ensure!(token.len() <= 512 * 1024, "handle too large");
+    ensure!(token.len() <= MAX_HANDLE_BYTES, "handle too large");
     let (payload, signature) = token.split_once('.').context("invalid handle")?;
     let bytes = B64.decode(payload)?;
     tag(secret, purpose, &bytes).verify_slice(&B64.decode(signature)?)?;

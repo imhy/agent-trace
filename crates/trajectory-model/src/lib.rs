@@ -53,6 +53,18 @@ impl Storage {
             region: setting("AWS_REGION", "us-east-1"),
         }
     }
+    pub fn object_store(&self) -> Result<std::sync::Arc<dyn object_store::ObjectStore>> {
+        Ok(std::sync::Arc::new(
+            object_store::aws::AmazonS3Builder::new()
+                .with_bucket_name(&self.bucket)
+                .with_region(&self.region)
+                .with_endpoint(&self.endpoint)
+                .with_allow_http(self.endpoint.starts_with("http://"))
+                .with_access_key_id(&self.key)
+                .with_secret_access_key(&self.secret)
+                .build()?,
+        ))
+    }
     pub fn options(&self) -> HashMap<String, String> {
         HashMap::from([
             ("aws_endpoint".into(), self.endpoint.clone()),

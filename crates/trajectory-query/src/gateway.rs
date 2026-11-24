@@ -1,6 +1,6 @@
-use crate::{handles, release_id, rows};
+use crate::{FAILED_RUNS, handles, release_id, rows};
 use anyhow::{Context, Result, ensure};
-use arrow_array::RecordBatch;
+use arrow_array::{RecordBatch, StringArray, TimestampNanosecondArray};
 use arrow_flight::{
     Action, ActionType, FlightDescriptor, FlightEndpoint, FlightInfo, IpcMessage, SchemaAsIpc,
     Ticket,
@@ -32,14 +32,19 @@ use futures::{TryStreamExt, stream};
 use lance::dataset::builder::DatasetBuilder;
 use prost::Message;
 use serde::{Deserialize, Serialize};
+use serde_json::{Value, json};
+use std::sync::Mutex;
 use std::{io::Cursor, net::SocketAddr, sync::Arc};
 use tonic::{Request, Response, Status};
 use trajectory_catalog::{Catalog, Release};
 use trajectory_model::{PROJECT, Storage, TOOL_ERRORS, api_token};
+use trajectory_trace::{RunRequest, directory};
 use trajectory_trace::{TracePage, TraceRequest};
 
 #[derive(Clone)]
 struct Gateway {
+    pinned: Arc<Mutex<Option<(i64, SessionContext)>>>,
+    objects: Arc<dyn object_store::ObjectStore>,
     catalog: Catalog,
     storage: Storage,
     secret: String,
@@ -54,9 +59,25 @@ struct Statement {
 struct CursorPosition {
     trace_id: String,
     release: i64,
+    #[serde(default)]
     offset: usize,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    after: Option<String>,
 }
 
+fn failed_schema() -> Arc<Schema> {
+    Arc::new(Schema::new(vec![
+        Field::new("run_id", DataType::Utf8, false),
+        Field::new(
+            "start_time",
+            DataType::Timestamp(
+                datafusion::arrow::datatypes::TimeUnit::Nanosecond,
+                Some("UTC".into()),
+            ),
+            true,
+        ),
+    ]))
+}
 fn invalid(e: impl std::fmt::Display) -> Status {
     Status::invalid_argument(e.to_string())
 }
@@ -106,10 +127,15 @@ fn encode_parameters(batch: &RecordBatch) -> Result<String> {
 }
 impl Gateway {
     async fn context(&self, release: &Release) -> Result<SessionContext> {
+        if let Some((id, ctx)) = self.pinned.lock().unwrap().as_ref()
+            && *id == release.id
+        {
+            return Ok(ctx.clone());
+        }
         let ctx = SessionContext::new_with_config(
             SessionConfig::new().with_default_catalog_and_schema("datafusion", "trajectory"),
         );
-        // Only the four catalog-pinned providers are exposed through the SQL gateway.
+        // Expose only catalog-pinned providers through the SQL gateway.
         for function in ctx.state().table_functions().keys() {
             ctx.deregister_udtf(function);
         }
@@ -121,31 +147,75 @@ impl Gateway {
                 .await?;
             ctx.register_table(name.as_str(), Arc::new(ds))?;
         }
+        *self.pinned.lock().unwrap() = Some((release.id, ctx.clone()));
         Ok(ctx)
     }
-    async fn plan(&self, stmt: &Statement) -> Result<(i64, DataFrame)> {
+    async fn plan(&self, stmt: &Statement, execute: bool) -> Result<(i64, DataFrame)> {
         let release = self.catalog.release(stmt.release).await?;
+        let mut values = Vec::new();
+        if let Some(params) = &stmt.parameters {
+            let batch = StreamReader::try_new(Cursor::new(B64.decode(params)?), None)?
+                .next()
+                .context("empty bindings")??;
+            for a in batch.columns() {
+                values.push(ScalarValue::try_from_array(a, 0)?);
+            }
+        }
+        if stmt.sql == FAILED_RUNS
+            && release.index_base.is_some()
+            && let [
+                ScalarValue::Utf8(Some(project)),
+                ScalarValue::TimestampNanosecond(Some(start), _),
+                ScalarValue::TimestampNanosecond(Some(end), _),
+            ] = values.as_slice()
+        {
+            let hits = if execute && project == PROJECT && start < end {
+                directory::scan(
+                    &self.catalog,
+                    self.objects.as_ref(),
+                    &release,
+                    directory::FAILURES,
+                    &format!("{}~", directory::newest_first(*end)),
+                    &format!("{}~", directory::newest_first(*start)),
+                    20,
+                )
+                .await?
+            } else {
+                vec![]
+            };
+            let mut ids = Vec::new();
+            let mut starts = Vec::new();
+            for (_, row) in &hits {
+                ids.push(row["run_id"].as_str().context("missing run")?);
+                starts.push(crate::nanos(
+                    row["start_time"]
+                        .as_str()
+                        .context("missing start")?
+                        .parse()?,
+                )?);
+            }
+            let batch = RecordBatch::try_new(
+                failed_schema(),
+                vec![
+                    Arc::new(StringArray::from(ids)),
+                    Arc::new(TimestampNanosecondArray::from(starts).with_timezone("UTC")),
+                ],
+            )?;
+            return Ok((release.id, SessionContext::new().read_batch(batch)?));
+        }
         let ctx = self.context(&release).await?;
         let opts = SQLOptions::new()
             .with_allow_ddl(false)
             .with_allow_dml(false)
             .with_allow_statements(false);
         let mut df = ctx.sql_with_options(&stmt.sql, opts).await?;
-        if let Some(params) = &stmt.parameters {
-            let batch = StreamReader::try_new(Cursor::new(B64.decode(params)?), None)?
-                .next()
-                .context("empty bindings")??;
-            let values = batch
-                .columns()
-                .iter()
-                .map(|a| ScalarValue::try_from_array(a, 0))
-                .collect::<datafusion::common::Result<Vec<_>>>()?;
+        if stmt.parameters.is_some() {
             df = df.with_param_values(values)?;
         }
         Ok((release.id, df))
     }
     async fn info(&self, mut stmt: Statement, descriptor: FlightDescriptor) -> Result<FlightInfo> {
-        let (id, df) = self.plan(&stmt).await?;
+        let (id, df) = self.plan(&stmt, false).await?;
         stmt.release = Some(id);
         let handle = handles::sign(&self.secret, "ticket", &stmt)?;
         let ticket = sql::TicketStatementQuery {
@@ -166,6 +236,7 @@ impl Gateway {
         );
         let mut id = req.release.as_deref().map(release_id).transpose()?;
         let mut offset = 0;
+        let mut after = None;
         if let Some(token) = req.cursor {
             let cursor: CursorPosition = handles::open(&self.secret, "trace-v1", &token)?;
             ensure!(
@@ -174,8 +245,61 @@ impl Gateway {
             );
             id = Some(cursor.release);
             offset = cursor.offset;
+            after = cursor.after;
         }
         let release = self.catalog.release(id).await?;
+        if release.index_base.is_some() && (after.is_some() || offset == 0) {
+            let prefix = directory::component(&req.trace_id);
+            let low = after.map(|k| k + "\0").unwrap_or_else(|| prefix.clone());
+            let hits = directory::scan(
+                &self.catalog,
+                self.objects.as_ref(),
+                &release,
+                directory::NODES,
+                &low,
+                &(prefix + "~"),
+                req.page_size + 1,
+            )
+            .await?;
+            let mut nodes = Vec::new();
+            let mut last = None;
+            let mut bytes = 0;
+            let available = hits.len();
+            for (key, node) in hits.into_iter().take(req.page_size) {
+                bytes += serde_json::to_vec(&node)?.len() + 1;
+                if bytes > 1024 * 1024 {
+                    ensure!(
+                        !nodes.is_empty(),
+                        "one trace node exceeds the 1 MiB page payload limit"
+                    );
+                    break;
+                }
+                nodes.push(node);
+                last = Some(key);
+            }
+            let next_cursor = if nodes.len() < available {
+                // Older gateways can resume the offset at this same pinned release.
+                let mut position = CursorPosition {
+                    trace_id: req.trace_id,
+                    release: release.id,
+                    offset: offset + nodes.len(),
+                    after: last,
+                };
+                let mut token = handles::sign(&self.secret, "trace-v1", &position)?;
+                if token.len() > handles::MAX_HANDLE_BYTES {
+                    position.after = None;
+                    token = handles::sign(&self.secret, "trace-v1", &position)?;
+                }
+                Some(token)
+            } else {
+                None
+            };
+            return Ok(TracePage {
+                release: format!("R{}", release.id),
+                nodes,
+                next_cursor,
+            });
+        }
         let ctx = self.context(&release).await?;
         // Four-table releases predate the run revision column.
         let revision = if release.tables.contains_key(TOOL_ERRORS) {
@@ -224,6 +348,7 @@ impl Gateway {
                     trace_id: req.trace_id,
                     release: release.id,
                     offset: offset + nodes.len(),
+                    after: None,
                 },
             )?)
         } else {
@@ -234,6 +359,50 @@ impl Gateway {
             nodes,
             next_cursor: next,
         })
+    }
+    async fn run(&self, req: RunRequest) -> Result<Value> {
+        ensure!(req.project == PROJECT, "invalid project");
+        let release = self
+            .catalog
+            .release(req.release.as_deref().map(release_id).transpose()?)
+            .await?;
+        let node = if release.index_base.is_some() {
+            let key = directory::run_key(&req.trace_id, &req.source_ns, &req.run_id);
+            directory::scan(
+                &self.catalog,
+                self.objects.as_ref(),
+                &release,
+                directory::NODES,
+                &key,
+                &(key.clone() + "\0"),
+                1,
+            )
+            .await?
+            .pop()
+            .map(|(_, v)| v)
+        } else {
+            let revision = if release.tables.contains_key(TOOL_ERRORS) {
+                "revision"
+            } else {
+                "CAST(NULL AS BIGINT) AS revision"
+            };
+            let sql = format!(
+                "SELECT source_ns,trace_id,run_id,'run' AS kind, run_id AS id,parent_run_id AS parent_id,status,start_time,end_time,failed_attempts,{revision} FROM runs WHERE trace_id=$1 AND source_ns=$2 AND run_id=$3"
+            );
+            let args = [req.trace_id, req.source_ns, req.run_id]
+                .map(|v| ScalarValue::Utf8(Some(v)))
+                .to_vec();
+            let batches = self
+                .context(&release)
+                .await?
+                .sql(&sql)
+                .await?
+                .with_param_values(args)?
+                .collect()
+                .await?;
+            rows(&batches)?.pop()
+        };
+        Ok(json!({"release":format!("R{}",release.id),"node":node}))
     }
     fn prepared(&self, bytes: &[u8]) -> Result<Statement> {
         handles::open(&self.secret, "prepared", std::str::from_utf8(bytes)?)
@@ -263,7 +432,7 @@ impl FlightSqlService for Gateway {
     ) -> Result<Response<<Self as FlightService>::DoGetStream>, Status> {
         let handle = std::str::from_utf8(&ticket.statement_handle).map_err(invalid)?;
         let stmt = handles::open(&self.secret, "ticket", handle).map_err(invalid)?;
-        let (_, df) = self.plan(&stmt).await.map_err(invalid)?;
+        let (_, df) = self.plan(&stmt, true).await.map_err(invalid)?;
         let schema = Arc::new(df.schema().as_arrow().clone());
         let batches = df
             .execute_stream()
@@ -282,7 +451,25 @@ impl FlightSqlService for Gateway {
         _: Request<Action>,
     ) -> Result<sql::ActionCreatePreparedStatementResult, Status> {
         let stmt = parse_statement(&cmd.query).map_err(invalid)?;
-        let (_, df) = self.plan(&stmt).await.map_err(invalid)?;
+        if stmt.sql == FAILED_RUNS {
+            let ts = DataType::Timestamp(
+                datafusion::arrow::datatypes::TimeUnit::Nanosecond,
+                Some("UTC".into()),
+            );
+            let params = Schema::new(vec![
+                Field::new("$1", DataType::Utf8, true),
+                Field::new("$2", ts.clone(), true),
+                Field::new("$3", ts, true),
+            ]);
+            return Ok(sql::ActionCreatePreparedStatementResult {
+                prepared_statement_handle: handles::sign(&self.secret, "prepared", &stmt)
+                    .map_err(invalid)?
+                    .into(),
+                dataset_schema: ipc_schema(&failed_schema()).map_err(invalid)?,
+                parameter_schema: ipc_schema(&params).map_err(invalid)?,
+            });
+        }
+        let (_, df) = self.plan(&stmt, false).await.map_err(invalid)?;
         let types = df.logical_plan().get_parameter_fields().map_err(invalid)?;
         let fields = (1..=types.len())
             .map(|i| {
@@ -358,23 +545,36 @@ impl FlightSqlService for Gateway {
         req: Request<Action>,
     ) -> Result<Response<<Self as FlightService>::DoActionStream>, Status> {
         let action = req.into_inner();
-        if action.r#type != "GetTrace" {
-            return Err(Status::unimplemented("unknown action"));
+        let body = match action.r#type.as_str() {
+            "GetTrace" => serde_json::to_vec(
+                &self
+                    .trace(serde_json::from_slice(&action.body).map_err(invalid)?)
+                    .await
+                    .map_err(invalid)?,
+            ),
+            "GetRun" => serde_json::to_vec(
+                &self
+                    .run(serde_json::from_slice(&action.body).map_err(invalid)?)
+                    .await
+                    .map_err(invalid)?,
+            ),
+            _ => return Err(Status::unimplemented("unknown action")),
         }
-        let page = self
-            .trace(serde_json::from_slice(&action.body).map_err(invalid)?)
-            .await
-            .map_err(invalid)?;
-        let msg = arrow_flight::Result {
-            body: serde_json::to_vec(&page).map_err(invalid)?.into(),
-        };
+        .map_err(invalid)?;
+        let msg = arrow_flight::Result { body: body.into() };
         Ok(Response::new(Box::pin(stream::once(async { Ok(msg) }))))
     }
     async fn list_custom_actions(&self) -> Option<Vec<Result<ActionType, Status>>> {
-        Some(vec![Ok(ActionType {
-            r#type: "GetTrace".into(),
-            description: "Read a page of trace nodes at a sealed release".into(),
-        })])
+        Some(vec![
+            Ok(ActionType {
+                r#type: "GetTrace".into(),
+                description: "Read a page of trace nodes at a sealed release".into(),
+            }),
+            Ok(ActionType {
+                r#type: "GetRun".into(),
+                description: "Read a scoped run at a sealed release".into(),
+            }),
+        ])
     }
     async fn register_sql_info(&self, _: i32, _: &sql::SqlInfo) {}
 }
@@ -382,9 +582,12 @@ impl FlightSqlService for Gateway {
 pub async fn serve(catalog: Catalog, addr: SocketAddr) -> Result<()> {
     let secret = catalog.signing_key().await?;
     let authorization = format!("Bearer {}", api_token()?);
+    let storage = Storage::from_env();
     let gateway = Gateway {
+        objects: storage.object_store()?,
+        pinned: Default::default(),
         catalog,
-        storage: Storage::from_env(),
+        storage,
         secret,
     };
     let flight = FlightServiceServer::with_interceptor(gateway, move |r: Request<()>| {

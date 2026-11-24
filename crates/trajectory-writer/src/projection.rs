@@ -1,4 +1,4 @@
-use anyhow::{Result, ensure};
+use anyhow::{Context, Result, ensure};
 use chrono::{DateTime, Utc};
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
@@ -6,9 +6,9 @@ use std::collections::BTreeMap;
 use trajectory_journal::{Receipt, RegisteredBatch};
 use trajectory_model::{Event, PROJECT};
 
-struct Fact {
+pub struct Fact {
     source: &'static str,
-    event: Event,
+    pub event: Event,
     position: Receipt,
 }
 fn with_position(mut row: Value, position: &Receipt) -> Value {
@@ -53,9 +53,9 @@ struct Run {
     attempts: BTreeMap<String, Node>,
 }
 
-pub fn project(batches: Vec<RegisteredBatch>) -> Result<[Vec<Value>; 4]> {
+pub fn decode(batches: Vec<RegisteredBatch>) -> Result<(Vec<Value>, Vec<Fact>)> {
     let mut raw = Vec::new();
-    let mut facts = BTreeMap::new();
+    let mut incoming = Vec::new();
     for batch in batches {
         let source = if batch.protocol == trajectory_adapters::NATIVE {
             "native"
@@ -79,21 +79,60 @@ pub fn project(batches: Vec<RegisteredBatch>) -> Result<[Vec<Value>; 4]> {
                 "trace_id": event.trace_id, "event_id": event.event_id,
             });
             raw.push(with_position(row, &position));
-            let key = (source, event.trace_id.clone(), event.event_id.clone());
-            if facts
-                .get(&key)
-                .is_some_and(|old: &Fact| old.event.revision >= event.revision)
-            {
-                continue;
-            }
-            facts.insert(
-                key,
-                Fact {
-                    source,
-                    event,
-                    position,
-                },
-            );
+            incoming.push(Fact {
+                source,
+                event,
+                position,
+            });
+        }
+    }
+    Ok((raw, incoming))
+}
+
+pub fn fold(incoming: Vec<Fact>, prior: &[Value]) -> Result<[Vec<Value>; 3]> {
+    let mut facts = BTreeMap::new();
+    for row in prior {
+        let source = match row["source_ns"].as_str() {
+            Some("native") => "native",
+            Some("otlp") => "otlp",
+            _ => anyhow::bail!("unknown source in predecessor"),
+        };
+        let event: Event = serde_json::from_value(row.clone())?;
+        let position = Receipt {
+            incarnation: serde_json::from_value(row["incarnation"].clone())?,
+            partition: serde_json::from_value(row["partition"].clone())?,
+            batch_seq: row["batch_seq"].as_i64().context("batch sequence")?,
+            ordinal: serde_json::from_value(row["ordinal"].clone())?,
+            event_count: 0,
+        };
+        facts.insert(
+            (source, event.trace_id.clone(), event.event_id.clone()),
+            Fact {
+                source,
+                event,
+                position,
+            },
+        );
+    }
+    for fact in incoming {
+        let key = (
+            fact.source,
+            fact.event.trace_id.clone(),
+            fact.event.event_id.clone(),
+        );
+        // Equal revisions retain the first position in the original partition-major replay.
+        let rank = |f: &Fact| {
+            (
+                f.event.revision,
+                std::cmp::Reverse((
+                    f.position.partition,
+                    f.position.batch_seq,
+                    f.position.ordinal,
+                )),
+            )
+        };
+        if facts.get(&key).is_none_or(|old| rank(&fact) > rank(old)) {
+            facts.insert(key, fact);
         }
     }
     let mut ordered: Vec<_> = facts.into_values().collect();
@@ -153,5 +192,5 @@ pub fn project(batches: Vec<RegisteredBatch>) -> Result<[Vec<Value>; 4]> {
             }
         }
     }
-    Ok([raw, events, run_rows, edges])
+    Ok([events, run_rows, edges])
 }

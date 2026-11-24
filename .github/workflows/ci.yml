@@ -15,6 +15,7 @@ jobs:
       - run: make infra-up
       - run: make test-stage-b
       - run: make test-stage-c
+      - run: make test-stage-f
       - run: make test-stage-d
       - name: Run a four-second Stage E smoke benchmark
         env:

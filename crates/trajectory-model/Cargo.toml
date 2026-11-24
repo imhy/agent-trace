@@ -9,6 +9,7 @@ publish.workspace = true
 crash-tests = []
 
 [dependencies]
+object_store.workspace = true
 anyhow.workspace = true
 chrono.workspace = true
 serde.workspace = true
