@@ -3,7 +3,7 @@ use anyhow::{Context, Result, ensure};
 use serde::{Deserialize, Serialize};
 use sqlx::{PgPool, Row, postgres::PgPoolOptions};
 use std::collections::BTreeMap;
-use trajectory_model::TABLES;
+use trajectory_model::{TABLES, TOOL_ERRORS};
 use uuid::Uuid;
 
 #[derive(Clone)]
@@ -60,11 +60,15 @@ impl Catalog {
             sqlx::query_scalar("SELECT next_batch FROM source_head ORDER BY partition")
                 .fetch_all(&mut *tx)
                 .await?;
-        let old: Option<Vec<i64>> = sqlx::query_scalar("SELECT input_cut FROM release WHERE id=$1")
-            .bind(previous)
-            .fetch_optional(&mut *tx)
-            .await?;
-        if cut == old.unwrap_or_else(|| vec![1, 1]) {
+        let old: Option<(Vec<i64>, bool)> =
+            sqlx::query_as("SELECT input_cut, tables ? $2 FROM release WHERE id=$1")
+                .bind(previous)
+                .bind(TOOL_ERRORS)
+                .fetch_optional(&mut *tx)
+                .await?;
+        // A four-table predecessor gets one upgraded release even at the same cut.
+        let (old_cut, complete) = old.unwrap_or_else(|| (vec![1, 1], true));
+        if cut == old_cut && complete {
             tx.commit().await?;
             return Ok(None);
         }

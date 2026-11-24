@@ -1,7 +1,7 @@
 use anyhow::Result;
 use sqlx::PgPool;
 use trajectory_catalog::{Catalog, TableVersion, Tables};
-use trajectory_model::{TABLES, database_url};
+use trajectory_model::{TABLES, TOOL_ERRORS, database_url};
 use uuid::Uuid;
 
 #[tokio::test]
@@ -34,6 +34,9 @@ async fn only_current_writer_can_advance_the_release() -> Result<()> {
     let stale = catalog.claim().await?.unwrap();
     let first = catalog.claim().await?.unwrap();
     assert!(catalog.publish(&stale, &tables).await.is_err());
+    let mut legacy_manifest = tables.clone();
+    legacy_manifest.remove(TOOL_ERRORS);
+    assert!(catalog.publish(&first, &legacy_manifest).await.is_err());
     assert!(catalog.release(None).await.is_err());
     assert_eq!(catalog.publish(&first, &tables).await?, 1);
     sqlx::query("UPDATE source_head SET next_batch=2 WHERE partition=1")
@@ -47,6 +50,22 @@ async fn only_current_writer_can_advance_the_release() -> Result<()> {
     assert_eq!(catalog.publish(&second, &tables).await?, 2);
     assert!(catalog.claim().await?.is_none());
     assert_eq!(catalog.release(Some(1)).await?.id, 1);
+    // Simulate a catalog left by the four-table writer at this same input cut.
+    sqlx::query("UPDATE release SET tables = $1 WHERE id = 2")
+        .bind(sqlx::types::Json(&legacy_manifest))
+        .execute(&catalog.0)
+        .await?;
+    let upgrade = catalog.claim().await?.unwrap();
+    assert_eq!(upgrade.cut, second.cut);
+    assert_eq!(catalog.publish(&upgrade, &tables).await?, 3);
+    assert!(catalog.claim().await?.is_none());
+    assert!(
+        !catalog
+            .release(Some(2))
+            .await?
+            .tables
+            .contains_key(TOOL_ERRORS)
+    );
     catalog.0.close().await;
     sqlx::query(&format!("DROP SCHEMA {schema} CASCADE"))
         .execute(&admin)

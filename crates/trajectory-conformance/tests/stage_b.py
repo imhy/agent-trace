@@ -30,9 +30,9 @@ def free_address():
 
 
 @contextlib.contextmanager
-def service(name, env, directory):
+def service(name, env, directory, *args):
     with (directory / name).open("w+") as log:
-        process = subprocess.Popen([BIN / name], env=env, stdout=log, stderr=log)
+        process = subprocess.Popen([BIN / name, *args], env=env, stdout=log, stderr=log)
         try:
             yield process
         except BaseException:
@@ -65,7 +65,7 @@ def sql_admin(url, statement):
         cmd = ["docker", "compose", "exec", "-T", "postgres", "psql", "-U", "trajectory", "-d", "trajectory"]
     else:
         raise RuntimeError("Install the PostgreSQL psql client to test a custom DATABASE_URL")
-    return subprocess.check_output([*cmd, "-v", "ON_ERROR_STOP=1", "-Atc", statement], text=True).strip()
+    return subprocess.check_output([*cmd, "-v", "ON_ERROR_STOP=1", "-qAtc", statement], text=True).strip()
 
 
 def scenario(env, directory, schema, admin_url):
@@ -143,23 +143,27 @@ def scenario(env, directory, schema, admin_url):
         print("Stage B passed native/OTLP receipts, sealed projection, Flight SQL, and pinned GetTrace pages.")
 
 
-def main():
+@contextlib.contextmanager
+def isolated_stack(prefix):
     url = os.environ.get("DATABASE_URL", "postgres://trajectory:trajectory-local@127.0.0.1:5432/trajectory")
-    schema = "stage_b_" + uuid4().hex
+    schema = prefix + "_" + uuid4().hex
     sql_admin(url, f"CREATE SCHEMA {schema}")
     try:
         parts = urlsplit(url)
         query = urlencode([*parse_qsl(parts.query), ("options", "-csearch_path="+schema)])
         ingest, flight = free_address(), free_address()
+        while flight == ingest:
+            flight = free_address()
         env = dict(os.environ, DATABASE_URL=urlunsplit(parts._replace(query=query)),
                    TRAJECTORY_INGEST_ADDR=ingest, TRAJECTORY_FLIGHT_ADDR=flight,
                    TRAJECTORY_INGEST_URL="http://"+ingest, TRAJECTORY_FLIGHT_URL="http://"+flight,
                    TRAJECTORY_API_TOKEN="stage-b-test")
         with tempfile.TemporaryDirectory() as tmp:
-            scenario(env, Path(tmp), schema, url)
+            yield env, Path(tmp), schema, url
     finally:
-        sql_admin(url, f"DROP SCHEMA {schema} CASCADE")
+        sql_admin(url, f"SET client_min_messages TO warning; DROP SCHEMA {schema} CASCADE")
 
 
 if __name__ == "__main__":
-    main()
+    with isolated_stack("stage_b") as config:
+        scenario(*config)

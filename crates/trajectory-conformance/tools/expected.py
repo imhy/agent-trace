@@ -9,7 +9,7 @@ from pathlib import Path
 def project(events):
     runs = {}
     attempts = {}
-    for event in sorted(events, key=lambda e: (e["event_time"], e["event_id"])):
+    for event in sorted(events, key=lambda e: (datetime.fromisoformat(e["event_time"]), e["event_id"])):
         trace, run = event["trace_id"], event["run_id"]
         row = runs.setdefault((trace, run), {
             "trace_id": trace, "run_id": run, "status": "open", "failed_attempts": 0,
@@ -55,8 +55,12 @@ def expected(scenario):
     for release in scenario["releases"]:
         for token in release["send"]:
             for event in scenario["batches"][token]["events"]:
-                key = event["event_id"]
-                if events.setdefault(key, event) != event:
+                key = (event["trace_id"], event["event_id"])
+                old = events.get(key)
+                revision = event.get("revision", 0)
+                if old is None or revision > old.get("revision", 0):
+                    events[key] = event
+                elif revision == old.get("revision", 0) and old != event:
                     raise ValueError(f"Conflicting fixture event {key}")
         releases[release["id"]] = project(events.values())
     return releases

@@ -1,4 +1,4 @@
-.PHONY: up infra-up down test test-stage-b check-memwal
+.PHONY: up infra-up down test test-stage-b test-stage-c check-memwal
 
 up: infra-up
 	docker compose --profile stage-b build ingest
@@ -22,3 +22,7 @@ test-stage-b:
 	cargo build --locked -p trajectory-ingest -p trajectory-writer -p trajectory-query --bins
 	cargo test --locked -p trajectory-catalog --test publish -- --ignored
 	python3 crates/trajectory-conformance/tests/stage_b.py
+
+test-stage-c:
+	cargo build --locked -p trajectory-ingest -p trajectory-writer -p trajectory-query --features trajectory-model/crash-tests --bins
+	python3 crates/trajectory-conformance/tests/stage_c.py

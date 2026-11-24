@@ -14,6 +14,7 @@ jobs:
       - run: make check-memwal
       - run: make infra-up
       - run: make test-stage-b
+      - run: make test-stage-c
       - if: always()
         run: make down
 

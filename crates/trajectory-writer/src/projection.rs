@@ -1,6 +1,7 @@
 use anyhow::{Result, ensure};
 use chrono::{DateTime, Utc};
 use serde_json::{Value, json};
+use sha2::{Digest, Sha256};
 use std::collections::BTreeMap;
 use trajectory_journal::{Receipt, RegisteredBatch};
 use trajectory_model::{Event, PROJECT};
@@ -47,6 +48,7 @@ impl Node {
 }
 #[derive(Default)]
 struct Run {
+    digest: Sha256,
     root: Node,
     attempts: BTreeMap<String, Node>,
 }
@@ -110,6 +112,9 @@ pub fn project(batches: Vec<RegisteredBatch>) -> Result<[Vec<Value>; 4]> {
             None => &mut run.root,
         };
         node.apply(&e);
+        // Hash winning facts in event order, independent of receipt or delivery count.
+        run.digest.update(serde_json::to_vec(&e)?);
+        run.digest.update(b"\n");
         let mut row = serde_json::to_value(e)?;
         row["source_ns"] = json!(fact.source);
         row["project_id"] = json!(PROJECT);
@@ -127,7 +132,7 @@ pub fn project(batches: Vec<RegisteredBatch>) -> Result<[Vec<Value>; 4]> {
         run_rows.push(
             json!({"project_id":PROJECT,"source_ns":source,"trace_id":trace,"run_id":id,
             "parent_run_id":run.root.parent,"status":run.root.status(),"start_time":run.root.start,
-            "end_time":run.root.end,"failed_attempts":failed}),
+            "end_time":run.root.end,"failed_attempts":failed,"fact_digest":hex::encode(run.digest.finalize())}),
         );
         let edge = |kind: &str, from: &str, to: &str| {
             json!({"project_id":PROJECT,"source_ns":source,

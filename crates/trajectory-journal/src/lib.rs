@@ -135,6 +135,7 @@ impl Journal for SegmentJournal {
             Ok(_) | Err(object_store::Error::AlreadyExists { .. }) => (),
             Err(e) => return Err(e.into()),
         }
+        trajectory_model::crash_checkpoint("after-object-write");
         let mut tx = self.catalog.0.begin().await?;
         // Serialize the token even when two submissions select different partitions.
         sqlx::query("SELECT pg_advisory_xact_lock(hashtextextended($1,1))")
@@ -161,6 +162,7 @@ impl Journal for SegmentJournal {
             .bind(batch.protocol).bind(batch.token).bind(batch.partition).bind(incarnation)
             .bind(seq).bind(batch.count).bind(key).execute(&mut *tx).await?;
         tx.commit().await?;
+        trajectory_model::crash_checkpoint("after-catalog-commit");
         Ok(Receipt {
             incarnation,
             partition: batch.partition,

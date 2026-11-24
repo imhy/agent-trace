@@ -41,7 +41,11 @@ The failed-runs query binds project and UTC timestamps and returns up to 20 rows
 
 Ingest writes the original request bytes to an immutable MinIO segment, then commits its token, digest, partition, incarnation, and sequence in PostgreSQL. Native retries use the original request bytes. The two partitions each start at batch 1. PostgreSQL stores the next batch exclusive for each partition in the release.
 
-Stage B rebuilds a full snapshot from the claimed prefix in memory. The writer retains the highest revision of each event within its source namespace and trace. It seals `raw_receipts`, `events`, `runs`, and `trace_edges` under a unique staging path and publishes their exact Lance versions together. Readers resolve one catalog manifest per statement or trace cursor. A fenced writer or stale predecessor cannot move the release head. This implementation targets the single-project demo workload.
+The writer rebuilds `raw_receipts`, `events`, `runs`, and `trace_edges` from the claimed prefix in memory. It retains the highest event revision per source namespace, trace ID, and event ID. SQL and GetTrace expose a run’s revision as the release number that first recorded or last changed its winning facts. A duplicate delivery under a new batch token adds raw receipts and preserves the run revision. Reusing a token with different request bytes returns HTTP 409.
+
+Each release publishes the four base tables and `tool_errors_per_5m` in one catalog transaction. The aggregate counts completed tool attempts with status `error` or `timeout` by project and five-minute UTC window, using the completion time. A window containing only successful completions has count zero. The writer compares attempt contributions with the previous sealed release, recalculates the affected windows, and carries forward other counts. If the contributions are identical, both releases reference the same aggregate table version. A four-table Stage B release can still be queried by ID. The upgraded writer records initial run revisions and publishes the five-table schema on its next pass.
+
+Readers resolve one catalog manifest per statement or trace cursor. A fenced writer or stale predecessor cannot move the release head. This implementation targets the single-project demo workload.
 
 ## Check the Rust workspace
 
@@ -62,6 +66,16 @@ With Lance cloned alongside this repository, inspect the exact exports with `git
 Run `make infra-up && make test-stage-b` with the Rust prerequisites above. The tests create isolated PostgreSQL schemas, start the real ingest and Flight servers on loopback, run the writer in a separate process, and compare CLI results with the Stage A oracle. They check publication fencing, native and OTLP receipts, parameter binding, release pinning, and pagination across a newer publication. Sealed test objects remain in the development bucket.
 
 For host processes, configure `DATABASE_URL`, `AWS_ENDPOINT_URL`, and `TRAJECTORY_BUCKET` if the local defaults differ. The CLI accepts `TRAJECTORY_INGEST_URL` and `TRAJECTORY_FLIGHT_URL`. Host builds can invoke `target/debug/trajectory-writer --once` to claim and publish one snapshot.
+
+## Verify Stage C
+
+Run `make infra-up && make test-stage-c` for exit checks E1–E6 on the segment journal. The suite sends native retries and corrections, then kills and restarts real ingest or writer processes 20 times at each of four boundaries. It compares acknowledged receipt positions and evidence digests with the producer ledger, reads all five tables during publication, and checks pinned SQL and GetTrace results against the fixture oracle. The writer supersedes interrupted staging intents on its next claim. A restart after publication preserves the committed release. To reproduce a single crash with the instrumented binaries, run `python3 crates/trajectory-conformance/tests/stage_c.py --point after-staging --repetitions 1`.
+
+To inspect a window in the running stack, substitute the release ID returned by the CLI.
+
+```sh
+docker compose exec -T query trajectory sql "AT RELEASE 'R2' SELECT project_id, window_start, error_count FROM tool_errors_per_5m ORDER BY window_start"
+```
 
 ## Generate inputs and expected results
 

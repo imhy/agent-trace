@@ -35,7 +35,7 @@ use serde::{Deserialize, Serialize};
 use std::{io::Cursor, net::SocketAddr, sync::Arc};
 use tonic::{Request, Response, Status};
 use trajectory_catalog::{Catalog, Release};
-use trajectory_model::{PROJECT, Storage, api_token};
+use trajectory_model::{PROJECT, Storage, TOOL_ERRORS, api_token};
 use trajectory_trace::{TracePage, TraceRequest};
 
 #[derive(Clone)]
@@ -177,13 +177,19 @@ impl Gateway {
         }
         let release = self.catalog.release(id).await?;
         let ctx = self.context(&release).await?;
+        // Four-table releases predate the run revision column.
+        let revision = if release.tables.contains_key(TOOL_ERRORS) {
+            "revision"
+        } else {
+            "CAST(NULL AS BIGINT) AS revision"
+        };
         // Stable node order and a pinned release make the offset reproducible across processes.
         let sql=format!("SELECT * FROM (
           SELECT source_ns, trace_id, run_id, 0 AS node_order, 'run' AS kind, run_id AS id,
-                 parent_run_id AS parent_id, CAST(NULL AS VARCHAR) AS retry_of, status, start_time, end_time, failed_attempts
+                 parent_run_id AS parent_id, CAST(NULL AS VARCHAR) AS retry_of, status, start_time, end_time, failed_attempts, {revision}
           FROM runs WHERE trace_id=$1
           UNION ALL
-          SELECT source_ns, trace_id, run_id, 1, 'attempt', from_id, to_id, retry_of, status, start_time, end_time, NULL
+          SELECT source_ns, trace_id, run_id, 1, 'attempt', from_id, to_id, retry_of, status, start_time, end_time, NULL, NULL
           FROM trace_edges WHERE trace_id=$1 AND kind='attempt_of')
           ORDER BY source_ns,run_id,node_order,id LIMIT {} OFFSET {}",req.page_size+1,offset);
         let batches = ctx

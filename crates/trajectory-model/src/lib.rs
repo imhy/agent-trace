@@ -19,7 +19,21 @@ pub fn api_token() -> Result<String> {
     Ok(token)
 }
 pub const PROJECT: &str = "trajectory";
-pub const TABLES: [&str; 4] = ["raw_receipts", "events", "runs", "trace_edges"];
+pub const TOOL_ERRORS: &str = "tool_errors_per_5m";
+pub const TABLES: [&str; 5] = ["raw_receipts", "events", "runs", "trace_edges", TOOL_ERRORS];
+
+/// In the crash suite, signal the harness and wait for its SIGKILL.
+#[inline]
+pub fn crash_checkpoint(_point: &str) {
+    #[cfg(feature = "crash-tests")]
+    if env::var("TRAJECTORY_TEST_PAUSE_AT").as_deref() == Ok(_point) {
+        let path = env::var_os("TRAJECTORY_TEST_READY_FILE").expect("checkpoint marker path");
+        std::fs::write(path, _point).expect("write checkpoint marker");
+        loop {
+            std::thread::park();
+        }
+    }
+}
 
 #[derive(Clone)]
 pub struct Storage {
