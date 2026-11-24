@@ -1,0 +1,23 @@
+name: Stage A checks
+on: [push, pull_request]
+
+jobs:
+  workspace:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y protobuf-compiler
+      - run: rustup toolchain install 1.96.0 --profile minimal --component rustfmt && rustup default 1.96.0
+      - run: cargo fmt --all --check
+      - run: cargo build --workspace --locked
+      - run: make test
+      - run: make check-memwal
+
+  local-stack:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: make up
+      - run: docker compose exec -T postgres psql -U trajectory -d trajectory -v ON_ERROR_STOP=1 -c 'SELECT 1'
+      - if: always()
+        run: docker compose down

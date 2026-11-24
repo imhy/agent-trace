@@ -1,0 +1,18 @@
+[package]
+name = "trajectory-conformance"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[features]
+memwal-probe = ["dep:lance", "dep:arrow-array", "dep:datafusion"]
+
+[dependencies]
+lance = { workspace = true, optional = true }
+arrow-array = { workspace = true, optional = true }
+datafusion = { workspace = true, optional = true }
+
+[[example]]
+name = "memwal_api"
+required-features = ["memwal-probe"]

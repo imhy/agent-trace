@@ -1,6 +1,8 @@
 # Agent Trajectory MVP Implementation Plan v0.1
 
-Nov 22, 2026 · @Sergio
+Nov 22, 2026 · Plan owner and exit-check approver: @Sergio
+
+@Sergio approved the v0.1 goal, scope, demo script and exit checks on 24 November 2026 (Stage A, step 1).
 
 ## Goal and decisions
 

@@ -1,0 +1,18 @@
+[workspace]
+members = ["crates/trajectory-*"]
+resolver = "3"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.96"
+publish = false
+
+# Match the versions resolved together in Lance v14.0.3's Cargo.lock.
+[workspace.dependencies]
+lance = { version = "=14.0.3", default-features = false, features = ["aws"] }
+arrow-array = "=58.4.0"
+datafusion = { version = "=54.1.0", default-features = false }
+
+[profile.dev]
+debug = 0

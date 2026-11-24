@@ -1,0 +1,24 @@
+{
+  "batches": {
+    "B42": {
+      "partition": 0,
+      "events": [
+        {"trace_id":"tr7","run_id":"p7","event_id":"e15","kind":"run.started","event_time":"2026-11-20T10:00:00.000Z"},
+        {"trace_id":"tr7","run_id":"p7","attempt_id":"a1","event_id":"e16","kind":"tool.started","event_time":"2026-11-20T10:00:00.500Z"},
+        {"trace_id":"tr7","run_id":"p7","attempt_id":"a2","retry_of":"a1","event_id":"e18","kind":"tool.started","event_time":"2026-11-20T10:00:06.600Z"},
+        {"trace_id":"tr7","run_id":"p7","attempt_id":"a2","event_id":"e19","kind":"tool.finished","status":"ok","event_time":"2026-11-20T10:00:07.400Z"},
+        {"trace_id":"tr7","run_id":"p7","event_id":"e20","kind":"run.finished","status":"ok","event_time":"2026-11-20T10:00:08.000Z"}
+      ]
+    },
+    "B43": {
+      "partition": 1,
+      "events": [
+        {"trace_id":"tr7","run_id":"p7","attempt_id":"a1","event_id":"e17","kind":"tool.finished","status":"timeout","event_time":"2026-11-20T10:00:06.500Z"}
+      ]
+    }
+  },
+  "releases": [
+    {"id":"R42","send":["B42","B42"]},
+    {"id":"R43","send":["B43"]}
+  ]
+}
