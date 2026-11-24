@@ -2,6 +2,22 @@
 
 Agent Trace accepts native and OTLP/HTTP batches, projects them into sealed Lance releases, and serves them through Flight SQL and paginated trace reads. @Sergio approved the [goal and scope](doc/Agent_Trajectory_MVP_Implementation_Plan_v0.1.md#goal-and-decisions) and the [demo and exit checks](doc/Agent_Trajectory_MVP_Implementation_Plan_v0.1.md#demo-script-and-exit-checks).
 
+## Benchmark results
+
+On 24 November 2026, Stage F sustained **1,000 events/s for 30 minutes** on one Ryzen 7 3700X workstation with PostgreSQL and MinIO on a Samsung 990 PRO NVMe. After a midpoint ingest restart, the final release matched all **1,800,000 acknowledged events** against the producer ledger. All 18,000 batches became visible within the 5-second target. Both stages used the same seeded workload and Cargo development profile. [Qualification report](doc/Agent_Trajectory_Stage_F_Qualification_v0.1.md)
+
+| Measurement | Stage E baseline | Stage F |
+| --- | ---: | ---: |
+| Durable ingest acknowledgment, P95 | 15.0 ms | 16.8 ms |
+| Acknowledgment to first visible run, P95 | 337.890 s | 1.822 s |
+| Final publication after the load ended | 281.788 s | 0.538 s |
+| First two nodes of the parcel trace, repeated CLI reads, P95 | 867.1 ms | 11.4 ms |
+| Latest 20 failed runs, repeated CLI reads, P95 | 865.2 ms | 21.8 ms |
+
+At the final release, the parcel page fetched 1,531 bytes from MinIO, down from 44,276,273. The failed-runs page fetched 23,790 bytes, down from 8,624,878. [Stage E measurements](doc/benchmarks/stage-e-segment.json) · [Stage F measurements](doc/benchmarks/stage-f-segment.json)
+
+During ingest, 24 query sets measured P95 of 23.1 ms for a complete two- or three-node trace, 13.4 ms for one run by ID and 21.6 ms for the latest 20 failures. In a separate test, each of 21 traces fetched the same first-page object bytes as stored history grew from 179,500 to 1,800,000 events (10.03×). [Scale measurements](doc/benchmarks/stage-f-scale.json) · [Reproduce the benchmark](#run-stage-f)
+
 ## Start the local stack
 
 Install Docker with Compose v2 and BuildKit, Make, Python 3.11+, and curl 7.84+. From the repository root, run:
@@ -41,7 +57,7 @@ The failed-runs query binds project and UTC timestamps and returns up to 20 rows
 
 Ingest writes the original request bytes to an immutable MinIO segment, then commits its token, digest, partition, incarnation, and sequence in PostgreSQL. Native retries use the original request bytes. The two partitions each start at batch 1. PostgreSQL stores the next batch exclusive for each partition in the release.
 
-The writer rebuilds `raw_receipts`, `events`, `runs`, and `trace_edges` from the claimed prefix in memory. It retains the highest event revision per source namespace, trace ID, and event ID. SQL and GetTrace expose a run’s revision as the release number that first recorded or last changed its winning facts. A duplicate delivery under a new batch token adds raw receipts and preserves the run revision. Reusing a token with different request bytes returns HTTP 409.
+The Stage F writer resumes at the previous release’s input cut, appends new rows to `raw_receipts`, and updates changed rows in `events`, `runs`, and `trace_edges`. It retains the highest event revision per source namespace, trace ID, and event ID. SQL and GetTrace expose a run’s revision as the release number that first recorded or last changed its winning facts. A duplicate delivery under a new batch token adds raw receipts and preserves the run revision. Reusing a token with different request bytes returns HTTP 409.
 
 Each release publishes the four base tables and `tool_errors_per_5m` in one catalog transaction. The aggregate counts completed tool attempts with status `error` or `timeout` by project and five-minute UTC window, using the completion time. A window containing only successful completions has count zero. The writer compares attempt contributions with the previous sealed release, recalculates the affected windows, and carries forward other counts. If the contributions are identical, both releases reference the same aggregate table version. A four-table Stage B release can still be queried by ID. The upgraded writer records initial run revisions and publishes the five-table schema on its next pass.
 
