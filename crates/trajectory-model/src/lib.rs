@@ -1,1 +1,76 @@
-//! Event identities, receipts, and the public event model.
+//! Wire types and deployment settings shared by the Stage B processes.
+use anyhow::{Result, ensure};
+use chrono::{DateTime, Utc};
+use serde::{Deserialize, Serialize};
+use std::{collections::HashMap, env};
+
+pub fn setting(name: &str, default: &str) -> String {
+    env::var(name).unwrap_or_else(|_| default.to_owned())
+}
+pub fn database_url() -> String {
+    setting(
+        "DATABASE_URL",
+        "postgres://trajectory:trajectory-local@127.0.0.1:5432/trajectory",
+    )
+}
+pub fn api_token() -> Result<String> {
+    let token = setting("TRAJECTORY_API_TOKEN", "trajectory-local");
+    ensure!(!token.is_empty(), "TRAJECTORY_API_TOKEN must have a value");
+    Ok(token)
+}
+pub const PROJECT: &str = "trajectory";
+pub const TABLES: [&str; 4] = ["raw_receipts", "events", "runs", "trace_edges"];
+
+#[derive(Clone)]
+pub struct Storage {
+    pub bucket: String,
+    pub endpoint: String,
+    pub key: String,
+    pub secret: String,
+    pub region: String,
+}
+impl Storage {
+    pub fn from_env() -> Self {
+        Self {
+            bucket: setting("TRAJECTORY_BUCKET", "trajectory"),
+            endpoint: setting("AWS_ENDPOINT_URL", "http://127.0.0.1:9000"),
+            key: setting("AWS_ACCESS_KEY_ID", "trajectory"),
+            secret: setting("AWS_SECRET_ACCESS_KEY", "trajectory-local"),
+            region: setting("AWS_REGION", "us-east-1"),
+        }
+    }
+    pub fn options(&self) -> HashMap<String, String> {
+        HashMap::from([
+            ("aws_endpoint".into(), self.endpoint.clone()),
+            ("aws_access_key_id".into(), self.key.clone()),
+            ("aws_secret_access_key".into(), self.secret.clone()),
+            ("aws_region".into(), self.region.clone()),
+            (
+                "allow_http".into(),
+                self.endpoint.starts_with("http://").to_string(),
+            ),
+            ("aws_virtual_hosted_style_request".into(), "false".into()),
+        ])
+    }
+}
+
+#[derive(Clone, Debug, Deserialize, Serialize, PartialEq)]
+pub struct Event {
+    pub trace_id: String,
+    pub run_id: String,
+    pub event_id: String,
+    pub kind: String,
+    pub event_time: DateTime<Utc>,
+    #[serde(default)]
+    pub revision: u32,
+    pub status: Option<String>,
+    pub attempt_id: Option<String>,
+    pub retry_of: Option<String>,
+    pub parent_run_id: Option<String>,
+}
+#[derive(Deserialize, Serialize)]
+pub struct NativeBatch {
+    pub batch_token: String,
+    pub partition: i16,
+    pub events: Vec<Event>,
+}

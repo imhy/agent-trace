@@ -1,4 +1,4 @@
-name: Stage A checks
+name: Workspace and conformance checks
 on: [push, pull_request]
 
 jobs:
@@ -12,12 +12,27 @@ jobs:
       - run: cargo build --workspace --locked
       - run: make test
       - run: make check-memwal
+      - run: make infra-up
+      - run: make test-stage-b
+      - if: always()
+        run: make down
 
   local-stack:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - run: make up
-      - run: docker compose exec -T postgres psql -U trajectory -d trajectory -v ON_ERROR_STOP=1 -c 'SELECT 1'
+      - name: Read the OTLP fixture through Flight SQL
+        run: |
+          docker compose exec -T query trajectory send otlp-json - < crates/trajectory-conformance/fixtures/otlp.json
+          for attempt in $(seq 1 30); do
+            if docker compose exec -T query trajectory failed --start 2026-11-20T00:00:00Z --end 2026-11-21T00:00:00Z |
+              jq -e '.rows[0].run_id == "0202020202020202"'; then
+              exit 0
+            fi
+            sleep 1
+          done
+          docker compose logs writer query
+          exit 1
       - if: always()
-        run: docker compose down
+        run: make down

@@ -1,0 +1,152 @@
+use anyhow::{Result, ensure};
+use chrono::{DateTime, Utc};
+use serde_json::{Value, json};
+use std::collections::BTreeMap;
+use trajectory_journal::{Receipt, RegisteredBatch};
+use trajectory_model::{Event, PROJECT};
+
+struct Fact {
+    source: &'static str,
+    event: Event,
+    position: Receipt,
+}
+fn with_position(mut row: Value, position: &Receipt) -> Value {
+    row["incarnation"] = json!(position.incarnation);
+    row["partition"] = json!(position.partition);
+    row["batch_seq"] = json!(position.batch_seq);
+    row["ordinal"] = json!(position.ordinal);
+    row
+}
+
+#[derive(Default)]
+struct Node {
+    start: Option<DateTime<Utc>>,
+    end: Option<DateTime<Utc>>,
+    status: Option<String>,
+    parent: Option<String>,
+    retry_of: Option<String>,
+}
+impl Node {
+    fn apply(&mut self, e: &Event) {
+        if e.kind.ends_with(".started") {
+            self.start = Some(e.event_time);
+        } else {
+            self.end = Some(e.event_time);
+            self.status = e.status.clone();
+        }
+        if e.parent_run_id.is_some() {
+            self.parent = e.parent_run_id.clone();
+        }
+        if e.retry_of.is_some() {
+            self.retry_of = e.retry_of.clone();
+        }
+    }
+    fn status(&self) -> &str {
+        self.status.as_deref().unwrap_or("open")
+    }
+}
+#[derive(Default)]
+struct Run {
+    root: Node,
+    attempts: BTreeMap<String, Node>,
+}
+
+pub fn project(batches: Vec<RegisteredBatch>) -> Result<[Vec<Value>; 4]> {
+    let mut raw = Vec::new();
+    let mut facts = BTreeMap::new();
+    for batch in batches {
+        let source = if batch.protocol == trajectory_adapters::NATIVE {
+            "native"
+        } else {
+            "otlp"
+        };
+        let r = batch.receipt;
+        let events = trajectory_adapters::events(&batch.protocol, &batch.body)?;
+        ensure!(
+            events.len() == r.event_count as usize,
+            "receipt event count disagrees with admitted bytes"
+        );
+        for (ordinal, event) in events.into_iter().enumerate() {
+            let position = Receipt {
+                ordinal: ordinal as u32,
+                ..r.clone()
+            };
+            let row = json!({
+                "project_id": PROJECT, "source_ns": source, "protocol": batch.protocol,
+                "batch_token": batch.token, "evidence_ref": batch.evidence_ref,
+                "trace_id": event.trace_id, "event_id": event.event_id,
+            });
+            raw.push(with_position(row, &position));
+            let key = (source, event.trace_id.clone(), event.event_id.clone());
+            if facts
+                .get(&key)
+                .is_some_and(|old: &Fact| old.event.revision >= event.revision)
+            {
+                continue;
+            }
+            facts.insert(
+                key,
+                Fact {
+                    source,
+                    event,
+                    position,
+                },
+            );
+        }
+    }
+    let mut ordered: Vec<_> = facts.into_values().collect();
+    ordered.sort_by(|a, b| {
+        (a.event.event_time, &a.event.event_id).cmp(&(b.event.event_time, &b.event.event_id))
+    });
+    let mut runs = BTreeMap::<_, Run>::new();
+    let mut events = Vec::new();
+    for fact in ordered {
+        let e = fact.event;
+        let run = runs
+            .entry((fact.source, e.trace_id.clone(), e.run_id.clone()))
+            .or_default();
+        let node = match &e.attempt_id {
+            Some(id) => run.attempts.entry(id.clone()).or_default(),
+            None => &mut run.root,
+        };
+        node.apply(&e);
+        let mut row = serde_json::to_value(e)?;
+        row["source_ns"] = json!(fact.source);
+        row["project_id"] = json!(PROJECT);
+        events.push(with_position(row, &fact.position));
+    }
+
+    let mut run_rows = Vec::new();
+    let mut edges = Vec::new();
+    for ((source, trace, id), run) in runs {
+        let failed = run
+            .attempts
+            .values()
+            .filter(|a| matches!(a.status(), "error" | "timeout"))
+            .count();
+        run_rows.push(
+            json!({"project_id":PROJECT,"source_ns":source,"trace_id":trace,"run_id":id,
+            "parent_run_id":run.root.parent,"status":run.root.status(),"start_time":run.root.start,
+            "end_time":run.root.end,"failed_attempts":failed}),
+        );
+        let edge = |kind: &str, from: &str, to: &str| {
+            json!({"project_id":PROJECT,"source_ns":source,
+            "trace_id":trace,"run_id":id,"kind":kind,"from_id":from,"to_id":to})
+        };
+        if let Some(parent) = &run.root.parent {
+            edges.push(edge("parent", &id, parent));
+        }
+        for (attempt, node) in run.attempts {
+            let mut child = edge("attempt_of", &attempt, &id);
+            child["start_time"] = json!(node.start);
+            child["end_time"] = json!(node.end);
+            child["status"] = json!(node.status());
+            child["retry_of"] = json!(node.retry_of);
+            edges.push(child);
+            if let Some(prior) = node.retry_of {
+                edges.push(edge("retry_of", &attempt, &prior));
+            }
+        }
+    }
+    Ok([raw, events, run_rows, edges])
+}

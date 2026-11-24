@@ -1,1 +1,144 @@
-//! Fencing and atomic release publication.
+//! The PostgreSQL catalog owns release visibility and both input frontiers.
+use anyhow::{Context, Result, ensure};
+use serde::{Deserialize, Serialize};
+use sqlx::{PgPool, Row, postgres::PgPoolOptions};
+use std::collections::BTreeMap;
+use trajectory_model::TABLES;
+use uuid::Uuid;
+
+#[derive(Clone)]
+pub struct Catalog(pub PgPool);
+#[derive(Debug, Clone)]
+pub struct Claim {
+    pub id: Uuid,
+    pub predecessor: i64,
+    pub generation: i64,
+    /// Next batch exclusive for partitions zero and one.
+    pub cut: [i64; 2],
+}
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct TableVersion {
+    pub uri: String,
+    pub version: u64,
+}
+pub type Tables = BTreeMap<String, TableVersion>;
+pub struct Release {
+    pub id: i64,
+    pub tables: Tables,
+}
+
+impl Catalog {
+    pub async fn connect(url: &str) -> Result<Self> {
+        let pool = PgPoolOptions::new().max_connections(8).connect(url).await?;
+        let mut tx = pool.begin().await?;
+        sqlx::query("SELECT pg_advisory_xact_lock(8372194)")
+            .execute(&mut *tx)
+            .await?;
+        sqlx::raw_sql(include_str!("../sql/catalog.sql"))
+            .execute(&mut *tx)
+            .await?;
+        tx.commit().await?;
+        Ok(Self(pool))
+    }
+
+    pub async fn signing_key(&self) -> Result<String> {
+        Ok(
+            sqlx::query_scalar::<_, Uuid>("SELECT signing_key FROM release_head")
+                .fetch_one(&self.0)
+                .await?
+                .to_string(),
+        )
+    }
+
+    pub async fn claim(&self) -> Result<Option<Claim>> {
+        let mut tx = self.0.begin().await?;
+        let (previous, generation): (i64, i64) =
+            sqlx::query_as("SELECT current_id,generation FROM release_head FOR UPDATE")
+                .fetch_one(&mut *tx)
+                .await?;
+        let cut: Vec<i64> =
+            sqlx::query_scalar("SELECT next_batch FROM source_head ORDER BY partition")
+                .fetch_all(&mut *tx)
+                .await?;
+        let old: Option<Vec<i64>> = sqlx::query_scalar("SELECT input_cut FROM release WHERE id=$1")
+            .bind(previous)
+            .fetch_optional(&mut *tx)
+            .await?;
+        if cut == old.unwrap_or_else(|| vec![1, 1]) {
+            tx.commit().await?;
+            return Ok(None);
+        }
+        let claim = Claim {
+            id: Uuid::new_v4(),
+            predecessor: previous,
+            generation: generation + 1,
+            cut: cut
+                .try_into()
+                .map_err(|_| anyhow::anyhow!("catalog must contain two partitions"))?,
+        };
+        sqlx::query("UPDATE work_intent SET state='superseded' WHERE state='staging'")
+            .execute(&mut *tx)
+            .await?;
+        sqlx::query("UPDATE release_head SET generation=$1")
+            .bind(claim.generation)
+            .execute(&mut *tx)
+            .await?;
+        sqlx::query("INSERT INTO work_intent(id, generation, predecessor, input_cut, state) VALUES($1,$2,$3,$4,'staging')")
+            .bind(claim.id).bind(claim.generation).bind(previous).bind(&claim.cut[..]).execute(&mut *tx).await?;
+        tx.commit().await?;
+        Ok(Some(claim))
+    }
+
+    pub async fn publish(&self, claim: &Claim, tables: &Tables) -> Result<i64> {
+        ensure!(
+            tables.len() == TABLES.len()
+                && TABLES.iter().all(|name| tables
+                    .get(*name)
+                    .is_some_and(|t| t.version > 0 && !t.uri.is_empty())),
+            "incomplete release manifest"
+        );
+        let mut tx = self.0.begin().await?;
+        let id = claim.predecessor + 1;
+        let moved = sqlx::query(
+            "UPDATE release_head SET current_id=$1 WHERE generation=$2 AND current_id=$3",
+        )
+        .bind(id)
+        .bind(claim.generation)
+        .bind(claim.predecessor)
+        .execute(&mut *tx)
+        .await?;
+        ensure!(
+            moved.rows_affected() == 1,
+            "stale generation or predecessor"
+        );
+        let intent = sqlx::query(
+            "UPDATE work_intent SET state='published' WHERE id=$1 AND state='staging'
+            AND predecessor=$2 AND generation=$3 AND input_cut=$4",
+        )
+        .bind(claim.id)
+        .bind(claim.predecessor)
+        .bind(claim.generation)
+        .bind(&claim.cut[..])
+        .execute(&mut *tx)
+        .await?;
+        ensure!(intent.rows_affected() == 1, "claim no longer owns this cut");
+        sqlx::query("INSERT INTO release(id,intent,input_cut,tables) VALUES($1,$2,$3,$4)")
+            .bind(id)
+            .bind(claim.id)
+            .bind(&claim.cut[..])
+            .bind(sqlx::types::Json(tables))
+            .execute(&mut *tx)
+            .await?;
+        tx.commit().await?;
+        Ok(id)
+    }
+
+    pub async fn release(&self, id: Option<i64>) -> Result<Release> {
+        let row = sqlx::query("SELECT id,tables FROM release WHERE id=COALESCE($1,(SELECT current_id FROM release_head))")
+            .bind(id).fetch_optional(&self.0).await?.context("release does not exist")?;
+        Ok(Release {
+            id: row.try_get("id")?,
+            tables: row.try_get::<sqlx::types::Json<Tables>, _>("tables")?.0,
+        })
+    }
+}

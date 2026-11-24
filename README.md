@@ -1,6 +1,6 @@
 # Agent Trace
 
-This repository contains the Stage A development workspace for the Agent Trajectory MVP. @Sergio approved the [goal and scope](doc/Agent_Trajectory_MVP_Implementation_Plan_v0.1.md#goal-and-decisions) and the [demo and exit checks](doc/Agent_Trajectory_MVP_Implementation_Plan_v0.1.md#demo-script-and-exit-checks). Stage B introduces the ingest, projection, and query services.
+Agent Trace accepts native and OTLP/HTTP batches, projects them into sealed Lance releases, and serves them through Flight SQL and paginated trace reads. @Sergio approved the [goal and scope](doc/Agent_Trajectory_MVP_Implementation_Plan_v0.1.md#goal-and-decisions) and the [demo and exit checks](doc/Agent_Trajectory_MVP_Implementation_Plan_v0.1.md#demo-script-and-exit-checks).
 
 ## Start the local stack
 
@@ -10,9 +10,38 @@ Install Docker with Compose v2 and BuildKit, Make, Python 3.11+, and curl 7.84+.
 make up
 ```
 
-This starts PostgreSQL and MinIO, waits for readiness, and provisions the `trajectory` bucket. The startup check races two conditional creates, updates the winner using its ETag, tries a stale update and reads back the winning bytes. The MinIO image builds the pinned upstream release from source, so the first startup downloads and compiles Go dependencies. Subsequent starts reuse the image.
+This starts PostgreSQL and MinIO, provisions the `trajectory` bucket, builds one application image, and starts three Rust processes: ingest, writer, and query. Use `make infra-up` to start only the two backing services for host development. The startup check races two conditional creates, updates the winner using its ETag, tries a stale update and reads back the winning bytes. The MinIO image builds the pinned upstream release from source, so the first startup downloads and compiles Go dependencies. Subsequent starts reuse the image.
 
 PostgreSQL uses database `trajectory` at `127.0.0.1:5432`. MinIO serves S3 at `http://127.0.0.1:9000`. Both use local credentials `trajectory` / `trajectory-local`. Set `POSTGRES_PORT` or `MINIO_PORT` to override the host port. Run `make down` to stop the stack and retain both data volumes.
+
+## Run the Stage B demo
+
+From the Git root, send the parcel batch and an OTLP trace through the CLI in the running query container:
+
+```sh
+suite=crates/trajectory-conformance
+python3 -c 'import json, sys; b=json.load(sys.stdin)["batches"]["B42"]; print(json.dumps({"batch_token":"B42", **b}))' \
+  < "$suite/fixtures/parcel.json" | docker compose exec -T query trajectory send native -
+docker compose exec -T query trajectory send otlp-json - < "$suite/fixtures/otlp.json"
+```
+
+Native ingest returns the first ordinal and event count for the batch. The OTLP endpoint returns the standard empty success response; it also accepts `application/x-protobuf` and gzip. The ingest port defaults to 4318, Flight SQL to 50051. Both require a bearer token (`trajectory-local` by default). Set `TRAJECTORY_API_TOKEN` before `make up` to override it.
+
+The writer polls once a second. After its first publication, run:
+
+```sh
+docker compose exec -T query trajectory failed --start 2026-11-20T00:00:00Z --end 2026-11-21T00:00:00Z
+docker compose exec -T query trajectory trace tr7 --page-size 1
+docker compose exec -T query trajectory sql "SELECT run_id, status, failed_attempts FROM trajectory.runs"
+```
+
+The failed-runs query binds project and UTC timestamps and returns up to 20 rows. The sample OTLP span fails. The parcel root succeeds and has two tool attempts. Pass the returned `next_cursor` to `trajectory trace tr7 --cursor TOKEN` to continue at the same release. Query results include the release ID. Pin a later read with `AT RELEASE 'R1' SELECT …` or `trajectory trace tr7 --release R1`.
+
+### What gets published
+
+Ingest writes the original request bytes to an immutable MinIO segment, then commits its token, digest, partition, incarnation, and sequence in PostgreSQL. Native retries use the original request bytes. The two partitions each start at batch 1. PostgreSQL stores the next batch exclusive for each partition in the release.
+
+Stage B rebuilds a full snapshot from the claimed prefix in memory. The writer retains the highest revision of each event within its source namespace and trace. It seals `raw_receipts`, `events`, `runs`, and `trace_edges` under a unique staging path and publishes their exact Lance versions together. Readers resolve one catalog manifest per statement or trace cursor. A fenced writer or stale predecessor cannot move the release head. This implementation targets the single-project demo workload.
 
 ## Check the Rust workspace
 
@@ -27,6 +56,12 @@ make check-memwal
 The last command checks that `ShardWriter` and `WalTailer` are accessible through the published Lance 14.0.3 API and checks Arrow record batch compatibility with DataFusion. The workspace uses Arrow Array 58.4.0 and DataFusion 54.1.0 from the [Lance release lockfile](https://github.com/lance-format/lance/blob/v14.0.3/Cargo.lock). The Stage D trial will exercise durability and fencing.
 
 With Lance cloned alongside this repository, inspect the exact exports with `git -C ../lance show v14.0.3:rust/lance/src/dataset/mem_wal.rs`.
+
+## Verify Stage B
+
+Run `make infra-up && make test-stage-b` with the Rust prerequisites above. The tests create isolated PostgreSQL schemas, start the real ingest and Flight servers on loopback, run the writer in a separate process, and compare CLI results with the Stage A oracle. They check publication fencing, native and OTLP receipts, parameter binding, release pinning, and pagination across a newer publication. Sealed test objects remain in the development bucket.
+
+For host processes, configure `DATABASE_URL`, `AWS_ENDPOINT_URL`, and `TRAJECTORY_BUCKET` if the local defaults differ. The CLI accepts `TRAJECTORY_INGEST_URL` and `TRAJECTORY_FLIGHT_URL`. Host builds can invoke `target/debug/trajectory-writer --once` to claim and publish one snapshot.
 
 ## Generate inputs and expected results
 

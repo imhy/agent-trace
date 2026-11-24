@@ -1,0 +1,25 @@
+use anyhow::Result;
+use std::time::Duration;
+use trajectory_catalog::Catalog;
+use trajectory_journal::SegmentJournal;
+use trajectory_model::{Storage, database_url};
+#[tokio::main]
+async fn main() -> Result<()> {
+    let once = match std::env::args().skip(1).collect::<Vec<_>>().as_slice() {
+        [] => false,
+        [arg] if arg == "--once" => true,
+        _ => anyhow::bail!("usage: trajectory-writer [--once]"),
+    };
+    let catalog = Catalog::connect(&database_url()).await?;
+    let storage = Storage::from_env();
+    let journal = SegmentJournal::new(catalog.clone(), &storage)?;
+    loop {
+        if let Some(id) = trajectory_writer::project_once(&catalog, &journal, &storage).await? {
+            println!("Published R{id}");
+        }
+        if once {
+            return Ok(());
+        }
+        tokio::time::sleep(Duration::from_secs(1)).await;
+    }
+}

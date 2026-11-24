@@ -4,3 +4,27 @@ version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 publish.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+arrow-array.workspace = true
+arrow-flight.workspace = true
+arrow-json.workspace = true
+base64.workspace = true
+bytes.workspace = true
+chrono.workspace = true
+clap.workspace = true
+datafusion.workspace = true
+futures.workspace = true
+hmac.workspace = true
+lance.workspace = true
+prost.workspace = true
+reqwest.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+tokio.workspace = true
+tonic.workspace = true
+trajectory-catalog = { path = "../trajectory-catalog" }
+trajectory-model = { path = "../trajectory-model" }
+trajectory-trace = { path = "../trajectory-trace" }

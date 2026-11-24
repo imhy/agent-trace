@@ -1,0 +1,8 @@
+**
+!Cargo.toml
+!Cargo.lock
+!crates/
+!crates/**
+!dev/
+!dev/Dockerfile
+**/__pycache__/

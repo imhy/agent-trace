@@ -1,0 +1,46 @@
+-- Stage B serves one tenant/project, with two independent journal partitions.
+CREATE TABLE IF NOT EXISTS source_head (
+    partition smallint PRIMARY KEY CHECK (partition BETWEEN 0 AND 1),
+    incarnation uuid NOT NULL DEFAULT gen_random_uuid(),
+    generation bigint NOT NULL DEFAULT 0,
+    next_batch bigint NOT NULL DEFAULT 1
+);
+INSERT INTO source_head(partition) VALUES (0), (1) ON CONFLICT DO NOTHING;
+
+CREATE TABLE IF NOT EXISTS segment (
+    object_key text PRIMARY KEY,
+    digest text NOT NULL,
+    size_bytes bigint NOT NULL CHECK (size_bytes > 0)
+);
+CREATE TABLE IF NOT EXISTS receipt_batch (
+    protocol text NOT NULL,
+    token text NOT NULL,
+    partition smallint NOT NULL REFERENCES source_head,
+    incarnation uuid NOT NULL,
+    batch_seq bigint NOT NULL,
+    event_count integer NOT NULL CHECK (event_count > 0),
+    object_key text NOT NULL REFERENCES segment,
+    PRIMARY KEY (protocol, token),
+    UNIQUE (partition, incarnation, batch_seq)
+);
+
+CREATE TABLE IF NOT EXISTS work_intent (
+    id uuid PRIMARY KEY,
+    generation bigint NOT NULL,
+    predecessor bigint NOT NULL,
+    input_cut bigint[] NOT NULL CHECK (cardinality(input_cut) = 2),
+    state text NOT NULL CHECK (state IN ('staging','published','superseded'))
+);
+CREATE TABLE IF NOT EXISTS release (
+    id bigint PRIMARY KEY CHECK (id > 0),
+    intent uuid NOT NULL UNIQUE REFERENCES work_intent,
+    input_cut bigint[] NOT NULL,
+    tables jsonb NOT NULL
+);
+CREATE TABLE IF NOT EXISTS release_head (
+    singleton boolean PRIMARY KEY DEFAULT true CHECK (singleton),
+    signing_key uuid NOT NULL DEFAULT gen_random_uuid(),
+    generation bigint NOT NULL DEFAULT 0,
+    current_id bigint NOT NULL DEFAULT 0
+);
+INSERT INTO release_head(singleton) VALUES (true) ON CONFLICT DO NOTHING;

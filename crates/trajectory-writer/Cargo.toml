@@ -4,3 +4,18 @@ version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 publish.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+arrow-array.workspace = true
+arrow-schema.workspace = true
+arrow-json.workspace = true
+chrono.workspace = true
+lance.workspace = true
+serde_json.workspace = true
+tokio.workspace = true
+trajectory-adapters = { path = "../trajectory-adapters" }
+trajectory-catalog = { path = "../trajectory-catalog" }
+trajectory-journal = { path = "../trajectory-journal" }
+trajectory-model = { path = "../trajectory-model" }
+lance-io = { version = "=14.0.3", default-features = false, features = ["aws"] }

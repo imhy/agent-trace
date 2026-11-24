@@ -1,0 +1,22 @@
+{
+  "resourceSpans": [
+    {
+      "scopeSpans": [
+        {
+          "spans": [
+            {
+              "traceId": "01010101010101010101010101010101",
+              "spanId": "0202020202020202",
+              "name": "lookup",
+              "startTimeUnixNano": "1795168800000000000",
+              "endTimeUnixNano": "1795168800001000000",
+              "status": {
+                "code": 2
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

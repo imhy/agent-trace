@@ -1,3 +1,20 @@
+x-application: &application
+  image: agent-trace-stage-b:local
+  profiles: ["stage-b"]
+  restart: on-failure
+  environment:
+    DATABASE_URL: postgres://trajectory:trajectory-local@postgres:5432/trajectory
+    AWS_ENDPOINT_URL: http://minio:9000
+    TRAJECTORY_API_TOKEN: ${TRAJECTORY_API_TOKEN:-trajectory-local}
+    TRAJECTORY_INGEST_ADDR: 0.0.0.0:4318
+    TRAJECTORY_FLIGHT_ADDR: 0.0.0.0:50051
+    TRAJECTORY_INGEST_URL: http://ingest:4318
+  depends_on:
+    postgres:
+      condition: service_healthy
+    minio:
+      condition: service_healthy
+
 services:
   postgres:
     image: postgres:16.15-bookworm
@@ -27,6 +44,35 @@ services:
       - minio-data:/data
     healthcheck:
       test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:9000/minio/health/ready"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  ingest:
+    <<: *application
+    build:
+      context: .
+      dockerfile: dev/Dockerfile
+    command: ["trajectory-ingest"]
+    ports:
+      - "127.0.0.1:${INGEST_PORT:-4318}:4318"
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/4318"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  writer:
+    <<: *application
+    command: ["trajectory-writer"]
+
+  query:
+    <<: *application
+    command: ["trajectory-query"]
+    ports:
+      - "127.0.0.1:${FLIGHT_PORT:-50051}:50051"
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/50051"]
       interval: 2s
       timeout: 3s
       retries: 30
