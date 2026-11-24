@@ -6633,9 +6633,14 @@ dependencies = [
 name = "trajectory-conformance"
 version = "0.1.0"
 dependencies = [
+ "anyhow",
  "arrow-array",
  "datafusion",
  "lance",
+ "lance-io",
+ "tokio",
+ "trajectory-model",
+ "uuid",
 ]
 
 [[package]]

@@ -16,3 +16,14 @@ datafusion = { workspace = true, optional = true }
 [[example]]
 name = "memwal_api"
 required-features = ["memwal-probe"]
+
+[dev-dependencies]
+anyhow.workspace = true
+lance-io = { version = "=14.0.3", default-features = false, features = ["aws"] }
+tokio.workspace = true
+trajectory-model = { path = "../trajectory-model" }
+uuid.workspace = true
+
+[[example]]
+name = "memwal_positions"
+required-features = ["memwal-probe"]

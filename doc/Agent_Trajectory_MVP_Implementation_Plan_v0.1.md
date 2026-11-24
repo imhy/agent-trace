@@ -163,6 +163,8 @@ Stage D adds Lance MemWAL behind the same interface and compares it with the seg
 | 13 · Same tests, plus fencing | Run the step 9 and step 10 suites with the journal switched to MemWAL. Add the stale-writer test from framework Part IV §1: pause writer A, let writer B take a higher epoch and append, resume A, then try append and flush from A. Add a cleanup dry run: it lists the WAL entries that could be deleted and deletes nothing. WAL collection stays off in the MVP. | E1 to E6 are recorded as pass or fail on MemWAL. The stale writer cannot publish and cannot replace a valid row. The dry-run list is saved with the results. | L |
 | 14 · Compare the two journals | Run the same seeded load on each journal, on a clean stack each time. Record ACK time at P50, P95 and P99, object-store requests and bytes per 1,000 events, catalog commits per second, and restart time after a kill. | One comparison table for both journals, with a written recommendation for the default. | M |
 
+**Recorded outcome (24 November 2026).** The step 12 stop rule applied on Lance 14.0.3. E7 records that `ShardWriter::put` returns a writer-local batch range. An independent reader observed different physical locations for the same returned range under different flush groupings. The plan proceeds to step 15 on the segment journal. [Stage D receipt-position trial](Agent_Trajectory_MemWAL_Trial_v0.1.md)
+
 **Milestone 3 · Two journals compared.**
 
 One MemWAL question stays open after Stage D: safe, bounded WAL collection. Framework v0.12 requires it before MemWAL can be a production journal. The MVP shows only whether MemWAL can accept, fence and replay.

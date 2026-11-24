@@ -57,7 +57,7 @@ make test
 make check-memwal
 ```
 
-The last command checks that `ShardWriter` and `WalTailer` are accessible through the published Lance 14.0.3 API and checks Arrow record batch compatibility with DataFusion. The workspace uses Arrow Array 58.4.0 and DataFusion 54.1.0 from the [Lance release lockfile](https://github.com/lance-format/lance/blob/v14.0.3/Cargo.lock). The Stage D trial will exercise durability and fencing.
+The last command checks that `ShardWriter` and `WalTailer` are accessible through the published Lance 14.0.3 API and checks Arrow record batch compatibility with DataFusion. The workspace uses Arrow Array 58.4.0 and DataFusion 54.1.0 from the [Lance release lockfile](https://github.com/lance-format/lance/blob/v14.0.3/Cargo.lock).
 
 With Lance cloned alongside this repository, inspect the exact exports with `git -C ../lance show v14.0.3:rust/lance/src/dataset/mem_wal.rs`.
 
@@ -76,6 +76,10 @@ To inspect a window in the running stack, substitute the release ID returned by 
 ```sh
 docker compose exec -T query trajectory sql "AT RELEASE 'R2' SELECT project_id, window_start, error_count FROM tool_errors_per_5m ORDER BY window_start"
 ```
+
+## Verify Stage D
+
+Run `make infra-up && make test-stage-d` to reproduce the MemWAL position trial against MinIO. On Lance 14.0.3, independent readers recovered every test request. Grouped and separate writes returned identical batch ranges for different physical WAL locations. The plan’s step 12 stop rule applied, and the segment journal remains the default. [Stage D results and E7 decision](doc/Agent_Trajectory_MemWAL_Trial_v0.1.md)
 
 ## Generate inputs and expected results
 
