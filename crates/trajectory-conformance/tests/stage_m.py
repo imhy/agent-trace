@@ -271,6 +271,18 @@ class Run:
         return failures
 
     def recovery(self):
+        self.step(
+            "historical-fixture",
+            [
+                "cargo",
+                "build",
+                "--locked",
+                "-p",
+                "trajectory-writer",
+                "--example",
+                "legacy_latency_fixture",
+            ],
+        )
         self.step("build-fault", [*BUILD, "--features", "trajectory-model/crash-tests"])
         faults = self.out / "fault-bin"
         faults.mkdir()

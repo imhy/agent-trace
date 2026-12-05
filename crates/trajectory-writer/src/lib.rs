@@ -336,23 +336,21 @@ pub async fn project_once(
         state.latency = latency::Histogram::restore(
             &read_rows(storage, &tables["runs"], &["start_time", "end_time"], None).await?,
         )?;
-        rebuild_latency = !read_rows(
+        let sealed = read_rows(
             storage,
             &tables[LATENCY],
-            &["mapping"],
-            Some(col("mapping").not_eq(lit(latency::MAPPING))),
+            &["window_epoch_s", "mapping", "buckets", "sample_count"],
+            None,
         )
-        .await?
-        .is_empty();
+        .await?;
         state.latency.restore_empty(
-            &read_rows(
-                storage,
-                &tables[LATENCY],
-                &["window_epoch_s"],
-                Some(col("sample_count").eq(lit(0i64))),
-            )
-            .await?,
+            &sealed
+                .iter()
+                .filter(|row| row["sample_count"] == 0)
+                .cloned()
+                .collect::<Vec<_>>(),
         )?;
+        rebuild_latency = !state.latency.matches_sealed(&sealed);
         state.windows = windows::Windows::restore(
             &read_rows(
                 storage,

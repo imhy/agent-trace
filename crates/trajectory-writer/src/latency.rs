@@ -99,6 +99,28 @@ impl Histogram {
         }
         Ok(())
     }
+    /// A restart reconstructs population from pinned runs. Compare every window, including
+    /// unaffected windows, before reusing the predecessor's sealed table.
+    pub fn matches_sealed(&self, rows: &[Value]) -> bool {
+        let mut seen = std::collections::BTreeSet::new();
+        rows.len() == self.0.len()
+            && rows.iter().all(|row| {
+                let Some(window) = row["window_epoch_s"].as_i64() else {
+                    return false;
+                };
+                let Some(bins) = self.0.get(&window) else {
+                    return false;
+                };
+                seen.insert(window)
+                    && row["mapping"] == MAPPING
+                    && row["sample_count"].as_i64() == Some(bins.values().sum())
+                    && row["buckets"]
+                        .as_str()
+                        .and_then(|s| serde_json::from_str::<Bins>(s).ok())
+                        .as_ref()
+                        == Some(bins)
+            })
+    }
     pub fn change(
         &mut self,
         project: &str,

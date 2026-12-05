@@ -11,7 +11,7 @@ import sys
 import time
 from urllib.request import Request, urlopen
 from scoped_stack import SCOPES, TOKEN, batch, event, scoped_stack
-from stage_b import SUITE, ready, service, sql_admin
+from stage_b import BIN, SUITE, ready, service, sql_admin
 
 
 @contextmanager
@@ -178,7 +178,50 @@ def trial(binaries):
                 break
             page = s.api("list", {"size": 1, "cursor": page["next_cursor"]})
         assert ties == [("native", trace), ("native", trace + "1"), ("otlp", trace)]
+        # Replace a predecessor table in this disposable schema with historical Lance fixtures.
+        # Neither the winning runs nor the earlier release pointers are modified.
+        historical = {}
+        expected = [
+            row
+            for row in s.sql(
+                "AT RELEASE 'R5' SELECT window_epoch_s,sample_count,buckets,mapping FROM latency_per_5m ORDER BY window_epoch_s"
+            )
+            if row["sample_count"]
+        ]
+        for cut, mode in [(5, "incompatible"), (7, "expired")]:
+            schema = s.resources[0][2]
+            assert schema.startswith("mvp_")
+            table = json.loads(
+                subprocess.check_output(
+                    [BIN / "examples/legacy_latency_fixture", schema, mode],
+                    env=s.env[0],
+                )
+            )
+            value = json.dumps(table).replace("'", "''")
+            sql_admin(
+                db,
+                f"UPDATE release SET tables=jsonb_set(tables, '{{latency_per_5m}}','{value}'::jsonb) WHERE id={cut}",
+            )
+            s.restart_query()
+            prior = s.sql(f"AT RELEASE 'R{cut}' SELECT mapping FROM latency_per_5m")
+            assert prior == (
+                [{"mapping": "old/buckets/ms"}] if mode == "incompatible" else []
+            )
+            s.send(0, batch(mode, [event(mode)]))
+            s.project()
+            rows = s.sql(
+                f"AT RELEASE 'R{cut + 1}' SELECT window_epoch_s,sample_count,buckets,mapping FROM latency_per_5m WHERE sample_count>0 ORDER BY window_epoch_s"
+            )
+            assert rows == expected and population(1) == original
+            historical[mode] = {
+                "historical_cut": cut,
+                "rebuilt_cut": cut + 1,
+                "windows": rows,
+            }
+            if mode == "incompatible":
+                s.project(compact=True)
         return {
+            "historical_rebuilds": historical,
             "staged_payload_recovered": True,
             "crashes": [
                 "after-payload-staging",
