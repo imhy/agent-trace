@@ -2,6 +2,8 @@
 
 Agent Trace accepts native and OTLP/HTTP batches, projects them into sealed Lance releases, and serves them through Flight SQL and paginated trace reads. @Sergio approved the [goal and scope](doc/Agent_Trajectory_MVP_Implementation_Plan_v0.1.md#goal-and-decisions) and the [demo and exit checks](doc/Agent_Trajectory_MVP_Implementation_Plan_v0.1.md#demo-script-and-exit-checks).
 
+The [MVP implementation plan v0.3](doc/Agent_Trajectory_MVP_Implementation_Plan_v0.3.md) requires six Stage G implementation checks and a [production performance trial](doc/Agent_Trajectory_MVP_Implementation_Plan_v0.3.md#stage-h--production-performance-on-the-mvp) at 100,000 events/s for 24 hours with 1 PB already retained.
+
 ## Benchmark results
 
 On 24 November 2026, Stage F sustained **1,000 events/s for 30 minutes** on one Ryzen 7 3700X workstation with PostgreSQL and MinIO on a Samsung 990 PRO NVMe. After a midpoint ingest restart, the final release matched all **1,800,000 acknowledged events** against the producer ledger. All 18,000 batches became visible within the 5-second target. Both stages used the same seeded workload and Cargo development profile. [Qualification report](doc/Agent_Trajectory_Stage_F_Qualification_v0.1.md)
@@ -65,7 +67,7 @@ Readers resolve one catalog manifest per statement or trace cursor. A fenced wri
 
 ## Check the Rust workspace
 
-The crates in `crates/` follow the [framework's ownership table](doc/Agent_Trajectory_Framework_v0.12.md#9-rust-workspace-and-ownership). Use Rust 1.96+, a C/C++ toolchain, CMake, pkg-config, OpenSSL development headers, and protoc. CI builds with the committed lockfile.
+The crates in `crates/` follow the [framework's ownership table](doc/Agent_Trajectory_Framework_v0.13.md#9-rust-workspace-and-ownership). Use Rust 1.96+, a C/C++ toolchain, CMake, pkg-config, OpenSSL development headers, and protoc. CI builds with the committed lockfile.
 
 ```sh
 cargo build --workspace --locked

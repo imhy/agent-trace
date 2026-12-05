@@ -2,10 +2,10 @@
 
 ## Project structure
 
-This repository currently tracks three Markdown documents in `doc/`. Choose the document that owns the change.
+Choose the document in `doc/` that owns the change.
 
-- [Framework](doc/Agent_Trajectory_Framework_v0.12.md) defines the tracing architecture, requirements, and acceptance criteria. Part II §9 describes the planned Rust crates and their responsibilities.
-- [MVP implementation plan](doc/Agent_Trajectory_MVP_Implementation_Plan_v0.1.md) sets the build order, demo scenario, and exit checks. Consult it for decisions specific to the prototype.
+- [Framework](doc/Agent_Trajectory_Framework_v0.13.md) defines the tracing architecture, requirements, and acceptance criteria. Part II §9 describes the planned Rust crates and their responsibilities.
+- [MVP implementation plan](doc/Agent_Trajectory_MVP_Implementation_Plan_v0.3.md) sets the build order, demo scenario, and exit checks. Consult it for decisions specific to the prototype.
 - [Competitor comparison](doc/Agent_Trajectory_Competitor_Comparison_v0.12.md) records external evidence and benchmark assumptions. Cite the primary source beside any revised capability claim.
 
 ## Development commands
