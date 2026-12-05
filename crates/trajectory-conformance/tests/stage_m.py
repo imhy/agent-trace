@@ -60,6 +60,7 @@ MANIFEST = {
         "transport_timing_delta_max_ms": 25,
     },
     "E19": {
+        "cold_rounds_per_attempt": 10,
         "warm_rounds_per_attempt": 60,
         "response_comparison_ms": 1,
         "live_calls_max": 0,
@@ -109,20 +110,18 @@ def identity():
         ROOT / "Cargo.lock",
         ROOT / "viewer/wasm/Cargo.lock",
     ]
-    files = [p for p in files if p.is_file()]
+    # Hash the runnable image configuration and platform layers independently of build attestations.
+    image = json.loads(
+        command("docker", "image", "inspect", "agent-trace-capture:local")
+    )[0]
     files += list((ROOT / "dev/capture").glob("*")) + list(
         (ROOT / "tools/capture").glob("*.bt")
     )
     return {
         "commit": command("git", "rev-parse", "HEAD"),
         "sha256": {str(p.relative_to(ROOT)): sha(p) for p in sorted(set(files))},
-        "collector_image": command(
-            "docker",
-            "image",
-            "inspect",
-            "--format",
-            "{{.Id}}",
-            "agent-trace-capture:local",
+        "collector_image": oracle_digest(
+            [image["Architecture"], image["Os"], image["Config"], image["RootFS"]]
         ),
         "kernel": platform.release(),
         "rust": command("rustc", "--version"),
@@ -232,7 +231,12 @@ class Run:
             (
                 "E19",
                 "k",
-                {"REPLAY_REPEATS": str(MANIFEST["E19"]["warm_rounds_per_attempt"])},
+                {
+                    "REPLAY_REPEATS": str(MANIFEST["E19"]["warm_rounds_per_attempt"]),
+                    "REPLAY_COLD_ROUNDS": str(
+                        MANIFEST["E19"]["cold_rounds_per_attempt"]
+                    ),
+                },
             ),
             ("E20", "l", {"VIEWER_SPANS": str(MANIFEST["E20"]["spans"])}),
         ]

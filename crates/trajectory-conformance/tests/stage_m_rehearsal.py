@@ -10,12 +10,13 @@ import sys
 import time
 from urllib.request import Request, urlopen
 
-from scoped_stack import TOKEN, scoped_stack
-from stage_b import ROOT, ready, service, sql_admin
+from scoped_stack import OPERATOR, TOKEN, scoped_stack
+from stage_b import BIN, ROOT, ready, service, sql_admin
 
 TOOLS = Path(__file__).resolve().parents[1] / "tools"
 sys.path.insert(0, str(TOOLS))
 from load_driver import audit, canonical, check_census, sha
+from verify_load import verify as verify_ranges
 
 SCOPES = ["tenant-a/red", "tenant-b/red", "tenant-a/private"]
 WASM = ROOT / "viewer/wasm/target/wasm32-unknown-unknown/release/trajectory_viewer.wasm"
@@ -217,7 +218,16 @@ def run(out):
                 cuts.append(int(value))
             drain = time.monotonic() - finish
             findings = [verify(s, i, cut, ledgers[i]) for i, cut in enumerate(cuts)]
-    actual = audit(ledgers, out / "census.sqlite")
+            actual = audit(ledgers, out / "census.sqlite")
+            for i, cut in enumerate(cuts):
+                findings[i]["range_verification"] = verify_ranges(
+                    out / "census.sqlite",
+                    SCOPES[i],
+                    cut,
+                    BIN / "trajectory",
+                    {**s.env[i], "TRAJECTORY_API_TOKEN": OPERATOR},
+                    32,
+                )
     size = sum(r["bytes"] for r in findings)
     expected = {
         "distinct_events": sum(r["count"] for r in findings),

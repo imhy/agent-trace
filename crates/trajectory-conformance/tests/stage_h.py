@@ -1,6 +1,8 @@
 """Check existential witnesses against a nested-loop reference semijoin."""
 
+import hashlib
 import json
+import resource
 import os
 import time
 from pathlib import Path
@@ -54,6 +56,7 @@ def trial(s, scale=1):
     split = [clause("trace", failed), clause("trace", at_x)]
 
     def oracle(entity, clauses, population):
+        examined = 0
         visible = sorted(
             (r for r in population if r["run_id"] != "hidden"),
             key=lambda r: (r["trace_id"], r["run_id"]),
@@ -73,6 +76,7 @@ def trial(s, scale=1):
             for c in clauses:
                 possible = []
                 for candidate in visible:
+                    examined += 1
                     for m in members:
                         applies = {
                             "self": m == candidate,
@@ -99,8 +103,10 @@ def trial(s, scale=1):
                 )
             else:
                 result.append({"id": list(key), "witnesses": proofs})
-        return result
+        return result, examined
 
+    reference = []
+    expected_digests = []
     latency = []
     scanned = []
 
@@ -111,7 +117,15 @@ def trial(s, scale=1):
             {"scope": SCOPES[0], "release": cut, "entity": entity, "clauses": clauses},
         )
         latency.append((time.perf_counter_ns() - begin) / 1e6)
-        assert actual["entities"] == oracle(entity, clauses, population)
+        begin = time.perf_counter_ns()
+        expected, examined = oracle(entity, clauses, population)
+        reference.append(
+            {"ms": (time.perf_counter_ns() - begin) / 1e6, "candidate_visits": examined}
+        )
+        assert actual["entities"] == expected
+        expected_digests.append(
+            hashlib.sha256(json.dumps(expected, sort_keys=True).encode()).hexdigest()
+        )
         scanned.append(actual["scanned_rows"])
         return actual["entities"]
 
@@ -146,6 +160,11 @@ def trial(s, scale=1):
     )
     return {
         "requests": len(latency),
+        "reference_semijoin": reference,
+        "reference_process_peak_rss_kib": resource.getrusage(
+            resource.RUSAGE_SELF
+        ).ru_maxrss,
+        "oracle_sha256": expected_digests,
         "client_ms": latency,
         "scanned_rows": scanned,
         "gateway_peak_rss_kib": int(entry.split()[1]),

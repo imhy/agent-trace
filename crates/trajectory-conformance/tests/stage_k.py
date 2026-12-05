@@ -123,8 +123,10 @@ def trial(s, repeats=3):
                 "call_id": "call",
                 "arguments": {"parameters": {"b": ["x"], "a": 1}, "tool": url},
             }
-            for i in range(repeats + 1):
-                if i == 0:
+            cold_rounds = int(os.environ.get("REPLAY_COLD_ROUNDS", "1"))
+            assert cold_rounds > 0 and repeats > 0
+            for i in range(repeats + cold_rounds):
+                if i < cold_rounds:
                     s.restart_query()
                 for attempt, body in enumerate(bodies):
                     params["attempt_id"] = f"a{attempt}"
