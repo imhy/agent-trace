@@ -1,4 +1,4 @@
-.PHONY: test-stage-h
+.PHONY: test-stage-i test-stage-h
 
 .PHONY: test-stage-g-fixtures test-stage-g bench-stage-g
 
@@ -70,6 +70,10 @@ endif
 test-stage-h:
 	$(MVP_BUILD)
 	python3 crates/trajectory-conformance/tests/stage_h.py
+
+test-stage-i:
+	$(MVP_BUILD)
+	python3 crates/trajectory-conformance/tests/stage_i.py
 
 bench-stage-g:
 	@test -n "$(STAGE_E_DIR)" || { echo "Set STAGE_E_DIR to the fresh benchmark directory"; exit 1; }

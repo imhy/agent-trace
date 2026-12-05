@@ -142,6 +142,10 @@ Send JSON requests to `POST /v1/investigate/{list,search,cost,payload,payload-ad
 
 Run `make test-stage-h` to compare scoped witness queries against an independent membership scan. Send `entity` (`run`, `trace` or `thread`), `scope`, an optional release number, and an array of clauses to `POST /v1/investigate/witness`. Each clause has a membership scope (`self`, `root`, `trace` or `thread`) and typed equality predicates. For each matching entity the response identifies the first authorized witness in scoped ID order for each clause. The [witness fixture](crates/trajectory-conformance/tests/stage_h.py) exercises sibling matches and corrections.
 
+## Run Stage I
+
+`make test-stage-i` scores the pairwise false-group and missed-group rates on labeled traces. `POST /v1/investigate/groups` accepts a project scope, an optional release number and a method (`structural` or `embedding`). The versioned local text model hashes word unigrams and bigrams into 384 dimensions. The structural method also compares three rounds of directed Weisfeiler–Lehman refinement over visible run, parent, attempt and retry edges. The response includes group IDs, counts, supporting runs and the model versions.
+
 ## Generate inputs and expected results
 
 ```sh

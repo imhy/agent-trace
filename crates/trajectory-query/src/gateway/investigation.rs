@@ -1,3 +1,4 @@
+mod grouping;
 mod witness;
 use super::Gateway;
 use crate::{handles, rows, search};
@@ -373,6 +374,7 @@ async fn dispatch(
     let result = async {
         match op.as_str() {
             "list" => s.list(&r, serde_json::from_value(v)?).await,
+            "groups" => grouping::query(&s, &r, &v).await,
             "witness" => witness::query(&s, &r, &v).await,
             "search" => s.search(&r, &v).await,
             "cost" => s.cost(&r, &v).await,
