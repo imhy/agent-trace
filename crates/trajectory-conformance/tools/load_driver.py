@@ -49,7 +49,15 @@ def generated(sequence, shard, shards, runs, seed):
 
 def produce(args):
     if (
-        min(args.runs, args.shards, args.rate, args.seconds, args.workers) < 1
+        min(
+            args.runs,
+            args.shards,
+            args.rate,
+            args.seconds,
+            args.workers,
+            args.max_pending,
+        )
+        < 1
         or not 0 <= args.shard < args.shards
     ):
         raise ValueError("invalid load manifest")
@@ -101,6 +109,8 @@ def produce(args):
                 "start_ns": args.start_ns,
                 "end_ns": args.start_ns + args.seconds * 10**9,
                 "rate": args.rate,
+                "workers": args.workers,
+                "max_pending": args.max_pending,
                 "batches": batches,
             }
         )
@@ -126,7 +136,8 @@ def produce(args):
                     "offered_ns": time.time_ns(),
                 }
             )
-            if len(pending) >= args.workers * 4:
+            complete([task for task in pending if task.done()])
+            if len(pending) >= args.max_pending:
                 save(
                     {
                         "kind": "outcome",
@@ -301,6 +312,7 @@ def main():
         ("seconds", 4),
         ("seed", 42),
         ("workers", 8),
+        ("max-pending", 128),
         ("timeout", 20),
     ]:
         p.add_argument("--" + name, type=int, default=value)

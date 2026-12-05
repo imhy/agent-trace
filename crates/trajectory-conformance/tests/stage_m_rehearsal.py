@@ -55,6 +55,11 @@ def verify(s, i, cut, ledger):
     facts = s.sql(prefix + "* FROM events", i)
     records = [json.loads(line) for line in ledger.read_text().splitlines()]
     offers = {r["body"]["batch_token"]: r for r in records if r["kind"] == "offer"}
+    failures = [(r["token"], r.get("errors")) for r in records if r.get("failed")]
+    if failures:
+        raise AssertionError(
+            f"{scope}: {len(failures)} unacknowledged batches; first failure {failures[0]}"
+        )
     receipts = {r["token"]: r["receipt"] for r in records if r["kind"] == "outcome"}
     source = {}
     expected_raw = {}
