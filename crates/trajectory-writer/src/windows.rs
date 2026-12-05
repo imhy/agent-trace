@@ -7,7 +7,6 @@ use datafusion::{
 };
 use serde_json::{Value, json};
 use std::collections::BTreeMap;
-use trajectory_model::PROJECT;
 
 #[derive(Default)]
 pub struct Windows(BTreeMap<i64, (i64, i64)>);
@@ -37,7 +36,12 @@ impl Windows {
         accumulate(&mut state.0, edges, 1)?;
         Ok(state)
     }
-    pub fn change(&mut self, old: &[Value], new: &[Value]) -> Result<(Option<Expr>, Vec<Value>)> {
+    pub fn change(
+        &mut self,
+        project: &str,
+        old: &[Value],
+        new: &[Value],
+    ) -> Result<(Option<Expr>, Vec<Value>)> {
         let mut diff = BTreeMap::new();
         accumulate(&mut diff, old, -1)?;
         accumulate(&mut diff, new, 1)?;
@@ -67,7 +71,7 @@ impl Windows {
                 )));
             }
             if next.0 > 0 {
-                rows.push(json!({"project_id":PROJECT,"window_start":start,"error_count":next.1}));
+                rows.push(json!({"project_id":project,"window_start":start,"error_count":next.1}));
             }
         }
         Ok((

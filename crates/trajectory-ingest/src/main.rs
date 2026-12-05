@@ -15,14 +15,15 @@ use std::{io::Read, sync::Arc};
 use trajectory_adapters::{self as adapters, NATIVE, OTLP_JSON, OTLP_PROTO};
 use trajectory_catalog::Catalog;
 use trajectory_journal::{AdmissionError, Batch, Journal, SegmentJournal};
-use trajectory_model::{Storage, api_token, database_url, setting};
+use trajectory_model::{Storage, database_url, setting};
 
 const BYTE_LIMIT: usize = 2 * 1024 * 1024;
 #[derive(Clone)]
 struct App {
     journal: Arc<dyn Journal>,
     generation: [i64; 2],
-    authorization: String,
+    scope: String,
+    payloads: trajectory_journal::payload::Payloads,
 }
 
 // OTLP uses google.rpc.Status on errors, in the same encoding as the request.
@@ -61,12 +62,15 @@ fn otlp_error(media: &str, http: StatusCode, code: i32, message: impl Into<Strin
 }
 
 async fn authorize(State(app): State<App>, request: Request, next: Next) -> Response {
-    if request
+    let authorized = request
         .headers()
         .get(header::AUTHORIZATION)
-        .map(|v| v.as_bytes())
-        != Some(app.authorization.as_bytes())
-    {
+        .and_then(|v| v.to_str().ok())
+        .and_then(|s| s.strip_prefix("Bearer "))
+        .and_then(|token| trajectory_model::policy::grants(token).ok())
+        .and_then(|g| g.get(&app.scope).map(|p| p.write))
+        .unwrap_or(false);
+    if !authorized {
         if request.uri().path() == "/v1/traces" {
             return otlp_error(
                 media_type(request.headers()),
@@ -97,6 +101,17 @@ async fn native(State(app): State<App>, body: Bytes) -> Response {
         Ok(batch) => batch,
         Err(e) => return (StatusCode::BAD_REQUEST, e.to_string()).into_response(),
     };
+    if batch
+        .events
+        .iter()
+        .any(|e| e.attributes.payload_ref.is_some())
+    {
+        return (
+            StatusCode::BAD_REQUEST,
+            "managed reference must be admitted with its payload",
+        )
+            .into_response();
+    }
     let generation = app.generation[batch.partition as usize];
     let input = Batch {
         protocol: NATIVE.into(),
@@ -205,19 +220,68 @@ async fn otlp(
         .into_response()
 }
 
+#[derive(serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+struct ManagedBatch {
+    batch: serde_json::Value,
+    descriptor: trajectory_journal::payload::Descriptor,
+    body: String,
+}
+
+async fn managed(State(app): State<App>, body: Bytes) -> Response {
+    use base64::Engine;
+    let input = async {
+        let request: ManagedBatch = serde_json::from_slice(&body)?;
+        let mut batch = request.batch;
+        let parsed = adapters::native(&serde_json::to_vec(&batch)?)?;
+        anyhow::ensure!(
+            parsed.events.len() == 1 && parsed.events[0].attributes.payload_ref.is_none(),
+            "expected one unbound event"
+        );
+        let raw = base64::engine::general_purpose::STANDARD.decode(request.body)?;
+        let reference = app.payloads.store(&request.descriptor, &raw).await?;
+        batch["events"][0]["payload_ref"] = reference.into();
+        batch["request_digest"] = hex::encode(Sha256::digest(&body)).into();
+        trajectory_model::crash_checkpoint("after-payload-staging");
+        Ok::<_, anyhow::Error>(Batch {
+            protocol: NATIVE.into(),
+            token: parsed.batch_token,
+            partition: parsed.partition,
+            count: 1,
+            body: serde_json::to_vec(&batch)?.into(),
+        })
+    }
+    .await;
+    match input {
+        Ok(b) => {
+            let generation = app.generation[b.partition as usize];
+            match app.journal.append(b, generation).await {
+                Ok(receipt) => Json(receipt).into_response(),
+                Err(e) => admission_error(e),
+            }
+        }
+        Err(e) => (StatusCode::BAD_REQUEST, e.to_string()).into_response(),
+    }
+}
+
 #[tokio::main]
 async fn main() -> Result<()> {
     let catalog = Catalog::connect(&database_url()).await?;
+    let scope = catalog.1.name();
+    let payloads =
+        trajectory_journal::payload::Payloads::new(catalog.clone(), &Storage::from_env()).await?;
     let journal = SegmentJournal::new(catalog, &Storage::from_env())?;
     let listener =
         tokio::net::TcpListener::bind(setting("TRAJECTORY_INGEST_ADDR", "127.0.0.1:4318")).await?;
     let app = App {
         generation: [journal.fence(0).await?, journal.fence(1).await?],
-        authorization: format!("Bearer {}", api_token()?),
+        scope,
+        payloads,
         journal: Arc::new(journal),
     };
     let router = Router::new()
         .route("/v1/batches", post(native))
+        .route("/v1/payload-batches", post(managed))
         .route("/v1/traces", post(otlp))
         .layer(DefaultBodyLimit::max(BYTE_LIMIT))
         .layer(middleware::from_fn_with_state(app.clone(), authorize))

@@ -37,10 +37,11 @@ use std::sync::Mutex;
 use std::{io::Cursor, net::SocketAddr, sync::Arc};
 use tonic::{Request, Response, Status};
 use trajectory_catalog::{Catalog, Release};
-use trajectory_model::{PROJECT, Storage, TOOL_ERRORS, api_token};
+use trajectory_model::{Storage, TOOL_ERRORS, api_token};
 use trajectory_trace::{RunRequest, directory};
 use trajectory_trace::{TracePage, TraceRequest};
 
+mod investigation;
 #[derive(Clone)]
 struct Gateway {
     pinned: Arc<Mutex<Option<(i64, SessionContext)>>>,
@@ -169,7 +170,7 @@ impl Gateway {
                 ScalarValue::TimestampNanosecond(Some(end), _),
             ] = values.as_slice()
         {
-            let hits = if execute && project == PROJECT && start < end {
+            let hits = if execute && project == &self.catalog.1.project && start < end {
                 directory::scan(
                     &self.catalog,
                     self.objects.as_ref(),
@@ -231,7 +232,7 @@ impl Gateway {
     }
     async fn trace(&self, req: TraceRequest) -> Result<TracePage> {
         ensure!(
-            req.project == PROJECT && (1..=256).contains(&req.page_size),
+            req.project == self.catalog.1.project && (1..=256).contains(&req.page_size),
             "invalid project or page size (1..256)"
         );
         let mut id = req.release.as_deref().map(release_id).transpose()?;
@@ -361,7 +362,7 @@ impl Gateway {
         })
     }
     async fn run(&self, req: RunRequest) -> Result<Value> {
-        ensure!(req.project == PROJECT, "invalid project");
+        ensure!(req.project == self.catalog.1.project, "invalid project");
         let release = self
             .catalog
             .release(req.release.as_deref().map(release_id).transpose()?)
@@ -581,7 +582,15 @@ impl FlightSqlService for Gateway {
 
 pub async fn serve(catalog: Catalog, addr: SocketAddr) -> Result<()> {
     let secret = catalog.signing_key().await?;
-    let authorization = format!("Bearer {}", api_token()?);
+    // A configured policy reserves arbitrary SQL for an explicit full-project operator.
+    let authorization = if std::env::var_os("TRAJECTORY_POLICY_FILE").is_some() {
+        std::env::var("TRAJECTORY_SQL_OPERATOR_TOKEN")
+            .ok()
+            .filter(|s| !s.is_empty())
+            .map(|s| format!("Bearer {s}"))
+    } else {
+        Some(format!("Bearer {}", api_token()?))
+    };
     let storage = Storage::from_env();
     let gateway = Gateway {
         objects: storage.object_store()?,
@@ -590,19 +599,27 @@ pub async fn serve(catalog: Catalog, addr: SocketAddr) -> Result<()> {
         storage,
         secret,
     };
+    let web = investigation::Server::from_env(gateway.clone()).await?;
     let flight = FlightServiceServer::with_interceptor(gateway, move |r: Request<()>| {
-        if r.metadata()
-            .get("authorization")
-            .is_some_and(|v| v.as_encoded_bytes() == authorization.as_bytes())
-        {
+        if r.metadata().get("authorization").is_some_and(|v| {
+            authorization
+                .as_ref()
+                .is_some_and(|a| v.as_encoded_bytes() == a.as_bytes())
+        }) {
             Ok(r)
         } else {
             Err(Status::unauthenticated("invalid bearer token"))
         }
     });
-    tonic::transport::Server::builder()
+    let grpc = tonic::transport::Server::builder()
         .add_service(flight)
-        .serve(addr)
-        .await?;
+        .serve(addr);
+    if let Some((listener, router)) = web {
+        tokio::try_join!(async { Ok::<_, anyhow::Error>(grpc.await?) }, async {
+            Ok(axum::serve(listener, router).await?)
+        })?;
+    } else {
+        grpc.await?;
+    }
     Ok(())
 }

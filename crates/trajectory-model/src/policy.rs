@@ -1,0 +1,42 @@
+use crate::Scope;
+use anyhow::{Context, Result, ensure};
+use serde::{Deserialize, Serialize};
+use sha2::{Digest, Sha256};
+use std::collections::{BTreeMap, BTreeSet};
+
+#[derive(Clone, Default, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct Grant {
+    #[serde(default)]
+    pub write: bool,
+    #[serde(default)]
+    pub manage: bool,
+    #[serde(default)]
+    pub paths: BTreeSet<Vec<String>>,
+    #[serde(default)]
+    pub hidden_runs: BTreeSet<String>,
+}
+
+pub type Grants = BTreeMap<String, Grant>;
+
+/// Read on each request so revocation applies to outstanding pages and cache hits.
+pub fn grants(token: &str) -> Result<Grants> {
+    ensure!(!token.is_empty(), "missing bearer token");
+    if let Some(path) = std::env::var_os("TRAJECTORY_POLICY_FILE") {
+        let mut policy: BTreeMap<String, Grants> = serde_json::from_slice(&std::fs::read(path)?)?;
+        return policy
+            .remove(&hex::encode(Sha256::digest(token.as_bytes())))
+            .context("access denied");
+    }
+    ensure!(token == crate::api_token()?, "access denied");
+    Ok([(
+        Scope::local()?.name(),
+        Grant {
+            write: true,
+            manage: true,
+            paths: [vec!["output".into()]].into(),
+            hidden_runs: Default::default(),
+        },
+    )]
+    .into())
+}

@@ -18,9 +18,20 @@ pub fn api_token() -> Result<String> {
     ensure!(!token.is_empty(), "TRAJECTORY_API_TOKEN must have a value");
     Ok(token)
 }
+pub mod policy;
+pub mod scope;
+pub use scope::Scope;
 pub const PROJECT: &str = "trajectory";
 pub const TOOL_ERRORS: &str = "tool_errors_per_5m";
-pub const TABLES: [&str; 5] = ["raw_receipts", "events", "runs", "trace_edges", TOOL_ERRORS];
+pub const LATENCY: &str = "latency_per_5m";
+pub const TABLES: [&str; 6] = [
+    "raw_receipts",
+    "events",
+    "runs",
+    "trace_edges",
+    TOOL_ERRORS,
+    LATENCY,
+];
 
 /// In the crash suite, signal the harness and wait for its SIGKILL.
 #[inline]
@@ -93,6 +104,25 @@ pub struct Event {
     pub attempt_id: Option<String>,
     pub retry_of: Option<String>,
     pub parent_run_id: Option<String>,
+    #[serde(flatten, default)]
+    pub attributes: RunAttributes,
+}
+
+/// Optional values retain old event digests when absent.
+#[derive(Clone, Debug, Default, PartialEq, Deserialize, Serialize)]
+pub struct RunAttributes {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub document: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub cost_units: Option<i64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub cost_currency: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub cost_scale: Option<u8>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub thread_id: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub payload_ref: Option<String>,
 }
 #[derive(Deserialize, Serialize)]
 pub struct NativeBatch {

@@ -1,0 +1,391 @@
+use super::Gateway;
+use crate::{handles, rows, search};
+use anyhow::{Context, Result, ensure};
+use axum::{
+    Json, Router,
+    extract::State,
+    http::{HeaderMap, StatusCode},
+    response::{IntoResponse, Response},
+    routing::post,
+};
+use datafusion::common::ScalarValue;
+use serde::{Deserialize, Serialize};
+use serde_json::{Value, json};
+use sha2::{Digest, Sha256};
+use std::{
+    collections::{BTreeMap, VecDeque},
+    sync::{Arc, Mutex},
+};
+use trajectory_catalog::{Catalog, Release};
+use trajectory_model::{
+    Scope,
+    policy::{self, Grants},
+};
+use trajectory_trace::directory;
+
+#[derive(Clone)]
+pub(super) struct Server {
+    projects: Arc<BTreeMap<String, Gateway>>,
+    key: String,
+    cache: Arc<Mutex<CostCache>>,
+}
+
+struct CostCache {
+    entries: VecDeque<(String, Value)>,
+    capacity: usize,
+    hits: u64,
+    misses: u64,
+    evictions: u64,
+}
+
+#[derive(Deserialize, Serialize, Default)]
+#[serde(deny_unknown_fields)]
+struct List {
+    #[serde(default)]
+    cuts: BTreeMap<String, i64>,
+    #[serde(default = "page_size")]
+    size: usize,
+    cursor: Option<String>,
+}
+fn page_size() -> usize {
+    32
+}
+
+#[derive(Serialize, Deserialize)]
+struct Continuation {
+    cuts: BTreeMap<String, i64>,
+    policy: String,
+    after: String,
+}
+struct Reader {
+    grants: Grants,
+    policy: String,
+}
+impl Reader {
+    fn new(headers: &HeaderMap) -> Result<Self> {
+        let token = headers
+            .get("authorization")
+            .and_then(|v| v.to_str().ok())
+            .and_then(|s| s.strip_prefix("Bearer "))
+            .context("missing bearer token")?;
+        let grants = policy::grants(token)?;
+        let policy = hex::encode(Sha256::digest(serde_json::to_vec(&(
+            hex::encode(Sha256::digest(token)),
+            &grants,
+        ))?));
+        Ok(Self { grants, policy })
+    }
+    fn visible(&self, scope: &str, id: &Value) -> bool {
+        id.as_str().is_some_and(|id| {
+            self.grants
+                .get(scope)
+                .is_some_and(|grant| !grant.hidden_runs.contains(id))
+        })
+    }
+}
+async fn pinned_rows(
+    g: &Gateway,
+    release: &Release,
+    sql: &str,
+    params: Vec<ScalarValue>,
+) -> Result<Vec<Value>> {
+    let df = g.context(release).await?.sql(sql).await?;
+    let df = if params.is_empty() {
+        df
+    } else {
+        df.with_param_values(params)?
+    };
+    rows(&df.collect().await?)
+}
+impl Server {
+    pub(super) async fn from_env(
+        primary: Gateway,
+    ) -> Result<Option<(tokio::net::TcpListener, Router)>> {
+        let Some(address) = std::env::var_os("TRAJECTORY_HTTP_ADDR") else {
+            return Ok(None);
+        };
+        let mut projects = BTreeMap::new();
+        let key = primary.secret.clone();
+        projects.insert(primary.catalog.1.name(), primary.clone());
+        if let Some(path) = std::env::var_os("TRAJECTORY_PROJECTS_FILE") {
+            let mappings: BTreeMap<String, String> = serde_json::from_slice(&std::fs::read(path)?)?;
+            for (name, url) in mappings {
+                ensure!(!projects.contains_key(&name), "duplicate project binding");
+                let catalog = Catalog::connect_scoped(&url, Scope::parse(&name)?).await?;
+                projects.insert(
+                    name,
+                    Gateway {
+                        secret: catalog.signing_key().await?,
+                        catalog,
+                        pinned: Default::default(),
+                        ..primary.clone()
+                    },
+                );
+            }
+        }
+        let capacity = trajectory_model::setting("TRAJECTORY_COST_CACHE_SIZE", "256").parse()?;
+        ensure!(capacity > 0, "empty cost cache");
+        let s = Self {
+            key,
+            projects: Arc::new(projects),
+            cache: Arc::new(Mutex::new(CostCache {
+                entries: VecDeque::new(),
+                capacity,
+                hits: 0,
+                misses: 0,
+                evictions: 0,
+            })),
+        };
+        let router = Router::new()
+            .route("/v1/investigate/{operation}", post(dispatch))
+            .with_state(s);
+        Ok(Some((
+            tokio::net::TcpListener::bind(address.to_str().context("invalid HTTP address")?)
+                .await?,
+            router,
+        )))
+    }
+
+    fn project(&self, r: &Reader, scope: &str) -> Result<&Gateway> {
+        ensure!(r.grants.contains_key(scope), "access denied");
+        self.projects.get(scope).context("unknown project")
+    }
+
+    async fn list(&self, r: &Reader, req: List) -> Result<Value> {
+        ensure!((1..=256).contains(&req.size), "page size must be 1..256");
+        let mut cuts = req.cuts;
+        let mut low = String::new();
+        if let Some(token) = req.cursor {
+            let c: Continuation = handles::open(&self.key, "run-list-v1", &token)?;
+            ensure!(c.policy == r.policy, "cursor policy changed");
+            ensure!(cuts.is_empty() || cuts == c.cuts, "cursor cuts changed");
+            cuts = c.cuts;
+            low = c.after + "\0";
+        }
+        if cuts.is_empty() {
+            for name in r.grants.keys().filter(|n| self.projects.contains_key(*n)) {
+                let g = self.project(r, name)?;
+                cuts.insert(name.clone(), g.catalog.release(None).await?.id);
+            }
+        }
+        let mut result = BTreeMap::new();
+        for (scope, id) in &cuts {
+            let g = self.project(r, scope)?;
+            let cut = g.catalog.release(Some(*id)).await?;
+            let limit = req.size + 1;
+            if !cut.tables.contains_key(trajectory_model::LATENCY) || cut.index_base.is_none() {
+                let all = pinned_rows(g, &cut, "SELECT * FROM runs", vec![]).await?;
+                result.extend(
+                    directory::list_entries(&g.catalog.1, &all)?
+                        .range(low.clone()..)
+                        .filter(|(_, v)| r.visible(scope, &v["run_id"]))
+                        .take(limit)
+                        .map(|(k, v)| (k.clone(), v.clone())),
+                );
+                continue;
+            }
+            let mut start = low.clone();
+            let mut accepted = 0;
+            while accepted < limit {
+                let page = directory::scan(
+                    &g.catalog,
+                    g.objects.as_ref(),
+                    &cut,
+                    directory::ORDERED_RUNS,
+                    &start,
+                    "~",
+                    limit,
+                )
+                .await?;
+                let count = page.len();
+                for (key, value) in page {
+                    start = key.clone() + "\0";
+                    if r.visible(scope, &value["run_id"]) {
+                        result.insert(key, value);
+                        accepted += 1;
+                    }
+                    if accepted == limit {
+                        break;
+                    }
+                }
+                if count < limit {
+                    break;
+                }
+            }
+        }
+        let more = result.len() > req.size;
+        let page: Vec<_> = result.into_iter().take(req.size).collect();
+        let next = if more {
+            Some(handles::sign(
+                &self.key,
+                "run-list-v1",
+                &Continuation {
+                    cuts: cuts.clone(),
+                    policy: r.policy.clone(),
+                    after: page.last().unwrap().0.clone(),
+                },
+            )?)
+        } else {
+            None
+        };
+        Ok(
+            json!({"cuts":cuts,"rows":page.into_iter().map(|(_,v)|v).collect::<Vec<_>>(),"next_cursor":next}),
+        )
+    }
+
+    async fn search(&self, r: &Reader, v: &Value) -> Result<Value> {
+        let scope = string(v, "scope")?;
+        let g = self.project(r, scope)?;
+        let path: Vec<String> = serde_json::from_value(v["path"].clone())?;
+        ensure!(
+            !path.is_empty() && r.grants[scope].paths.contains(&path),
+            "field access denied"
+        );
+        let release = cut(g, v).await?;
+        let mut ids = Vec::new();
+        let mut counters = search::Counters::default();
+        if release.tables.contains_key(trajectory_model::LATENCY) {
+            let records=pinned_rows(g,&release,"SELECT source_ns,trace_id,run_id,document FROM runs WHERE document IS NOT NULL ORDER BY run_id,source_ns,trace_id",vec![]).await?;
+            let literal = string(v, "literal")?;
+            for row in records {
+                if r.visible(scope, &row["run_id"])
+                    && search::matches(
+                        row["document"].as_str().context("missing document")?,
+                        &path,
+                        literal,
+                        v["exhaustive"] == true,
+                        &mut counters,
+                    )?
+                {
+                    ids.push(json!({"scope":scope,"source_ns":row["source_ns"],"trace_id":row["trace_id"],"run_id":row["run_id"]}));
+                }
+            }
+        }
+        Ok(json!({"release":release.id,"ids":ids,"counters":counters}))
+    }
+
+    async fn payload(&self, r: &Reader, v: &Value, manage: bool) -> Result<Value> {
+        use base64::Engine;
+        let scope = string(v, "scope")?;
+        let g = self.project(r, scope)?;
+        let store =
+            trajectory_journal::payload::Payloads::new(g.catalog.clone(), &g.storage).await?;
+        if manage {
+            ensure!(r.grants[scope].manage, "payload administration denied");
+            if v["action"] == "inventory" {
+                return store
+                    .inventory(string(v, "subject")?, string(v, "policy")?)
+                    .await;
+            }
+            store
+                .maintain(
+                    string(v, "subject")?,
+                    string(v, "policy")?,
+                    string(v, "action")?,
+                )
+                .await?;
+            return Ok(json!({"ok":true}));
+        }
+        ensure!(r.visible(scope, &v["run_id"]), "run access denied");
+        let release = cut(g, v).await?;
+        let params = ["source_ns", "trace_id", "run_id"]
+            .into_iter()
+            .map(|name| Ok(ScalarValue::Utf8(Some(string(v, name)?.into()))))
+            .collect::<Result<Vec<_>>>()?;
+        let records = pinned_rows(
+            g,
+            &release,
+            "SELECT payload_ref FROM runs WHERE source_ns=$1 AND trace_id=$2 AND run_id=$3",
+            params,
+        )
+        .await?;
+        let reference = records
+            .first()
+            .and_then(|row| row["payload_ref"].as_str())
+            .context("no bound payload")?;
+        let (body, meter) = store.read(reference).await?;
+        Ok(
+            json!({"release":release.id,"reference":reference,"body":base64::engine::general_purpose::STANDARD.encode(body),"io":meter}),
+        )
+    }
+    async fn cost(&self, r: &Reader, v: &Value) -> Result<Value> {
+        let scope = string(v, "scope")?;
+        let g = self.project(r, scope)?;
+        ensure!(r.visible(scope, &v["run_id"]), "run access denied");
+        let release = cut(g, v).await?;
+        let id = [
+            string(v, "trace_id")?,
+            string(v, "source_ns")?,
+            string(v, "run_id")?,
+        ];
+        let key = serde_json::to_string(&(scope, release.id, id, &r.policy))?;
+        {
+            let mut cache = self.cache.lock().unwrap();
+            if let Some(i) = cache.entries.iter().position(|(k, _)| k == &key) {
+                let item = cache.entries.remove(i).unwrap();
+                let value = item.1.clone();
+                cache.entries.push_back(item);
+                cache.hits += 1;
+                return Ok(
+                    json!({"release":release.id,"cost":value,"hit":true,"hits":cache.hits,"misses":cache.misses,"evictions":cache.evictions}),
+                );
+            }
+            cache.misses += 1;
+        }
+        let mut found = if release.tables.contains_key(trajectory_model::LATENCY) {
+            pinned_rows(g,&release,"SELECT cost_units,cost_scale,cost_currency FROM runs WHERE trace_id=$1 AND source_ns=$2 AND run_id=$3",id.into_iter().map(|v|ScalarValue::Utf8(Some(v.into()))).collect()).await?
+        } else {
+            vec![]
+        };
+        let cost = found.pop().unwrap_or(Value::Null);
+        let mut cache = self.cache.lock().unwrap();
+        cache.entries.retain(|(k, _)| k != &key);
+        if cache.entries.len() == cache.capacity {
+            cache.entries.pop_front();
+            cache.evictions += 1;
+        }
+        cache.entries.push_back((key, cost.clone()));
+        Ok(
+            json!({"release":release.id,"cost":cost,"hit":false,"hits":cache.hits,"misses":cache.misses,"evictions":cache.evictions}),
+        )
+    }
+}
+
+fn string<'a>(v: &'a Value, name: &str) -> Result<&'a str> {
+    v[name]
+        .as_str()
+        .with_context(|| format!("expected string {name}"))
+}
+async fn cut(g: &Gateway, v: &Value) -> Result<Release> {
+    let id: Option<i64> = serde_json::from_value(v["release"].clone())?;
+    g.catalog.release(id).await
+}
+async fn dispatch(
+    State(s): State<Server>,
+    axum::extract::Path(op): axum::extract::Path<String>,
+    headers: HeaderMap,
+    Json(v): Json<Value>,
+) -> Response {
+    let Ok(r) = Reader::new(&headers) else {
+        return StatusCode::UNAUTHORIZED.into_response();
+    };
+    let result = async {
+        match op.as_str() {
+            "list" => s.list(&r, serde_json::from_value(v)?).await,
+            "search" => s.search(&r, &v).await,
+            "cost" => s.cost(&r, &v).await,
+            "payload" => s.payload(&r, &v, false).await,
+            "payload-admin" => s.payload(&r, &v, true).await,
+            _ => anyhow::bail!("unknown operation"),
+        }
+    }
+    .await;
+    match result {
+        Ok(value) => Json(value).into_response(),
+        Err(e) => (
+            StatusCode::BAD_REQUEST,
+            Json(json!({"error":e.to_string()})),
+        )
+            .into_response(),
+    }
+}

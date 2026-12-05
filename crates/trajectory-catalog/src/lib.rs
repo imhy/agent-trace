@@ -3,11 +3,11 @@ use anyhow::{Context, Result, ensure};
 use serde::{Deserialize, Serialize};
 use sqlx::{PgPool, Row, postgres::PgPoolOptions};
 use std::collections::BTreeMap;
-use trajectory_model::{TABLES, TOOL_ERRORS};
+use trajectory_model::{LATENCY, Scope, TABLES, TOOL_ERRORS};
 use uuid::Uuid;
 
 #[derive(Clone)]
-pub struct Catalog(pub PgPool);
+pub struct Catalog(pub PgPool, pub Scope);
 #[derive(Debug, Clone)]
 pub struct Claim {
     pub id: Uuid,
@@ -45,6 +45,9 @@ pub struct Release {
 
 impl Catalog {
     pub async fn connect(url: &str) -> Result<Self> {
+        Self::connect_scoped(url, Scope::local()?).await
+    }
+    pub async fn connect_scoped(url: &str, scope: Scope) -> Result<Self> {
         let pool = PgPoolOptions::new().max_connections(8).connect(url).await?;
         let mut tx = pool.begin().await?;
         sqlx::query("SELECT pg_advisory_xact_lock(8372194)")
@@ -53,8 +56,23 @@ impl Catalog {
         sqlx::raw_sql(include_str!("../sql/catalog.sql"))
             .execute(&mut *tx)
             .await?;
+        // Pre-scope receipts and releases belong to the historical default project.
+        sqlx::query("INSERT INTO catalog_scope(singleton,name) SELECT true,'default/trajectory' WHERE EXISTS (SELECT 1 FROM receipt_batch) OR EXISTS (SELECT 1 FROM release) ON CONFLICT DO NOTHING").execute(&mut *tx).await?;
+        sqlx::query(
+            "INSERT INTO catalog_scope(singleton,name) VALUES(true,$1) ON CONFLICT DO NOTHING",
+        )
+        .bind(scope.name())
+        .execute(&mut *tx)
+        .await?;
+        let owner: String = sqlx::query_scalar("SELECT name FROM catalog_scope")
+            .fetch_one(&mut *tx)
+            .await?;
+        ensure!(
+            owner == scope.name(),
+            "catalog belongs to a different tenant/project"
+        );
         tx.commit().await?;
-        Ok(Self(pool))
+        Ok(Self(pool, scope))
     }
 
     pub async fn signing_key(&self) -> Result<String> {
@@ -76,12 +94,14 @@ impl Catalog {
             sqlx::query_scalar("SELECT next_batch FROM source_head ORDER BY partition")
                 .fetch_all(&mut *tx)
                 .await?;
-        let old: Option<(Vec<i64>, bool)> =
-            sqlx::query_as("SELECT input_cut, tables ? $2 FROM release WHERE id=$1")
-                .bind(previous)
-                .bind(TOOL_ERRORS)
-                .fetch_optional(&mut *tx)
-                .await?;
+        let old: Option<(Vec<i64>, bool)> = sqlx::query_as(
+            "SELECT input_cut, (tables ? $2 AND tables ? $3) FROM release WHERE id=$1",
+        )
+        .bind(previous)
+        .bind(TOOL_ERRORS)
+        .bind(LATENCY)
+        .fetch_optional(&mut *tx)
+        .await?;
         // A four-table predecessor gets one upgraded release even at the same cut.
         let (old_cut, complete) = old.unwrap_or_else(|| (vec![1, 1], true));
         if cut == old_cut && complete {

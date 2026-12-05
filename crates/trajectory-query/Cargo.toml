@@ -6,6 +6,9 @@ rust-version.workspace = true
 publish.workspace = true
 
 [dependencies]
+trajectory-journal = { path = "../trajectory-journal" }
+axum.workspace = true
+hex.workspace = true
 anyhow.workspace = true
 arrow-array.workspace = true
 arrow-flight.workspace = true

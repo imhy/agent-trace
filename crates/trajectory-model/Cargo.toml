@@ -13,3 +13,6 @@ object_store.workspace = true
 anyhow.workspace = true
 chrono.workspace = true
 serde.workspace = true
+serde_json.workspace = true
+hex.workspace = true
+sha2.workspace = true

@@ -126,6 +126,18 @@ Stage F keeps immutable Lance versions for SQL and stores ordered trace-node and
 
 The Stage F qualification record describes the workload, measurement boundaries and local results. [Stage F qualification](doc/Agent_Trajectory_Stage_F_Qualification_v0.1.md)
 
+## Run Stage G
+
+Run `make infra-up test-stage-g` for the scoped service fixtures and the pinned MemWAL probe. Run `make bench-stage-g` with the fresh Stage E benchmark environment for the signed-bucket, payload and 30-minute journal measurements. The scored report is written to `doc/benchmarks/stage-g-qualification.json`.
+
+Each ingest/writer pair uses a distinct PostgreSQL catalog (a database or a schema selected by its connection URL) and `TRAJECTORY_SCOPE=tenant/project`. Existing deployments default to `default/trajectory`. To enable the HTTP investigation gateway on the query service, set `TRAJECTORY_HTTP_ADDR` to a listening address. `TRAJECTORY_PROJECTS_FILE` maps additional scope names to their catalog connection URLs. All configured projects use the deployment's object-store settings.
+
+With `TRAJECTORY_POLICY_FILE`, bearer-token SHA-256 hex digests map to project grants. Each grant accepts `paths` (arrays of JSON path components), `hidden_runs` (run IDs), `write` and `manage`. Changes take effect on the next request. This mode requires a separate explicit `TRAJECTORY_SQL_OPERATOR_TOKEN` for unrestricted Flight SQL on the primary project. Use a distinct operator credential for each project.
+
+Send JSON requests to `POST /v1/investigate/{list,search,cost,payload,payload-admin}`. For example, search accepts `{"scope":"acme/red","release":1,"path":["output"],"literal":"error"}`. List accepts `{"size":20}` or a signed continuation cursor. Native events accept a JSON-encoded `document` string and an exact cost expressed as integer `cost_units`, `cost_scale`, and `cost_currency`. The sealed SQL table `latency_per_5m` exposes bucket populations and nanosecond quantiles.
+
+`POST /v1/payload-batches` accepts a one-event native batch, a descriptor with subject, policy, kind and storage mode, and a base64-encoded body. The journal stores the manifest reference and the original request digest. Compaction changes the physical range mapping under the domain lock. Erasure destroys the domain key and purges its packs. Restore the current suppression ledger and key custody before exposing a restored catalog. The [public fixture](crates/trajectory-conformance/tests/stage_g.py) includes requests for both storage modes.
+
 ## Generate inputs and expected results
 
 ```sh

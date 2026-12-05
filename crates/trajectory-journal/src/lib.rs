@@ -1,4 +1,5 @@
 //! Immutable S3 segments become readable when their receipt transaction commits.
+pub mod payload;
 use anyhow::{Result, ensure};
 use async_trait::async_trait;
 use bytes::Bytes;
@@ -116,7 +117,7 @@ impl Journal for SegmentJournal {
         if let Some(accepted) = self.resolve(&batch.protocol, &batch.token, &digest).await? {
             return Ok(accepted);
         }
-        let key = format!("segments/{digest}");
+        let key = self.catalog.1.object(&format!("segments/{digest}"));
         let path = Path::from(key.as_str());
         let size = batch.body.len() as i64;
         match self

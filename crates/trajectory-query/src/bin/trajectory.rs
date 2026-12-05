@@ -8,7 +8,7 @@ use futures::TryStreamExt;
 use serde_json::{Value, json};
 use std::{io::Read, path::PathBuf, sync::Arc};
 use tonic::transport::Channel;
-use trajectory_model::{PROJECT, api_token};
+use trajectory_model::{Scope, api_token};
 use trajectory_query::{FAILED_RUNS, nanos, release_id, rows};
 use trajectory_trace::TraceRequest;
 
@@ -156,7 +156,7 @@ async fn main() -> Result<()> {
             let params = RecordBatch::try_from_iter([
                 (
                     "project",
-                    Arc::new(StringArray::from(vec![PROJECT])) as ArrayRef,
+                    Arc::new(StringArray::from(vec![Scope::local()?.project])) as ArrayRef,
                 ),
                 (
                     "start",
@@ -187,7 +187,7 @@ async fn main() -> Result<()> {
                 run_id,
                 source_ns: source,
                 release,
-                project: PROJECT.into(),
+                project: Scope::local()?.project,
             };
             let mut stream = client
                 .do_action(Action::new("GetRun", serde_json::to_vec(&req)?))
@@ -207,7 +207,7 @@ async fn main() -> Result<()> {
             cursor,
         } => {
             let req = TraceRequest {
-                project: PROJECT.into(),
+                project: Scope::local()?.project,
                 trace_id,
                 release,
                 page_size,

@@ -1,3 +1,5 @@
+.PHONY: test-stage-g-fixtures test-stage-g bench-stage-g
+
 .PHONY: up infra-up down test test-stage-b test-stage-c test-stage-d check-memwal stage-e-infra bench-stage-e test-stage-f bench-stage-f
 
 up: infra-up
@@ -49,3 +51,21 @@ test-stage-f:
 bench-stage-f: STAGE_E_ARGS = --concurrent-reads
 bench-stage-f: bench-stage-e
 	python3 crates/trajectory-conformance/tests/stage_f_scale.py --output "$(STAGE_E_DIR)/measurement"
+
+MVP_BUILD = cargo build --locked -p trajectory-ingest -p trajectory-writer -p trajectory-query --bins
+
+test-stage-g: test-stage-g-fixtures test-stage-d
+
+test-stage-g-fixtures:
+	$(MVP_BUILD)
+	python3 crates/trajectory-conformance/tests/stage_g.py
+
+# The existing CI job starts PostgreSQL and MinIO before the journal probe.
+ifeq ($(GITHUB_ACTIONS),true)
+test-stage-d: test-stage-g-fixtures
+endif
+
+bench-stage-g:
+	@test -n "$(STAGE_E_DIR)" || { echo "Set STAGE_E_DIR to the fresh benchmark directory"; exit 1; }
+	$(MVP_BUILD)
+	python3 crates/trajectory-conformance/tests/stage_g_bench.py --out doc/benchmarks/stage-g-qualification.json --measurement "$(STAGE_E_DIR)/measurement"

@@ -1,3 +1,4 @@
+CREATE TABLE IF NOT EXISTS catalog_scope(singleton boolean PRIMARY KEY CHECK(singleton), name text NOT NULL);
 -- Stage B serves one tenant/project, with two independent journal partitions.
 CREATE TABLE IF NOT EXISTS source_head (
     partition smallint PRIMARY KEY CHECK (partition BETWEEN 0 AND 1),
@@ -60,3 +61,16 @@ CREATE TABLE IF NOT EXISTS release_index_page (
 CREATE INDEX IF NOT EXISTS release_index_page_bounds ON release_index_page(kind, lo, release_id, byte_offset);
 CREATE INDEX IF NOT EXISTS release_index_page_upper ON release_index_page(kind, hi);
 ALTER TABLE release_index_page ADD COLUMN IF NOT EXISTS trace_filter bytea;
+
+CREATE TABLE IF NOT EXISTS payload_domain (
+    id text PRIMARY KEY, encryption_key bytea, held boolean NOT NULL DEFAULT false,
+    erased boolean NOT NULL DEFAULT false, CHECK (erased = (encryption_key IS NULL))
+);
+CREATE TABLE IF NOT EXISTS payload_chunk (
+    domain text REFERENCES payload_domain, id text, pack text NOT NULL,
+    off_bytes bigint NOT NULL, stored_bytes bigint NOT NULL, raw_bytes bigint NOT NULL,
+    PRIMARY KEY(domain,id)
+);
+CREATE TABLE IF NOT EXISTS payload_manifest (
+    id text PRIMARY KEY, domain text NOT NULL REFERENCES payload_domain, manifest jsonb NOT NULL
+);

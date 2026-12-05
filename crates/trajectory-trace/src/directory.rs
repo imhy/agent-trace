@@ -8,6 +8,38 @@ use std::collections::BTreeMap;
 use trajectory_catalog::{Catalog, IndexPage, Release};
 
 pub const NODES: i16 = 0;
+pub const ORDERED_RUNS: i16 = 2;
+
+pub fn list_entries(scope: &trajectory_model::Scope, runs: &[Value]) -> Result<Entries> {
+    let mut out = Entries::new();
+    for row in runs {
+        let start = match row["start_time"].as_str() {
+            Some(value) => newest_first(
+                value
+                    .parse::<DateTime<Utc>>()?
+                    .timestamp_nanos_opt()
+                    .context("invalid start")?,
+            ),
+            None => "z".into(),
+        };
+        let mut key = format!("{start}!");
+        for value in [
+            row["run_id"].as_str(),
+            Some(scope.tenant.as_str()),
+            Some(scope.project.as_str()),
+            row["source_ns"].as_str(),
+            row["trace_id"].as_str(),
+        ] {
+            key.push_str(&component(value.context("missing run identity")?));
+        }
+        let mut value = json!({"tenant_id":scope.tenant,"project_id":scope.project});
+        for name in ["run_id", "source_ns", "trace_id", "start_time", "status"] {
+            value[name] = row[name].clone();
+        }
+        out.insert(key, value);
+    }
+    Ok(out)
+}
 pub const FAILURES: i16 = 1;
 pub type Entries = BTreeMap<String, Value>;
 

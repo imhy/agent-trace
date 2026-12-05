@@ -2329,6 +2329,12 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "f8eb564c5c7423d25c886fb561d1e4ee69f72354d16918afa32c08811f6b6a55"
 
 [[package]]
+name = "fastcdc"
+version = "3.2.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "bf51ceb43e96afbfe4dd5c6f6082af5dfd60e220820b8123792d61963f2ce6bc"
+
+[[package]]
 name = "fastrand"
 version = "2.4.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -6653,11 +6659,13 @@ version = "0.1.0"
 dependencies = [
  "anyhow",
  "axum",
+ "base64 0.22.1",
  "bytes",
  "flate2",
  "hex",
  "prost",
  "serde",
+ "serde_json",
  "sha2 0.10.9",
  "tokio",
  "trajectory-adapters",
@@ -6673,9 +6681,15 @@ dependencies = [
  "anyhow",
  "async-trait",
  "bytes",
+ "fastcdc",
+ "flate2",
+ "futures",
  "hex",
+ "hmac 0.12.1",
  "object_store 0.14.2",
+ "ring",
  "serde",
+ "serde_json",
  "sha2 0.10.9",
  "sqlx",
  "thiserror",
@@ -6690,8 +6704,11 @@ version = "0.1.0"
 dependencies = [
  "anyhow",
  "chrono",
+ "hex",
  "object_store 0.14.2",
  "serde",
+ "serde_json",
+ "sha2 0.10.9",
 ]
 
 [[package]]
@@ -6702,12 +6719,14 @@ dependencies = [
  "arrow-array",
  "arrow-flight",
  "arrow-json",
+ "axum",
  "base64 0.22.1",
  "bytes",
  "chrono",
  "clap",
  "datafusion",
  "futures",
+ "hex",
  "hmac 0.12.1",
  "lance",
  "object_store 0.14.2",
@@ -6719,6 +6738,7 @@ dependencies = [
  "tokio",
  "tonic",
  "trajectory-catalog",
+ "trajectory-journal",
  "trajectory-model",
  "trajectory-trace",
 ]
@@ -6743,6 +6763,7 @@ dependencies = [
  "serde_json",
  "sha2 0.10.9",
  "trajectory-catalog",
+ "trajectory-model",
 ]
 
 [[package]]

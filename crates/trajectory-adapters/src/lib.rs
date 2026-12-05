@@ -31,6 +31,22 @@ pub fn native(bytes: &[u8]) -> Result<NativeBatch> {
             !e.trace_id.is_empty() && !e.run_id.is_empty() && !e.event_id.is_empty(),
             "empty event identity"
         );
+        let a = &e.attributes;
+        if let Some(raw) = &a.document {
+            serde_json::from_str::<serde_json::Value>(raw)
+                .context("invalid searchable JSON document")?;
+        }
+        match (&a.cost_units, &a.cost_currency, a.cost_scale) {
+            (None, None, None) => (),
+            (Some(_), Some(currency), Some(scale))
+                if scale <= 18
+                    && currency.len() == 3
+                    && currency.bytes().all(|c| c.is_ascii_uppercase()) =>
+            {
+                ()
+            }
+            _ => bail!("expected exact cost units, currency and scale"),
+        }
         match e.kind.as_str() {
             "tool.started" | "tool.finished" => ensure!(
                 e.attempt_id.as_ref().is_some_and(|s| !s.is_empty()),
@@ -98,6 +114,7 @@ pub fn events(protocol: &str, bytes: &[u8]) -> Result<Vec<Event>> {
             kind: "run.started".into(),
             event_time: instant(span.start_time_unix_nano)?,
             revision: 0,
+            attributes: Default::default(),
             attempt_id: None,
             retry_of: None,
             status: None,

@@ -1,4 +1,5 @@
 //! Materialize a complete, immutable snapshot for a claimed batch cut.
+pub mod latency;
 mod projection;
 mod windows;
 use anyhow::{Context, Result};
@@ -18,12 +19,15 @@ use std::{
 };
 use trajectory_catalog::{Catalog, TableVersion, Tables};
 use trajectory_journal::Journal;
-use trajectory_model::{Storage, TOOL_ERRORS};
+use trajectory_model::{LATENCY, Storage, TOOL_ERRORS};
 use trajectory_trace::directory;
 
 fn schema(name: &str) -> Arc<Schema> {
     use DataType::{Int64, Utf8};
     let time = DataType::Timestamp(TimeUnit::Nanosecond, Some("UTC".into()));
+    if name == LATENCY {
+        return latency::schema();
+    }
     if name == TOOL_ERRORS {
         return Arc::new(Schema::new(vec![
             Field::new("project_id", Utf8, false),
@@ -80,6 +84,18 @@ fn schema(name: &str) -> Arc<Schema> {
         cols.into_iter()
             .map(|(n, t, nullable)| Field::new(n, t, nullable)),
     );
+    if matches!(name, "events" | "runs") {
+        for (field, ty) in [
+            ("document", Utf8),
+            ("cost_units", Int64),
+            ("cost_currency", Utf8),
+            ("cost_scale", Int64),
+            ("thread_id", Utf8),
+            ("payload_ref", Utf8),
+        ] {
+            fields.push(Field::new(field, ty, true));
+        }
+    }
     if matches!(name, "events" | "raw_receipts") {
         fields.extend([
             Field::new("incarnation", Utf8, false),
@@ -278,6 +294,7 @@ pub struct WriterState {
     at: Option<i64>,
     traces: HashSet<String>,
     windows: windows::Windows,
+    latency: latency::Histogram,
 }
 
 pub async fn project_once(
@@ -294,9 +311,13 @@ pub async fn project_once(
     } else {
         None
     };
-    let base = previous.as_ref().and_then(|r| r.index_base);
+    let base = previous
+        .as_ref()
+        .filter(|r| r.tables.contains_key(LATENCY))
+        .and_then(|r| r.index_base);
     let incremental = base.is_some();
     let tables = previous.as_ref().map(|r| &r.tables);
+    let mut rebuild_latency = false;
     if incremental && state.at != Some(claim.predecessor) {
         let tables = tables.unwrap();
         state.traces = read_rows(storage, &tables["runs"], &["trace_id"], None)
@@ -304,6 +325,26 @@ pub async fn project_once(
             .into_iter()
             .filter_map(|r| r["trace_id"].as_str().map(str::to_owned))
             .collect();
+        state.latency = latency::Histogram::restore(
+            &read_rows(storage, &tables["runs"], &["start_time", "end_time"], None).await?,
+        )?;
+        rebuild_latency = !read_rows(
+            storage,
+            &tables[LATENCY],
+            &["mapping"],
+            Some(col("mapping").not_eq(lit(latency::MAPPING))),
+        )
+        .await?
+        .is_empty();
+        state.latency.restore_empty(
+            &read_rows(
+                storage,
+                &tables[LATENCY],
+                &["window_epoch_s"],
+                Some(col("sample_count").eq(lit(0i64))),
+            )
+            .await?,
+        )?;
         state.windows = windows::Windows::restore(
             &read_rows(
                 storage,
@@ -328,7 +369,8 @@ pub async fn project_once(
             batches.extend(journal.read_range(p as i16, start..claim.cut[p]).await?);
         }
     }
-    let (raw, incoming) = projection::decode(batches)?;
+    let project = &catalog.1.project;
+    let (raw, incoming) = projection::decode(project, batches)?;
     let touched: HashSet<_> = incoming.iter().map(|f| f.event.trace_id.clone()).collect();
     let existing: Vec<_> = touched
         .intersection(&state.traces)
@@ -345,12 +387,31 @@ pub async fn project_once(
     } else {
         (vec![], vec![], vec![])
     };
-    let [events, mut runs, edges] = projection::fold(incoming, &prior_events)?;
+    let [events, mut runs, edges] = projection::fold(project, incoming, &prior_events)?;
     if !incremental && let Some(t) = tables {
         prior_runs = read_rows(storage, &t["runs"], &[], None).await?;
     }
     assign_revisions(&mut runs, &prior_runs, claim.predecessor + 1);
-    let (window_filter, windows) = state.windows.change(&prior_edges, &edges)?;
+    let (window_filter, windows) = state.windows.change(project, &prior_edges, &edges)?;
+    let change = state
+        .latency
+        .change(project, if incremental { &prior_runs } else { &[] }, &runs);
+    let (mut latency_filter, mut quantiles) = match change {
+        Ok(change) => change,
+        Err(_) if incremental => {
+            let old = &tables.context("missing predecessor")?["runs"];
+            state.latency = latency::Histogram::restore(
+                &read_rows(storage, old, &["start_time", "end_time"], None).await?,
+            )?;
+            rebuild_latency = true;
+            state.latency.change(project, &prior_runs, &runs)?
+        }
+        Err(e) => return Err(e),
+    };
+    if rebuild_latency {
+        latency_filter = None;
+        quantiles = state.latency.snapshot(project)?;
+    }
     let [old_nodes, old_failures] = if incremental {
         directory::entries(&prior_runs, &prior_edges)?
     } else {
@@ -359,18 +420,20 @@ pub async fn project_once(
     let [nodes, failures] = directory::entries(&runs, &edges)?;
     let store = storage.object_store()?;
     let table = |name: &str| {
-        if incremental {
+        if incremental && !(name == LATENCY && rebuild_latency) {
             tables.and_then(|t| t.get(name))
         } else {
             None
         }
     };
-    let root = format!("releases/{}", claim.id);
+    let root = catalog.1.object(&format!("releases/{}", claim.id));
     if !incremental {
         prior_runs.clear();
     }
     let (event_delete, events) =
         changes(prior_events, events, &["source_ns", "trace_id", "event_id"])?;
+    let ordered_before = directory::list_entries(&catalog.1, &prior_runs)?;
+    let ordered_after = directory::list_entries(&catalog.1, &runs)?;
     let (run_delete, runs) = changes(prior_runs, runs, &["source_ns", "trace_id", "run_id"])?;
     let (edge_delete, edges) = changes(
         prior_edges,
@@ -390,6 +453,7 @@ pub async fn project_once(
         ("runs", run_delete, runs),
         ("trace_edges", edge_delete, edges),
         (TOOL_ERRORS, window_filter, windows),
+        (LATENCY, latency_filter, quantiles),
     ];
     let datasets = futures::future::try_join_all(output.into_iter().map(|(name, remove, rows)| {
         let uri = format!("s3://{}/{root}/{name}.lance", storage.bucket);
@@ -400,7 +464,7 @@ pub async fn project_once(
             ))
         }
     }));
-    let (versions, mut pages, failed_pages) = tokio::try_join!(
+    let (versions, mut pages, failed_pages, order_pages) = tokio::try_join!(
         datasets,
         directory::pack(
             store.as_ref(),
@@ -415,9 +479,17 @@ pub async fn project_once(
             directory::FAILURES,
             old_failures,
             failures
+        ),
+        directory::pack(
+            store.as_ref(),
+            format!("{root}/ordered"),
+            directory::ORDERED_RUNS,
+            ordered_before,
+            ordered_after
         )
     )?;
     pages.extend(failed_pages);
+    pages.extend(order_pages);
     let manifest: Tables = versions.into_iter().collect();
     trajectory_model::crash_checkpoint("after-staging");
     let id = catalog

@@ -4,7 +4,7 @@ use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 use std::collections::BTreeMap;
 use trajectory_journal::{Receipt, RegisteredBatch};
-use trajectory_model::{Event, PROJECT};
+use trajectory_model::{Event, RunAttributes};
 
 pub struct Fact {
     source: &'static str,
@@ -51,9 +51,10 @@ struct Run {
     digest: Sha256,
     root: Node,
     attempts: BTreeMap<String, Node>,
+    attrs: RunAttributes,
 }
 
-pub fn decode(batches: Vec<RegisteredBatch>) -> Result<(Vec<Value>, Vec<Fact>)> {
+pub fn decode(project: &str, batches: Vec<RegisteredBatch>) -> Result<(Vec<Value>, Vec<Fact>)> {
     let mut raw = Vec::new();
     let mut incoming = Vec::new();
     for batch in batches {
@@ -74,7 +75,7 @@ pub fn decode(batches: Vec<RegisteredBatch>) -> Result<(Vec<Value>, Vec<Fact>)> 
                 ..r.clone()
             };
             let row = json!({
-                "project_id": PROJECT, "source_ns": source, "protocol": batch.protocol,
+                "project_id": project, "source_ns": source, "protocol": batch.protocol,
                 "batch_token": batch.token, "evidence_ref": batch.evidence_ref,
                 "trace_id": event.trace_id, "event_id": event.event_id,
             });
@@ -89,7 +90,7 @@ pub fn decode(batches: Vec<RegisteredBatch>) -> Result<(Vec<Value>, Vec<Fact>)> 
     Ok((raw, incoming))
 }
 
-pub fn fold(incoming: Vec<Fact>, prior: &[Value]) -> Result<[Vec<Value>; 3]> {
+pub fn fold(project: &str, incoming: Vec<Fact>, prior: &[Value]) -> Result<[Vec<Value>; 3]> {
     let mut facts = BTreeMap::new();
     for row in prior {
         let source = match row["source_ns"].as_str() {
@@ -146,6 +147,23 @@ pub fn fold(incoming: Vec<Fact>, prior: &[Value]) -> Result<[Vec<Value>; 3]> {
         let run = runs
             .entry((fact.source, e.trace_id.clone(), e.run_id.clone()))
             .or_default();
+        if e.attempt_id.is_none() {
+            let a = &e.attributes;
+            if a.document.is_some() {
+                run.attrs.document.clone_from(&a.document);
+            }
+            if a.cost_units.is_some() {
+                run.attrs.cost_units = a.cost_units;
+                run.attrs.cost_currency.clone_from(&a.cost_currency);
+                run.attrs.cost_scale = a.cost_scale;
+            }
+            if a.thread_id.is_some() {
+                run.attrs.thread_id.clone_from(&a.thread_id);
+            }
+            if a.payload_ref.is_some() {
+                run.attrs.payload_ref.clone_from(&a.payload_ref);
+            }
+        }
         let node = match &e.attempt_id {
             Some(id) => run.attempts.entry(id.clone()).or_default(),
             None => &mut run.root,
@@ -156,7 +174,7 @@ pub fn fold(incoming: Vec<Fact>, prior: &[Value]) -> Result<[Vec<Value>; 3]> {
         run.digest.update(b"\n");
         let mut row = serde_json::to_value(e)?;
         row["source_ns"] = json!(fact.source);
-        row["project_id"] = json!(PROJECT);
+        row["project_id"] = json!(project);
         events.push(with_position(row, &fact.position));
     }
 
@@ -169,12 +187,23 @@ pub fn fold(incoming: Vec<Fact>, prior: &[Value]) -> Result<[Vec<Value>; 3]> {
             .filter(|a| matches!(a.status(), "error" | "timeout"))
             .count();
         run_rows.push(
-            json!({"project_id":PROJECT,"source_ns":source,"trace_id":trace,"run_id":id,
+            json!({"project_id":project,"source_ns":source,"trace_id":trace,"run_id":id,
             "parent_run_id":run.root.parent,"status":run.root.status(),"start_time":run.root.start,
             "end_time":run.root.end,"failed_attempts":failed,"fact_digest":hex::encode(run.digest.finalize())}),
         );
+        run_rows
+            .last_mut()
+            .unwrap()
+            .as_object_mut()
+            .unwrap()
+            .extend(
+                serde_json::to_value(run.attrs)?
+                    .as_object()
+                    .unwrap()
+                    .clone(),
+            );
         let edge = |kind: &str, from: &str, to: &str| {
-            json!({"project_id":PROJECT,"source_ns":source,
+            json!({"project_id":project,"source_ns":source,
             "trace_id":trace,"run_id":id,"kind":kind,"from_id":from,"to_id":to})
         };
         if let Some(parent) = &run.root.parent {
