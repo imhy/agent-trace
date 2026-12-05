@@ -8,6 +8,7 @@ publish.workspace = true
 [dependencies]
 trajectory-journal = { path = "../trajectory-journal" }
 axum.workspace = true
+ring = "0.17"
 hex.workspace = true
 anyhow.workspace = true
 arrow-array.workspace = true

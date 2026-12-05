@@ -158,6 +158,12 @@ Run `make test-stage-k` for MCP initialization, tool discovery, pinned replay af
 
 The stateless MCP endpoint is `POST /mcp` on the HTTP query listener. Call `mcp_spawn_replay_sandbox` to pin a scoped trace and `replay_tool_call` to resolve its recorded bytes. Direct HTTP clients can use `/v1/investigate/replay-session` and `/v1/investigate/replay-response`. Both surfaces recheck current permissions and payload suppression. Set `TRAJECTORY_MCP_ORIGIN` to the exact allowed browser origin when a browser calls MCP. [MCP Streamable HTTP specification](https://modelcontextprotocol.io/specification/2025-03-26/basic/transports)
 
+## Run Stage L
+
+Open the trace viewer at `http://127.0.0.1:4319/viewer` with the Compose application running. Enter a scope, trace ID, optional release number and reader token. Follow pages, inspect a run or attempt, filter the tree and use Ctrl-wheel to adjust row spacing. Each continuation checks the reader's current policy at the original release.
+
+For host development, install the `wasm32-unknown-unknown` Rust target and run `make viewer-wasm`. The query service reads the resulting module from the build directory or `TRAJECTORY_VIEWER_WASM`. `POST /v1/trace/arrow` returns an Arrow IPC stream, the selected `x-release`, and an optional encrypted `x-next-cursor`. The WASM module decodes the record batches and computes node depth and filter selections. Run `make test-stage-l` with Chrome and Node 22+ for the real-browser fixture. Set `CHROME` to select a browser executable.
+
 ## Generate inputs and expected results
 
 ```sh

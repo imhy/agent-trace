@@ -3,6 +3,9 @@
 !Cargo.lock
 !crates/
 !crates/**
+!viewer/
+!viewer/**
+viewer/wasm/target/
 !dev/
 !dev/Dockerfile
 **/__pycache__/

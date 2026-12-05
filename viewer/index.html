@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Trace viewer · Agent Trace</title>
+    <link rel="stylesheet" href="/viewer/style.css" />
+  </head>
+  <body>
+    <main>
+      <header>
+        <span class="brand">Agent Trace</span>
+        <h1>Trace viewer</h1>
+      </header>
+      <form id="open">
+        <label
+          >Project scope<input name="scope" value="default/trajectory" required
+        /></label>
+        <label>Trace ID<input name="trace" required /></label
+        ><label
+          >Release<input
+            name="release"
+            placeholder="Latest"
+            inputmode="numeric"
+        /></label>
+        <label
+          >Access token<input
+            name="token"
+            type="password"
+            autocomplete="off"
+            required /></label
+        ><button>Open trace</button>
+      </form>
+      <section class="workspace">
+        <div class="tree">
+          <div class="toolbar">
+            <input
+              id="filter"
+              type="search"
+              aria-label="Filter visible nodes"
+              placeholder="Filter visible nodes"
+            /><button id="next" disabled>Next page</button
+            ><button id="all" disabled>Load remaining</button>
+          </div>
+          <div class="summary" id="status" role="status">
+            Open a trace to inspect its nodes.
+          </div>
+          <div id="scroll">
+            <canvas
+              id="chart"
+              tabindex="0"
+              aria-label="Trace tree. Use the arrow keys to select a node."
+            ></canvas>
+            <div id="space"></div>
+          </div>
+        </div>
+        <aside>
+          <h2>Node details</h2>
+          <dl id="detail"></dl>
+        </aside>
+      </section>
+    </main>
+    <script type="module" src="/viewer/app.js"></script>
+  </body>
+</html>

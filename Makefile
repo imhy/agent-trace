@@ -1,4 +1,4 @@
-.PHONY: test-stage-k test-stage-j capture-image test-stage-i test-stage-h
+.PHONY: viewer-wasm test-stage-l test-stage-k test-stage-j capture-image test-stage-i test-stage-h
 
 .PHONY: test-stage-g-fixtures test-stage-g bench-stage-g
 
@@ -85,6 +85,13 @@ test-stage-j: capture-image
 test-stage-k:
 	$(MVP_BUILD)
 	python3 crates/trajectory-conformance/tests/stage_k.py
+
+viewer-wasm:
+	cargo build --manifest-path viewer/wasm/Cargo.toml --release --locked --target wasm32-unknown-unknown
+
+test-stage-l: viewer-wasm
+	$(MVP_BUILD)
+	python3 crates/trajectory-conformance/tests/stage_l.py
 
 bench-stage-g:
 	@test -n "$(STAGE_E_DIR)" || { echo "Set STAGE_E_DIR to the fresh benchmark directory"; exit 1; }

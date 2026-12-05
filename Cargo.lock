@@ -6732,6 +6732,7 @@ dependencies = [
  "object_store 0.14.2",
  "prost",
  "reqwest 0.13.4",
+ "ring",
  "serde",
  "serde_json",
  "sha2 0.10.9",

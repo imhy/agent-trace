@@ -2,7 +2,7 @@ x-application: &application
   image: agent-trace-stage-b:local
   profiles: ["stage-b"]
   restart: on-failure
-  environment:
+  environment: &application-environment
     DATABASE_URL: postgres://trajectory:trajectory-local@postgres:5432/trajectory
     AWS_ENDPOINT_URL: http://minio:9000
     TRAJECTORY_API_TOKEN: ${TRAJECTORY_API_TOKEN:-trajectory-local}
@@ -69,8 +69,12 @@ services:
   query:
     <<: *application
     command: ["trajectory-query"]
+    environment:
+      <<: *application-environment
+      TRAJECTORY_HTTP_ADDR: 0.0.0.0:4319
     ports:
       - "127.0.0.1:${FLIGHT_PORT:-50051}:50051"
+      - "127.0.0.1:${VIEWER_PORT:-4319}:4319"
     healthcheck:
       test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/50051"]
       interval: 2s

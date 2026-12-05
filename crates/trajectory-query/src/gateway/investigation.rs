@@ -1,5 +1,6 @@
 mod grouping;
 mod replay;
+mod viewer;
 mod witness;
 use super::Gateway;
 use crate::{handles, rows, search};
@@ -142,6 +143,7 @@ impl Server {
             })),
         };
         let router = Router::new()
+            .merge(viewer::routes())
             .route("/mcp", post(replay::mcp))
             .route("/v1/investigate/{operation}", post(dispatch))
             .with_state(s);

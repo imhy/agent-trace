@@ -1,0 +1,173 @@
+:root {
+  font:
+    15px/1.5 Inter,
+    "Source Sans 3",
+    system-ui,
+    sans-serif;
+  color: #dce7ea;
+  background: #10171d;
+  color-scheme: dark;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+}
+main {
+  max-width: 1600px;
+  margin: auto;
+  padding: 28px 4vw;
+}
+header {
+  display: flex;
+  align-items: baseline;
+  gap: 22px;
+  border-bottom: 1px solid #35424b;
+  padding-bottom: 16px;
+}
+.brand {
+  font-weight: 660;
+  letter-spacing: 0.02em;
+  color: #82d8c6;
+}
+h1 {
+  font-size: clamp(24px, 3vw, 34px);
+  line-height: 1.15;
+  letter-spacing: -0.04em;
+  margin: 0;
+}
+form,
+.toolbar {
+  display: flex;
+  align-items: end;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+form {
+  padding: 24px 0;
+}
+label {
+  display: grid;
+  gap: 4px;
+  font-size: 12px;
+  color: #aabdc7;
+}
+input,
+button {
+  font: inherit;
+  padding: 8px 12px;
+  border: 1px solid #3e515d;
+  border-radius: 4px;
+}
+input {
+  background: #121c23;
+  color: inherit;
+  min-width: 0;
+}
+input[name="release"] {
+  width: 90px;
+}
+button {
+  background: #253541;
+  color: #e3edf0;
+  cursor: pointer;
+}
+form button {
+  background: #83dfca;
+  color: #09251e;
+  border-color: #83dfca;
+  font-weight: 650;
+}
+button:disabled {
+  opacity: 0.42;
+  cursor: default;
+}
+:focus-visible {
+  outline: 2px solid #8ce2d2;
+  outline-offset: 2px;
+}
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(220px, 25%);
+  border: 1px solid #354751;
+  border-radius: 6px;
+  overflow: hidden;
+  background: #162027;
+}
+.tree {
+  min-width: 0;
+}
+.toolbar {
+  padding: 14px;
+  background: #1a2932;
+}
+.toolbar input {
+  flex: 1;
+}
+.summary {
+  color: #a6bbc4;
+  padding: 8px 16px;
+  font:
+    13px/1.5 "IBM Plex Mono",
+    monospace;
+  border-bottom: 1px solid #34434c;
+}
+#scroll {
+  height: clamp(300px, 58vh, 800px);
+  overflow: auto;
+  position: relative;
+  overscroll-behavior: contain;
+}
+#chart {
+  display: block;
+  position: sticky;
+  top: 0;
+  width: 100%;
+  cursor: pointer;
+}
+aside {
+  padding: 16px 20px;
+  border-left: 1px solid #354751;
+  overflow-wrap: anywhere;
+}
+h2 {
+  font-size: 16px;
+  margin: 0 0 16px;
+}
+dl {
+  margin: 0;
+}
+dt {
+  font-size: 12px;
+  color: #a4b9c5;
+}
+dd {
+  margin: 1px 0 12px;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 13px;
+}
+@media (max-width: 750px) {
+  main {
+    padding: 20px 14px;
+  }
+  .workspace {
+    grid-template-columns: 1fr;
+  }
+  aside {
+    border-left: 0;
+    border-top: 1px solid #354751;
+  }
+  .toolbar {
+    gap: 6px;
+  }
+  .toolbar input {
+    flex-basis: 100%;
+  }
+  form label {
+    flex: 1 1 36%;
+  }
+  input {
+    width: 100%;
+  }
+}
