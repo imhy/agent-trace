@@ -1,0 +1,25 @@
+// $1 is the gated process launched by this collector. $2 is its permitted socket.
+BEGIN { printf("READY\n"); }
+rawtracepoint:sched_process_fork {
+    $parent = (struct task_struct *)arg0;
+    $child = (struct task_struct *)arg1;
+    if (($parent->tgid == $1 || @tracked[$parent->tgid]) && $child->pid == $child->tgid) {
+        @tracked[$child->tgid] = 1;
+        printf("F %llu %d %d\n", nsecs, $parent->tgid, $child->tgid);
+    }
+}
+tracepoint:sched:sched_process_exit /pid == tid && (@tracked[pid] || pid == $1)/ {
+    printf("X %llu %d\n", nsecs, pid);
+    delete(@tracked[pid]);
+}
+tracepoint:syscalls:sys_enter_recvfrom /pid == $1 && args->fd == $2 && !@first/ {
+    @receiving[tid] = 1;
+}
+tracepoint:syscalls:sys_exit_recvfrom /@receiving[tid]/ {
+    if (args->ret > 0 && !@first) {
+        @first = 1;
+        printf("D %llu %d\n", nsecs, pid);
+    }
+    delete(@receiving[tid]);
+}
+END { clear(@tracked); clear(@receiving); clear(@first); }

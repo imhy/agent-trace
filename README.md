@@ -146,6 +146,12 @@ Run `make test-stage-h` to compare scoped witness queries against an independent
 
 `make test-stage-i` scores the pairwise false-group and missed-group rates on labeled traces. `POST /v1/investigate/groups` accepts a project scope, an optional release number and a method (`structural` or `embedding`). The versioned local text model hashes word unigrams and bigrams into 384 dimensions. The structural method also compares three rounds of directed Weisfeiler–Lehman refinement over visible run, parent, attempt and retry edges. The response includes group IDs, counts, supporting runs and the model versions.
 
+## Run Stage J
+
+On Linux with BTF, tracefs and Docker access, run `make test-stage-j`. The fixture launches a dedicated bpftrace runner with BPF and perf capabilities, checks overlapping child processes against an independent ledger, and verifies their parent in the sealed trace. It times the first positive receive on the nominated socket FD. The SDK supplies the first-token observation.
+
+For an opted-in job, use `python3 tools/capture/collect.py --trace TRACE --parent-span RUN --ingest URL --output report.json -- COMMAND ...` on a probe-capable runner. Set the project write credential in `TRAJECTORY_API_TOKEN`. Use `--recv-fd FD` for socket timing, and `--uid` and `--gid` for the launched workload when running a privileged collector. The collector gates the target before exec, filters kernel observations to that process tree, and sends process metadata through native admission.
+
 ## Generate inputs and expected results
 
 ```sh

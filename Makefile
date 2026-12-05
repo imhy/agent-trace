@@ -1,4 +1,4 @@
-.PHONY: test-stage-i test-stage-h
+.PHONY: test-stage-j capture-image test-stage-i test-stage-h
 
 .PHONY: test-stage-g-fixtures test-stage-g bench-stage-g
 
@@ -74,6 +74,13 @@ test-stage-h:
 test-stage-i:
 	$(MVP_BUILD)
 	python3 crates/trajectory-conformance/tests/stage_i.py
+
+capture-image:
+	docker build -t agent-trace-capture:local dev/capture
+
+test-stage-j: capture-image
+	$(MVP_BUILD)
+	python3 crates/trajectory-conformance/tests/stage_j.py
 
 bench-stage-g:
 	@test -n "$(STAGE_E_DIR)" || { echo "Set STAGE_E_DIR to the fresh benchmark directory"; exit 1; }
