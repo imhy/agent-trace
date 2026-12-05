@@ -1,3 +1,5 @@
+.PHONY: test-stage-h
+
 .PHONY: test-stage-g-fixtures test-stage-g bench-stage-g
 
 .PHONY: up infra-up down test test-stage-b test-stage-c test-stage-d check-memwal stage-e-infra bench-stage-e test-stage-f bench-stage-f
@@ -64,6 +66,10 @@ test-stage-g-fixtures:
 ifeq ($(GITHUB_ACTIONS),true)
 test-stage-d: test-stage-g-fixtures
 endif
+
+test-stage-h:
+	$(MVP_BUILD)
+	python3 crates/trajectory-conformance/tests/stage_h.py
 
 bench-stage-g:
 	@test -n "$(STAGE_E_DIR)" || { echo "Set STAGE_E_DIR to the fresh benchmark directory"; exit 1; }

@@ -138,6 +138,10 @@ Send JSON requests to `POST /v1/investigate/{list,search,cost,payload,payload-ad
 
 `POST /v1/payload-batches` accepts a one-event native batch, a descriptor with subject, policy, kind and storage mode, and a base64-encoded body. The journal stores the manifest reference and the original request digest. Compaction changes the physical range mapping under the domain lock. Erasure destroys the domain key and purges its packs. Restore the current suppression ledger and key custody before exposing a restored catalog. The [public fixture](crates/trajectory-conformance/tests/stage_g.py) includes requests for both storage modes.
 
+## Run Stage H
+
+Run `make test-stage-h` to compare scoped witness queries against an independent membership scan. Send `entity` (`run`, `trace` or `thread`), `scope`, an optional release number, and an array of clauses to `POST /v1/investigate/witness`. Each clause has a membership scope (`self`, `root`, `trace` or `thread`) and typed equality predicates. For each matching entity the response identifies the first authorized witness in scoped ID order for each clause. The [witness fixture](crates/trajectory-conformance/tests/stage_h.py) exercises sibling matches and corrections.
+
 ## Generate inputs and expected results
 
 ```sh

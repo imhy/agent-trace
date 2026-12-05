@@ -1,3 +1,4 @@
+mod witness;
 use super::Gateway;
 use crate::{handles, rows, search};
 use anyhow::{Context, Result, ensure};
@@ -372,6 +373,7 @@ async fn dispatch(
     let result = async {
         match op.as_str() {
             "list" => s.list(&r, serde_json::from_value(v)?).await,
+            "witness" => witness::query(&s, &r, &v).await,
             "search" => s.search(&r, &v).await,
             "cost" => s.cost(&r, &v).await,
             "payload" => s.payload(&r, &v, false).await,
