@@ -2,7 +2,7 @@
 
 Agent Trace accepts native and OTLP/HTTP batches, projects them into sealed Lance releases, and serves them through Flight SQL and paginated trace reads. @Sergio approved the [goal and scope](doc/Agent_Trajectory_MVP_Implementation_Plan_v0.1.md#goal-and-decisions) and the [demo and exit checks](doc/Agent_Trajectory_MVP_Implementation_Plan_v0.1.md#demo-script-and-exit-checks).
 
-The [MVP implementation plan v0.3](doc/Agent_Trajectory_MVP_Implementation_Plan_v0.3.md) requires six Stage G implementation checks and a [production performance trial](doc/Agent_Trajectory_MVP_Implementation_Plan_v0.3.md#stage-h--production-performance-on-the-mvp) at 100,000 events/s for 24 hours with 1 PB already retained.
+The MVP follows the Stage G storage and query work with five required stages for scoped witness queries, structural failure grouping, eBPF capture, recorded tool replay and the Arrow/WASM viewer. Stage M runs smoke tests and local benchmarks on the complete candidate. Stage N qualifies that build at 100,000 events/s for 24 hours with 1 PB already retained. [MVP plan v0.4 and stage dependencies](doc/Agent_Trajectory_MVP_Implementation_Plan_v0.4.md#stage-dependencies) · [Local qualification](doc/Agent_Trajectory_MVP_Implementation_Plan_v0.4.md#stage-m--local-smoke-tests-and-benchmarks) · [Production benchmarks](doc/Agent_Trajectory_MVP_Implementation_Plan_v0.4.md#stage-n--production-performance-on-the-mvp)
 
 ## Benchmark results
 

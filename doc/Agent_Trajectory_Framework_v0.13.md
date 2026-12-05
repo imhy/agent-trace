@@ -4,7 +4,7 @@
 
 **Architecture decision.** Start the prototype with direct Rust ingestion, HA PostgreSQL metadata, and committed reads from sealed or materialized Lance releases. Use indexed Lance scans for retrieval and Rust DataFusion for joins and aggregates. The MVP uses the object-plus-catalog segment journal. Stage D observed ambiguous per-request physical positions with OSS Lance MemWAL 14.0.3. Part II §4.3 records the evidence and the condition for a new trial. Serving committed queries from active MemTables is a separate capability, `LIVE_MEMWAL`. Enterprise remains an optional deployment. The 100,000 events/s and 1 PB targets require qualification on the selected configuration.
 
-**Version v0.13 · required MVP work.** The MVP must implement and validate E9–E13 on the sealed segment-journal path. E14 requires both a fresh MemWAL position trial and a measured segment-journal run. Steps 21–26 and exit checks E9–E14 define the required artifacts. [MVP plan v0.3, Stage G](Agent_Trajectory_MVP_Implementation_Plan_v0.3.md#stage-g--mvp-implementation-and-qualification) · [Previous framework v0.12](Agent_Trajectory_Framework_v0.12.md)
+**Required MVP work.** Stage G implements E9–E13 on the sealed segment-journal path. E14 requires a fresh MemWAL position trial and a measured segment-journal run. MVP plan v0.4 also selects five investigation, capture and viewer capabilities for this release. Stages H–L implement E16–E20, Stage M qualifies the complete candidate locally, and Stage N scores production capacity under E15. [MVP plan v0.4 and stage dependencies](Agent_Trajectory_MVP_Implementation_Plan_v0.4.md#stage-dependencies) · [Previous framework v0.12](Agent_Trajectory_Framework_v0.12.md)
 
 | Exit check | Required MVP behavior | Owning section |
 |---|---|---|
@@ -14,6 +14,12 @@
 | E12 | Signed latency-bucket corrections and a fenced rebuild path compared with batch truth | [II §6](#aggregate-corrections-on-the-bounded-rust-worker) |
 | E13 | Scoped FastCDC and compressed whole-payload storage compared on paired inputs | [II §5.1](#51-sizing-text-voice-and-video-traces) |
 | E14 | Reproduce the journal position trial and the single-host segment-journal baseline | [II §4.3](#43-choosing-storage-for-the-receipt-journal) |
+| E16 | Scoped witness queries with same-run and separate-clause semantics | [Stage H](Agent_Trajectory_MVP_Implementation_Plan_v0.4.md#stage-h--scoped-witness-queries) |
+| E17 | Policy-scoped structural failure grouping on labeled traces | [Stage I](Agent_Trajectory_MVP_Implementation_Plan_v0.4.md#stage-i--structural-failure-grouping) |
+| E18 | Opt-in Linux eBPF capture checked against instrumented events | [Stage J](Agent_Trajectory_MVP_Implementation_Plan_v0.4.md#stage-j--opt-in-ebpf-capture) |
+| E19 | Deterministic recorded-response replay for a pinned call and attempt | [Stage K](Agent_Trajectory_MVP_Implementation_Plan_v0.4.md#stage-k--deterministic-tool-replay) |
+| E20 | Paginated Arrow/WASM trace rendering measured in a real browser | [Stage L](Agent_Trajectory_MVP_Implementation_Plan_v0.4.md#stage-l--arrowwasm-trace-viewer) |
+| E15 | Production mixed-load, capacity and recovery qualification after local smoke tests and benchmarks | [Stage N](Agent_Trajectory_MVP_Implementation_Plan_v0.4.md#stage-n--production-performance-on-the-mvp) |
 
 **Deployment options (20 November 2026).** Direct Rust ingestion and projection are the reference deployment. Part II §4.1 covers a forwarding-only Ray Serve gateway. Part II §4.2 describes an optional Ray deployment that also hosts the Rust journal writers and projection workers as actors, with independent scaling and recovery.
 
@@ -1852,7 +1858,7 @@ For newest-first Q03, order by `(start_time DESC NULLS LAST, run_id ASC, tenant_
 
 The sequence below is a planning estimate for two pairs of Rust storage/query engineers, one product/observability engineer and shared SRE/QA support. P0 is the two-week mandatory baseline; P0S receives a separate estimate for topology selection and proposed spikes. P0S depends on the P0 baseline, so it cannot also finish in week 2. From v0.12 the week numbers for P1–P5 are counted from the **P0S exit** and written S+n; P1 must not start before CORE topology selection. Weeks are illustrative. Name a stream-processing lead from the engineering team and reserve independent QA time for the batch oracle. Staff the overlapping work before adopting these dates. PB infrastructure, licensed baseline access and externally observed availability can extend qualification. Phase exits are deliverables; the 1 PB run and comparative claim have separate approval criteria.
 
-**MVP delivery.** The local prototype built the fallback segment journal before applying the P0S journal-selection criteria in Stage D. The production P1 schedule below still depends on P0S selection. For the MVP, completion also requires every Stage G implementation and a passing E9–E14 qualification record. Both benchmark comparisons are mandatory, including a recorded deployment choice when an optimization costs more than its baseline. [MVP plan v0.3, Stage G](Agent_Trajectory_MVP_Implementation_Plan_v0.3.md#stage-g--mvp-implementation-and-qualification)
+**MVP delivery.** The local prototype built the fallback segment journal before applying the P0S journal-selection criteria in Stage D. The production P1 schedule below still depends on P0S selection. The MVP requires Stage G’s two paired benchmark comparisons and a recorded deployment choice, including when an optimization costs more than its baseline. Stage M brings together baseline, E9–E14 and E16–E20 evidence. A passing local report identifies the candidate that proceeds to Stage N for E15. [MVP plan v0.4](Agent_Trajectory_MVP_Implementation_Plan_v0.4.md#execution-order)
 
 ##### Delivery baseline relative to P0S exit
 

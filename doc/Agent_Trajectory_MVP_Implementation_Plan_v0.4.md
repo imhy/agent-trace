@@ -1,10 +1,34 @@
-# Agent Trajectory MVP Implementation Plan v0.3
+# Agent Trajectory MVP Implementation Plan v0.4
 
 5 December 2026 · Plan owner and exit-check approver: @Sergio
 
-@Sergio approved the v0.1 goal, scope, demo and exit checks on 24 November. Stages A–F record the local prototype results. Stage G specifies how to implement and validate the six reviewed proposals. This edition adds mandatory Stage H production-performance qualification on the same MVP release candidate. E9–E15 are pending. [Approved v0.1 baseline](Agent_Trajectory_MVP_Implementation_Plan_v0.1.md) · [Framework v0.13](Agent_Trajectory_Framework_v0.13.md)
+@Sergio approved the v0.1 baseline on 24 November. Stages A–F record its prototype results. This edition adds five required feature stages to the six Stage G checks. E9–E20 are pending. Stage N (steps 33–36) runs the production trial for E15 after local qualification. [Approved baseline v0.1](Agent_Trajectory_MVP_Implementation_Plan_v0.1.md) · [Framework v0.13](Agent_Trajectory_Framework_v0.13.md)
 
-## Six mandatory proposals from the v0.9 review
+## Execution order
+
+| Order | Work | Evidence required to advance |
+| --- | --- | --- |
+| 1 | Reproduce the A–F baseline. Implement Stage G, steps 21–26, and its conformance runner. | Baseline regressions, Stage D disposition, and passing small fixtures on the G paths. Stage M runs the scored E14 workload on the complete candidate. |
+| 2 | Implement scoped witness queries (H), structural failure grouping (I), eBPF capture (J), deterministic tool replay (K), and the Arrow/WASM trace viewer (L). Run each stage’s small fixture as it lands. | Working public features and independent checks for E16–E20. |
+| 3 | In Stage M (step 32), run the integrated smoke suite first, then the local benchmarks on the complete candidate. | One candidate-linked local report covering the baseline, E9–E14 and E16–E20. [Local smoke tests and benchmarks](#stage-m--local-smoke-tests-and-benchmarks) |
+| 4 | Run Stage N, steps 33–36, on the production benchmark deployment. | E15 requires a verified 1 PB starting state and a passing 24-hour mixed-load run on the locally qualified candidate. [Production benchmarks](#stage-n--production-performance-on-the-mvp) |
+
+### Stage dependencies
+
+The current model defines five sealed tables, the writer projects a fixed project ID, and the trace action returns a JSON page. These are the starting interfaces for the work below. [Wire model](../crates/trajectory-model/src/lib.rs) · [Projection](../crates/trajectory-writer/src/projection.rs) · [Trace pages](../crates/trajectory-trace/src/lib.rs) · [Gateway](../crates/trajectory-query/src/gateway.rs)
+
+| Stage | Required input | Dependency this stage must supply |
+| --- | --- | --- |
+| G · Sealed query, storage and journal | A–F admission, winning revisions, pinned releases, trace indexes and independent ledger | Introduce the searchable JSON field and authorized field selection in step 21. Step 22 supplies effective project scope, policy and release cuts for the multi-project checks in steps 22–25. Recheck search under that policy. Step 25 supplies governed payload references and erasure enforcement. |
+| H · Witness queries | G’s scoped visible runs, policy and pinned cuts, plus the existing trace edges | Supply trace-root and thread membership at the same cut, typed predicate evaluation, and an independent membership scan. |
+| I · Failure grouping | Authorized winning runs, typed edges and pinned membership from G/H | Supply the versioned embedding model, labeled corpus, embedding-only comparator and structural assignment rule. Reuse H’s visibility rules when returning supporting runs. |
+| J · eBPF capture | Native/OTLP admission, a scoped parent-span identity and a supported Linux capture host | Supply process-to-span correlation, event mapping and an instrumented workload with independent ground truth. Capture can be developed independently of H/I. |
+| K · Recorded replay | G’s authorized cuts and E13 payload storage, holds and suppression | Supply durable call/attempt identities, canonical argument digests, recorded result references and MCP session lookup. Native tool fixtures supply these inputs independently of eBPF capture. |
+| L · Arrow/WASM viewer | F’s bounded trace pagination and G’s scope and revocation rules | Supply a browser-accessible paged Arrow IPC response, a WASM build and a real-browser fixture. Reuse the same page ordering and access checks as the trace service. |
+| M · Local qualification | Working G–L paths, baseline harness, real Linux capture and browser runners | Build and rehearse the load driver, complete the integrated smoke suite, then score the local benchmarks. Publish the exact candidate and evidence for each exit check. |
+| N · Production benchmarks | Passing M report, matching artifacts, a sized deployment and independent load generators/readers | Calibrate at 1 TB and 100 TB, verify the physical starting census, run the 24-hour trial, and publish the E15 verdict. |
+
+## Stage G proposals from the v0.9 review
 
 All six proposals are pending. Proposal numbers 1–6 below follow the order of the review. The source column uses the companion’s own part and section numbers. Each linked step specifies the implementation, test inputs, independent expected result and evidence to retain. [Original v0.9 advice](v0.9_advises.md) · [Map of every v0.9 source item](#original-v09-advice-by-source-number) · [Earlier framework decision numbers 1–18](#earlier-numbered-framework-decisions)
 
@@ -15,38 +39,40 @@ All six proposals are pending. Proposal numbers 1–6 below follow the order of 
 | **3. Corrected cached reads** · II §1 | Cache run values by release and policy. Apply a winning revision even when it lowers a value. | Correct cost from 10 to 6. The old and new pinned releases return 10 and 6 respectively on cache hits, after eviction and after restart. Compare with SQL. [Step 23 · E11](#23--pinned-run-cost-cache-e11) |
 | **4. Retractable latency quantiles** · IV §§1–2 | Retain each prior bucket, subtract the old contribution and add its replacement atomically. Rebuild on missing or incompatible state. | After retries, window moves and restart, counts match the independent rebuild exactly. P50/P95/P99 meet the 1% fixture tolerance. Time the two update paths. [Step 24 · E12](#24--retractable-latency-quantiles-e12) |
 | **5. Prompt storage with FastCDC** · VI §1, V §2 | Implement chunked and compressed whole-payload storage with scoped erasure, pinned reads and compaction. | Both modes reconstruct the producer bytes. Erase one subject and preserve a held subject’s identical prefix. Measure storage, reads, CPU and latency on repetitive and low-reuse inputs. [Step 25 · E13](#25--scoped-fastcdc-payload-storage-e13) |
-| **6. Journal evidence and selection** · I §1, especially §1.2 | Reproduce the pinned MemWAL position probe and the selected segment journal’s timed run. Record the basis for selecting a backend. | Compare physical locations from an independent reader across grouped puts and writer restart. Reconcile all 1.8 million events on the local segment run and verify the 5 s P95 visibility bound. [Step 26 · E14](#26--journal-evidence-and-stage-g-exit-e14) |
+| **6. Journal evidence and selection** · I §1, especially §1.2 | Reproduce the pinned MemWAL position probe and the selected segment journal’s timed run. Record the basis for selecting a backend. | Compare physical locations from an independent reader across grouped puts and writer restart. Reconcile all 1.8 million events on the local segment run and verify the 5 s P95 visibility bound. [Step 26 · E14](#26--journal-evidence-e14) |
 
-The production trial adds a separate MVP exit check, E15, for the same release candidate. [Stage H](#stage-h--production-performance-on-the-mvp)
+Stages H–L cover the five additional proposals from the same review. Stage N scores production performance after all eleven feature and journal checks pass locally.
 
 ## Goal and decisions
 
-Prove that a client can ingest, retry and read the correct results after crashes and corrections. Qualify the six Stage G behaviors locally, then verify sustained production throughput, query latency and recovery on the candidate holding 1 PB of representative data.
+Prove that a client can ingest, retry and read the correct results after crashes and corrections. Use the same pinned traces to find qualifying runs, group failures, correlate captured subprocesses, replay recorded tool responses and inspect an Arrow trace in a browser. Qualify these paths locally before measuring production throughput, query latency and recovery with 1 PB retained.
 
 | Decision | Choice |
 | --- | --- |
 | Journal | Build on the object-plus-catalog segment journal. Preserve the unmodified Lance 14.0.3 Stage D comparison. A required MVP capability may include a tested Lance source change pinned by commit. |
-| Interface and infrastructure | Exercise the public HTTP, Flight SQL and CLI paths with independent readers. Use local PostgreSQL and MinIO for Stage G. Record the deployment topology used for Stage H. |
-| Build order | Preserve steps 1–20. Steps 21–26 implement and verify the six Stage G proposals. Steps 27–30 qualify production performance on the candidate that passed Stage G. |
-| MVP exit | Retain E1–E8 evidence and the Stage D disposition. Require E9–E14 to pass on the release candidate and E15 to pass at production scale before declaring the MVP ready. |
+| Interface and infrastructure | Exercise HTTP, Flight SQL, CLI, Linux capture, MCP replay and browser reads. Use PostgreSQL and MinIO locally. Declare the capture host, browser client and production topology in the benchmark manifests. |
+| Build order | Baseline steps 1–20, Stage G steps 21–26, feature steps 27–31 in Stages H–L, Stage M step 32 for local qualification, then production steps 33–36 in Stage N. |
+| MVP exit | Retain E1–E8 evidence and the Stage D disposition. Require passing E9–E14 and E16–E20 local evidence and a passing E15 production report on the same candidate. |
 
 ## Scope
 
-Stages A–F established native/OTLP ingest, durable receipts, sealed releases and ledger-based crash tests. Stage G adds the features below. Stage H exercises them under production load.
+Stages A–F established native/OTLP ingest, durable receipts, sealed releases and ledger-based crash tests. Stages G and H–L extend this system. Stage N exercises the complete candidate under production load.
 
 | Surface | Required in this MVP |
 | --- | --- |
-| Tenancy and pagination | The Stage G fixture uses one tenant, two authorized projects and one denied project with independently pinned cuts. Stage H distributes traffic across the production tenant mix. Preserve existing single-project reads and trace cursors. |
+| Tenancy and pagination | The Stage G fixture uses one tenant, two authorized projects and one denied project with independently pinned cuts. Stage N distributes traffic across the production tenant mix. Preserve existing single-project reads and trace cursors. |
 | Queries and corrections | Decode authorized JSON path/leaf values for exact literal search. Expose exact decimal run cost at a pinned cut through cached and authoritative reads. Keep previously published cuts readable under current policy. |
 | Window state | Keep the five-minute tool-error count. Add per-window latency quantiles using signed bucket updates and a pinned rebuild path when the previous contribution or compatible mapping is unavailable. |
 | Payloads and retention | Keep inline small values. Admit external prompt payloads using compressed whole objects and FastCDC chunk packs. Implement scoped erasure, a hold fixture and safe chunk reclamation for that managed payload path. |
+| Investigation and capture | Expose scoped witness results and structural failure groups for authorized runs. Ingest opt-in Linux subprocess and timing observations through the trace pipeline. |
+| Replay and visualization | Serve recorded tool responses for a pinned call and attempt through MCP. Render authorized, paginated Arrow trace data in a WASM browser viewer. |
 | Deployment | Run local regressions on PostgreSQL and MinIO. Deploy the same qualified build on a sized cluster for the 1 TB, 100 TB and 1 PB trials. Record its durability and failure domains. |
 
-The capacity trial uses sealed reads and CLI/SQL clients. Full catalog failover, broad governance, live MemWAL reads, replicated NVMe, a GUI and the paired SmithDB comparison retain their existing scopes.
+The capacity trial uses sealed reads, including those issued by the viewer and replay clients. The browser deliverable is the trace viewer. Full catalog failover, broad governance, live MemWAL reads, replicated NVMe and the paired SmithDB comparison retain their existing scopes.
 
 ## Demo script and exit checks
 
-Run from a clean checkout and fresh isolated service state. Preserve the original parcel demonstration and exercise the Stage G paths through the public services.
+Run from a clean checkout and fresh isolated service state. Preserve the original parcel demonstration and exercise the Stage G and H–L paths through their public interfaces.
 
 1. Start the local stack. Send native batch `B42` twice and verify the second request returns its original receipt.
 2. Send an OTLP trace, list the latest 20 failures and open trace `tr7` to inspect attempts `a1` and `a2`.
@@ -55,8 +81,10 @@ Run from a clean checkout and fresh isolated service state. Preserve the origina
 5. Ingest the escaped and wrong-path JSON documents, then follow page-size-one results through a collision between two authorized projects. Compare both operations with the independent expected answers.
 6. Pin a run at cost 10, publish a correction to 6 and read both cuts through a hot and evicted cache. Submit repeated latency corrections across windows and compare both published window populations with a batch rebuild.
 7. Admit repeating and low-reuse prompt payloads in both storage modes. Read them back after pack compaction. Erase one subject and verify that a separately held subject can still reconstruct the same prefix.
-8. Show the Stage G report for this build, including the journal comparison and the six verdicts.
-9. Show the matching Stage H report for the production deployment. Verify the retained-byte census, 24-hour rate and read latency, recovery and ledger reconciliation against E15.
+8. Run the witness query on same-run, split-run and hidden matches. Show failure-group membership for two labeled failures and repeat after reordering siblings.
+9. Run a child process under the capture agent and verify its parent span against the instrumented ledger. Replay two tool attempts with identical arguments and different recorded responses.
+10. Open the pinned trace in the Arrow/WASM viewer, follow a second page and verify its nodes against the API. Run the integrated smoke fixtures followed by the timed local benchmarks. Show the candidate hashes and each local verdict.
+11. Show the matching Stage N report for the production deployment. Verify the retained-byte census, 24-hour rate and read latency, recovery and ledger reconciliation against E15.
 
 **Baseline checks**
 
@@ -71,7 +99,7 @@ Run from a clean checkout and fresh isolated service state. Preserve the origina
 | E7 · Second journal | Record MemWAL replay positions and the step 12 eligibility decision. If eligible, execute steps 13–14. On a position failure, record those dependent tests as unmeasured. |
 | E8 · Numbers | Archive step 15 results for each eligible journal with environment and workload. Record why comparative cells are unmeasured for a stopped backend. |
 
-Stage G defines E9–E14. Stage H adds E15 and its required production evidence. A local pass advances the candidate to Stage H. [Stage G implementation](#stage-g--mvp-implementation-and-qualification) · [Stage H production trial](#stage-h--production-performance-on-the-mvp)
+Stage G defines E9–E14. Stages H–L define E16–E20. The integrated local report identifies the candidate eligible for Stage N and E15. [Execution order](#execution-order)
 
 ## One journal interface, two implementations
 
@@ -224,7 +252,7 @@ Publish new pack mappings atomically during compaction. Retain reachable generat
 
 Benchmark repeated conversation prefixes and a low-reuse control with the same codec, policy, input bytes and hardware. For each corpus and mode report logical input bytes, physical bytes stored (packs, manifests, metadata and retained generations), actual MinIO response-body bytes, GET count, CPU milliseconds per MiB, and P50/P95/P99 ACK and reconstruction latency in milliseconds. Publish `1 − chunked_bytes / whole_object_bytes` on the same corpus and storage boundary. A 75–90% savings claim requires measurements on the named corpus. Enable a deployment default only on its measured trade-offs.
 
-### 26 · Journal evidence and Stage G exit (E14)
+### 26 · Journal evidence (E14)
 
 Extend the conformance runner to collect Stage D's independent replay observations and the Stage F segment benchmark into a dated decision report for the candidate. On 24 November 2026, Lance 14.0.3 returned the same writer-local range for requests at different physical locations under grouped and separate flushes. The selected segment journal subsequently measured 16.824 ms P95 durable ACK and 1.822 s P95 ACK-to-first-committed-run at 1,000 events/s for 30 minutes on one host. These are the historical comparators. [Stage D position trial](Agent_Trajectory_MemWAL_Trial_v0.1.md) · [Stage F measurements](Agent_Trajectory_Stage_F_Qualification_v0.1.md)
 
@@ -253,30 +281,79 @@ Implement two new Make targets with Stage G. `make test-stage-g` runs the determ
 
 Publish the machine-readable verdicts in `doc/benchmarks/stage-g-qualification.json` with the UTC run date, code revision and lockfile digest, dependency and codec versions, seeds, environment, commands, release cuts, expected/actual values, counters and digests or paths to retained raw logs. Include one row per E9–E14 plus the baseline results. A failed or missing result keeps MVP exit open. Record benchmark comparisons even when the simpler storage or rebuild strategy wins. A short CI run exercises correctness. The 30-minute benchmark supplies the scored journal evidence.
 
-## Stage H · Production performance on the MVP
+## Stage H · Scoped witness queries
 
-**E15 is pending.** Qualify the Stage G release candidate on a named deployment. The capacity question is whether that build can sustain 100,000 logical events/s for 24 hours with 1 PB already retained while queries, streaming jobs and maintenance continue to meet their budgets. The previous single-host result supplies a regression baseline. [Framework capacity contract](Agent_Trajectory_Framework_v0.13.md#5-capacity-and-service-level-acceptance) · [Stage F results](Agent_Trajectory_Stage_F_Qualification_v0.1.md#results-on-24-november-2026)
+**Step 27 · E16.** Implement the Q04 query over self, trace root and authorized members of the trace or thread at a pinned cut. A witness is a visible run that satisfies a complete clause. Expose ordered entity IDs and their witness IDs through the public query API. Within one existential clause, apply all predicates to the same run. Resolve separate clauses independently. Evaluate the optimized path against a reference semijoin, including clause counts beyond the optimized representation. [Framework Q04](Agent_Trajectory_Framework_v0.13.md#part-iii--competitive-requirements-and-query-coverage) · [v0.9 Part III §2](v0.9_advises.md)
 
-### 27 · Prepare the candidate and load driver
+**Local check.** Seed a trace with a failed tool call and a successful sibling that called service X. The single clause “failed and called X” must miss. Two separate existential clauses must match with the two expected witnesses. Add one run that satisfies both, a matching hidden sibling, and a correction visible only at the next release. Require exact agreement with the independent evaluator on IDs, order and witnesses, including 63, 64 and 65 clauses. Benchmark scanned rows, peak memory and latency on the same inputs.
 
-Extend the conformance harness with a distributed, open-loop producer and independent readers. The existing Stage F driver uses a fixed local rate. Partition the seed, event identities and receipt ledgers across producers so retries can be reconciled exactly. Verify generator, network and observer headroom before scoring. Package the driver, census and verifier behind a new explicit `make bench-stage-h` target with a deployment manifest. Use a small CI fixture to exercise rate accounting, the oracle and failure verdicts.
+## Stage I · Structural failure grouping
 
-Deploy the same ingest, journal, catalog, writer, query and payload paths that passed E9–E14. Freeze the application and Lance commits, lockfile, release binary hashes, feature flags, partition and replica counts, machine and disk classes, network, object store and catalog topology. Keep authentication, durable ACK, release fencing, erasure policy and compaction enabled. If a fixed-project assumption or single writer limits scale, implement the required partitioning or coordination in the MVP and rerun Stage G on the revised binaries.
+**Step 28 · E17.** Add a versioned Weisfeiler–Lehman fingerprint over typed, authorized trace edges to the embedding-based candidate search. Expose group IDs, counts and supporting runs at a pinned release through the native investigation API. Keep group assignment deterministic for the declared model, fingerprint version and tie rule. Re-evaluate the visible population after a correction or permission change. [v0.9 Part VI §2](v0.9_advises.md)
 
-### 28 · Calibrate and verify the 1 PB starting state
+**Local check.** Seed two labeled causes with similar error text and different call structures. Include a sibling reordering of the same failure and one inaccessible witness. Check expected memberships and counts, stable IDs on reorder and rebuild, and removal of revoked evidence. Benchmark structural-plus-embedding grouping against embeddings alone on the same held-out labeled corpus. Before scoring, freeze the label set and acceptable false grouping and missed grouping rates. Publish both rates, assignment latency, and time to correct diagnosis for each method.
+
+## Stage J · Opt-in eBPF capture
+
+**Step 29 · E18.** Implement a Linux collector for opted-in agent processes. Observe subprocess start and exit and permitted transport timing, correlate them to the SDK parent span, and send the observations through native or OTLP admission. Preserve the distinction between first transport data and the first token observed by the SDK. Record kernel version, probe support, required privileges and dropped-event counts. [v0.9 Part VI §3](v0.9_advises.md)
+
+**Local check.** Run an instrumented parent with overlapping children, an unrelated process, and a local streaming tool that sends headers before its first token. Compare captured IDs, parents, exits and timing with an independent process and SDK ledger. Require every expected child exactly once and zero unrelated attributions in the deterministic fixture. On the declared Linux runner repeat the workload with capture off and on. Record CPU overhead, losses, misattributions and timing differences against budgets fixed before measurement. A fixture replay can test decoding in CI. E18 requires observations from a live probe.
+
+## Stage K · Deterministic tool replay
+
+**Step 30 · E19.** Implement the MCP replay tool and its recorded-response endpoint. Bind a replay session to the authorized project and trace cut. Resolve each request by call identity, attempt and canonical argument digest, and return the recorded response bytes. Define distinct results for an unmatched call and for a replay whose permission has been revoked. Keep fixture runs isolated from live tool side effects. [v0.9 Part VI §4](v0.9_advises.md)
+
+**Local check.** Record two attempts with identical arguments and different outputs. Replay each after restart and compare its output digest with the producer ledger. Exercise a divergent call, an erased payload and a revoked session at the old cut. Check the expected result in each case and verify the external test tool received zero live calls. Measure cold and warm P50/P95/P99 on loopback. Report the recorded-response lookup time against the source’s sub-millisecond target and the client’s full MCP round trip separately.
+
+## Stage L · Arrow/WASM trace viewer
+
+**Step 31 · E20.** Build a browser trace viewer that consumes paged Arrow record batches from the authorized trace service. Use WASM for decoding and layout, preserve scoped node identities and typed edges, and enforce the release, access checks and page budgets on continuation. Support inspecting a node and filtering the visible trace. [v0.9 Part VI §5](v0.9_advises.md)
+
+**Local check.** In a real browser, open a small trace with retries and a hidden sibling. Traverse page boundaries, inspect a node and filter. Compare visible IDs, edges and selected values with an independent expected tree. Publish a correction during pagination and verify the old cut. Revoke access and verify the next page is denied. Benchmark a seeded 100,000-span trace on declared browser, GPU, viewport and display settings. Report time to first visible page, time to complete layout, peak memory, dropped frames and frame-time percentiles for a repeatable pan/zoom sequence against the 60 FPS target.
+
+## Stage M · Local smoke tests and benchmarks
+
+**Step 32.** Run these checks in order on the complete candidate. The following aggregate Make targets are implementation deliverables. The existing Stage B–F commands are listed above.
+
+Build the distributed open-loop producer, byte census, independent readers and verifier needed by Stage N. Partition seeded identities and receipt ledgers across producers. Rehearse locally with two producers, overlapping tenant-local IDs and a writer restart. Verify rate accounting on a small timed window, reject a duplicate receipt and an invalid census in verifier fixtures, and demonstrate drain and reconciliation. Implement and exercise the Stage N CORE reads, tenant routing and writer coordination here. Keep this rehearsal in the smoke target.
+
+Local prerequisites include the locked Rust workspace, PostgreSQL, MinIO and a host `psql` for the isolated benchmark database. The default development database also supports the Compose `psql` fallback. The capture runner needs working kernel probes and attach permissions. The viewer runner needs a WASM toolchain for the selected target and a browser capable of the selected renderer. Record a successful live capture and render in the smoke report. [Stack and benchmark setup](../README.md#run-the-stage-e-benchmark) · [Database client selection](../crates/trajectory-conformance/tests/stage_b.py)
+
+| Phase | Planned command | Work and evidence |
+| --- | --- | --- |
+| Smoke | `make smoke-mvp` | On fresh PostgreSQL and MinIO state, run the four-second Stage E load at 1,000 events/s, reconcile its 4,000 events, then exercise the small public fixtures for E9–E14 and E16–E20. For the journal use the position probe and a short restart rehearsal. Use the actual collector and browser on capable local or CI hosts. Record elapsed time, fixture size and oracle results for each operation. |
+| Local benchmarks | `make bench-mvp-local` | After smoke passes, run the baseline regressions, the full `bench-stage-g` protocol (including the 30-minute E14 run), and the paired or scaled workloads in H–L. Record matched inputs, latency distributions, errors and resource usage. Fix each stage’s numeric budgets and measurement boundaries in the run manifest before scoring. |
+| Production handoff | Local report | Publish `doc/benchmarks/mvp-local-qualification.json` with smoke and benchmark verdicts, a reference to the Stage G report, and one result per E16–E20. Include the commit, lockfile, service/collector/WASM artifact hashes, seeds, oracle digests, host/browser versions and raw evidence paths. |
+
+Use the same candidate artifacts across the local runs and Stage N. A missing live capture or browser result leaves its check unverified until it runs on a supported host. A correctness mismatch or missed required budget fails its check. Advance to production calibration only after the local report passes. The local targets finish after writing local evidence. Stage N has its own explicit invocation and deployment manifest.
+
+## Stage N · Production performance on the MVP
+
+**E15 is pending.** Stage N runs last. Match the candidate to its passing integrated local report, then run the production benchmarks on a named deployment. The capacity question is whether that build can sustain 100,000 logical events/s for 24 hours with 1 PB already retained while queries, streaming jobs and maintenance meet their budgets. [Framework capacity contract](Agent_Trajectory_Framework_v0.13.md#5-capacity-and-service-level-acceptance) · [Local entry criteria](#stage-m--local-smoke-tests-and-benchmarks)
+
+### 33 · Deploy the qualified candidate and load driver
+
+Invoke the driver, census and verifier rehearsed in Stage M through the planned `make bench-stage-n` target with the named deployment manifest and the digest of the passing local report. Verify generator, network and observer headroom on the selected topology before scoring. Preserve independent producer ledgers across retries and restarts.
+
+Deploy the ingest, journal, catalog, writer, query, payload, grouping, capture, replay and viewer artifacts identified in the passing local report. Freeze the application and Lance commits, lockfile, artifact hashes, feature flags, partition and replica counts, machine and disk classes, network, object store and catalog topology. Keep authentication, durable ACK, release fencing, erasure policy and compaction enabled. If a fixed-project assumption or single writer limits scale, implement the required partitioning or coordination and repeat local qualification on the revised candidate.
+
+### 34 · Calibrate and verify the 1 PB starting state
 
 At 1 TB and 100 TB, ingest representative traffic through the public API. Sweep offered load to find sustainable accepted throughput and the first saturated component. Record per-shard skew, CPU, network and storage rates, catalog contention, publication lag, compaction debt and cost per million accepted events. Use the measurements to size the cluster and load generators, forecast trial duration and cost, and freeze the workload mix, resource budgets, fault schedule, and recovery deadline before the 1 PB trial.
 
 Physically populate the selected deployment with at least **1,000,000,000,000,000 logical bytes** of representative retained data before starting the clock. Count canonical, uncompressed accepted event bytes once and the original lengths of distinct, referenced governed blobs once. Exclude retries, extra versions, indexes, replicas and duplicate blob references. Record event, blob and physical storage totals separately. Verify the seeded layout against the frozen calibration ranges, including fragment sizes, revision depths, index coverage, pins, tombstones, hot tenants and maintenance backlog. Preserve the census, digests and manifests so another reader can verify the starting state. [Framework starting layout](Agent_Trajectory_Framework_v0.13.md#starting-layout-for-the-1-pb-gate)
 
-### 29 · Run the mixed workload for 24 hours
+### 35 · Run the mixed workload for 24 hours
 
 Exercise 100 active tenants with 25% of ingress on the busiest tenant, 64 interactive clients, four background scans and eight continuous jobs. Keep blob admission, corrections, deletes, indexing and compaction active. Include Stage G search, cross-project pages, cached old-cut reads, quantile corrections and prompt reconstruction in the frozen mix. Use independent clients to check pinned results against expected answers. Record per-tenant tails and cold and warm query results.
 
-Implement any missing CORE read fixtures in the MVP service and drive them through the public API. Freeze request deadlines and error budgets before the run. Include client timeouts and failed requests in the workload accounting, and report each class’s failure rate beside its latency distribution.
+Drive the CORE read fixtures qualified in Stage M through the public API. Freeze request deadlines and error budgets before the run. Include client timeouts and failed requests in the workload accounting, and report each class’s failure rate beside its latency distribution.
+
+During calibration assign a nonzero share of the frozen workload to each new capability. Include Q04 reads and failure-group updates/lookups, events from opted-in capture hosts, replay hits and misses, and paged Arrow reads from viewer clients. Record the offered rate, completions, errors and resource use for each class. Sample witness IDs, authorized groups, capture attribution, replay digests and displayed node IDs against independent ledgers at the pinned cuts. Record browser frame times on the identified client alongside server-side page latency. Count each eligible admitted event once across all producers.
 
 | E15 measurement | Pass condition |
 | --- | --- |
+| Feature coverage | Each required class executes at its frozen workload share within its declared deadline and error budget. Sampled public results agree with the corresponding oracle. |
 | Durable throughput | Sustain **at least 100,000 distinct, durably acknowledged logical events/s for 24 continuous hours** with the full read and maintenance workload active. Score each of 24 consecutive one-hour intervals at ≥360 million new events acknowledged in that interval (≥8.64 billion total). Record offered, accepted, retried, rejected, timed-out and outstanding events per minute. Count each fresh, eligible event once and exclude preload and after-window ACKs. |
 | Correctness and recovery | After drain, reconcile acknowledged identities, receipt coordinates, dispositions and evidence digests with the independent ledgers. Require zero acknowledged loss or duplicate logical effects. Exercise writer loss and recovery under continuing ingress. Recovery must exceed ingress and drain accumulated debt by the preregistered deadline. |
 | Visibility and queries | P95 ACK to committed raw SQL visibility ≤60 s and designated updating metrics ≤10 s. Latest 50 hot traces and the first trace page (up to 100 events or 1 MiB) each take ≤2 s at P95. The first 20 indexed status matches at 1% selectivity take ≤5 s at P95 and match an exhaustive sort at the same cut. Measure the declared freshness tier from a second client. A production F1 claim additionally requires P95 ACK to committed run ≤5 s. |
@@ -284,19 +361,19 @@ Implement any missing CORE read fixtures in the MVP service and drive them throu
 
 After the steady run, score the framework’s proposed **200,000 events/s for 15 minutes** burst separately. Record the highest sustained rate, saturation point, errors and time to catch up under normal ingress. Keep its event totals outside the 24-hour calculation. [Framework workload and thresholds](Agent_Trajectory_Framework_v0.13.md#5-capacity-and-service-level-acceptance)
 
-### 30 · Publish the verdict and close E15
+### 36 · Publish the verdict and close E15
 
-Publish `doc/benchmarks/stage-h-qualification.json` with the build and topology, reproducible commands, signed starting-state comparison, generator and external-reader time series, request/latency distributions, ledger reconciliation, peak and final backlogs, cost, and raw artifact locations with digests. Report the observed result beside each threshold.
+Publish `doc/benchmarks/stage-n-qualification.json` with the build and topology, reproducible commands, signed starting-state comparison, generator and external-reader time series, request/latency distributions, ledger reconciliation, peak and final backlogs, cost, and raw artifact locations with digests. Report the observed result beside each threshold.
 
 - **Passed** requires verified 1 PB at start and every E15 pass condition on one candidate and topology. Publish the capacity claim with that configuration and workload.
-- **Failed** applies when the candidate crashes, saturates its declared deployment, loses acknowledged data, returns incorrect results or misses a required threshold, even if the run ends early. Record the first missed condition, measured sustainable rate and limiting resource. Fix or resize, identify the changed configuration, and repeat the scored run. A code or dependency change also requires fresh E9–E14 evidence on the new build.
+- **Failed** applies when the candidate crashes, saturates its declared deployment, loses acknowledged data, returns incorrect results or misses a required threshold, even if the run ends early. Record the first missed condition, measured sustainable rate and limiting resource. Fix or resize, identify the changed configuration, and repeat the scored run. A changed build must pass the integrated smoke suite and local benchmarks again before rescoring E15.
 - **Unverified** applies when infrastructure was unavailable, the starting census was invalid, or an external harness failure or missing evidence prevented a verdict. Preserve any observed candidate failure as failed. Publish the largest verified tier and measured rate so far. MVP production-performance sign-off stays open.
 
 E15 establishes capacity on the tested deployment. Monthly availability, a 5 PB operating claim and a paired competitor benchmark retain their own qualification procedures. [Framework production evidence](Agent_Trajectory_Framework_v0.13.md#10-capacity-acceptance-and-build-order)
 
 ## Risks and stop rules
 
-Stage D has a bounded eligibility trial. Required Stage G and H checks stay open until verified on the release candidate.
+Stage D has a bounded eligibility trial. The local and production checks stay open until measured on the release candidate.
 
 | Risk | Stop rule |
 | --- | --- |
@@ -305,11 +382,11 @@ Stage D has a bounded eligibility trial. Required Stage G and H checks stay open
 | The local object store lacks the conditional writes that MemWAL needs. | Try one newer MinIO version. If that fails too, record it as the E7 result and continue on the segment journal only. |
 | The projection step grows too large. | Cut scope in this order: order trace edges by time only, then map only the minimum OTLP fields. Never cut the duplicate removal or the atomic publish. |
 | A crash test shows a lost acknowledged event. | Stop new work and fix it before any later step. This is exit check E1. |
-| The strict sequence blocks on one step. | Only one swap is safe: step 11 can run before step 10. Preserve the remaining baseline sequence. Stage G closes only after E9–E14 pass. |
+| The strict sequence blocks on one step. | Only one swap is safe: step 11 can run before step 10. Preserve the remaining baseline sequence. Stage M scores E9–E14 on the complete candidate, including the full 30-minute E14 run. |
 
 ## Framework alignment and prior decisions
 
-The prototype built the segment journal before the isolated MemWAL trial. Stage G qualifies the six reviewed proposals. Stage H brings the framework’s production performance trial into MVP exit. Full production availability, disaster recovery, the 5 PB expansion and competitive qualification follow the framework’s separate gates. [Framework delivery baseline](Agent_Trajectory_Framework_v0.13.md#delivery-baseline-relative-to-p0s-exit)
+The prototype built the segment journal before the isolated MemWAL trial. Stage G qualifies the six previously selected proposals. Stages H–L make the five additional investigation, capture, replay and viewer capabilities mandatory for this MVP. Stage N qualifies the complete candidate at production scale after local smoke tests and benchmarks pass. Full production availability, disaster recovery, the 5 PB expansion and competitive qualification follow the framework’s separate gates. [Framework delivery baseline](Agent_Trajectory_Framework_v0.13.md#delivery-baseline-relative-to-p0s-exit)
 
 **Decisions recorded for v0.1**
 
@@ -326,7 +403,7 @@ The prototype built the segment journal before the isolated MemWAL trial. Stage 
 
 ## Original v0.9 advice by source number
 
-The companion restarts numbering in each part. The rows follow its original order and cover the two parent sections in Part I as well as their numbered subsections. Steps 21–26 identify the six mandatory proposals. Where a row also describes an optional mechanism, its implementation and tests apply if that mechanism is trialled. Separate capabilities have their own qualification outside this MVP. [Original v0.9 companion](v0.9_advises.md) · [Six mandatory proposals](#six-mandatory-proposals-from-the-v09-review)
+The companion restarts numbering in each part. The rows follow its original order and cover the two parent sections in Part I as well as their numbered subsections. Steps 21–26 and 27–31 identify the required MVP work. Rows marked conditional identify optimizations that need a separate trial if selected. [Original v0.9 companion](v0.9_advises.md) · [Six mandatory proposals](#stage-g-proposals-from-the-v09-review)
 
 | Original section | Implementation and scope | Validation and evidence |
 |---|---|---|
@@ -341,22 +418,22 @@ The companion restarts numbering in each part. The rows follow its original orde
 | II §1 · Hot-span arena | **Step 23, E11** implements a bounded release-aware run cache. A mutable Arrow arena is a conditional optimization. | Verify 10→6 correction, old and new cuts, cache hits, eviction and revocation. Time lookup and 200-span materialization separately to assess the source’s 200 ns and 85 µs claims. |
 | II §2 · SIMD residual scan | **Step 21, E9.** A byte prefilter may reject a row only where the encoding proves decoded absence. Verify each retained candidate by path and leaf. | Compare exact IDs on escaped, wrong-path, denied and truncated inputs. Measure bytes/s/core and rejection fraction separately from end-to-end search for the 12 GB/s/core and 98% hypotheses. |
 | III §1 · Newest-first top K | **Steps 19 and 22, E10.** Resolve visible revisions before pruning. Order by the full scoped key and bind the cursor to the pinned cuts. | Compare every page with exhaustive sorting under ties, late corrections and two projects. At production scale record unopened strata and GETs for the top 20. |
-| III §2 · Scoped witnesses | **Separate OBSERVABILITY query.** Use one bit per complete existential clause on an authorized visible run and merge by scope. Fall back to the reference semijoin for unsupported shapes. | Compare returned entities and witnesses for same-run and split-run cases, hidden witnesses and 63/64/65 clauses. Measure scanned rows and peak memory. |
+| III §2 · Scoped witnesses | **Stage H, step 27, E16.** Use one bit per complete existential clause on an authorized visible run and merge by scope. Fall back to the reference semijoin for unsupported shapes. | Compare returned entities and witnesses for same-run and split-run cases, hidden witnesses and 63/64/65 clauses. Measure scanned rows and peak memory. |
 | IV §1 · Window correction algebra | **Step 24, E12.** Retain the prior contribution and publish both legs of each signed correction once. | Compare populations with independent batch truth under retries, moves between windows and a crash between staging the two legs. |
 | IV §2 · Signed DDSketch | **Step 24, E12.** Version the bucket mapping, retain the prior bucket, and rebuild on expired history or incompatible mappings. | Check exact counts, zero and empty cases, and P50/P95/P99 within 1% on the fixture. Benchmark time and state bytes against rebuilding. |
-| V §1 · Tiered identity deduplication | **Stage H** measures the exact identity path. Cuckoo and Ribbon filters are conditional accelerators. | Measure exact-lookup cost under production load. If the filters are trialled, measure false positives across all consulted segments, RAM and cold probes/s. Compare admissions through duplicate races and filter rebuilds. Record whether the source estimate of fewer than 110 probes/s holds. |
+| V §1 · Tiered identity deduplication | **Stage N** measures the exact identity path. Cuckoo and Ribbon filters are conditional accelerators. | Measure exact-lookup cost under production load. If the filters are trialled, measure false positives across all consulted segments, RAM and cold probes/s. Compare admissions through duplicate races and filter rebuilds. Record whether the source estimate of fewer than 110 probes/s holds. |
 | V §2 · Per-subject erasure | **Step 25, E13** requires erasure of managed payloads. Key destruction is an implementation choice for independently erasable material. | Erase one subject with a prefix shared by a held subject. Read current and old pins and restore an earlier backup. Record suppression time and verified purge or key destruction separately. |
 | VI §1 · FastCDC | **Step 25, E13.** Implement scoped chunk packs and compressed whole objects using equal input, compression and durability. | Verify byte parity after restart and compaction. After erasure, verify suppression for the erased subject and exact recovery for the held subject. Measure savings, GETs, CPU and latency on repetitive and low-reuse inputs for the proposed 75–90% savings. |
-| VI §2 · Structural failure grouping | **Separate FAILURE_GROUPS experiment.** Add a versioned fingerprint of authorized, typed edges to the embedding candidate search. | Compare with embeddings alone on labeled failures. Score false groupings, stability after sibling reordering and time to correct diagnosis. |
-| VI §3 · eBPF telemetry | **Separate capture experiment.** Correlate opt-in subprocess events and permitted transport timing to known spans. | Compare against an instrumented workload. Report missed or misattributed children, CPU overhead, and first-data timing against the SDK-observed first token. |
-| VI §4 · Deterministic tool replay | **Separate recorded-response harness.** Index authorized pinned observations by call/attempt and argument digest. Keep historical reconstruction in the core API. | Repeat identical arguments at different attempts, exercise unmatched calls and revocation, and measure latency for the proposed sub-1-ms replay. |
-| VI §5 · Arrow/WASM rendering | **Separate browser experiment.** Feed paged Arrow data into a browser-side layout and renderer under the same access and page budgets. | Render a fixed 100,000-span tree on declared hardware. Report first visible page, full load, memory, dropped frames and frame-time percentiles against 60 FPS. |
+| VI §2 · Structural failure grouping | **Stage I, step 28, E17.** Add a versioned fingerprint of authorized, typed edges to the embedding candidate search. | Compare with embeddings alone on labeled failures. Score false groupings, stability after sibling reordering and time to correct diagnosis. |
+| VI §3 · eBPF telemetry | **Stage J, step 29, E18.** Correlate opt-in subprocess events and permitted transport timing to known spans. | Compare against an instrumented workload. Report missed or misattributed children, CPU overhead, and first-data timing against the SDK-observed first token. |
+| VI §4 · Deterministic tool replay | **Stage K, step 30, E19.** Index authorized pinned observations by call/attempt and argument digest. Keep historical reconstruction in the core API. | Repeat identical arguments at different attempts, exercise unmatched calls and revocation, and measure latency for the proposed sub-1-ms replay. |
+| VI §5 · Arrow/WASM rendering | **Stage L, step 31, E20.** Feed paged Arrow data into a browser-side layout and renderer under the same access and page budgets. | Render a fixed 100,000-span tree on declared hardware. Report first visible page, full load, memory, dropped frames and frame-time percentiles against 60 FPS. |
 
 The Part III overview also names `VisibleRunScanExec` without a separate numbered subsection. Apply the pinned domain and policy filters, then resolve visible revisions before ordered selection. Compare old and new release results after a correction and verify that a denied row cannot become a winner or witness. Steps 22–23 test the sealed path. Live MemWAL scanning has a separate framework gate.
 
 ## Earlier numbered framework decisions
 
-The v0.10 review assigned the following numbers. Its decisions carry forward into framework v0.13. The MVP column identifies overlapping work and capabilities with separate qualification. Stage G checks E9–E14 and the Stage H capacity check E15 require their own evidence. [Original decision register](Agent_Trajectory_Framework_v0.13.md)
+The v0.10 review assigned the following numbers. Its decisions carry forward into framework v0.13. The MVP column records the scope of this edition. Stage G checks E9–E14 and E16–E20 from Stages H–L require local evidence. Stage N requires separate production evidence for E15. [Original decision register](Agent_Trajectory_Framework_v0.13.md)
 
 | Original number and topic | Implementation and validation | MVP coverage |
 | --- | --- | --- |
@@ -376,5 +453,5 @@ The v0.10 review assigned the following numbers. Its decisions carry forward int
 | 14 · Optional negative filters for identity lookups | Place Cuckoo/Ribbon filters ahead of the exact directory. Force stale filters, failed inserts and concurrent duplicates, then compare identities and cold probes. | I01 retains exact admission. Filter deployment depends on a measured benefit. |
 | 15 · Aggregate corrections on the bounded Rust worker | Atomically apply prior and replacement contributions. Retry a correction, interrupt a cross-window move, and compare counts and quantiles to batch truth. | E6 covers error counts. E12 covers signed latency buckets and fallback rebuilds. |
 | 16 · Shadow Vortex reads on hot run data | Mirror a disposable projection. Compare ordered values, deletion and authorization under compaction, then drop the shadow and read from Lance. | Vortex has separate correctness and cost gates. |
-| 17 · MCP investigation and optional failure groups | Expose governed queries and pinned regression exports through MCP. Compare native/MCP results across revocation and evaluate grouping on labeled failures. | MCP and failure grouping have separate product gates. |
+| 17 · MCP investigation and optional failure groups | Expose governed queries and pinned regression exports through MCP. Compare native/MCP results across revocation and evaluate grouping on labeled failures. | E17 qualifies structural failure groups and E19 qualifies MCP recorded-response replay. The remaining MCP investigation tools have separate product gates. |
 | 18 · Rust and Arrow conformance package | Build the locked workspace, reopen old Arrow fixtures and round-trip multi-shard and multi-domain cuts through two processes. | The conformance crate exists. Each advertised schema, descriptor and capability needs fixture evidence. |
