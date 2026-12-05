@@ -18,7 +18,9 @@ pub fn api_token() -> Result<String> {
     ensure!(!token.is_empty(), "TRAJECTORY_API_TOKEN must have a value");
     Ok(token)
 }
+mod arguments;
 pub mod policy;
+pub use arguments::argument_digest;
 pub mod scope;
 pub use scope::Scope;
 pub const PROJECT: &str = "trajectory";

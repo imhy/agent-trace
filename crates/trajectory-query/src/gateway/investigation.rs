@@ -1,4 +1,5 @@
 mod grouping;
+mod replay;
 mod witness;
 use super::Gateway;
 use crate::{handles, rows, search};
@@ -30,6 +31,7 @@ pub(super) struct Server {
     projects: Arc<BTreeMap<String, Gateway>>,
     key: String,
     cache: Arc<Mutex<CostCache>>,
+    recordings: Arc<Mutex<replay::Recordings>>,
 }
 
 struct CostCache {
@@ -130,6 +132,7 @@ impl Server {
         let s = Self {
             key,
             projects: Arc::new(projects),
+            recordings: Default::default(),
             cache: Arc::new(Mutex::new(CostCache {
                 entries: VecDeque::new(),
                 capacity,
@@ -139,6 +142,7 @@ impl Server {
             })),
         };
         let router = Router::new()
+            .route("/mcp", post(replay::mcp))
             .route("/v1/investigate/{operation}", post(dispatch))
             .with_state(s);
         Ok(Some((
@@ -374,6 +378,8 @@ async fn dispatch(
     let result = async {
         match op.as_str() {
             "list" => s.list(&r, serde_json::from_value(v)?).await,
+            "replay-session" => replay::open(&s, &r, &v).await,
+            "replay-response" => replay::response(&s, &r, &v).await,
             "groups" => grouping::query(&s, &r, &v).await,
             "witness" => witness::query(&s, &r, &v).await,
             "search" => s.search(&r, &v).await,

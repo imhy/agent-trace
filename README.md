@@ -152,6 +152,12 @@ On Linux with BTF, tracefs and Docker access, run `make test-stage-j`. The fixtu
 
 For an opted-in job, use `python3 tools/capture/collect.py --trace TRACE --parent-span RUN --ingest URL --output report.json -- COMMAND ...` on a probe-capable runner. Set the project write credential in `TRAJECTORY_API_TOKEN`. Use `--recv-fd FD` for socket timing, and `--uid` and `--gid` for the launched workload when running a privileged collector. The collector gates the target before exec, filters kernel observations to that process tree, and sends process metadata through native admission.
 
+## Run Stage K
+
+Run `make test-stage-k` for MCP initialization, tool discovery, pinned replay after restart, divergent arguments, erasure, and revocation. Record a terminal tool event at the managed payload endpoint with `descriptor.kind = "tool_result"` and `recorded_call = {"id":"call-id","arguments":{...}}`. Admission writes the canonical argument digest, attempt identity and governed result reference.
+
+The stateless MCP endpoint is `POST /mcp` on the HTTP query listener. Call `mcp_spawn_replay_sandbox` to pin a scoped trace and `replay_tool_call` to resolve its recorded bytes. Direct HTTP clients can use `/v1/investigate/replay-session` and `/v1/investigate/replay-response`. Both surfaces recheck current permissions and payload suppression. Set `TRAJECTORY_MCP_ORIGIN` to the exact allowed browser origin when a browser calls MCP. [MCP Streamable HTTP specification](https://modelcontextprotocol.io/specification/2025-03-26/basic/transports)
+
 ## Generate inputs and expected results
 
 ```sh

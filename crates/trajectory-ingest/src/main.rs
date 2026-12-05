@@ -226,21 +226,46 @@ struct ManagedBatch {
     batch: serde_json::Value,
     descriptor: trajectory_journal::payload::Descriptor,
     body: String,
+    recorded_call: Option<RecordedCall>,
+}
+#[derive(serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+struct RecordedCall {
+    id: String,
+    arguments: serde_json::Value,
 }
 
 async fn managed(State(app): State<App>, body: Bytes) -> Response {
     use base64::Engine;
     let input = async {
         let request: ManagedBatch = serde_json::from_slice(&body)?;
-        let mut batch = request.batch;
-        let parsed = adapters::native(&serde_json::to_vec(&batch)?)?;
+        let mut parsed = adapters::native(&serde_json::to_vec(&request.batch)?)?;
         anyhow::ensure!(
             parsed.events.len() == 1 && parsed.events[0].attributes.payload_ref.is_none(),
             "expected one unbound event"
         );
+        let event = &mut parsed.events[0];
+        anyhow::ensure!(
+            event.attributes.document.is_none(),
+            "send managed content in the governed body"
+        );
+        if let Some(call) = request.recorded_call {
+            anyhow::ensure!(
+                event.kind == "tool.finished"
+                    && request.descriptor.kind == "tool_result"
+                    && !call.id.is_empty()
+                    && call.id.len() <= 256,
+                "invalid recorded tool result"
+            );
+            let digest = trajectory_model::argument_digest(&call.arguments)?;
+            let document =
+                serde_json::json!({"recorded_call":{"id":call.id,"argument_digest":digest}});
+            event.attributes.document = Some(serde_json::to_string(&document)?);
+        }
         let raw = base64::engine::general_purpose::STANDARD.decode(request.body)?;
         let reference = app.payloads.store(&request.descriptor, &raw).await?;
-        batch["events"][0]["payload_ref"] = reference.into();
+        event.attributes.payload_ref = Some(reference);
+        let mut batch = serde_json::to_value(&parsed)?;
         batch["request_digest"] = hex::encode(Sha256::digest(&body)).into();
         trajectory_model::crash_checkpoint("after-payload-staging");
         Ok::<_, anyhow::Error>(Batch {

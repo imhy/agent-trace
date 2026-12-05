@@ -21,6 +21,10 @@ use trajectory_catalog::Catalog;
 use trajectory_model::Storage;
 use uuid::Uuid;
 
+#[derive(Debug, thiserror::Error)]
+#[error("payload erased")]
+pub struct Erased;
+
 type Tx<'a> = Transaction<'a, Postgres>;
 type Location = (String, i64, i64, i64);
 #[derive(Clone)]
@@ -90,6 +94,32 @@ fn keyed(secret: &[u8], pieces: &[&[u8]]) -> String {
         mac.update(piece);
     }
     hex::encode(mac.finalize().into_bytes())
+}
+/// The in-memory recording cache retains ciphertext. Every hit reads current key custody.
+pub struct CachedRecording {
+    domain: String,
+    nonce: [u8; 12],
+    sealed: Vec<u8>,
+}
+impl CachedRecording {
+    pub async fn open(&self, catalog: &Catalog) -> Result<Vec<u8>> {
+        let secret: Option<Vec<u8>> =
+            sqlx::query_scalar("SELECT encryption_key FROM payload_domain WHERE id=$1")
+                .bind(&self.domain)
+                .fetch_one(&catalog.0)
+                .await?;
+        let mut bytes = self.sealed.clone();
+        let size = key(&secret.ok_or(Erased)?)?
+            .open_in_place(
+                aead::Nonce::assume_unique_for_key(self.nonce),
+                aead::Aad::from(b"trajectory/recording-cache/v1"),
+                &mut bytes,
+            )
+            .map_err(|_| anyhow::anyhow!("recording verification failed"))?
+            .len();
+        bytes.truncate(size);
+        Ok(bytes)
+    }
 }
 impl Payloads {
     pub async fn new(catalog: Catalog, storage: &Storage) -> Result<Self> {
@@ -207,7 +237,7 @@ impl Payloads {
                 .bind(&domain)
                 .fetch_one(&mut *tx)
                 .await?;
-        let secret = secret.context("payload erased")?;
+        let secret = secret.ok_or(Erased)?;
         let enc = key(&secret)?;
         let parts: Vec<&[u8]> = match d.mode {
             Mode::Whole => vec![raw],
@@ -278,19 +308,51 @@ impl Payloads {
         Ok(id)
     }
     pub async fn read(&self, id: &str) -> Result<(Vec<u8>, ReadMeter)> {
+        let (body, meter, _, _) = self.read_bound(id, None).await?;
+        Ok((body, meter))
+    }
+    pub async fn recorded(&self, id: &str) -> Result<(Vec<u8>, CachedRecording)> {
+        let (body, _, domain, secret) = self.read_bound(id, Some("tool_result")).await?;
+        let nonce = random::<12>()?;
+        let mut sealed = body.clone();
+        key(&secret)?
+            .seal_in_place_append_tag(
+                aead::Nonce::assume_unique_for_key(nonce),
+                aead::Aad::from(b"trajectory/recording-cache/v1"),
+                &mut sealed,
+            )
+            .map_err(|_| anyhow::anyhow!("recording encryption failed"))?;
+        Ok((
+            body,
+            CachedRecording {
+                domain,
+                nonce,
+                sealed,
+            },
+        ))
+    }
+    async fn read_bound(
+        &self,
+        id: &str,
+        kind: Option<&str>,
+    ) -> Result<(Vec<u8>, ReadMeter, String, Vec<u8>)> {
         let mut tx = self.catalog.0.begin().await?;
         let (domain, manifest): (String, sqlx::types::Json<Manifest>) =
             sqlx::query_as("SELECT domain,manifest FROM payload_manifest WHERE id=$1")
                 .bind(id)
                 .fetch_one(&mut *tx)
                 .await?;
+        ensure!(
+            kind.is_none_or(|k| k == manifest.kind),
+            "payload kind mismatch"
+        );
         self.lock(&mut tx, &domain).await?;
         let secret: Option<Vec<u8>> =
             sqlx::query_scalar("SELECT encryption_key FROM payload_domain WHERE id=$1")
                 .bind(&domain)
                 .fetch_one(&mut *tx)
                 .await?;
-        let secret = secret.context("payload erased")?;
+        let secret = secret.ok_or(Erased)?;
         ensure!(
             id == keyed(
                 self.secret.as_bytes(),
@@ -306,7 +368,7 @@ impl Payloads {
             .reconstruct(&mut tx, &domain, &secret, &manifest)
             .await?;
         tx.commit().await?;
-        Ok(result)
+        Ok((result.0, result.1, domain, secret))
     }
     pub async fn inventory(&self, subject: &str, policy: &str) -> Result<serde_json::Value> {
         let domain = self.domain(subject, policy)?;
