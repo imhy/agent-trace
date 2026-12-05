@@ -1,0 +1,426 @@
+"""Run Stage M against isolated real services and retain evidence for the exact candidate."""
+
+import argparse
+from contextlib import contextmanager
+from datetime import datetime, timezone
+import hashlib
+import json
+import os
+from pathlib import Path
+import platform
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+import uuid
+from stage_b import BIN, ROOT, free_address
+from stage_e import write_json
+
+TESTS = Path(__file__).resolve().parent
+REPORT = ROOT / "doc/benchmarks/mvp-local-qualification.json"
+G_REPORT = REPORT.with_name("stage-g-qualification.json")
+WASM = ROOT / "viewer/wasm/target/wasm32-unknown-unknown/release/trajectory_viewer.wasm"
+BUILD = [
+    "cargo",
+    "build",
+    "--locked",
+    "-p",
+    "trajectory-ingest",
+    "-p",
+    "trajectory-writer",
+    "-p",
+    "trajectory-query",
+    "--bins",
+]
+MANIFEST = {
+    "seed": 42,
+    "E14": {
+        "seconds": 1800,
+        "events_per_second": 1000,
+        "expected_receipts": 18000,
+        "expected_events": 1800000,
+        "visibility_p95_ms_max": 5000,
+        "history_multiplier_min": 10,
+        "page_byte_ratio_p95_max": 2,
+    },
+    "E16": {"scale": 32, "clause_counts": [63, 64, 65], "oracle_mismatches_max": 0},
+    "E17": {
+        "causes": 2,
+        "runs_per_cause": 24,
+        "structural_false_group_rate_max": 0,
+        "structural_missed_group_rate_max": 0,
+        "measurement": "first request after process restart for each method; automatic diagnosis",
+    },
+    "E18": {
+        "pairs": 5,
+        "lost_max": 0,
+        "misattributed_max": 0,
+        "workload_cpu_increase_max_ms": 100,
+        "transport_timing_delta_max_ms": 25,
+    },
+    "E19": {
+        "warm_rounds_per_attempt": 60,
+        "response_comparison_ms": 1,
+        "live_calls_max": 0,
+        "measurement": "server recorded lookup and client loopback MCP round trip, cold and warm reported independently",
+    },
+    "E20": {
+        "spans": 100000,
+        "target_fps": 60,
+        "frame_p95_max_ms": 16.8,
+        "measurement": "180 requestAnimationFrame intervals; 60 Hz with browser timestamp precision, first page and complete layout measured on the client",
+    },
+    "smoke": {
+        "stage_e_events": 4000,
+        "stage_e_seconds": 4,
+        "tenant_producers": 2,
+        "rehearsal_events": 9600,
+    },
+}
+
+
+def sha(path):
+    with path.open("rb") as f:
+        return hashlib.file_digest(f, "sha256").hexdigest()
+
+
+def utc():
+    return datetime.now(timezone.utc).isoformat()
+
+
+def command(*args):
+    return subprocess.check_output(args, cwd=ROOT, text=True).strip()
+
+
+def identity():
+    files = [
+        BIN / name
+        for name in (
+            "trajectory",
+            "trajectory-ingest",
+            "trajectory-writer",
+            "trajectory-query",
+        )
+    ] + [
+        WASM,
+        ROOT / "tools/capture/collect.py",
+        ROOT / "tools/capture/process.bt",
+        ROOT / "Cargo.lock",
+        ROOT / "viewer/wasm/Cargo.lock",
+    ]
+    files = [p for p in files if p.is_file()]
+    files += list((ROOT / "dev/capture").glob("*")) + list(
+        (ROOT / "tools/capture").glob("*.bt")
+    )
+    return {
+        "commit": command("git", "rev-parse", "HEAD"),
+        "sha256": {str(p.relative_to(ROOT)): sha(p) for p in sorted(set(files))},
+        "collector_image": command(
+            "docker",
+            "image",
+            "inspect",
+            "--format",
+            "{{.Id}}",
+            "agent-trace-capture:local",
+        ),
+        "kernel": platform.release(),
+        "rust": command("rustc", "--version"),
+    }
+
+
+def oracle_digest(value):
+    return hashlib.sha256(
+        json.dumps(value, sort_keys=True, separators=(",", ":")).encode()
+    ).hexdigest()
+
+
+class Run:
+    def __init__(self, mode, base):
+        self.mode = mode
+        self.out = Path(tempfile.mkdtemp(prefix=mode + "-", dir=base)).resolve()
+        os.chmod(self.out, 0o755)
+        self.data = {
+            "started": utc(),
+            "directory": str(self.out),
+            "manifest": MANIFEST,
+            "operations": {},
+            "verdict": "running",
+        }
+        self.env = {
+            **os.environ,
+            "TOKIO_WORKER_THREADS": "4",
+            "MALLOC_ARENA_MAX": "4",
+            "STAGE_E_DIR": str(self.out),
+            "STAGE_E_MINIO_VERSION": "RELEASE.2025-10-15T17-29-55Z",
+        }
+        self.save()
+
+    def save(self):
+        write_json(self.out / "run.json", self.data)
+
+    def step(self, name, args, json_output=False, **settings):
+        args = list(map(str, args))
+        log = self.out / (name + ".log")
+        row = {"command": args, "log": str(log), "utc": utc()}
+        self.data["operations"][name] = row
+        print(f"{self.mode} · {name}", flush=True)
+        start = time.monotonic()
+        with log.open("w") as stream:
+            proc = subprocess.run(
+                args,
+                cwd=ROOT,
+                env={**self.env, **settings},
+                stdout=stream,
+                stderr=subprocess.STDOUT,
+            )
+        row.update(
+            elapsed_s=time.monotonic() - start, exit=proc.returncode, sha256=sha(log)
+        )
+        self.save()
+        if proc.returncode:
+            print(log.read_text(errors="replace")[-3500:], file=sys.stderr)
+            raise RuntimeError(f"{name} exited {proc.returncode}. See {log}")
+        if json_output:
+            row["result"] = json.loads(log.read_text().splitlines()[-1])
+            row["result_sha256"] = oracle_digest(row["result"])
+            self.save()
+            return row["result"]
+
+    @contextmanager
+    def infra(self):
+        pg, store = (free_address().rsplit(":", 1)[1] for _ in range(2))
+        while pg == store:
+            store = free_address().rsplit(":", 1)[1]
+        self.env.update(
+            POSTGRES_PORT=pg,
+            MINIO_PORT=store,
+            DATABASE_URL=f"postgres://trajectory:trajectory-local@127.0.0.1:{pg}/trajectory",
+            AWS_ENDPOINT_URL="http://127.0.0.1:" + store,
+        )
+        for name in ("pgdata", "minio-data"):
+            (self.out / name).mkdir()
+        compose = [
+            "docker",
+            "compose",
+            "-p",
+            "trajectory-m-" + uuid.uuid4().hex[:12],
+            "-f",
+            "compose.yaml",
+            "-f",
+            "dev/compose.stage-e.yaml",
+        ]
+        try:
+            self.step(
+                "infra",
+                [*compose, "up", "--build", "--detach", "--wait", "postgres", "minio"],
+            )
+            self.step("bucket", [sys.executable, "dev/check_minio.py"])
+            yield
+        finally:
+            self.step("shutdown", [*compose, "down", "--volumes"])
+
+    def fixtures(self, scaled):
+        settings = [
+            ("E16", "h", {"WITNESS_SCALE": str(MANIFEST["E16"]["scale"])}),
+            (
+                "E17",
+                "i",
+                {"GROUPING_PER_CAUSE": str(MANIFEST["E17"]["runs_per_cause"])},
+            ),
+            ("E18", "j", {"CAPTURE_REPEATS": str(MANIFEST["E18"]["pairs"])}),
+            (
+                "E19",
+                "k",
+                {"REPLAY_REPEATS": str(MANIFEST["E19"]["warm_rounds_per_attempt"])},
+            ),
+            ("E20", "l", {"VIEWER_SPANS": str(MANIFEST["E20"]["spans"])}),
+        ]
+        failures = []
+        for check, stage, env in settings:
+            try:
+                result = self.step(
+                    check,
+                    [sys.executable, TESTS / ("stage_" + stage + ".py")],
+                    True,
+                    **(env if scaled else {}),
+                )
+                if (
+                    scaled
+                    and check == "E20"
+                    and result["frame_time_ms"]["p95"]
+                    > MANIFEST[check]["frame_p95_max_ms"]
+                ):
+                    raise ValueError(
+                        f"viewer frame time P95 {result['frame_time_ms']['p95']} ms"
+                    )
+                self.data["operations"][check]["verdict"] = "passed"
+                if check == "E19":
+                    self.data["operations"][check]["sub_ms_comparison"] = {
+                        cls: v["p95"] < 1
+                        for cls, v in result["recorded_response_ms"].items()
+                    }
+            except Exception as exc:
+                self.data["operations"][check].update(verdict="failed", error=str(exc))
+                failures.append(str(exc))
+            self.save()
+        return failures
+
+    def recovery(self):
+        self.step("build-fault", [*BUILD, "--features", "trajectory-model/crash-tests"])
+        faults = self.out / "fault-bin"
+        faults.mkdir()
+        for name in ("trajectory-ingest", "trajectory-writer"):
+            shutil.copyfile(BIN / name, faults / name)
+            (faults / name).chmod(0o755)
+        self.step("build-normal", BUILD)
+        self.step(
+            "recovery", [sys.executable, TESTS / "stage_m_recovery.py", faults], True
+        )
+
+    def smoke(self):
+        self.step(
+            "segment",
+            [
+                sys.executable,
+                TESTS / "stage_e.py",
+                "--output",
+                self.out / "measurement",
+                "--seconds",
+                "4",
+            ],
+        )
+        result = json.loads((self.out / "measurement/results.json").read_bytes())
+        assert (result["verified_events"], result["acknowledged_batches"]) == (4000, 40)
+        self.data["segment"] = {
+            k: result[k]
+            for k in (
+                "verified_events",
+                "acknowledged_batches",
+                "ack_ms",
+                "publication",
+                "final_release",
+                "host",
+                "evidence",
+            )
+        }
+        self.step(
+            "stage-g",
+            [
+                sys.executable,
+                TESTS / "stage_g.py",
+                "--output",
+                self.out / "stage-g.json",
+            ],
+        )
+        self.data["stage_g_fixtures"] = json.loads(
+            (self.out / "stage-g.json").read_bytes()
+        )
+        self.step("probe", ["make", "test-stage-d"])
+        self.recovery()
+        self.step(
+            "distributed",
+            [sys.executable, TESTS / "stage_m_rehearsal.py", self.out / "rehearsal"],
+            True,
+        )
+        return self.fixtures(False)
+
+    def bench(self):
+        failures = []
+        for name, cmd in [
+            ("baseline-a", ["make", "test"]),
+            ("baseline-b", ["make", "test-stage-b"]),
+            ("baseline-c", ["make", "test-stage-c"]),
+            ("baseline-f", ["make", "test-stage-f"]),
+        ]:
+            try:
+                self.step(name, cmd)
+            except RuntimeError as exc:
+                failures.append(str(exc))
+        self.step("build-normal", BUILD)
+        assert identity() == self.data["candidate"], (
+            "normal candidate changed after fault testing"
+        )
+        try:
+            self.step("stage-g", ["make", "bench-stage-g"])
+        except RuntimeError as exc:
+            failures.append(str(exc))
+        if G_REPORT.exists():
+            g = json.loads(G_REPORT.read_bytes())
+            assert g["commit"] == self.data["candidate"]["commit"]
+            g.update(
+                baseline={
+                    k: v
+                    for k, v in self.data["operations"].items()
+                    if k.startswith("baseline-")
+                },
+                manifest=MANIFEST["E14"],
+                raw_directory=str(self.out),
+                stage_g_command=["make", "bench-stage-g"],
+            )
+            write_json(G_REPORT, g)
+            self.data["stage_g"] = {
+                "path": str(G_REPORT.relative_to(ROOT)),
+                "sha256": sha(G_REPORT),
+                "segment": g["checks"]["E14"]["segment"],
+            }
+        failures += self.fixtures(True)
+        return failures
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("phase", choices=["smoke", "bench"])
+    phase = parser.parse_args().phase
+    base = Path(
+        os.environ.get("MVP_RUN_DIR", str(Path.home() / ".local/state/agent-trace/mvp"))
+    ).resolve()
+    base.mkdir(parents=True, exist_ok=True)
+    subprocess.run([*BUILD], cwd=ROOT, check=True)
+    subprocess.run(["make", "viewer-wasm", "capture-image"], cwd=ROOT, check=True)
+    candidate = identity()
+    previous = json.loads(REPORT.read_bytes()) if REPORT.is_file() else {}
+    report = (
+        previous if previous.get("candidate") == candidate else {"candidate": candidate}
+    )
+    phases = (
+        ["smoke", "bench"]
+        if phase == "bench" and report.get("smoke", {}).get("verdict") != "passed"
+        else [phase]
+    )
+    for phase in phases:
+        run = Run(phase, base)
+        run.data["candidate"] = candidate
+        if phase == "smoke":
+            report.pop("bench", None)
+        report[phase] = run.data
+        report["verdict"] = "running"
+        REPORT.parent.mkdir(parents=True, exist_ok=True)
+        write_json(REPORT, report)
+        try:
+            with run.infra():
+                failures = run.smoke() if phase == "smoke" else run.bench()
+                if failures:
+                    raise RuntimeError(" | ".join(failures))
+                assert candidate == identity(), "candidate artifacts changed"
+            run.data["verdict"] = "passed"
+            report["verdict"] = (
+                "passed"
+                if phase == "bench"
+                else "smoke passed; local benchmarks pending"
+            )
+        except BaseException as exc:
+            run.data.update(verdict="failed", error=str(exc))
+            report["verdict"] = "failed"
+            raise
+        finally:
+            run.data["finished"] = utc()
+            run.save()
+            write_json(REPORT, report)
+        print(f"{phase} passed · {REPORT}", flush=True)
+
+
+if __name__ == "__main__":
+    if not __debug__:
+        raise SystemExit("qualification requires Python assertions")
+    main()

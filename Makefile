@@ -54,6 +54,14 @@ bench-stage-f: STAGE_E_ARGS = --concurrent-reads
 bench-stage-f: bench-stage-e
 	python3 crates/trajectory-conformance/tests/stage_f_scale.py --output "$(STAGE_E_DIR)/measurement"
 
+.PHONY: smoke-mvp bench-mvp-local
+
+smoke-mvp:
+	python3 crates/trajectory-conformance/tests/stage_m.py smoke
+
+bench-mvp-local:
+	python3 crates/trajectory-conformance/tests/stage_m.py bench
+
 MVP_BUILD = cargo build --locked -p trajectory-ingest -p trajectory-writer -p trajectory-query --bins
 
 test-stage-g: test-stage-g-fixtures test-stage-d

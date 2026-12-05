@@ -58,6 +58,7 @@ def trial(s, per_cause=3):
         return {r["run_id"]: g["id"] for g in groups for r in g["runs"]}
 
     for method in ["embedding", "structural"]:
+        s.restart_query()
         start = time.perf_counter_ns()
         out = s.api("groups", {**request, "method": method})
         elapsed = (time.perf_counter_ns() - start) / 1e6

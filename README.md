@@ -164,6 +164,19 @@ Open the trace viewer at `http://127.0.0.1:4319/viewer` with the Compose applica
 
 For host development, install the `wasm32-unknown-unknown` Rust target and run `make viewer-wasm`. The query service reads the resulting module from the build directory or `TRAJECTORY_VIEWER_WASM`. `POST /v1/trace/arrow` returns an Arrow IPC stream, the selected `x-release`, and an optional encrypted `x-next-cursor`. The WASM module decodes the record batches and computes node depth and filter selections. Run `make test-stage-l` with Chrome and Node 22+ for the real-browser fixture. Set `CHROME` to select a browser executable.
 
+## Run Stage M locally
+
+Run these targets from a Docker-enabled shell with a host PostgreSQL client, the Stage J probe capabilities and the Stage L browser toolchain.
+
+```sh
+make smoke-mvp
+make bench-mvp-local
+```
+
+Each phase creates an isolated PostgreSQL and MinIO deployment on loopback ports. Set `MVP_RUN_DIR` to choose a disk for the raw producer ledgers, database, object store, process logs and checksums. The default is `~/.local/state/agent-trace/mvp`. The smoke target exercises the four-second load, crash recovery, the two-tenant distributed rehearsal, eBPF capture and the real browser. The benchmark target requires passing smoke on the same candidate and runs it automatically when needed. It includes the full 30-minute segment workload and the 100,000-span browser trial. Results go to `doc/benchmarks/mvp-local-qualification.json` and `doc/benchmarks/stage-g-qualification.json`.
+
+A distributed producer takes an absolute UTC start in Unix nanoseconds, a tenant-scoped ingress URL, shard index/count, seed, duration and offered event rate. Each invocation writes its own ledger. Run `python3 crates/trajectory-conformance/tools/load_driver.py produce --help` for the flags and `audit --help` for the receipt and logical-byte census. The rehearsal compares independently queried Flight rows to producer records, checks the latest 50 traces, the first Arrow page and up to 20 indexed failures at the pinned release. A writer can compact a project by issuing `trajectory-writer --compact` against its catalog and object store.
+
 ## Generate inputs and expected results
 
 ```sh

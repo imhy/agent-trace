@@ -110,6 +110,7 @@ def run(stack):
         r["run_id"] for r in stack.api("search", {**search, "release": 2})["ids"]
     ] == ["long"]
     assert stack.api("search", search)["ids"] == hit["ids"]
+    assert "Published R3" in stack.project(compact=True)
     page = first
     ids = []
     while True:

@@ -1,3 +1,4 @@
+mod core;
 mod grouping;
 mod replay;
 mod viewer;
@@ -382,6 +383,8 @@ async fn dispatch(
             "list" => s.list(&r, serde_json::from_value(v)?).await,
             "replay-session" => replay::open(&s, &r, &v).await,
             "replay-response" => replay::response(&s, &r, &v).await,
+            "latest-traces" => core::hot(&s, &r, &v).await,
+            "status" => core::status(&s, &r, &v).await,
             "groups" => grouping::query(&s, &r, &v).await,
             "witness" => witness::query(&s, &r, &v).await,
             "search" => s.search(&r, &v).await,

@@ -291,10 +291,17 @@ fn changes(
 /// Rebuildable hints. Only advance the cached predecessor after fenced publication.
 #[derive(Default)]
 pub struct WriterState {
+    compact: bool,
     at: Option<i64>,
     traces: HashSet<String>,
     windows: windows::Windows,
     latency: latency::Histogram,
+}
+
+impl WriterState {
+    pub fn request_compaction(&mut self) {
+        self.compact = true;
+    }
 }
 
 pub async fn project_once(
@@ -303,7 +310,8 @@ pub async fn project_once(
     storage: &Storage,
     state: &mut WriterState,
 ) -> Result<Option<i64>> {
-    let Some(claim) = catalog.claim().await? else {
+    let compact = std::mem::take(&mut state.compact);
+    let Some(claim) = catalog.claim_for_publish(compact).await? else {
         return Ok(None);
     };
     let previous = if claim.predecessor > 0 {
@@ -313,7 +321,7 @@ pub async fn project_once(
     };
     let base = previous
         .as_ref()
-        .filter(|r| r.tables.contains_key(LATENCY))
+        .filter(|r| !compact && r.tables.contains_key(LATENCY))
         .and_then(|r| r.index_base);
     let incremental = base.is_some();
     let tables = previous.as_ref().map(|r| &r.tables);
@@ -408,6 +416,13 @@ pub async fn project_once(
         }
         Err(e) => return Err(e),
     };
+    if !incremental && let Some(previous) = tables.and_then(|t| t.get(LATENCY)) {
+        // A full rewrite also carries previously published empty windows across the cut.
+        state
+            .latency
+            .restore_empty(&read_rows(storage, previous, &["window_epoch_s"], None).await?)?;
+        rebuild_latency = true;
+    }
     if rebuild_latency {
         latency_filter = None;
         quantiles = state.latency.snapshot(project)?;

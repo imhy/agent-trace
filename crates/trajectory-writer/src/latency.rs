@@ -107,6 +107,7 @@ impl Histogram {
     ) -> Result<(Option<Expr>, Vec<Value>)> {
         let mut diff = BTreeMap::new();
         accumulate(&mut diff, old, -1)?;
+        trajectory_model::crash_checkpoint("after-latency-retraction");
         accumulate(&mut diff, new, 1)?;
         let mut remove = Vec::new();
         let mut rows = Vec::new();

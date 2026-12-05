@@ -68,7 +68,8 @@ def batch(token, events):
 
 
 class Stack:
-    def __init__(self, resources, stack):
+    def __init__(self, resources, stack, scopes):
+        self.scopes = scopes
         self.resources = resources
         self.env = [r[0] for r in resources]
         self.path = resources[0][1]
@@ -84,16 +85,16 @@ class Stack:
                 "write": True,
                 "manage": True,
             }
-            for scope in SCOPES[:2]
+            for scope in scopes[:2]
         }
         self.write_policy()
         projects = self.path / "projects.json"
         projects.write_text(
             json.dumps(
-                {s: env["DATABASE_URL"] for s, env in zip(SCOPES[1:], self.env[1:])}
+                {s: env["DATABASE_URL"] for s, env in zip(scopes[1:], self.env[1:])}
             )
         )
-        for scope, (env, folder, _, _) in zip(SCOPES, resources):
+        for scope, (env, folder, _, _) in zip(scopes, resources):
             env.update(
                 TRAJECTORY_SCOPE=scope,
                 TRAJECTORY_POLICY_FILE=str(self.policy_file),
@@ -112,8 +113,8 @@ class Stack:
     def write_policy(self):
         rules = {
             digest(TOKEN.encode()): self.grants,
-            digest(b"red-only"): {SCOPES[0]: self.grants.get(SCOPES[0], {})},
-            digest(b"private-writer"): {SCOPES[2]: {"write": True}},
+            digest(b"red-only"): {self.scopes[0]: self.grants.get(self.scopes[0], {})},
+            digest(b"private-writer"): {self.scopes[2]: {"write": True}},
         }
         tmp = self.policy_file.with_suffix(".tmp")
         tmp.write_text(json.dumps(rules))
@@ -141,23 +142,25 @@ class Stack:
             TOKEN if index < 2 else "private-writer",
         )
 
-    def project(self, index=0):
+    def project(self, index=0, compact=False):
         return subprocess.check_output(
-            [BIN / "trajectory-writer", "--once"], env=self.env[index], text=True
+            [BIN / "trajectory-writer", "--compact" if compact else "--once"],
+            env=self.env[index],
+            text=True,
         )
 
-    def sql(self, statement):
+    def sql(self, statement, index=0):
         return json.loads(
             subprocess.check_output(
                 [BIN / "trajectory", "sql", statement],
                 text=True,
-                env={**self.env[0], "TRAJECTORY_API_TOKEN": OPERATOR},
+                env={**self.env[index], "TRAJECTORY_API_TOKEN": OPERATOR},
             )
         )["rows"]
 
 
 @contextmanager
-def scoped_stack():
+def scoped_stack(scopes=SCOPES):
     with ExitStack() as cleanup:
-        resources = [cleanup.enter_context(isolated_stack("mvp")) for _ in SCOPES]
-        yield Stack(resources, cleanup)
+        resources = [cleanup.enter_context(isolated_stack("mvp")) for _ in scopes]
+        yield Stack(resources, cleanup, scopes)

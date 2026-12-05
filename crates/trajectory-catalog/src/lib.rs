@@ -85,6 +85,10 @@ impl Catalog {
     }
 
     pub async fn claim(&self) -> Result<Option<Claim>> {
+        self.claim_for_publish(false).await
+    }
+
+    pub async fn claim_for_publish(&self, compact: bool) -> Result<Option<Claim>> {
         let mut tx = self.0.begin().await?;
         let (previous, generation): (i64, i64) =
             sqlx::query_as("SELECT current_id,generation FROM release_head FOR UPDATE")
@@ -104,7 +108,7 @@ impl Catalog {
         .await?;
         // A four-table predecessor gets one upgraded release even at the same cut.
         let (old_cut, complete) = old.unwrap_or_else(|| (vec![1, 1], true));
-        if cut == old_cut && complete {
+        if cut == old_cut && complete && (!compact || previous == 0) {
             tx.commit().await?;
             return Ok(None);
         }
