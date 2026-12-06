@@ -99,6 +99,35 @@ pub(super) async fn query(s: &Server, r: &Reader, v: &Value) -> Result<Value> {
             }
         }
     }
+    if super::operators::enabled(v["physical"].as_bool()) {
+        let gateway = g.clone();
+        let reader = r.clone();
+        let scope = scope.to_owned();
+        let id = release.id;
+        let scan = super::operators::visible(move || {
+            let (g, r) = (gateway.clone(), reader.clone());
+            async move {
+                let cut = g.pin(Some(id)).await?;
+                let mut rows = pinned_rows(
+                    &g,
+                    &cut,
+                    "SELECT * FROM runs ORDER BY source_ns,trace_id,run_id",
+                    vec![],
+                )
+                .await?;
+                rows.retain(|row| r.visible(&g.catalog.1.name(), &row["run_id"]));
+                Ok(rows)
+            }
+        });
+        let reader = r.clone();
+        let join = super::operators::exists(scan, move |rows| {
+            evaluate(&reader, &scope, id, &clauses, entity, &rows)
+        });
+        let (mut rows, plan) = super::operators::execute(join).await?;
+        let mut result = rows.remove(0);
+        result["physical_plan"] = Value::String(plan);
+        return Ok(result);
+    }
     let rows = pinned_rows(
         g,
         &release,
@@ -106,8 +135,18 @@ pub(super) async fn query(s: &Server, r: &Reader, v: &Value) -> Result<Value> {
         vec![],
     )
     .await?;
+    evaluate(r, scope, release.id, &clauses, entity, &rows)
+}
+fn evaluate(
+    r: &Reader,
+    scope: &str,
+    id: i64,
+    clauses: &[Clause],
+    entity: Entity,
+    rows: &[Value],
+) -> Result<Value> {
     let mut members = Vec::new();
-    for row in &rows {
+    for row in rows {
         if !r.visible(scope, &row["run_id"]) {
             continue;
         }
@@ -137,7 +176,7 @@ pub(super) async fn query(s: &Server, r: &Reader, v: &Value) -> Result<Value> {
     }
     let mut selected: BTreeMap<_, Vec<&Id>> =
         entities.keys().map(|k| (k.clone(), Vec::new())).collect();
-    for c in &clauses {
+    for c in clauses {
         let match_kind = match c.scope {
             Membership::This => Entity::Run,
             Membership::Root | Membership::Trace => Entity::Trace,
@@ -174,6 +213,6 @@ pub(super) async fn query(s: &Server, r: &Reader, v: &Value) -> Result<Value> {
         .collect();
     let data_bytes = rows.iter().map(|row| row.to_string().len()).sum::<usize>();
     Ok(
-        json!({"scope":scope,"release":release.id,"entities":result,"scanned_rows":rows.len(),"visible_rows":members.len(),"input_bytes":data_bytes}),
+        json!({"scope":scope,"release":id,"entities":result,"scanned_rows":rows.len(),"visible_rows":members.len(),"input_bytes":data_bytes}),
     )
 }

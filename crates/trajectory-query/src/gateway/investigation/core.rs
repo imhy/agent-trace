@@ -18,6 +18,7 @@ pub(super) async fn hot(s: &Server, r: &Reader, v: &Value) -> Result<Value> {
                 List {
                     cuts: BTreeMap::from([(scope.to_string(), cut.id)]),
                     size: 128,
+                    physical: None,
                     cursor,
                 },
             )

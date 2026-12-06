@@ -1,5 +1,6 @@
 mod core;
 mod grouping;
+mod operators;
 mod replay;
 mod viewer;
 mod witness;
@@ -51,6 +52,7 @@ struct List {
     cuts: BTreeMap<String, i64>,
     #[serde(default = "page_size")]
     size: usize,
+    physical: Option<bool>,
     cursor: Option<String>,
 }
 fn page_size() -> usize {
@@ -63,6 +65,7 @@ struct Continuation {
     policy: String,
     after: String,
 }
+#[derive(Clone)]
 struct Reader {
     grants: Grants,
     policy: String,
@@ -178,48 +181,63 @@ impl Server {
                 cuts.insert(name.clone(), g.catalog.release(None).await?.id);
             }
         }
-        let mut result = BTreeMap::new();
-        for (scope, id) in &cuts {
-            let g = self.project(r, scope)?;
-            let cut = g.catalog.release(Some(*id)).await?;
-            let limit = req.size + 1;
-            if !cut.tables.contains_key(trajectory_model::LATENCY) || cut.index_base.is_none() {
-                let all = pinned_rows(g, &cut, "SELECT * FROM runs", vec![]).await?;
-                result.extend(
-                    directory::list_entries(&g.catalog.1, &all)?
-                        .range(low.clone()..)
-                        .filter(|(_, v)| r.visible(scope, &v["run_id"]))
-                        .take(limit)
-                        .map(|(k, v)| (k.clone(), v.clone())),
-                );
-                continue;
+        for (scope, id) in &mut cuts {
+            if *id == 0 {
+                *id = self.project(r, scope)?.pin(Some(0)).await?.id;
             }
-            let mut start = low.clone();
-            let mut accepted = 0;
-            while accepted < limit {
-                let page = directory::scan(
-                    &g.catalog,
-                    g.objects.as_ref(),
-                    &cut,
-                    directory::ORDERED_RUNS,
-                    &start,
-                    "~",
-                    limit,
-                )
-                .await?;
-                let count = page.len();
-                for (key, value) in page {
-                    start = key.clone() + "\0";
-                    if r.visible(scope, &value["run_id"]) {
-                        result.insert(key, value);
-                        accepted += 1;
+        }
+        let physical = operators::enabled(req.physical);
+        let (mut result, plan) = if physical {
+            operators::topk(self, r, &cuts, &low, req.size + 1).await?
+        } else {
+            (BTreeMap::new(), String::new())
+        };
+        if !physical {
+            for (scope, id) in &cuts {
+                let g = self.project(r, scope)?;
+                let cut = g.pin(Some(*id)).await?;
+                let limit = req.size + 1;
+                if req.physical == Some(false)
+                    || !cut.tables.contains_key(trajectory_model::LATENCY)
+                    || cut.index_base.is_none()
+                {
+                    let all = pinned_rows(g, &cut, "SELECT * FROM runs", vec![]).await?;
+                    result.extend(
+                        directory::list_entries(&g.catalog.1, &all)?
+                            .range(low.clone()..)
+                            .filter(|(_, v)| r.visible(scope, &v["run_id"]))
+                            .take(limit)
+                            .map(|(k, v)| (k.clone(), v.clone())),
+                    );
+                    continue;
+                }
+                let mut start = low.clone();
+                let mut accepted = 0;
+                while accepted < limit {
+                    let page = directory::scan(
+                        &g.catalog,
+                        g.objects.as_ref(),
+                        &cut,
+                        directory::ORDERED_RUNS,
+                        &start,
+                        "~",
+                        limit,
+                    )
+                    .await?;
+                    let count = page.len();
+                    for (key, value) in page {
+                        start = key.clone() + "\0";
+                        if r.visible(scope, &value["run_id"]) {
+                            result.insert(key, value);
+                            accepted += 1;
+                        }
+                        if accepted == limit {
+                            break;
+                        }
                     }
-                    if accepted == limit {
+                    if count < limit {
                         break;
                     }
-                }
-                if count < limit {
-                    break;
                 }
             }
         }
@@ -239,7 +257,7 @@ impl Server {
             None
         };
         Ok(
-            json!({"cuts":cuts,"rows":page.into_iter().map(|(_,v)|v).collect::<Vec<_>>(),"next_cursor":next}),
+            json!({"cuts":cuts,"rows":page.into_iter().map(|(_,v)|v).collect::<Vec<_>>(),"next_cursor":next,"physical_plan":plan}),
         )
     }
 
