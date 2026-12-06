@@ -61,6 +61,12 @@ smoke-e27:
 	$(MVP_BUILD)
 	python3 crates/trajectory-conformance/tests/step38.py
 
+.PHONY: smoke-e28
+smoke-e28: capture-image
+	$(MVP_BUILD)
+	tools/capture/fixtures/build.sh
+	python3 crates/trajectory-conformance/tests/step39.py
+
 test-stage-b:
 	cargo build --locked -p trajectory-ingest -p trajectory-writer -p trajectory-query --bins
 	cargo test --locked -p trajectory-catalog --test publish -- --ignored

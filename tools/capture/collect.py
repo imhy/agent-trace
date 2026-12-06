@@ -68,11 +68,12 @@ def events(observations, root, trace, span, session, offset):
                 parents.pop(run),
                 "run.finished",
                 ns,
-                {"event": "exit", "pid": pid, "monotonic_ns": ns},
+                {"event": "exit", "pid": pid, "monotonic_ns": ns, **({"wait_status":pids[1],"exit_status":os.waitstatus_to_exitcode(pids[1]),"peak_rss_kib":pids[2]} if len(pids)==3 else {})},
                 "exited",
             )
-        elif op == "D":
-            run = f"{session}/first-transport-data"
+        elif op in {"D","T","S","E"}:
+            label={"D":"first_transport_data","S":"first_token","T":"tls_read","E":"exec"}[op]
+            run = f"{session}/{label.replace('_','-')}" + (f"/{pids[0]}/{ns}" if op=="E" else "")
             for kind, status in [("run.started", None), ("run.finished", "observed")]:
                 add(
                     run,
@@ -80,7 +81,8 @@ def events(observations, root, trace, span, session, offset):
                     kind,
                     ns,
                     {
-                        "event": "first_transport_data",
+                        "event": label,
+                        **({"fd": pids[1]} if op=="D" and len(pids)>1 else {}),
                         "pid": pids[0],
                         "monotonic_ns": ns,
                     },
@@ -91,7 +93,57 @@ def events(observations, root, trace, span, session, offset):
     return result
 
 
+def observe_tokens(stream, pid, observations):
+    # Parse complete SSE events from the opted-in command's declared output.
+    # Bound memory independently of line length. Only the timestamp leaves this function.
+    pending = bytearray()
+    discard = False
+    observed = False
+    data = []
+    size = 0
+    while chunk := os.read(stream.fileno(), 4096):
+        if observed:
+            continue
+        for byte in chunk:
+            if byte != 10:
+                if len(pending) < 65536:
+                    pending.append(byte)
+                else:
+                    discard = True
+                continue
+            line = bytes(pending).rstrip(b"\r")
+            pending.clear()
+            if line:
+                if line.startswith(b"data:") and not discard:
+                    size += len(line)
+                    if size <= 65536:
+                        data.append(line[5:].lstrip(b" "))
+                    else:
+                        discard = True
+                continue
+            if data and not discard:
+                try:
+                    record = json.loads(b"\n".join(data))
+                    choices = record.get("choices") if isinstance(record, dict) else None
+                    if isinstance(choices, list) and any(
+                        isinstance(choice, dict) and isinstance(choice.get("delta"), dict)
+                        and isinstance(choice["delta"].get("content"), str)
+                        and choice["delta"]["content"] for choice in choices
+                    ):
+                        observations.append(["S", time.monotonic_ns(), pid])
+                        observed = True
+                        break
+                except (ValueError, RecursionError):
+                    pass
+            discard = False
+            data.clear()
+            size = 0
+
+
 def capture(args):
+    aya = args.engine == "aya"
+    if aya and not args.tls_profile:
+        raise ValueError("Aya requires a pinned TLS profile")
     with tempfile.TemporaryFile(mode="w+") as errors:
         rd, wr = os.pipe()
         # The child blocks before exec. Probe attachment and root identification precede its first fork.
@@ -110,6 +162,7 @@ def capture(args):
                 str(rd),
                 *args.command,
             ],
+            stdout=subprocess.PIPE if aya and args.sse_stdout else None,
             pass_fds=(rd,),
             env=worker_env,
             start_new_session=True,
@@ -120,10 +173,14 @@ def capture(args):
         os.close(rd)
         probe = None
         observations = []
+        consumer = None
+        if worker.stdout is not None:
+            consumer = threading.Thread(target=observe_tokens,args=(worker.stdout,worker.pid,observations),daemon=True)
+            consumer.start()
         try:
             offset = time.time_ns() - time.monotonic_ns()
             probe = subprocess.Popen(
-                [
+                [args.aya_bin,str(worker.pid),str(args.recv_fd),args.bpf_object,args.tls_profile] if aya else [
                     "bpftrace",
                     "-q",
                     "-B",
@@ -156,13 +213,13 @@ def capture(args):
                     continue
                 if line is None:
                     errors.seek(0)
-                    raise RuntimeError("bpftrace stopped: " + errors.read())
+                    raise RuntimeError(args.engine + " collector stopped: " + errors.read())
                 if line == "READY" and not ready:
                     ready = True
                     os.write(wr, b"1")
                     os.close(wr)
                     wr = None
-                elif line.startswith(("F ", "X ", "D ")):
+                elif line.startswith(("F ", "X ", "D ", "T ", "E ")):
                     op, *values = line.split()
                     record = [op, *map(int, values)]
                     observations.append(record)
@@ -182,7 +239,10 @@ def capture(args):
             if wr is not None:
                 os.close(wr)
             if worker.poll() is None:
-                os.killpg(worker.pid, signal.SIGKILL)
+                try:
+                    os.killpg(worker.pid, signal.SIGKILL)
+                except ProcessLookupError:
+                    pass
                 worker.wait()
             if probe is not None and probe.poll() is None:
                 probe.send_signal(signal.SIGINT)
@@ -193,6 +253,9 @@ def capture(args):
                     probe.wait()
         errors.seek(0)
         diagnostics = errors.read()
+    if consumer is not None:
+        consumer.join(timeout=3)
+        if consumer.is_alive(): raise RuntimeError("SSE output did not close")
     lost = sum(map(int, re.findall(r"lost\s+(\d+)\s+events", diagnostics, flags=re.I)))
     if lost:
         raise RuntimeError(f"probe lost {lost} events")
@@ -220,7 +283,8 @@ def capture(args):
             receipts.append(json.load(reply))
     return {
         "kernel": platform.release(),
-        "probe_version": subprocess.check_output(["bpftrace", "-V"], text=True).strip(),
+        "probe_version": "aya-0.14.0" if aya else subprocess.check_output(["bpftrace", "-V"], text=True).strip(),
+        "tls_profile": {k:v for k,v in json.loads(Path(args.tls_profile).read_text()).items() if k in ("stack","sha256","version")} if aya else None,
         "observations": observations,
         "receipts": receipts,
         "root_pid": worker.pid,
@@ -236,6 +300,11 @@ def capture(args):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--engine", choices=["aya","bpftrace"], default="bpftrace")
+    parser.add_argument("--aya-bin", default="target/capture-aya/debug/trajectory-aya")
+    parser.add_argument("--bpf-object", default="target/capture-aya/probes.o")
+    parser.add_argument("--tls-profile")
+    parser.add_argument("--sse-stdout", action="store_true",help="Observe recognized streaming delta events from the launched client's stdout")
     parser.add_argument("--trace", required=True)
     parser.add_argument("--parent-span", required=True)
     parser.add_argument("--ingest", required=True)
