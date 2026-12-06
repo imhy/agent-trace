@@ -6742,12 +6742,14 @@ dependencies = [
  "serde",
  "serde_json",
  "sha2 0.10.9",
+ "sqlx",
  "tokio",
  "tonic",
  "trajectory-catalog",
  "trajectory-journal",
  "trajectory-model",
  "trajectory-trace",
+ "trajectory-writer",
 ]
 
 [[package]]

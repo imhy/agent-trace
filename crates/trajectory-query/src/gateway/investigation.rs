@@ -121,6 +121,7 @@ impl Server {
                 projects.insert(
                     name,
                     Gateway {
+                        arena: Default::default(),
                         secret: catalog.signing_key().await?,
                         catalog,
                         pinned: Default::default(),
@@ -253,7 +254,7 @@ impl Server {
         let release = cut(g, v).await?;
         let mut ids = Vec::new();
         let mut counters = search::Counters::default();
-        if release.tables.contains_key(trajectory_model::LATENCY) {
+        if release.id < 0 || release.tables.contains_key(trajectory_model::LATENCY) {
             let records=pinned_rows(g,&release,"SELECT source_ns,trace_id,run_id,document FROM runs WHERE document IS NOT NULL ORDER BY run_id,source_ns,trace_id",vec![]).await?;
             let literal = string(v, "literal")?;
             for row in records {
@@ -341,7 +342,8 @@ impl Server {
             }
             cache.misses += 1;
         }
-        let mut found = if release.tables.contains_key(trajectory_model::LATENCY) {
+        let mut found = if release.id < 0 || release.tables.contains_key(trajectory_model::LATENCY)
+        {
             pinned_rows(g,&release,"SELECT cost_units,cost_scale,cost_currency FROM runs WHERE trace_id=$1 AND source_ns=$2 AND run_id=$3",id.into_iter().map(|v|ScalarValue::Utf8(Some(v.into()))).collect()).await?
         } else {
             vec![]
@@ -367,7 +369,7 @@ fn string<'a>(v: &'a Value, name: &str) -> Result<&'a str> {
 }
 async fn cut(g: &Gateway, v: &Value) -> Result<Release> {
     let id: Option<i64> = serde_json::from_value(v["release"].clone())?;
-    g.catalog.release(id).await
+    g.pin(id).await
 }
 async fn dispatch(
     State(s): State<Server>,

@@ -41,9 +41,11 @@ use trajectory_model::{Storage, TOOL_ERRORS, api_token};
 use trajectory_trace::{RunRequest, directory};
 use trajectory_trace::{TracePage, TraceRequest};
 
+mod arena;
 mod investigation;
 #[derive(Clone)]
 struct Gateway {
+    arena: Arc<tokio::sync::Mutex<arena::Arena>>,
     pinned: Arc<Mutex<Option<(i64, SessionContext)>>>,
     objects: Arc<dyn object_store::ObjectStore>,
     catalog: Catalog,
@@ -128,6 +130,9 @@ fn encode_parameters(batch: &RecordBatch) -> Result<String> {
 }
 impl Gateway {
     async fn context(&self, release: &Release) -> Result<SessionContext> {
+        if release.id < 0 {
+            return self.live_context(release.id).await;
+        }
         if let Some((id, ctx)) = self.pinned.lock().unwrap().as_ref()
             && *id == release.id
         {
@@ -152,7 +157,7 @@ impl Gateway {
         Ok(ctx)
     }
     async fn plan(&self, stmt: &Statement, execute: bool) -> Result<(i64, DataFrame)> {
-        let release = self.catalog.release(stmt.release).await?;
+        let release = self.pin(stmt.release).await?;
         let mut values = Vec::new();
         if let Some(params) = &stmt.parameters {
             let batch = StreamReader::try_new(Cursor::new(B64.decode(params)?), None)?
@@ -228,7 +233,7 @@ impl Gateway {
             .with_endpoint(
                 FlightEndpoint::new().with_ticket(Ticket::new(ticket.as_any().encode_to_vec())),
             )
-            .with_app_metadata(format!("R{id}")))
+            .with_app_metadata(crate::release_label(id)))
     }
     async fn trace(&self, req: TraceRequest) -> Result<TracePage> {
         ensure!(
@@ -248,7 +253,7 @@ impl Gateway {
             offset = cursor.offset;
             after = cursor.after;
         }
-        let release = self.catalog.release(id).await?;
+        let release = self.pin(id).await?;
         if release.index_base.is_some() && (after.is_some() || offset == 0) {
             let prefix = directory::component(&req.trace_id);
             let low = after.map(|k| k + "\0").unwrap_or_else(|| prefix.clone());
@@ -296,14 +301,14 @@ impl Gateway {
                 None
             };
             return Ok(TracePage {
-                release: format!("R{}", release.id),
+                release: crate::release_label(release.id),
                 nodes,
                 next_cursor,
             });
         }
         let ctx = self.context(&release).await?;
         // Four-table releases predate the run revision column.
-        let revision = if release.tables.contains_key(TOOL_ERRORS) {
+        let revision = if release.id < 0 || release.tables.contains_key(TOOL_ERRORS) {
             "revision"
         } else {
             "CAST(NULL AS BIGINT) AS revision"
@@ -356,7 +361,7 @@ impl Gateway {
             None
         };
         Ok(TracePage {
-            release: format!("R{}", release.id),
+            release: crate::release_label(release.id),
             nodes,
             next_cursor: next,
         })
@@ -364,8 +369,7 @@ impl Gateway {
     async fn run(&self, req: RunRequest) -> Result<Value> {
         ensure!(req.project == self.catalog.1.project, "invalid project");
         let release = self
-            .catalog
-            .release(req.release.as_deref().map(release_id).transpose()?)
+            .pin(req.release.as_deref().map(release_id).transpose()?)
             .await?;
         let node = if release.index_base.is_some() {
             let key = directory::run_key(&req.trace_id, &req.source_ns, &req.run_id);
@@ -382,7 +386,7 @@ impl Gateway {
             .pop()
             .map(|(_, v)| v)
         } else {
-            let revision = if release.tables.contains_key(TOOL_ERRORS) {
+            let revision = if release.id < 0 || release.tables.contains_key(TOOL_ERRORS) {
                 "revision"
             } else {
                 "CAST(NULL AS BIGINT) AS revision"
@@ -403,7 +407,7 @@ impl Gateway {
                 .await?;
             rows(&batches)?.pop()
         };
-        Ok(json!({"release":format!("R{}",release.id),"node":node}))
+        Ok(json!({"release":crate::release_label(release.id),"node":node}))
     }
     fn prepared(&self, bytes: &[u8]) -> Result<Statement> {
         handles::open(&self.secret, "prepared", std::str::from_utf8(bytes)?)
@@ -593,6 +597,7 @@ pub async fn serve(catalog: Catalog, addr: SocketAddr) -> Result<()> {
     };
     let storage = Storage::from_env();
     let gateway = Gateway {
+        arena: Default::default(),
         objects: storage.object_store()?,
         pinned: Default::default(),
         catalog,

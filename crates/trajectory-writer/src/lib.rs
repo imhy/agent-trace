@@ -1,6 +1,6 @@
 //! Materialize a complete, immutable snapshot for a claimed batch cut.
 pub mod latency;
-mod projection;
+pub mod projection;
 mod windows;
 use anyhow::{Context, Result};
 use arrow_array::{RecordBatch, RecordBatchIterator};
@@ -22,7 +22,7 @@ use trajectory_journal::Journal;
 use trajectory_model::{LATENCY, Storage, TOOL_ERRORS};
 use trajectory_trace::directory;
 
-fn schema(name: &str) -> Arc<Schema> {
+pub fn schema(name: &str) -> Arc<Schema> {
     use DataType::{Int64, Utf8};
     let time = DataType::Timestamp(TimeUnit::Nanosecond, Some("UTC".into()));
     if name == LATENCY {

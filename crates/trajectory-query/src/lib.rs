@@ -13,12 +13,30 @@ pub const FAILED_RUNS: &str = "SELECT run_id, start_time FROM trajectory.runs
     ORDER BY start_time DESC, run_id ASC LIMIT 20";
 
 pub fn release_id(label: &str) -> Result<i64> {
+    if label == "LIVE" {
+        return Ok(0);
+    }
+    if let Some(id) = label.strip_prefix('L') {
+        let n: i64 = id.parse()?;
+        ensure!(n > 0, "invalid live pin");
+        return Ok(-n);
+    }
     let n: i64 = label
         .strip_prefix('R')
         .context("expected release ID such as R1")?
         .parse()?;
     ensure!(n > 0, "release ID must be positive");
     Ok(n)
+}
+
+pub fn release_label(id: i64) -> String {
+    if id == 0 {
+        "LIVE".into()
+    } else if id < 0 {
+        format!("L{}", id.unsigned_abs())
+    } else {
+        format!("R{id}")
+    }
 }
 
 pub fn rows(batches: &[RecordBatch]) -> Result<Vec<Value>> {

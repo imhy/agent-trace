@@ -149,7 +149,10 @@ async fn main() -> Result<()> {
             let start = start.unwrap_or(end - Duration::days(1));
             ensure!(start < end, "start must precede end");
             let sql = match release {
-                Some(r) => format!("AT RELEASE 'R{}' {FAILED_RUNS}", release_id(&r)?),
+                Some(r) => format!(
+                    "AT RELEASE '{}' {FAILED_RUNS}",
+                    trajectory_query::release_label(release_id(&r)?)
+                ),
                 None => FAILED_RUNS.into(),
             };
             let mut prepared = client.prepare(sql, None).await?;
