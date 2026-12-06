@@ -24,3 +24,11 @@ trajectory-model = { path = "../trajectory-model" }
 trajectory-catalog = { path = "../trajectory-catalog" }
 uuid.workspace = true
 fastcdc = "3"
+crc = "3"
+reqwest.workspace = true
+axum.workspace = true
+tokio.workspace = true
+
+[target.'cfg(target_os = "linux")'.dependencies]
+io-uring = "0.7"
+libc = "0.2"

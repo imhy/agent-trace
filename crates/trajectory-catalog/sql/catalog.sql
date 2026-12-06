@@ -25,6 +25,19 @@ CREATE TABLE IF NOT EXISTS receipt_batch (
     UNIQUE (partition, incarnation, batch_seq)
 );
 
+CREATE TABLE IF NOT EXISTS wal_decision (
+    partition smallint NOT NULL,
+    incarnation uuid NOT NULL,
+    batch_seq bigint NOT NULL,
+    epoch bigint NOT NULL,
+    frame_key text NOT NULL UNIQUE,
+    replicas uuid[] NOT NULL CHECK(cardinality(replicas) >= 2),
+    archived boolean NOT NULL DEFAULT false,
+    collected boolean NOT NULL DEFAULT false,
+    PRIMARY KEY (partition, incarnation, batch_seq),
+    FOREIGN KEY (partition, incarnation, batch_seq) REFERENCES receipt_batch(partition,incarnation,batch_seq)
+);
+
 CREATE TABLE IF NOT EXISTS work_intent (
     id uuid PRIMARY KEY,
     generation bigint NOT NULL,

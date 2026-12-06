@@ -22,6 +22,12 @@ test:
 check-memwal:
 	cargo check --locked -p trajectory-conformance --features memwal-probe --example memwal_api
 
+.PHONY: smoke-e21
+smoke-e21:
+	cargo build --locked -p trajectory-journal -p trajectory-ingest -p trajectory-writer -p trajectory-query --features trajectory-model/crash-tests --bins
+	cargo test --locked -p trajectory-journal --lib frame::tests
+	python3 crates/trajectory-conformance/tests/step32.py
+
 test-stage-b:
 	cargo build --locked -p trajectory-ingest -p trajectory-writer -p trajectory-query --bins
 	cargo test --locked -p trajectory-catalog --test publish -- --ignored
