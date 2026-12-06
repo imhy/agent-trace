@@ -8,6 +8,7 @@ from pathlib import Path
 import platform
 import queue
 import re
+import resource
 import signal
 import subprocess
 import sys
@@ -141,6 +142,7 @@ def observe_tokens(stream, pid, observations):
 
 
 def capture(args):
+    capture_start=time.monotonic_ns()
     aya = args.engine == "aya"
     if aya and not args.tls_profile:
         raise ValueError("Aya requires a pinned TLS profile")
@@ -281,7 +283,12 @@ def capture(args):
         )
         with urlopen(request, timeout=30) as reply:
             receipts.append(json.load(reply))
+    own=resource.getrusage(resource.RUSAGE_SELF)
+    child=resource.getrusage(resource.RUSAGE_CHILDREN)
     return {
+        "cpu_s":own.ru_utime+own.ru_stime+child.ru_utime+child.ru_stime,
+        "max_rss_kib":max(own.ru_maxrss,child.ru_maxrss),
+        "elapsed_ms":(time.monotonic_ns()-capture_start)/1e6,
         "kernel": platform.release(),
         "probe_version": "aya-0.14.0" if aya else subprocess.check_output(["bpftrace", "-V"], text=True).strip(),
         "tls_profile": {k:v for k,v in json.loads(Path(args.tls_profile).read_text()).items() if k in ("stack","sha256","version")} if aya else None,

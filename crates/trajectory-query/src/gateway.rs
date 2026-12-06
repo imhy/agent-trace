@@ -131,7 +131,7 @@ fn encode_parameters(batch: &RecordBatch) -> Result<String> {
 impl Gateway {
     async fn context(&self, release: &Release) -> Result<SessionContext> {
         if release.id < 0 {
-            return self.live_context(release.id).await;
+            return self.live_context(release.id, None).await;
         }
         if let Some((id, ctx)) = self.pinned.lock().unwrap().as_ref()
             && *id == release.id
@@ -155,6 +155,13 @@ impl Gateway {
         }
         *self.pinned.lock().unwrap() = Some((release.id, ctx.clone()));
         Ok(ctx)
+    }
+    async fn trace_context(&self, release: &Release, trace: &str) -> Result<SessionContext> {
+        if release.id < 0 {
+            self.live_context(release.id, Some(trace)).await
+        } else {
+            self.context(release).await
+        }
     }
     async fn plan(&self, stmt: &Statement, execute: bool) -> Result<(i64, DataFrame)> {
         let release = self.pin(stmt.release).await?;
@@ -306,7 +313,7 @@ impl Gateway {
                 next_cursor,
             });
         }
-        let ctx = self.context(&release).await?;
+        let ctx = self.trace_context(&release, &req.trace_id).await?;
         // Four-table releases predate the run revision column.
         let revision = if release.id < 0 || release.tables.contains_key(TOOL_ERRORS) {
             "revision"
@@ -394,12 +401,11 @@ impl Gateway {
             let sql = format!(
                 "SELECT source_ns,trace_id,run_id,'run' AS kind, run_id AS id,parent_run_id AS parent_id,status,start_time,end_time,failed_attempts,{revision} FROM runs WHERE trace_id=$1 AND source_ns=$2 AND run_id=$3"
             );
+            let ctx = self.trace_context(&release, &req.trace_id).await?;
             let args = [req.trace_id, req.source_ns, req.run_id]
                 .map(|v| ScalarValue::Utf8(Some(v)))
                 .to_vec();
-            let batches = self
-                .context(&release)
-                .await?
+            let batches = ctx
                 .sql(&sql)
                 .await?
                 .with_param_values(args)?

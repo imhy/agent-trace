@@ -109,6 +109,10 @@ bench-stage-f: bench-stage-e
 smoke-mvp:
 	python3 crates/trajectory-conformance/tests/stage_m.py smoke
 
+.PHONY: benchmark-manifest
+benchmark-manifest:
+	python3 crates/trajectory-conformance/tests/blueprint_bench.py --manifest
+
 bench-mvp-local:
 	python3 crates/trajectory-conformance/tests/stage_m.py bench
 

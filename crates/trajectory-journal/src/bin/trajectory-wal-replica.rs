@@ -158,6 +158,47 @@ async fn store(State(s): State<Replica>, Path(id): Path<String>, body: Bytes) ->
     })
     .await
 }
+fn drives(sys: &FsPath, out: &mut Vec<String>) -> Result<()> {
+    let path = fs::canonicalize(sys)?;
+    if path.join("partition").exists() {
+        return drives(path.parent().context("missing block parent")?, out);
+    }
+    let slaves = path.join("slaves");
+    let mut lower = vec![];
+    if slaves.exists() {
+        for entry in fs::read_dir(slaves)? {
+            lower.push(entry?.path());
+        }
+    }
+    if lower.is_empty() {
+        ensure!(
+            path.file_name()
+                .and_then(|v| v.to_str())
+                .is_some_and(|s| s.starts_with("nvme")),
+            "non-NVMe backing store"
+        );
+        let serial = fs::read_to_string(path.join("device/serial"))?
+            .trim()
+            .to_owned();
+        ensure!(!serial.is_empty(), "unknown NVMe serial");
+        out.push(serial);
+    } else {
+        for entry in lower {
+            drives(&entry, out)?;
+        }
+    }
+    Ok(())
+}
+async fn replica_info(State(s): State<Replica>) -> Response {
+    work(move||{
+        use std::os::unix::fs::MetadataExt;
+        let dev=fs::metadata(&s.root)?.dev();let mut serials=vec![];
+        let path=format!("/sys/dev/block/{}:{}",libc::major(dev),libc::minor(dev));
+        if drives(FsPath::new(&path),&mut serials).is_err(){serials.clear();}
+        serials.sort();serials.dedup();
+        Ok(axum::Json(serde_json::json!({"replica":s.id,"boot_id":fs::read_to_string("/proc/sys/kernel/random/boot_id")?.trim(),"nvme_serials":serials})))
+    }).await
+}
 async fn read(State(s): State<Replica>, Path(id): Path<String>) -> Response {
     work(move || Ok(fs::read(s.path(&id)?)?)).await
 }
@@ -197,6 +238,7 @@ async fn main() -> Result<()> {
         token,
     };
     let app = Router::new()
+        .route("/v1/identity", get(replica_info))
         .route("/v1/fence/{inc}/{p}/{epoch}", put(fence))
         .route("/v1/frames/{id}", get(read).put(store).delete(remove))
         .layer(DefaultBodyLimit::max(8 * 1024 * 1024))

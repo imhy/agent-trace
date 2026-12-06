@@ -1,4 +1,4 @@
-"""Run Stage M against isolated real services and retain evidence for the exact candidate."""
+"""Run Stage N against isolated real services and retain evidence for the exact candidate."""
 
 import argparse
 from contextlib import contextmanager
@@ -16,6 +16,7 @@ import time
 import uuid
 from stage_b import BIN, ROOT, free_address
 from stage_e import write_json
+from blueprint_bench import CHECKS as BLUEPRINT_CHECKS, PROFILE as BLUEPRINT_PROFILE
 
 TESTS = Path(__file__).resolve().parent
 REPORT = ROOT / "doc/benchmarks/mvp-v0.5-local-qualification.json"
@@ -37,6 +38,7 @@ BUILD = [
 ]
 MANIFEST = {
     "seed": 42,
+    "blueprints": BLUEPRINT_PROFILE,
     "E14": {
         "seconds": 1800,
         "events_per_second": 1000,
@@ -106,6 +108,7 @@ def identity():
             "trajectory-query",
             "trajectory-wal-replica",
             "trajectory-wal-archive",
+            "trajectory-native-search-bench",
         )
     ] + [
         WASM,
@@ -113,12 +116,20 @@ def identity():
         ROOT / "tools/capture/process.bt",
         ROOT / "Cargo.lock",
         ROOT / "tools/capture/aya/Cargo.lock",
+        TESTS / "blueprint_bench.py",
+        TESTS / "nvme_trial.py",
+        TESTS / "stage_m.py",
+        TESTS / "step39_control.py",
         ROOT / "target/capture-aya/probes.o",
         ROOT / "target/capture-aya/debug/trajectory-aya",
         ROOT / "target/capture-aya/debug/rustls-fixture",
-        *[ROOT / ("target/capture-aya/"+name+"-fixture") for name in ("openssl","boringssl","go")],
-        *[TESTS / f"step{step}.py" for step in range(32,41)],
-        ROOT / "viewer/app.js",ROOT / "viewer/gpu.js",
+        *[
+            ROOT / ("target/capture-aya/" + name + "-fixture")
+            for name in ("openssl", "boringssl", "go")
+        ],
+        *[TESTS / f"step{step}.py" for step in range(32, 41)],
+        ROOT / "viewer/app.js",
+        ROOT / "viewer/gpu.js",
         ROOT / "viewer/wasm/Cargo.lock",
     ]
     # Hash the runnable image configuration and platform layers independently of build attestations.
@@ -129,7 +140,21 @@ def identity():
         (ROOT / "tools/capture").glob("*.bt")
     )
     return {
-        "commit": command("git","log","-1","--format=%H","--","Cargo.toml","Cargo.lock","Makefile","dev","crates","tools","viewer","compose.yaml"),
+        "commit": command(
+            "git",
+            "log",
+            "-1",
+            "--format=%H",
+            "--",
+            "Cargo.toml",
+            "Cargo.lock",
+            "Makefile",
+            "dev",
+            "crates",
+            "tools",
+            "viewer",
+            "compose.yaml",
+        ),
         "sha256": {str(p.relative_to(ROOT)): sha(p) for p in sorted(set(files))},
         "collector_image": oracle_digest(
             [image["Architecture"], image["Os"], image["Config"], image["RootFS"]]
@@ -161,7 +186,7 @@ class Run:
             **os.environ,
             "TOKIO_WORKER_THREADS": "4",
             "MALLOC_ARENA_MAX": "4",
-            "MVP_STAGE_G_REPORT":str(G_REPORT),
+            "MVP_STAGE_G_REPORT": str(self.out / "stage-g-benchmark.json"),
             "STAGE_E_DIR": str(self.out),
             "STAGE_E_MINIO_VERSION": "RELEASE.2025-10-15T17-29-55Z",
         }
@@ -344,8 +369,19 @@ class Run:
         self.data["stage_g_fixtures"] = json.loads(
             (self.out / "stage-g.json").read_bytes()
         )
-        write_json(G_REPORT,{"candidate":self.data["candidate"],"smoke_verdict":"passed","fixtures":self.data["stage_g_fixtures"],"scored_benchmarks":"pending"})
-        self.data["stage_g"]={"path":str(G_REPORT.relative_to(ROOT)),"sha256":sha(G_REPORT)}
+        write_json(
+            G_REPORT,
+            {
+                "candidate": self.data["candidate"],
+                "smoke_verdict": "passed",
+                "fixtures": self.data["stage_g_fixtures"],
+                "scored_benchmarks": "pending",
+            },
+        )
+        self.data["stage_g"] = {
+            "path": str(G_REPORT.relative_to(ROOT)),
+            "sha256": sha(G_REPORT),
+        }
         self.step("probe", ["make", "test-stage-d"])
         self.recovery()
         self.step(
@@ -353,25 +389,49 @@ class Run:
             [sys.executable, TESTS / "stage_m_rehearsal.py", self.out / "rehearsal"],
             True,
         )
-        failures=self.fixtures(False)
+        self.step(
+            "blueprint-unit",
+            [
+                "cargo",
+                "test",
+                "--locked",
+                "--lib",
+                *[
+                    flag
+                    for name in (
+                        "trajectory-journal",
+                        "trajectory-trace",
+                        "trajectory-query",
+                        "trajectory-writer",
+                        "trajectory-ingest",
+                    )
+                    for flag in ("-p", name)
+                ],
+            ],
+        )
+        failures = self.fixtures(False)
         failures.extend(self.blueprint_smoke())
         return failures
 
     def blueprint_smoke(self):
-        failures=[]
-        results={}
-        for number in range(32,41):
-            check=f"E{number-11}"
+        failures = []
+        results = {}
+        for number in range(32, 41):
+            check = f"E{number - 11}"
             try:
-                result=self.step(check,[sys.executable,TESTS/f"step{number}.py"],True,
-                    TRAJECTORY_FAULT_BIN=str(self.out/"fault-bin"))
-                if result["check"]!=check:
+                result = self.step(
+                    check,
+                    [sys.executable, TESTS / f"step{number}.py"],
+                    True,
+                    TRAJECTORY_FAULT_BIN=str(self.out / "fault-bin"),
+                )
+                if result["check"] != check:
                     raise RuntimeError(f"unexpected smoke result for {check}")
-                results[check]={"verdict":"passed","result":result}
-            except (RuntimeError,ValueError,KeyError) as error:
-                results[check]={"verdict":"failed","error":str(error)}
+                results[check] = {"verdict": "passed", "result": result}
+            except (RuntimeError, ValueError, KeyError) as error:
+                results[check] = {"verdict": "failed", "error": str(error)}
                 failures.append(str(error))
-        self.data["blueprints"]=results
+        self.data["blueprints"] = results
         self.save()
         return failures
 
@@ -392,11 +452,16 @@ class Run:
             "normal candidate changed after fault testing"
         )
         try:
-            self.step("stage-g", ["make", "bench-stage-g"])
+            self.step(
+                "stage-g",
+                ["make", "bench-stage-g"],
+                MVP_CANDIDATE_COMMIT=self.data["candidate"]["commit"],
+            )
         except RuntimeError as exc:
             failures.append(str(exc))
-        if G_REPORT.exists():
-            g = json.loads(G_REPORT.read_bytes())
+        scored_g = self.out / "stage-g-benchmark.json"
+        if scored_g.exists():
+            g = json.loads(scored_g.read_bytes())
             assert g["commit"] == self.data["candidate"]["commit"]
             g.update(
                 baseline={
@@ -415,6 +480,49 @@ class Run:
                 "segment": g["checks"]["E14"]["segment"],
             }
         failures += self.fixtures(True)
+        comparisons = {}
+        for check in BLUEPRINT_CHECKS:
+            try:
+                result = self.step(
+                    "bench-" + check,
+                    [sys.executable, TESTS / "blueprint_bench.py", "--check", check],
+                    True,
+                )
+                if (
+                    result["check"] != check
+                    or not result["scored"]
+                    or result["profile"] != BLUEPRINT_PROFILE
+                ):
+                    raise RuntimeError(f"mismatched benchmark workload for {check}")
+                comparisons[check] = {
+                    "verdict": "measured",
+                    "results": result["results"],
+                }
+            except (RuntimeError, ValueError, KeyError) as error:
+                comparisons[check] = {"verdict": "failed", "error": str(error)}
+                failures.append(str(error))
+        self.data["comparisons"] = comparisons
+        gates = []
+        if (
+            comparisons.get("E21", {}).get("results", {}).get("independent_nvme_loss")
+            != "verified"
+        ):
+            gates.append("E21 independent NVMe node and disk retirement")
+        graphics = comparisons.get("E29", {}).get("results", {}).get("variants", [])
+        for arm in graphics:
+            if arm["variant"] == "canvas":
+                continue
+            data = arm["measurements"]
+            device = data.get("renderer", {}).get("device", "").lower()
+            if not device or any(
+                word in device
+                for word in ("swiftshader", "software", "llvmpipe", "lavapipe")
+            ):
+                gates.append(f"E29 {arm['variant']} hardware GPU")
+            if data.get("frame_time_ms", {}).get("p95", float("inf")) > 16.8:
+                gates.append(f"E29 {arm['variant']} 60 FPS frame budget")
+        self.data["open_gates"] = gates
+        self.save()
         return failures
 
 
@@ -428,22 +536,30 @@ def main():
     base.mkdir(parents=True, exist_ok=True)
     subprocess.run([*BUILD], cwd=ROOT, check=True)
     subprocess.run(["make", "viewer-wasm", "capture-image"], cwd=ROOT, check=True)
-    subprocess.run(["bash","tools/capture/fixtures/build.sh"],cwd=ROOT,check=True)
+    subprocess.run(["bash", "tools/capture/fixtures/build.sh"], cwd=ROOT, check=True)
     candidate = identity()
     previous = json.loads(REPORT.read_bytes()) if REPORT.is_file() else {}
     report = (
         previous if previous.get("candidate") == candidate else {"candidate": candidate}
     )
-    phases = (
-        ["smoke", "bench"]
-        if phase == "bench" and report.get("smoke", {}).get("verdict") != "passed"
-        else [phase]
-    )
+    if phase == "bench":
+        smoke = report.get("smoke", {})
+        if smoke.get("verdict") != "passed" or any(
+            smoke.get("blueprints", {}).get(k, {}).get("verdict") != "passed"
+            for k in BLUEPRINT_CHECKS
+        ):
+            raise SystemExit(
+                "Run make smoke-mvp on these exact artifacts before scoring benchmarks"
+            )
+    phases = [phase]
     for phase in phases:
         run = Run(phase, base)
         run.data["candidate"] = candidate
         if phase == "smoke":
-            report["bench"]={"verdict":"pending","reason":"scored benchmarks have not run on this candidate"}
+            report["bench"] = {
+                "verdict": "pending",
+                "reason": "scored benchmarks have not run on this candidate",
+            }
         report[phase] = run.data
         report["verdict"] = "running"
         REPORT.parent.mkdir(parents=True, exist_ok=True)
@@ -454,12 +570,22 @@ def main():
                 if failures:
                     raise RuntimeError(" | ".join(failures))
                 assert candidate == identity(), "candidate artifacts changed"
+            if run.data.get("open_gates"):
+                run.data["verdict"] = "qualification open"
+                report["verdict"] = (
+                    "benchmarks measured; hardware or performance gates open"
+                )
+                raise SystemExit(
+                    "qualification open: " + ", ".join(run.data["open_gates"])
+                )
             run.data["verdict"] = "passed"
             report["verdict"] = (
                 "passed"
                 if phase == "bench"
                 else "smoke passed; local benchmarks pending"
             )
+        except SystemExit:
+            raise
         except BaseException as exc:
             run.data.update(verdict="failed", error=str(exc))
             report["verdict"] = "failed"

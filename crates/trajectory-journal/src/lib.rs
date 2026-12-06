@@ -90,7 +90,11 @@ impl SegmentJournal {
         {
             return Ok(None);
         }
-        lookup(conn, protocol, token, digest).await
+        let result = lookup(conn, protocol, token, digest).await?;
+        if std::env::var_os("TRAJECTORY_IDENTITY_TRACE").is_some() {
+            eprintln!("identity_exact hit={}", result.is_some());
+        }
+        Ok(result)
     }
     async fn stored_body(&self, key: &str, digest: &str) -> Result<Bytes> {
         let bytes = self.store.get(&Path::from(key)).await?.bytes().await?;

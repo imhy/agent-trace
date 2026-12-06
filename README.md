@@ -166,16 +166,27 @@ For host development, install the `wasm32-unknown-unknown` Rust target and run `
 
 ## Run the local qualification suite
 
-The current targets run the v0.4 suite (formerly Stage M). Stage N in v0.5 extends both targets with the mandatory blueprint cases and a new candidate report. [Stage N requirements](doc/Agent_Trajectory_MVP_Implementation_Plan_v0.5.md#stage-n--integrated-smoke-tests-and-benchmarks)
+Stage N runs the A–L regressions and nine blueprint fixtures (E21–E29) on the same candidate. Each blueprint also has a standalone smoke target, from `make smoke-e21` through `make smoke-e29`. [Stage N requirements](doc/Agent_Trajectory_MVP_Implementation_Plan_v0.5.md#stage-n--integrated-smoke-tests-and-benchmarks)
 
 Run these targets from a Docker-enabled shell with a host PostgreSQL client, the Stage J probe capabilities and the Stage L browser toolchain.
 
 ```sh
 make smoke-mvp
-make bench-mvp-local
+make benchmark-manifest
 ```
 
-Each phase creates an isolated PostgreSQL and MinIO deployment on loopback ports. Set `MVP_RUN_DIR` to choose a disk for the raw producer ledgers, database, object store, process logs and checksums. The default is `~/.local/state/agent-trace/mvp`. The smoke target exercises the four-second load, crash recovery, the two-tenant distributed rehearsal, eBPF capture and the real browser. The benchmark target requires passing smoke on the same candidate and runs it automatically when needed. It includes the full 30-minute segment workload and the 100,000-span browser trial. Results go to `doc/benchmarks/mvp-local-qualification.json` and `doc/benchmarks/stage-g-qualification.json`.
+Each phase creates an isolated PostgreSQL and MinIO deployment on loopback ports. Set `MVP_RUN_DIR` to choose a disk for the raw producer ledgers, database, object store, process logs and checksums. The default is `~/.local/state/agent-trace/mvp`. The smoke suite checks the four-second segment load, crash recovery, a two-tenant open-loop rehearsal and every blueprint through the public services or browser. `make benchmark-manifest` prints the frozen profile. After smoke passes, `make bench-mvp-local` runs the scored workloads for that candidate, including the 30-minute segment load and the 100,000-span viewer. The v0.5 reports are `doc/benchmarks/mvp-v0.5-local-qualification.json` and `doc/benchmarks/stage-g-v0.5-qualification.json`. Independent NVMe node-and-disk loss requires three disposable hosts and a `TRAJECTORY_NVME_TRIAL` manifest. The renderer frame-rate gate requires an identified physical GPU.
+
+| Blueprint | How to select the implementation |
+| --- | --- |
+| Replicated journal | Run three `trajectory-wal-replica` processes, each with its own `TRAJECTORY_WAL_DIR` and `TRAJECTORY_WAL_LISTEN`. Set `TRAJECTORY_JOURNAL=nvme`, the comma-separated `TRAJECTORY_WAL_REPLICAS` URLs and a shared `TRAJECTORY_WAL_TOKEN`. |
+| Tiered identity filters | Set `TRAJECTORY_IDENTITY=tiered` on ingestion. |
+| Live Arrow reads | Set `TRAJECTORY_HOT_ARENA=on` on the query service. Select `LIVE` or a returned live cut with the Flight client. |
+| JSON residual and lexical sidecar | Search uses the SIMD path by default. Select `exhaustive` for the scalar comparator. Set `TRAJECTORY_LEXICAL_SIDECAR=on` on the writer and query service for indexed searches. |
+| DataFusion query operators | Set `TRAJECTORY_PHYSICAL_OPERATORS=on` or select `physical` on a list or witness request. |
+| Indexed failure groups | Set `TRAJECTORY_GROUP_INDEX_DIR` and request `"index":"hnsw"` on the groups endpoint. |
+| Aya process and TLS capture | Use `tools/capture/collect.py --engine aya --tls-profile PROFILE` on the probe-capable worker. TLS probes time read boundaries. Add `--sse-stdout` for a client that emits an SSE stream on stdout to time its first complete content delta. |
+| Instanced viewer | Open `/viewer?renderer=webgl2` or `/viewer?renderer=webgpu` in a compatible browser. |
 
 A distributed producer takes an absolute UTC start in Unix nanoseconds, a tenant-scoped ingress URL, shard index/count, seed, duration and offered event rate. Each invocation writes its own ledger. Run `python3 crates/trajectory-conformance/tools/load_driver.py produce --help` for the flags and `audit --help` for the receipt and logical-byte census. Use `python3 crates/trajectory-conformance/tools/verify_load.py --help` for the bounded-memory, pinned Flight verifier. It reads the audit database and reconciles each partition in bounded batch ranges. The rehearsal compares independently queried Flight rows to producer records, checks the latest 50 traces, the first Arrow page and up to 20 indexed failures at the pinned release. A writer can compact a project by issuing `trajectory-writer --compact` against its catalog and object store.
 

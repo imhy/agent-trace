@@ -83,7 +83,7 @@ class Browser:
         raise TimeoutError(expr + " " + str(self.js("document.body.innerText")))
 
     def open(self, s, trace, size=256):
-        backend=os.environ.get("TRAJECTORY_TEST_RENDERER","canvas")
+        backend=os.environ.get("TRAJECTORY_TEST_RENDERER") or "canvas"
         self.send({"url": f"http://{s.http}/viewer?page_size={size}&renderer={backend}"})
         self.wait(
             "document.readyState==='complete' && document.querySelector('#open')?.tagName==='FORM'"
@@ -226,6 +226,7 @@ def trial(s, large=0):
                 dropped_frames=sum(max(0, round(ms / target) - 1) for ms in frames),
                 **stats,
             )
+            if gpu_mode:result["renderer"]=b.js("window.trajectoryViewerMetrics")
         return result
     finally:
         b.close()

@@ -112,7 +112,7 @@ def main():
     lock = (ROOT / "Cargo.lock").read_bytes()
     report = {
         "utc": datetime.now(timezone.utc).isoformat(),
-        "commit": subprocess.check_output(
+        "commit": os.environ.get("MVP_CANDIDATE_COMMIT") or subprocess.check_output(
             ["git", "rev-parse", "HEAD"], text=True
         ).strip(),
         "lock_sha256": hashlib.sha256(lock).hexdigest(),

@@ -17,66 +17,94 @@ fn identity(protocol: &str, token: &str) -> u64 {
     sha.update(token);
     u64::from_le_bytes(sha.finalize()[..8].try_into().unwrap())
 }
+// Each four-way bucket holds four packed 20-bit fingerprint/generation tags.
+#[derive(Default, Clone)]
+struct Bucket([u8; 10]);
+impl Bucket {
+    fn slot(&self, slot: usize) -> u32 {
+        let at = slot * 20 / 8;
+        let bytes = &self.0[at..at + 3];
+        let word = u32::from_le_bytes([bytes[0], bytes[1], bytes[2], 0]);
+        (word >> (slot * 20 % 8)) & 0xfffff
+    }
+    fn replace(&mut self, slot: usize, tag: u32) -> u32 {
+        let old = self.slot(slot);
+        let at = slot * 20 / 8;
+        let change = ((old ^ tag) << (slot * 20 % 8)).to_le_bytes();
+        for (byte, delta) in self.0[at..at + 3].iter_mut().zip(change) {
+            *byte ^= delta;
+        }
+        old
+    }
+    fn empty(&self) -> Option<usize> {
+        (0..4).find(|slot| self.slot(*slot) == 0)
+    }
+}
 struct Cuckoo {
-    buckets: Vec<[u16; 4]>,
+    buckets: Vec<Bucket>,
+    revision: u32,
 }
 impl Cuckoo {
-    fn new(cap: usize) -> Self {
+    fn new(cap: usize, generation: i64) -> Self {
         Self {
-            buckets: vec![[0; 4]; (cap.div_ceil(2)).max(2).next_power_of_two()],
+            buckets: vec![Bucket::default(); (cap * 100).div_ceil(380).max(2).next_power_of_two()],
+            revision: (generation as u32 & 0xf) << 16,
         }
     }
-    fn alternate(&self, bucket: usize, tag: u16) -> usize {
+    fn alternate(&self, bucket: usize, tag: u32) -> usize {
         bucket ^ ((mix(tag as u64) as usize | 1) & (self.buckets.len() - 1))
     }
-    fn positions(&self, key: u64) -> (usize, usize, u16) {
+    fn positions(&self, key: u64) -> (usize, usize, u32) {
         let first = key as usize & (self.buckets.len() - 1);
-        let tag = (key >> 48) as u16 | 1;
+        let tag = self.revision | ((key >> 48) as u32).max(1);
         (first, self.alternate(first, tag), tag)
     }
     fn contains(&self, key: u64) -> bool {
         let (a, b, f) = self.positions(key);
-        self.buckets[a].contains(&f) || self.buckets[b].contains(&f)
+        [a, b]
+            .into_iter()
+            .any(|i| (0..4).any(|s| self.buckets[i].slot(s) == f))
     }
     fn insert(&mut self, key: u64) -> bool {
         let (a, b, mut f) = self.positions(key);
         for i in [a, b] {
-            if let Some(empty) = self.buckets[i].iter_mut().find(|x| **x == 0) {
-                *empty = f;
+            if let Some(slot) = self.buckets[i].empty() {
+                self.buckets[i].replace(slot, f);
                 return true;
             }
         }
         let mut i = a;
         for kick in 0..64 {
             let slot = (mix(key.wrapping_add(kick)) % 4) as usize;
-            std::mem::swap(&mut self.buckets[i][slot], &mut f);
+            f = self.buckets[i].replace(slot, f);
             i = self.alternate(i, f);
-            if let Some(empty) = self.buckets[i].iter_mut().find(|x| **x == 0) {
-                *empty = f;
+            if let Some(slot) = self.buckets[i].empty() {
+                self.buckets[i].replace(slot, f);
                 return true;
             }
         }
         false // The caller discards the mutated table before it can serve a negative.
     }
 }
-/// Banded GF(2) elimination. Each key constrains one 64-column ribbon to its fingerprint.
+/// Banded GF(2) elimination. Each key constrains one 128-column ribbon to its fingerprint.
 struct Ribbon {
     seed: u64,
+    count: usize,
     slots: Vec<u8>,
 }
 impl Ribbon {
-    fn equation(key: u64, seed: u64, n: usize) -> (usize, u64, u8) {
+    fn equation(key: u64, seed: u64, n: usize) -> (usize, u128, u16) {
         let h = mix(key ^ seed);
         (
-            (h as usize) % (n - 63),
-            mix(h ^ 0x57932819) | 1,
-            (mix(h ^ 0xf1680a35) >> 56) as u8,
+            (h as usize) % (n - 127),
+            ((mix(h ^ 0xf9a37351) as u128) << 64) | mix(h ^ 0x57932819) as u128 | 1,
+            (mix(h ^ 0xf1680a35) >> 54) as u16,
         )
     }
     fn build(keys: &[u64]) -> Option<Self> {
-        let n = keys.len() * 5 / 4 + 64;
+        let n = (keys.len() * 105).div_ceil(100) + 128;
         for seed in 0..8 {
-            let mut rows = vec![(0u64, 0u8); n];
+            let mut rows = vec![(0u128, 0u16); n];
             let mut consistent = true;
             for key in keys {
                 let (mut base, mut mask, mut rhs) = Self::equation(*key, seed, n);
@@ -103,9 +131,20 @@ impl Ribbon {
             if consistent {
                 let mut slots = vec![0; n];
                 for (i, (mask, rhs)) in rows.into_iter().enumerate().rev() {
-                    slots[i] = rhs ^ Self::parity(&slots, i, mask & !1);
+                    slots[i] = rhs ^ Self::parity(i, mask & !1, |j| slots[j]);
                 }
-                let filter = Self { seed, slots };
+                let mut packed = vec![0; (n * 10).div_ceil(8) + 1];
+                for (i, slot) in slots.into_iter().enumerate() {
+                    let at = i * 10 / 8;
+                    let bits = (slot << (i * 10 % 8)).to_le_bytes();
+                    packed[at] |= bits[0];
+                    packed[at + 1] |= bits[1];
+                }
+                let filter = Self {
+                    seed,
+                    count: n,
+                    slots: packed,
+                };
                 if keys.iter().all(|key| filter.contains(*key)) {
                     return Some(filter);
                 }
@@ -113,17 +152,20 @@ impl Ribbon {
         }
         None
     }
-    fn parity(slots: &[u8], i: usize, mut mask: u64) -> u8 {
+    fn parity(i: usize, mut mask: u128, slot: impl Fn(usize) -> u16) -> u16 {
         let mut out = 0;
         while mask != 0 {
-            out ^= slots[i + mask.trailing_zeros() as usize];
+            out ^= slot(i + mask.trailing_zeros() as usize);
             mask &= mask - 1;
         }
         out
     }
     fn contains(&self, key: u64) -> bool {
-        let (i, m, r) = Self::equation(key, self.seed, self.slots.len());
-        Self::parity(&self.slots, i, m) == r
+        let (i, m, r) = Self::equation(key, self.seed, self.count);
+        Self::parity(i, m, |j| {
+            let at = j * 10 / 8;
+            (u16::from_le_bytes([self.slots[at], self.slots[at + 1]]) >> (j * 10 % 8)) & 0x3ff
+        }) == r
     }
 }
 
@@ -139,7 +181,7 @@ impl Partition {
         Self {
             owner: None,
             next: 1,
-            active: Cuckoo::new(cap),
+            active: Cuckoo::new(cap, 0),
             keys: vec![],
             sealed: vec![],
         }
@@ -152,7 +194,7 @@ impl Partition {
             };
             self.sealed.push(sealed);
             self.keys.clear();
-            self.active = Cuckoo::new(cap);
+            self.active = Cuckoo::new(cap, self.owner.map_or(0, |(_, generation, _)| generation));
         }
         self.next += 1;
         true
@@ -199,6 +241,7 @@ impl Directory {
             let part = &mut self.partitions[p as usize];
             if part.owner != Some((inc, generation, erasure)) || part.next > end {
                 *part = Partition::new(self.cap);
+                part.active = Cuckoo::new(self.cap, generation);
                 part.owner = Some((inc, generation, erasure));
             }
             while part.next < end {

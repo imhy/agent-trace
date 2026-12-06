@@ -183,6 +183,7 @@ pub fn build(key: &str, rows: &[Value]) -> Result<Vec<u8>> {
 
 #[derive(Default, Serialize)]
 pub struct Io {
+    pub index_bytes: u64,
     pub gets: u64,
     pub charged_bytes: u64,
     pub gap_bytes: u64,
@@ -254,6 +255,7 @@ pub async fn candidates(
             hash: h[16..48].to_vec(),
         });
     }
+    io.index_bytes = minimum;
     let base = sections[0].start;
     let end = sections[2].start + sections[2].len;
     let dir = io.get(store, &object, base, end, grant).await?;

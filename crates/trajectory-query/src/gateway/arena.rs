@@ -62,7 +62,11 @@ impl Gateway {
             tables: Default::default(),
         })
     }
-    pub(super) async fn live_context(&self, id: i64) -> Result<SessionContext> {
+    pub(super) async fn live_context(
+        &self,
+        id: i64,
+        trace: Option<&str>,
+    ) -> Result<SessionContext> {
         let target = [(-id) >> 31, (-id) & MAX_SEQ];
         let mut arena = self.arena.lock().await;
         let before = arena.cut.unwrap_or([1, 1]);
@@ -122,6 +126,10 @@ impl Gateway {
                 }),
             );
         }
+        let lookup = std::time::Instant::now();
+        let named = trace.and_then(|key| shards.get(key));
+        let lookup_ns = lookup.elapsed().as_nanos();
+        let materialize = std::time::Instant::now();
         let ctx = SessionContext::new_with_config(
             SessionConfig::new().with_default_catalog_and_schema("datafusion", "trajectory"),
         );
@@ -129,10 +137,16 @@ impl Gateway {
             ctx.deregister_udtf(f);
         }
         for (i, name) in NAMES.iter().enumerate() {
-            let mut batches = shards
-                .values()
-                .flat_map(|shard| shard.tables[i].iter().cloned())
-                .collect::<Vec<_>>();
+            let mut batches = if trace.is_some() {
+                named
+                    .map(|shard| shard.tables[i].clone())
+                    .unwrap_or_default()
+            } else {
+                shards
+                    .values()
+                    .flat_map(|shard| shard.tables[i].iter().cloned())
+                    .collect::<Vec<_>>()
+            };
             if batches.is_empty() {
                 batches.push(RecordBatch::new_empty(schema(name)));
             }
@@ -143,8 +157,9 @@ impl Gateway {
         }
         if std::env::var_os("TRAJECTORY_ARENA_TRACE").is_some() {
             eprintln!(
-                "arrow_arena cut={target:?} traces={} rebuilt={rebuilt}",
-                shards.len()
+                "arrow_arena cut={target:?} traces={} rebuilt={rebuilt} lookup_ns={lookup_ns} materialize_ns={}",
+                shards.len(),
+                materialize.elapsed().as_nanos()
             );
         }
         // MemTable retains Arrow buffer references if the current arena is evicted or updated.

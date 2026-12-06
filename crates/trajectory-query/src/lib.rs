@@ -1,7 +1,7 @@
 //! Read-only Flight SQL and trace reads at a catalog-pinned release.
 mod gateway;
 mod handles;
-mod search;
+pub mod search;
 use anyhow::{Context, Result, ensure};
 use arrow_array::RecordBatch;
 use chrono::{DateTime, Utc};
