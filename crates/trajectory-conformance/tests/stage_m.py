@@ -18,8 +18,8 @@ from stage_b import BIN, ROOT, free_address
 from stage_e import write_json
 
 TESTS = Path(__file__).resolve().parent
-REPORT = ROOT / "doc/benchmarks/mvp-local-qualification.json"
-G_REPORT = REPORT.with_name("stage-g-qualification.json")
+REPORT = ROOT / "doc/benchmarks/mvp-v0.5-local-qualification.json"
+G_REPORT = REPORT.with_name("stage-g-v0.5-qualification.json")
 WASM = ROOT / "viewer/wasm/target/wasm32-unknown-unknown/release/trajectory_viewer.wasm"
 BUILD = [
     "cargo",
@@ -31,6 +31,8 @@ BUILD = [
     "trajectory-writer",
     "-p",
     "trajectory-query",
+    "-p",
+    "trajectory-journal",
     "--bins",
 ]
 MANIFEST = {
@@ -102,12 +104,21 @@ def identity():
             "trajectory-ingest",
             "trajectory-writer",
             "trajectory-query",
+            "trajectory-wal-replica",
+            "trajectory-wal-archive",
         )
     ] + [
         WASM,
         ROOT / "tools/capture/collect.py",
         ROOT / "tools/capture/process.bt",
         ROOT / "Cargo.lock",
+        ROOT / "tools/capture/aya/Cargo.lock",
+        ROOT / "target/capture-aya/probes.o",
+        ROOT / "target/capture-aya/debug/trajectory-aya",
+        ROOT / "target/capture-aya/debug/rustls-fixture",
+        *[ROOT / ("target/capture-aya/"+name+"-fixture") for name in ("openssl","boringssl","go")],
+        *[TESTS / f"step{step}.py" for step in range(32,41)],
+        ROOT / "viewer/app.js",ROOT / "viewer/gpu.js",
         ROOT / "viewer/wasm/Cargo.lock",
     ]
     # Hash the runnable image configuration and platform layers independently of build attestations.
@@ -118,7 +129,7 @@ def identity():
         (ROOT / "tools/capture").glob("*.bt")
     )
     return {
-        "commit": command("git", "rev-parse", "HEAD"),
+        "commit": command("git","log","-1","--format=%H","--","Cargo.toml","Cargo.lock","Makefile","dev","crates","tools","viewer","compose.yaml"),
         "sha256": {str(p.relative_to(ROOT)): sha(p) for p in sorted(set(files))},
         "collector_image": oracle_digest(
             [image["Architecture"], image["Os"], image["Config"], image["RootFS"]]
@@ -150,6 +161,7 @@ class Run:
             **os.environ,
             "TOKIO_WORKER_THREADS": "4",
             "MALLOC_ARENA_MAX": "4",
+            "MVP_STAGE_G_REPORT":str(G_REPORT),
             "STAGE_E_DIR": str(self.out),
             "STAGE_E_MINIO_VERSION": "RELEASE.2025-10-15T17-29-55Z",
         }
@@ -332,6 +344,8 @@ class Run:
         self.data["stage_g_fixtures"] = json.loads(
             (self.out / "stage-g.json").read_bytes()
         )
+        write_json(G_REPORT,{"candidate":self.data["candidate"],"smoke_verdict":"passed","fixtures":self.data["stage_g_fixtures"],"scored_benchmarks":"pending"})
+        self.data["stage_g"]={"path":str(G_REPORT.relative_to(ROOT)),"sha256":sha(G_REPORT)}
         self.step("probe", ["make", "test-stage-d"])
         self.recovery()
         self.step(
@@ -339,7 +353,27 @@ class Run:
             [sys.executable, TESTS / "stage_m_rehearsal.py", self.out / "rehearsal"],
             True,
         )
-        return self.fixtures(False)
+        failures=self.fixtures(False)
+        failures.extend(self.blueprint_smoke())
+        return failures
+
+    def blueprint_smoke(self):
+        failures=[]
+        results={}
+        for number in range(32,41):
+            check=f"E{number-11}"
+            try:
+                result=self.step(check,[sys.executable,TESTS/f"step{number}.py"],True,
+                    TRAJECTORY_FAULT_BIN=str(self.out/"fault-bin"))
+                if result["check"]!=check:
+                    raise RuntimeError(f"unexpected smoke result for {check}")
+                results[check]={"verdict":"passed","result":result}
+            except (RuntimeError,ValueError,KeyError) as error:
+                results[check]={"verdict":"failed","error":str(error)}
+                failures.append(str(error))
+        self.data["blueprints"]=results
+        self.save()
+        return failures
 
     def bench(self):
         failures = []
@@ -394,6 +428,7 @@ def main():
     base.mkdir(parents=True, exist_ok=True)
     subprocess.run([*BUILD], cwd=ROOT, check=True)
     subprocess.run(["make", "viewer-wasm", "capture-image"], cwd=ROOT, check=True)
+    subprocess.run(["bash","tools/capture/fixtures/build.sh"],cwd=ROOT,check=True)
     candidate = identity()
     previous = json.loads(REPORT.read_bytes()) if REPORT.is_file() else {}
     report = (
@@ -408,7 +443,7 @@ def main():
         run = Run(phase, base)
         run.data["candidate"] = candidate
         if phase == "smoke":
-            report.pop("bench", None)
+            report["bench"]={"verdict":"pending","reason":"scored benchmarks have not run on this candidate"}
         report[phase] = run.data
         report["verdict"] = "running"
         REPORT.parent.mkdir(parents=True, exist_ok=True)

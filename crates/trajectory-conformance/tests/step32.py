@@ -48,7 +48,7 @@ def smoke():
                    "body":base64.b64encode(payload).decode()}
         stop(s.ingests[0])
         for checkpoint, registered in [("after-object-write", "0"), ("after-catalog-commit", "1")]:
-            with paused(s, BIN, "ingest", checkpoint) as kill, ThreadPoolExecutor(1) as pool:
+            with paused(s, Path(os.environ.get("TRAJECTORY_FAULT_BIN", BIN)), "ingest", checkpoint) as kill, ThreadPoolExecutor(1) as pool:
                 reply = pool.submit(s.send, 0, request, True)
                 kill()
                 assert isinstance(reply.exception(timeout=10), OSError)

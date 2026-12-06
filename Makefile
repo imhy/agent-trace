@@ -154,4 +154,4 @@ test-stage-l: viewer-wasm
 bench-stage-g:
 	@test -n "$(STAGE_E_DIR)" || { echo "Set STAGE_E_DIR to the fresh benchmark directory"; exit 1; }
 	$(MVP_BUILD)
-	python3 crates/trajectory-conformance/tests/stage_g_bench.py --out doc/benchmarks/stage-g-qualification.json --measurement "$(STAGE_E_DIR)/measurement"
+	python3 crates/trajectory-conformance/tests/stage_g_bench.py --out "$(or $(MVP_STAGE_G_REPORT),doc/benchmarks/stage-g-v0.5-qualification.json)" --measurement "$(STAGE_E_DIR)/measurement"
