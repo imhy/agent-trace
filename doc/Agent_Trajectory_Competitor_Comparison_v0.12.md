@@ -2,7 +2,7 @@
 
 **Architecture, storage, query, governance and learning evidence review · 22 November 2026**
 
-Companion to [Agent Trajectory Framework v0.12](./Agent_Trajectory_Framework_v0.12.md). This document closes the standalone competitive-analysis finding without changing the framework's sealed-first CORE architecture. Edition v0.12 re-checks the source register, corrects four statements, repairs the backlog's phase labels and adds evidence published during 2026; §12 lists every change from v0.11.
+This comparison evaluates the framework v0.12 contract reviewed on 22 November 2026. This document closes the standalone competitive-analysis finding without changing the framework's sealed-first CORE architecture. Edition v0.12 re-checks the source register, corrects four statements, repairs the backlog's phase labels and adds evidence published during 2026; §12 lists every change from v0.11. [Contract used for comparison](#3-the-v012-reference-contract-used-for-comparison) · [Review history in framework v0.13](Agent_Trajectory_Framework_v0.13.md#v012-review-baseline)
 
 ## 1. Executive decision
 

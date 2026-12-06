@@ -4,7 +4,7 @@
 
 **Architecture decision.** Start the prototype with direct Rust ingestion, HA PostgreSQL metadata, and committed reads from sealed or materialized Lance releases. Use indexed Lance scans for retrieval and Rust DataFusion for joins and aggregates. The implemented baseline uses the object-plus-catalog segment journal. MVP v0.5 also requires a qualified replicated NVMe backend. Stage D observed ambiguous per-request physical positions with OSS Lance MemWAL 14.0.3. Part II §4.3 records the evidence and the condition for a new trial. Serving committed queries from active MemTables is a separate capability, `LIVE_MEMWAL`. Enterprise remains an optional deployment. The 100,000 events/s and 1 PB targets require qualification on the selected configuration.
 
-**Required MVP work.** Stages G–L implement E9–E14 and E16–E20 on the baseline. MVP plan v0.5 selects the v0.9 engineering blueprints for mandatory implementation in Stage M (E21–E29), including designs described as conditional in the general framework. Stage N smoke-tests and benchmarks every implementation. Stage O scores E15 on the qualified build. Deployment choices follow the measured results. [Current MVP plan and dependencies](Agent_Trajectory_MVP_Implementation_Plan_v0.5.md#execution-order-and-stage-dependencies) · [Previous framework v0.12](Agent_Trajectory_Framework_v0.12.md)
+**Required MVP work.** Stages G–L implement E9–E14 and E16–E20 on the baseline. MVP plan v0.5 selects the v0.9 engineering blueprints for mandatory implementation in Stage M (E21–E29), including designs described as conditional in the general framework. Stage N smoke-tests and benchmarks every implementation. Stage O scores E15 on the qualified build. Deployment choices follow the measured results. [Current MVP plan and dependencies](Agent_Trajectory_MVP_Implementation_Plan_v0.5.md#execution-order-and-stage-dependencies)
 
 | Exit check | Required MVP behavior | Owning section |
 |---|---|---|
@@ -14,11 +14,11 @@
 | E12 | Signed latency-bucket corrections and a fenced rebuild path compared with batch truth | [II §6](#aggregate-corrections-on-the-bounded-rust-worker) |
 | E13 | Scoped FastCDC and compressed whole-payload storage compared on paired inputs | [II §5.1](#51-sizing-text-voice-and-video-traces) |
 | E14 | Reproduce the journal position trial and the single-host segment-journal baseline | [II §4.3](#43-choosing-storage-for-the-receipt-journal) |
-| E16 | Scoped witness queries with same-run and separate-clause semantics | [Stage H](Agent_Trajectory_MVP_Implementation_Plan_v0.4.md#stage-h--scoped-witness-queries) |
-| E17 | Policy-scoped structural failure grouping on labeled traces | [Stage I](Agent_Trajectory_MVP_Implementation_Plan_v0.4.md#stage-i--structural-failure-grouping) |
-| E18 | Opt-in Linux eBPF capture checked against instrumented events | [Stage J](Agent_Trajectory_MVP_Implementation_Plan_v0.4.md#stage-j--opt-in-ebpf-capture) |
-| E19 | Deterministic recorded-response replay for a pinned call and attempt | [Stage K](Agent_Trajectory_MVP_Implementation_Plan_v0.4.md#stage-k--deterministic-tool-replay) |
-| E20 | Paginated Arrow/WASM trace rendering measured in a real browser | [Stage L](Agent_Trajectory_MVP_Implementation_Plan_v0.4.md#stage-l--arrowwasm-trace-viewer) |
+| E16 | Scoped witness queries with same-run and separate-clause semantics | [Stage H](Agent_Trajectory_MVP_Implementation_Plan_v0.5.md#stage-h--scoped-witness-queries) |
+| E17 | Policy-scoped structural failure grouping on labeled traces | [Stage I](Agent_Trajectory_MVP_Implementation_Plan_v0.5.md#stage-i--structural-failure-grouping) |
+| E18 | Opt-in Linux eBPF capture checked against instrumented events | [Stage J](Agent_Trajectory_MVP_Implementation_Plan_v0.5.md#stage-j--opt-in-ebpf-capture) |
+| E19 | Deterministic recorded-response replay for a pinned call and attempt | [Stage K](Agent_Trajectory_MVP_Implementation_Plan_v0.5.md#stage-k--deterministic-tool-replay) |
+| E20 | Paginated Arrow/WASM trace rendering measured in a real browser | [Stage L](Agent_Trajectory_MVP_Implementation_Plan_v0.5.md#stage-l--arrowwasm-trace-viewer) |
 | E21–E29 | Implement each physical blueprint, pass its public-path smoke fixture and score its benchmark | [Stage M blueprint requirements](Agent_Trajectory_MVP_Implementation_Plan_v0.5.md#stage-m--engineering-blueprint-implementation) |
 | E15 | Production mixed-load, capacity and recovery qualification after local smoke tests and benchmarks | [Stage O](Agent_Trajectory_MVP_Implementation_Plan_v0.5.md#stage-o--production-performance-on-the-mvp) |
 
@@ -31,6 +31,10 @@
 **Version v0.10 · design decisions.** This edition extends the complete v0.8 specification with the accepted portions of the 18 v0.9 proposals. The native Rust pipeline writes authoritative Lance releases. The first investigation workflow finds the latest failed runs, opens a bounded trace preview, and searches the complete permitted payload. Optional capabilities below have independent release tests. Performance figures are qualification targets until measured.
 
 **Version v0.11 · scoped corrections.** This edition closes the multi-domain live-cut, atomic-publication domain-closure, G1 ownership and terminology/planning findings. The standalone competitor comparison (now [v0.12](./Agent_Trajectory_Competitor_Comparison_v0.12.md)) supplies the broader architecture and benchmark comparison. It does not alter the sealed-first CORE decision or enable any optional profile by default.
+
+<a id="v012-review-baseline"></a>
+
+**Basis of the 22 November 2026 comparison.** Framework v0.12 specified sealed Lance reads and a MemWAL-first qualification trial, with the object-plus-catalog segment journal as its fallback. It treated the replicated NVMe journal, JSON sidecar and tiered identity filters as conditional experiments. The prototype built the segment path first. The separate Stage D report records what the MemWAL trial established, and the v0.5 plan identifies the designs subsequently required for the MVP. Git revision `c2dc791` preserves the reviewed edition. [Comparison reference contract](Agent_Trajectory_Competitor_Comparison_v0.12.md#3-the-v012-reference-contract-used-for-comparison) · [Stage D findings](Agent_Trajectory_MemWAL_Trial_v0.1.md) · [Current blueprint requirements](Agent_Trajectory_MVP_Implementation_Plan_v0.5.md#stage-m--engineering-blueprint-implementation)
 
 **Version v0.12 · validation corrections.** This edition records a completeness and correctness review of v0.11 and its companion comparison. It closes one planning contradiction, four under-specified design contracts, two traceability gaps and several dated external facts. It adds no capability profile, does not alter the sealed-first CORE decision and enables no optional profile by default. The companion [competitor comparison v0.12](./Agent_Trajectory_Competitor_Comparison_v0.12.md) carries the re-verified source register. Mechanical checks of v0.11 passed: every internal anchor resolves; JSON-01–20, SCH-01–73, DWS-01–12, Q01–Q16 and I01–I19 are each defined exactly once; the Part VI roster recounts to 76 + 194 = 270 repositories with 34 `langsmith` names; and the capacity arithmetic in Part I §5 and Part II §§5, 5.1 and 10 reproduces.
 

@@ -4,7 +4,7 @@
 
 ## Step 12 qualification
 
-Stage D requires the catalog to register the physical WAL coverage of each durable `ShardWriter::put` before ingest acknowledges the request. The producer receipt and the WAL position belong to separate coordinate systems. The plan specifies a stop at step 12 if MemWAL cannot supply a durable position per request. [MVP plan, risks and stop rules](Agent_Trajectory_MVP_Implementation_Plan_v0.1.md#risks-and-stop-rules)
+Stage D requires the catalog to register the physical WAL coverage of each durable `ShardWriter::put` before ingest acknowledges the request. The producer receipt and the WAL position belong to separate coordinate systems. The plan specifies a stop at step 12 if MemWAL cannot supply a durable position per request. [Stage D eligibility check and disposition](Agent_Trajectory_MVP_Implementation_Plan_v0.5.md#stage-d--memwal-as-the-second-journal)
 
 ## Reproduce the trial
 
