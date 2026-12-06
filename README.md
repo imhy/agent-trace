@@ -2,7 +2,7 @@
 
 Agent Trace accepts native and OTLP/HTTP batches, projects them into sealed Lance releases, and serves them through Flight SQL and paginated trace reads. @Sergio approved the [goal and scope](doc/Agent_Trajectory_MVP_Implementation_Plan_v0.1.md#goal-and-decisions) and the [demo and exit checks](doc/Agent_Trajectory_MVP_Implementation_Plan_v0.1.md#demo-script-and-exit-checks).
 
-The MVP follows the Stage G storage and query work with five required stages for scoped witness queries, structural failure grouping, eBPF capture, recorded tool replay and the Arrow/WASM viewer. Stage M runs smoke tests and local benchmarks on the complete candidate. Stage N qualifies that build at 100,000 events/s for 24 hours with 1 PB already retained. [MVP plan v0.4 and stage dependencies](doc/Agent_Trajectory_MVP_Implementation_Plan_v0.4.md#stage-dependencies) · [Local qualification](doc/Agent_Trajectory_MVP_Implementation_Plan_v0.4.md#stage-m--local-smoke-tests-and-benchmarks) · [Production benchmarks](doc/Agent_Trajectory_MVP_Implementation_Plan_v0.4.md#stage-n--production-performance-on-the-mvp)
+MVP v0.5 carries forward the implemented A–L baseline. Stage M adds the v0.9 engineering blueprints. Stage N requires integrated smoke tests followed by scored benchmarks for every blueprint. Stage O runs the separate 100,000 events/s, 24-hour trial with 1 PB already retained. [Stage order and dependencies](doc/Agent_Trajectory_MVP_Implementation_Plan_v0.5.md#execution-order-and-stage-dependencies) · [Local qualification](doc/Agent_Trajectory_MVP_Implementation_Plan_v0.5.md#stage-n--integrated-smoke-tests-and-benchmarks) · [Production benchmarks](doc/Agent_Trajectory_MVP_Implementation_Plan_v0.5.md#stage-o--production-performance-on-the-mvp)
 
 ## Benchmark results
 
@@ -164,7 +164,9 @@ Open the trace viewer at `http://127.0.0.1:4319/viewer` with the Compose applica
 
 For host development, install the `wasm32-unknown-unknown` Rust target and run `make viewer-wasm`. The query service reads the resulting module from the build directory or `TRAJECTORY_VIEWER_WASM`. `POST /v1/trace/arrow` returns an Arrow IPC stream, the selected `x-release`, and an optional encrypted `x-next-cursor`. The WASM module decodes the record batches and computes node depth and filter selections. Run `make test-stage-l` with Chrome and Node 22+ for the real-browser fixture. Set `CHROME` to select a browser executable.
 
-## Run Stage M locally
+## Run the local qualification suite
+
+The current targets run the v0.4 suite (formerly Stage M). Stage N in v0.5 extends both targets with the mandatory blueprint cases and a new candidate report. [Stage N requirements](doc/Agent_Trajectory_MVP_Implementation_Plan_v0.5.md#stage-n--integrated-smoke-tests-and-benchmarks)
 
 Run these targets from a Docker-enabled shell with a host PostgreSQL client, the Stage J probe capabilities and the Stage L browser toolchain.
 
