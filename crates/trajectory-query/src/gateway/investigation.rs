@@ -259,13 +259,18 @@ impl Server {
             let literal = string(v, "literal")?;
             for row in records {
                 if r.visible(scope, &row["run_id"])
-                    && search::matches(
-                        row["document"].as_str().context("missing document")?,
+                    && search::evaluate(
+                        row["document"]
+                            .as_str()
+                            .context("missing document")?
+                            .as_bytes(),
                         &path,
                         literal,
                         v["exhaustive"] == true,
+                        v["validity"] == true,
                         &mut counters,
-                    )?
+                    )
+                    .hit
                 {
                     ids.push(json!({"scope":scope,"source_ns":row["source_ns"],"trace_id":row["trace_id"],"run_id":row["run_id"]}));
                 }

@@ -6,6 +6,8 @@ rust-version.workspace = true
 publish.workspace = true
 
 [dependencies]
+memchr = "2"
+simd-json = "0.19"
 sqlx.workspace = true
 trajectory-writer = { path = "../trajectory-writer" }
 trajectory-journal = { path = "../trajectory-journal" }
@@ -27,7 +29,7 @@ lance.workspace = true
 prost.workspace = true
 reqwest.workspace = true
 serde.workspace = true
-serde_json.workspace = true
+serde_json = { workspace = true, features = ["raw_value"] }
 sha2.workspace = true
 tokio.workspace = true
 tonic.workspace = true
