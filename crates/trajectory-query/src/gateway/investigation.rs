@@ -1,4 +1,6 @@
+mod causes;
 mod core;
+mod failure_index;
 mod grouping;
 mod operators;
 mod replay;

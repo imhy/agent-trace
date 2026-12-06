@@ -111,6 +111,9 @@ pub(super) async fn query(s: &Server, r: &Reader, v: &Value) -> Result<Value> {
     let edges = pinned_rows(g, &release, "SELECT * FROM trace_edges", vec![]).await?;
     let mut graphs = BTreeMap::<(&str, &str), Graph>::new();
     let mut failures = Vec::new();
+    let mut observed = BTreeMap::new();
+    let mut retries = BTreeMap::new();
+    let indexed = v["index"].as_str() == Some("hnsw");
     for row in &runs {
         if !r.visible(scope, &row["run_id"]) {
             continue;
@@ -120,17 +123,28 @@ pub(super) async fn query(s: &Server, r: &Reader, v: &Value) -> Result<Value> {
             string(row, "trace_id")?,
             string(row, "run_id")?,
         );
+        let doc: Value = row["document"]
+            .as_str()
+            .map(serde_json::from_str)
+            .transpose()?
+            .unwrap_or(Value::Null);
+        let context = super::causes::Observation::from(row, &doc, r, scope);
+        let color = format!(
+            "{:?}",
+            (
+                &context.run_type,
+                &context.tool,
+                &context.model,
+                string(row, "status")?
+            )
+        );
+        observed.insert((source, trace, id), context);
         graphs
             .entry((source, trace))
             .or_default()
             .colors
-            .insert(run_node(id), format!("run/{}", string(row, "status")?));
+            .insert(run_node(id), color);
         if matches!(row["status"].as_str(), Some("error" | "timeout")) {
-            let doc: Value = row["document"]
-                .as_str()
-                .map(serde_json::from_str)
-                .transpose()?
-                .unwrap_or(Value::Null);
             let text = doc["error"]
                 .as_str()
                 .unwrap_or(string(row, "status")?)
@@ -160,7 +174,13 @@ pub(super) async fn query(s: &Server, r: &Reader, v: &Value) -> Result<Value> {
                 );
                 graph.link(attempt(run, from), run_node(to), "attempt_of");
             }
-            "retry_of" => graph.link(attempt(run, from), attempt(run, to), "retry_of"),
+            "retry_of" => {
+                graph.link(attempt(run, from), attempt(run, to), "retry_of");
+                retries
+                    .entry((string(edge, "source_ns")?, string(edge, "trace_id")?))
+                    .or_insert_with(BTreeSet::new)
+                    .insert(from);
+            }
             _ => (),
         }
     }
@@ -182,14 +202,45 @@ pub(super) async fn query(s: &Server, r: &Reader, v: &Value) -> Result<Value> {
         .iter()
         .map(|(src, trace, _, text)| (&signatures[&(*src, *trace)], text))
         .collect();
-    let mut prototypes: Vec<(&String, Vec<f64>, String)> = Vec::new();
+    let texts: Vec<_> = texts.into_iter().collect();
+    let vectors: Vec<_> = texts.iter().map(|(_, text)| embedding(text)).collect();
+    let mut index = if indexed && !vectors.is_empty() {
+        Some(super::failure_index::Neighbors::open(scope, &r.policy, MODEL, &vectors).await?)
+    } else {
+        None
+    };
+    let mut prototypes: Vec<(usize, &String, Vec<f64>, String)> = Vec::new();
     let mut assignment = BTreeMap::new();
-    for (sig, text) in texts {
-        let vec = embedding(text);
+    let mut recall_hits = 0;
+    let mut recall_total = 0;
+    for (i, (sig, text)) in texts.into_iter().enumerate() {
+        let vec = vectors[i].clone();
+        let candidates = if let Some(idx) = &mut index {
+            let k = v["neighbors"].as_u64().unwrap_or(32).clamp(1, 256) as usize;
+            let mut ids = idx.query(&vec, k).await?;
+            ids.extend(idx.covered..vectors.len());
+            if v["audit_recall"] == true {
+                let mut ranked: Vec<_> = vectors
+                    .iter()
+                    .enumerate()
+                    .map(|(j, x)| (j, vec.iter().zip(x).map(|(a, b)| a * b).sum::<f64>()))
+                    .collect();
+                ranked.sort_by(|a, b| b.1.total_cmp(&a.1).then(a.0.cmp(&b.0)));
+                for (j, _) in ranked.into_iter().take(k) {
+                    recall_total += 1;
+                    recall_hits += usize::from(ids.contains(&j));
+                }
+            }
+            Some(ids)
+        } else {
+            None
+        };
         let best = prototypes
             .iter()
-            .filter(|(s, _, _)| s == &sig)
-            .map(|(_, other, id)| {
+            .filter(|(j, s, _, _)| {
+                s == &sig && candidates.as_ref().is_none_or(|ids| ids.contains(j))
+            })
+            .map(|(_, _, other, id)| {
                 let cosine = vec.iter().zip(other).map(|(a, b)| a * b).sum::<f64>();
                 (cosine, id)
             })
@@ -199,25 +250,26 @@ pub(super) async fn query(s: &Server, r: &Reader, v: &Value) -> Result<Value> {
             Some((_, id)) => id.clone(),
             None => {
                 let id = hash(&(MODEL, sig, text));
-                prototypes.push((sig, vec, id.clone()));
+                prototypes.push((i, sig, vec, id.clone()));
                 id
             }
         };
         assignment.insert((sig, text), id);
     }
+    let causes = super::causes::labels(&observed, &signatures, &retries);
     let mut groups = BTreeMap::<String, Vec<Value>>::new();
     for (source, trace, id, text) in &failures {
         let sig = &signatures[&(*source, *trace)];
         groups
             .entry(assignment[&(sig, text)].clone())
             .or_default()
-            .push(json!({"source_ns":source,"trace_id":trace,"run_id":id}));
+            .push(json!({"source_ns":source,"trace_id":trace,"run_id":id,"cause":causes[&(*source,*trace,*id)]}));
     }
     let groups: Vec<_> = groups
         .into_iter()
         .map(|(id, runs)| json!({"id":id,"count":runs.len(),"runs":runs}))
         .collect();
     Ok(
-        json!({"scope":scope,"release":release.id,"model":MODEL,"fingerprint":FINGERPRINT,"cosine_threshold":MIN_COSINE,"groups":groups}),
+        json!({"scope":scope,"release":release.id,"model":MODEL,"fingerprint":FINGERPRINT,"cosine_threshold":MIN_COSINE,"groups":groups,"index_plan":index.as_ref().map(|i|&i.plan),"indexed_rows":index.as_ref().map(|i|i.covered),"recall_hits":recall_hits,"recall_total":recall_total}),
     )
 }
