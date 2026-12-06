@@ -1,6 +1,10 @@
 use super::{Reader, Server};
 use anyhow::{Result, ensure};
 use arrow_array::{RecordBatch, StringArray};
+use arrow_ipc::{
+    CompressionType,
+    writer::{IpcWriteOptions, StreamWriter},
+};
 use axum::{
     Json, Router,
     extract::State,
@@ -9,7 +13,6 @@ use axum::{
     routing::{get, post},
 };
 use base64::{Engine, engine::general_purpose::URL_SAFE_NO_PAD};
-use datafusion::arrow::ipc::writer::StreamWriter;
 use ring::{
     aead,
     rand::{SecureRandom, SystemRandom},
@@ -40,6 +43,7 @@ struct Request {
     trace_id: String,
     release: Option<i64>,
     page_size: usize,
+    compression: Option<String>,
     cursor: Option<String>,
 }
 #[derive(Serialize, Deserialize)]
@@ -108,14 +112,14 @@ async fn page(s: &Server, r: &Reader, mut req: Request) -> Result<Response> {
         req.release = Some(c.release);
         inner = Some(c.inner);
     }
-    let cut = g.catalog.release(req.release).await?;
+    let cut = g.pin(req.release).await?;
     let mut size = req.page_size;
-    let (bytes, next) = loop {
+    let (bytes, next, raw_len) = loop {
         let page = g
             .trace(TraceRequest {
                 project: g.catalog.1.project.clone(),
                 trace_id: req.trace_id.clone(),
-                release: Some(format!("R{}", cut.id)),
+                release: Some(crate::release_label(cut.id)),
                 page_size: size,
                 cursor: inner.clone(),
             })
@@ -149,8 +153,19 @@ async fn page(s: &Server, r: &Reader, mut req: Request) -> Result<Response> {
             writer.write(&batch)?;
             writer.finish()?;
         }
-        if bytes.len() <= 1024 * 1024 {
-            break (bytes, page.next_cursor);
+        let raw_len = bytes.len();
+        if let Some(codec) = &req.compression {
+            ensure!(codec == "lz4", "unsupported IPC compression");
+            let options = IpcWriteOptions::default()
+                .try_with_compression(Some(CompressionType::LZ4_FRAME))?;
+            bytes.clear();
+            let mut writer =
+                StreamWriter::try_new_with_options(&mut bytes, &batch.schema(), options)?;
+            writer.write(&batch)?;
+            writer.finish()?;
+        }
+        if raw_len.max(bytes.len()) <= 1024 * 1024 {
+            break (bytes, page.next_cursor, raw_len);
         }
         ensure!(size > 1, "single Arrow node exceeds the page byte grant");
         size = size.div_ceil(2);
@@ -163,6 +178,9 @@ async fn page(s: &Server, r: &Reader, mut req: Request) -> Result<Response> {
         bytes,
     )
         .into_response();
+    response
+        .headers_mut()
+        .insert("x-ipc-raw-bytes", raw_len.to_string().parse()?);
     response
         .headers_mut()
         .insert("x-release", cut.id.to_string().parse()?);
@@ -231,6 +249,15 @@ pub(super) fn routes() -> Router<Server> {
                 (
                     [("content-type", "text/javascript")],
                     include_str!("../../../../../viewer/app.js"),
+                )
+            }),
+        )
+        .route(
+            "/viewer/gpu.js",
+            get(|| async {
+                (
+                    [("content-type", "text/javascript")],
+                    include_str!("../../../../../viewer/gpu.js"),
                 )
             }),
         )

@@ -6761,6 +6761,7 @@ dependencies = [
  "anyhow",
  "arrow-array",
  "arrow-flight",
+ "arrow-ipc",
  "arrow-json",
  "axum",
  "base64 0.22.1",

@@ -1,3 +1,4 @@
+import {renderer} from '/viewer/gpu.js';
 const el = (id) => document.getElementById(id);
 const form = el("open"),
   canvas = el("chart"),
@@ -15,10 +16,26 @@ let wasm,
   loading = false,
   frame = 0;
 const nodes = new Map();
+const mode=new URLSearchParams(location.search).get("renderer")||"canvas";
+const metrics={backend:mode,draws:0,uploaded:0,gpuBytes:0,transport:0,wasmCopies:0,ipcRaw:0,inspections:0};
+window.trajectoryViewerMetrics=metrics;
+let gpuCanvas,gpuPaint;
+el("renderer").value=mode;
+el("renderer").onchange=()=>{
+  const url=new URL(location.href);url.searchParams.set("renderer",el("renderer").value);location.assign(url);
+};
+async function setupGPU(){
+  if(mode==="canvas")return;
+  if(!["webgl2","webgpu"].includes(mode))throw Error("Unknown renderer");
+  gpuCanvas=document.createElement("canvas");
+  Object.assign(gpuCanvas.style,{position:"absolute",left:"0",width:"100%",pointerEvents:"none"});
+  canvas.before(gpuCanvas);canvas.style.zIndex="1";
+  gpuPaint=await renderer(mode,gpuCanvas,metrics);
+}
 const ready = WebAssembly.instantiateStreaming(
   fetch("/viewer/viewer.wasm"),
   {},
-).then((result) => (wasm = result.instance.exports));
+).then(async result=>{wasm=result.instance.exports;await setupGPU();});
 function message(text) {
   el("status").textContent = text;
 }
@@ -36,6 +53,7 @@ function output(ptr) {
 }
 function node(i) {
   if (!nodes.has(i)) {
+    metrics.inspections++;
     const n = JSON.parse(output(wasm.inspect(i)));
     if (nodes.size > 512) nodes.clear();
     nodes.set(i, n);
@@ -92,6 +110,23 @@ function paint() {
     canvas.style.height = h + "px";
   }
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  if(gpuPaint){
+    gpuCanvas.style.top=scroll.scrollTop+"px";gpuCanvas.style.height=h+"px";
+    if(gpuCanvas.width!==canvas.width||gpuCanvas.height!==canvas.height){gpuCanvas.width=canvas.width;gpuCanvas.height=canvas.height;}
+    ctx.clearRect(0,0,w,h);
+    const first=Math.min(count,Math.floor(scroll.scrollTop/step)),end=Math.min(count,first+Math.ceil(h/step)+1);
+    const ptr=wasm.instances(first,end,step,scroll.scrollTop-first*step,selected);
+    const view=new Float32Array(wasm.memory.buffer,ptr,(end-first)*4);
+    gpuPaint(view,w,h,step);
+    const ids=new Uint32Array(wasm.memory.buffer,wasm.visible()+4*first,end-first);
+    ctx.font='13px "IBM Plex Mono", monospace';ctx.textBaseline="middle";
+    for(let j=0;j<ids.length;j++){
+      const label=col=>{const ptr=wasm.text_ptr(ids[j],col);return decoder.decode(new Uint8Array(wasm.memory.buffer,ptr,wasm.text_len()));};
+      ctx.fillStyle="#dfebef";ctx.fillText(label(0),view[j*4]+16,view[j*4+1],Math.max(20,w-view[j*4]-130));
+      ctx.fillStyle="#a5bac6";ctx.fillText(label(1),w-88,view[j*4+1]);
+    }
+    return;
+  }
   ctx.fillStyle = "#162027";
   ctx.fillRect(0, 0, w, h);
   if (!wasm || !count) return;
@@ -141,6 +176,7 @@ function paint() {
 }
 async function page(gen) {
   const payload = { ...session, page_size: session.size || 256, cursor };
+  if(mode!=="canvas")payload.compression="lz4";
   delete payload.token;
   delete payload.size;
   const response = await fetch("/v1/trace/arrow", {
@@ -158,6 +194,7 @@ async function page(gen) {
   const bytes = new Uint8Array(await response.arrayBuffer());
   if (gen !== sequence) return;
   input(bytes);
+  metrics.transport+=bytes.byteLength;metrics.wasmCopies+=bytes.byteLength;metrics.ipcRaw+=Number(response.headers.get("x-ipc-raw-bytes"))||bytes.byteLength;
   if (wasm.ingest() !== 0) throw Error(output(wasm.output()));
   cursor = response.headers.get("x-next-cursor");
   session.release = Number(response.headers.get("x-release"));

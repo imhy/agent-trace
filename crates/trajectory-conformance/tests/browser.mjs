@@ -9,6 +9,7 @@ const proc = spawn(
   process.env.CHROME || "google-chrome",
   [
     "--headless",
+    ...(process.env.TRAJECTORY_TEST_RENDERER ? ["--enable-unsafe-webgpu","--enable-unsafe-swiftshader"] : []),
     "--disable-extensions",
     "--disable-background-networking",
     "--no-first-run",

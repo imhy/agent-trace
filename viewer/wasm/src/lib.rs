@@ -12,6 +12,10 @@ struct Viewer {
     nodes: Vec<(usize, usize)>,
     visible: Vec<u32>,
     depths: Vec<u32>,
+    xs: Vec<f32>,
+    colors: Vec<f32>,
+    instances: Vec<f32>,
+    text_len: usize,
 }
 thread_local! {static VIEW:RefCell<Viewer>=RefCell::new(Viewer::default());}
 
@@ -125,6 +129,28 @@ impl Viewer {
                 state[k] = 2;
             }
         }
+        self.xs = depths
+            .iter()
+            .map(|d| 18.0 + 15.0 * (*d).min(14) as f32)
+            .collect();
+        #[cfg(target_arch = "wasm32")]
+        unsafe {
+            layout_simd(&depths, &mut self.xs);
+        }
+        self.colors = self
+            .nodes
+            .iter()
+            .map(|&(p, r)| {
+                let page = &self.pages[p];
+                if matches!(field(page, r, "status"), Some("error" | "timeout")) {
+                    2.0
+                } else if field(page, r, "kind") == Some("attempt") {
+                    1.0
+                } else {
+                    0.0
+                }
+            })
+            .collect();
         self.depths = depths;
     }
     fn select(&mut self, filter: &str) {
@@ -151,6 +177,63 @@ impl Viewer {
         }
         value
     }
+}
+#[cfg(target_arch = "wasm32")]
+#[target_feature(enable = "simd128")]
+unsafe fn layout_simd(depths: &[u32], xs: &mut [f32]) {
+    use std::arch::wasm32::*;
+    for (d, x) in depths.chunks_exact(4).zip(xs.chunks_exact_mut(4)) {
+        let depth = unsafe { v128_load(d.as_ptr().cast()) };
+        let coord = f32x4_add(
+            f32x4_splat(18.),
+            f32x4_mul(
+                f32x4_splat(15.),
+                f32x4_convert_u32x4(u32x4_min(depth, u32x4_splat(14))),
+            ),
+        );
+        unsafe {
+            v128_store(x.as_mut_ptr().cast(), coord);
+        }
+    }
+}
+#[unsafe(no_mangle)]
+pub extern "C" fn instances(
+    first: usize,
+    end: usize,
+    step: f32,
+    offset: f32,
+    selected: u32,
+) -> *const f32 {
+    VIEW.with_borrow_mut(|v| {
+        v.instances.clear();
+        let end = end.min(v.visible.len());
+        for pos in first.min(end)..end {
+            let i = v.visible[pos] as usize;
+            v.instances.extend([
+                v.xs[i],
+                (pos - first) as f32 * step + step * 0.5 - offset,
+                v.colors[i],
+                if selected == i as u32 { 1. } else { 0. },
+            ]);
+        }
+        v.instances.as_ptr()
+    })
+}
+#[unsafe(no_mangle)]
+pub extern "C" fn text_ptr(i: usize, col: usize) -> *const u8 {
+    VIEW.with_borrow_mut(|v| {
+        let text = v
+            .nodes
+            .get(i)
+            .and_then(|&(p, r)| field(&v.pages[p], r, if col == 0 { "id" } else { "status" }))
+            .unwrap_or("");
+        v.text_len = text.len();
+        text.as_ptr()
+    })
+}
+#[unsafe(no_mangle)]
+pub extern "C" fn text_len() -> usize {
+    VIEW.with_borrow(|v| v.text_len)
 }
 #[unsafe(no_mangle)]
 pub extern "C" fn clear() {

@@ -83,7 +83,8 @@ class Browser:
         raise TimeoutError(expr + " " + str(self.js("document.body.innerText")))
 
     def open(self, s, trace, size=256):
-        self.send({"url": f"http://{s.http}/viewer?page_size={size}"})
+        backend=os.environ.get("TRAJECTORY_TEST_RENDERER","canvas")
+        self.send({"url": f"http://{s.http}/viewer?page_size={size}&renderer={backend}"})
         self.wait(
             "document.readyState==='complete' && document.querySelector('#open')?.tagName==='FORM'"
         )
@@ -141,6 +142,11 @@ def trial(s, large=0):
             ("two", root, "one"),
             (child, root, None),
         ]
+        gpu_mode=os.environ.get("TRAJECTORY_TEST_RENDERER")
+        if gpu_mode:
+            b.wait("window.trajectoryViewerMetrics.draws>0",seconds=20)
+            before=b.js("window.trajectoryViewerMetrics")
+            assert before["inspections"]==0 and before["uploaded"]>0 and before["backend"]==gpu_mode and not before.get("error"),before
         actual = []
         for i in range(4):
             detail = b.js(
@@ -152,6 +158,9 @@ def trial(s, large=0):
             if detail["id"] == child:
                 assert detail["status"] == "ok"
         assert actual == expected
+        if gpu_mode:
+            metrics=b.js("window.trajectoryViewerMetrics")
+            assert metrics["inspections"]==4 and metrics["transport"]==metrics["wasmCopies"] and metrics["ipcRaw"]>0,metrics
         b.js(
             "const filt=document.getElementById('filter');filt.value='c-child';filt.dispatchEvent(new Event('input'))"
         )
@@ -170,6 +179,8 @@ def trial(s, large=0):
             "cut": 1,
             "revoked_page_denied": True,
         }
+        if gpu_mode:
+            result["renderer"]=metrics
         if large:
             trace = "large"
             for off in range(0, large, 500):
