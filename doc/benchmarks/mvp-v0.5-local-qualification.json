@@ -1,0 +1,1680 @@
+{
+  "candidate": {
+    "commit": "34a3d125c4474fbe0d91c3165ee2a519624e2246",
+    "sha256": {
+      "Cargo.lock": "04e80d20b023b2a992f7fd4587e21b1c7ecb45b2b3328e9fe2505750878d95e8",
+      "crates/trajectory-conformance/tests/blueprint_bench.py": "bae342b063c2b3390edd0ad44e840c9b9f40e14fa3736d3a53a0f84a6b719975",
+      "crates/trajectory-conformance/tests/nvme_trial.py": "c43312705931e892292dace9d9a60fa5e93cdb346b8ff4e1ae6c2642022e2314",
+      "crates/trajectory-conformance/tests/stage_m.py": "0dd17adc97ed2f9e6bfd17043f382d3639a7eda12f767a1d6a46fe516675e738",
+      "crates/trajectory-conformance/tests/step32.py": "60dd6caea1cda86c6591cd413284e88f7ca17e1c345ad6add7184ff3850ea347",
+      "crates/trajectory-conformance/tests/step33.py": "85af709946681f779401e7ac559b2cee644fa0ff5a4325b752a51162198210e5",
+      "crates/trajectory-conformance/tests/step34.py": "207c9d12bc73a37eb6061e1b508d738f7cf55c2a54de560fe94658d1ab7d35ea",
+      "crates/trajectory-conformance/tests/step35.py": "c8b0a51cc1bbff5adf98eb06a0ceda011494e9ebe98a787183de6129c3b7c837",
+      "crates/trajectory-conformance/tests/step36.py": "c663d3dcfead56e8e87647a8dfcf09034df10939343c9082c5cc80e579a869e7",
+      "crates/trajectory-conformance/tests/step37.py": "71e7d8604e3d8d5d742dc6106d88e747194ce278b7d216419ac35ce1100050db",
+      "crates/trajectory-conformance/tests/step38.py": "40f8cae8429b2cccf7befe6d537eabed252028233360c4a3c47707258cf6c64c",
+      "crates/trajectory-conformance/tests/step39.py": "d1977cacde1862a54ff1654c6d491271786fabc045f6008f27932cc2dc8f5eed",
+      "crates/trajectory-conformance/tests/step39_control.py": "800bffd7dc523b76225369410c6851feafe97764f610476ed3dff8da41bc0b07",
+      "crates/trajectory-conformance/tests/step40.py": "00123b8ffa4edb1d44104cdcd349f954db16c5b9bcbb0774e834ded8fe5cea41",
+      "dev/capture/Dockerfile": "5f92a26da90fc08e05cb5a39e9a220ce49899baf17c42a8ea583aa36bd77fd7e",
+      "target/capture-aya/boringssl-fixture": "b7142e888ba560ef2a2d3b25e876bd612381db3914c59a0272337186b60eecef",
+      "target/capture-aya/debug/rustls-fixture": "376b3a17ddd256fc6dc59ea5c9ca7ac74cad2015e16b3265b9d75cc7eec3386a",
+      "target/capture-aya/debug/trajectory-aya": "e771c573c974a0b75eca0edd19d82b07285f19f12dffd15fadb722ac958cefcc",
+      "target/capture-aya/go-fixture": "d733611e044ecdf70b030c979e2bd8f7a1b89c125f1dc7056665e01f45f07e1d",
+      "target/capture-aya/openssl-fixture": "0f6c4fa47b7800798ad381665797272f8b40c653c036e65c4dd5c1c59efee7af",
+      "target/capture-aya/probes.o": "ae94d018f7a20db19e9937ca119da94c6ba2b946319875a22b7720ebfa05bec3",
+      "target/debug/trajectory": "1f1a175a2bb0a482064e4ce8a0487b18fd2fabce4519828803480bc7af5b3604",
+      "target/debug/trajectory-ingest": "a4ca752bd1847f474fb4f1139b33f271f95ae398059754a86fff411411f6158a",
+      "target/debug/trajectory-native-search-bench": "f4389f686486feddeee2331653a2ec885402a0b4f88bca17e58ec137a9a8306e",
+      "target/debug/trajectory-query": "ac7ff55a93e6803cdbb788711671b5c2c33a0f48a7da49db57cb4d208591c0d8",
+      "target/debug/trajectory-wal-archive": "552760b350db201ad124c38f6603940b948c329fbeb3b33f9c56bd2907b86284",
+      "target/debug/trajectory-wal-replica": "acaaa900d2dbc17bc4d5e38b1dd487d7f950ed950edfcce607f5a9e795d341be",
+      "target/debug/trajectory-writer": "a396868f38ad068fef153eb48172d1cae9ae13649a00d89231b8617140f49737",
+      "tools/capture/aya/Cargo.lock": "ab1c94a5a5c80a70282752a41532bbdf82656561d047f7ce3c15beaac44755f8",
+      "tools/capture/collect.py": "7b35066ae65a7cbfaaad47ed94a7e6ba26759e1f6ac50b2dfdbb74fc24b3d692",
+      "tools/capture/process.bt": "66a84546d491d3a0ea4c215e619fdd7869b133431ba4b33cf82c77b36f61b080",
+      "viewer/app.js": "f793947bd8ec1dd928b558e2885539bbe6619fc4b2930e21ace76352e3683d5a",
+      "viewer/gpu.js": "5eaafa9d2dc461d16867ab9095c832fd06be14ff30d619f1c2d0290f02ae6a79",
+      "viewer/wasm/Cargo.lock": "e2d61abce73b11bfa9fa906a9ccd6e9a8b9cbae377d50f11c04cb069488b2892",
+      "viewer/wasm/target/wasm32-unknown-unknown/release/trajectory_viewer.wasm": "62fa6d3c661b4fceb65f7f6014f15e73477d9cb598726396bc44b391924ac138"
+    },
+    "collector_image": "2094ef1e6c660dffe88d9cabc4c4cc54abca0bb9852188f53f405caa8b77a85e",
+    "kernel": "7.0.0-43-generic",
+    "rust": "rustc 1.96.0 (ac68faa20 2026-05-25)"
+  },
+  "bench": {
+    "verdict": "pending",
+    "reason": "scored benchmarks have not run on this candidate"
+  },
+  "smoke": {
+    "started": "2026-12-06T04:06:15.221405+00:00",
+    "directory": "/home/svs/.local/state/agent-trace/mvp/smoke-wbr0na3d",
+    "manifest": {
+      "seed": 42,
+      "blueprints": {
+        "seed": 42,
+        "workers": 1,
+        "batches": 512,
+        "cases": 24,
+        "journal_body_bytes": 4096,
+        "duplicate_fraction": 0.5,
+        "identity_segment_sizes": [
+          16,
+          128
+        ],
+        "spans_per_trace": 200,
+        "search_rows": 4096,
+        "grants": [
+          65536,
+          1048576,
+          16777216
+        ],
+        "history_sizes": [
+          200,
+          2000
+        ],
+        "embedding_sizes": [
+          64,
+          256
+        ],
+        "neighbors": 8,
+        "recall_floor": 0.9,
+        "extra_pair_rate_max": 0.0,
+        "missed_pair_rate_max": 0.0,
+        "tls_pairs": 5,
+        "viewer_spans": 100000,
+        "cache_states": [
+          "cold query process",
+          "warm repeated request"
+        ]
+      },
+      "E14": {
+        "seconds": 1800,
+        "events_per_second": 1000,
+        "expected_receipts": 18000,
+        "expected_events": 1800000,
+        "visibility_p95_ms_max": 5000,
+        "history_multiplier_min": 10,
+        "page_byte_ratio_p95_max": 2
+      },
+      "E16": {
+        "scale": 32,
+        "clause_counts": [
+          63,
+          64,
+          65
+        ],
+        "oracle_mismatches_max": 0
+      },
+      "E17": {
+        "causes": 2,
+        "runs_per_cause": 24,
+        "structural_false_group_rate_max": 0,
+        "structural_missed_group_rate_max": 0,
+        "measurement": "first request after process restart for each method; automatic diagnosis"
+      },
+      "E18": {
+        "pairs": 5,
+        "lost_max": 0,
+        "misattributed_max": 0,
+        "workload_cpu_increase_max_ms": 100,
+        "transport_timing_delta_max_ms": 25
+      },
+      "E19": {
+        "cold_rounds_per_attempt": 10,
+        "warm_rounds_per_attempt": 60,
+        "response_comparison_ms": 1,
+        "live_calls_max": 0,
+        "measurement": "server recorded lookup and client loopback MCP round trip, cold and warm reported independently"
+      },
+      "E20": {
+        "spans": 100000,
+        "target_fps": 60,
+        "frame_p95_max_ms": 16.8,
+        "measurement": "180 requestAnimationFrame intervals; 60 Hz with browser timestamp precision, first page and complete layout measured on the client"
+      },
+      "smoke": {
+        "stage_e_events": 4000,
+        "stage_e_seconds": 4,
+        "tenant_producers": 2,
+        "rehearsal_events": 9600
+      }
+    },
+    "operations": {
+      "infra": {
+        "command": [
+          "docker",
+          "compose",
+          "-p",
+          "trajectory-m-1a71f6ea874f",
+          "-f",
+          "compose.yaml",
+          "-f",
+          "dev/compose.stage-e.yaml",
+          "up",
+          "--build",
+          "--detach",
+          "--wait",
+          "postgres",
+          "minio"
+        ],
+        "log": "/home/svs/.local/state/agent-trace/mvp/smoke-wbr0na3d/infra.log",
+        "utc": "2026-12-06T04:06:15.222309+00:00",
+        "elapsed_s": 16.413247935997788,
+        "exit": 0,
+        "sha256": "7f2f13afb1c3f058bf5f92207770cb13c9b2cdc45ade9249cd25dfa992c58ce9"
+      },
+      "bucket": {
+        "command": [
+          "/usr/bin/python3",
+          "dev/check_minio.py"
+        ],
+        "log": "/home/svs/.local/state/agent-trace/mvp/smoke-wbr0na3d/bucket.log",
+        "utc": "2026-12-06T04:06:31.636820+00:00",
+        "elapsed_s": 0.17080859699490247,
+        "exit": 0,
+        "sha256": "ac2146439bf29b878a12cd5852ead83038b8546fc6ff999c00ed0bf57a5d2c34"
+      },
+      "segment": {
+        "command": [
+          "/usr/bin/python3",
+          "/home/svs/workspaces/agent_tracing_ws/agent-trace/crates/trajectory-conformance/tests/stage_e.py",
+          "--output",
+          "/home/svs/.local/state/agent-trace/mvp/smoke-wbr0na3d/measurement",
+          "--seconds",
+          "4"
+        ],
+        "log": "/home/svs/.local/state/agent-trace/mvp/smoke-wbr0na3d/segment.log",
+        "utc": "2026-12-06T04:06:31.808218+00:00",
+        "elapsed_s": 16.768300513002032,
+        "exit": 0,
+        "sha256": "15f8f1a8b563904e0244d6617754578a730364d0b2d96b8a7b5fe1b70306758c"
+      },
+      "stage-g": {
+        "command": [
+          "/usr/bin/python3",
+          "/home/svs/workspaces/agent_tracing_ws/agent-trace/crates/trajectory-conformance/tests/stage_g.py",
+          "--output",
+          "/home/svs/.local/state/agent-trace/mvp/smoke-wbr0na3d/stage-g.json"
+        ],
+        "log": "/home/svs/.local/state/agent-trace/mvp/smoke-wbr0na3d/stage-g.log",
+        "utc": "2026-12-06T04:06:48.577202+00:00",
+        "elapsed_s": 12.117519542000082,
+        "exit": 0,
+        "sha256": "ceeebfef1011bfbc6afb957f9139d2ad3b47899a4393c5438d698e2dbddb1867"
+      },
+      "probe": {
+        "command": [
+          "make",
+          "test-stage-d"
+        ],
+        "log": "/home/svs/.local/state/agent-trace/mvp/smoke-wbr0na3d/probe.log",
+        "utc": "2026-12-06T04:07:00.695955+00:00",
+        "elapsed_s": 1.4182417470001383,
+        "exit": 0,
+        "sha256": "4660a52a1907806f7398336b53fe9bbf33b8996dfc9f955ab7d0ab51f26aeedf"
+      },
+      "historical-fixture": {
+        "command": [
+          "cargo",
+          "build",
+          "--locked",
+          "-p",
+          "trajectory-writer",
+          "--example",
+          "legacy_latency_fixture"
+        ],
+        "log": "/home/svs/.local/state/agent-trace/mvp/smoke-wbr0na3d/historical-fixture.log",
+        "utc": "2026-12-06T04:07:02.115070+00:00",
+        "elapsed_s": 9.28657209299854,
+        "exit": 0,
+        "sha256": "229ffed3626cf9c8ff9428e80be446e5c012f8cbf7d954d1c0dfd7bc7b8f6d12"
+      },
+      "build-fault": {
+        "command": [
+          "cargo",
+          "build",
+          "--locked",
+          "-p",
+          "trajectory-ingest",
+          "-p",
+          "trajectory-writer",
+          "-p",
+          "trajectory-query",
+          "-p",
+          "trajectory-journal",
+          "--bins",
+          "--features",
+          "trajectory-model/crash-tests"
+        ],
+        "log": "/home/svs/.local/state/agent-trace/mvp/smoke-wbr0na3d/build-fault.log",
+        "utc": "2026-12-06T04:07:11.402495+00:00",
+        "elapsed_s": 37.530389939005545,
+        "exit": 0,
+        "sha256": "ac0297b3b96d4bbe1e2687513070e3da08917bf4fa6f47c8424577419580c00d"
+      },
+      "build-normal": {
+        "command": [
+          "cargo",
+          "build",
+          "--locked",
+          "-p",
+          "trajectory-ingest",
+          "-p",
+          "trajectory-writer",
+          "-p",
+          "trajectory-query",
+          "-p",
+          "trajectory-journal",
+          "--bins"
+        ],
+        "log": "/home/svs/.local/state/agent-trace/mvp/smoke-wbr0na3d/build-normal.log",
+        "utc": "2026-12-06T04:07:49.059785+00:00",
+        "elapsed_s": 3.633691410002939,
+        "exit": 0,
+        "sha256": "f9279779335d82ad531c6b04e2dc7fb19371319ca630c824134a93fbdd5164dc"
+      },
+      "recovery": {
+        "command": [
+          "/usr/bin/python3",
+          "/home/svs/workspaces/agent_tracing_ws/agent-trace/crates/trajectory-conformance/tests/stage_m_recovery.py",
+          "/home/svs/.local/state/agent-trace/mvp/smoke-wbr0na3d/fault-bin"
+        ],
+        "log": "/home/svs/.local/state/agent-trace/mvp/smoke-wbr0na3d/recovery.log",
+        "utc": "2026-12-06T04:07:52.736216+00:00",
+        "elapsed_s": 16.57582190800167,
+        "exit": 0,
+        "sha256": "65a7356170437bf89e00e9ad236078bb3ea295aaffbe275ea8f19e2a8a591231",
+        "result": {
+          "historical_rebuilds": {
+            "incompatible": {
+              "historical_cut": 5,
+              "rebuilt_cut": 6,
+              "windows": [
+                {
+                  "buckets": "{\"1037\":1}",
+                  "mapping": "log-v1/ns/0.01",
+                  "sample_count": 1,
+                  "window_epoch_s": 1767225900
+                },
+                {
+                  "buckets": "{\"691\":1}",
+                  "mapping": "log-v1/ns/0.01",
+                  "sample_count": 1,
+                  "window_epoch_s": 1795168800
+                }
+              ]
+            },
+            "expired": {
+              "historical_cut": 7,
+              "rebuilt_cut": 8,
+              "windows": [
+                {
+                  "buckets": "{\"1037\":1}",
+                  "mapping": "log-v1/ns/0.01",
+                  "sample_count": 1,
+                  "window_epoch_s": 1767225900
+                },
+                {
+                  "buckets": "{\"691\":1}",
+                  "mapping": "log-v1/ns/0.01",
+                  "sample_count": 1,
+                  "window_epoch_s": 1795168800
+                }
+              ]
+            }
+          },
+          "staged_payload_recovered": true,
+          "crashes": [
+            "after-payload-staging",
+            "after-latency-retraction",
+            "after-staging"
+          ],
+          "old_window": [
+            [
+              1,
+              1007402465.8027184
+            ]
+          ],
+          "moved_windows": [
+            [
+              0,
+              null
+            ],
+            [
+              1,
+              1007402465.8027184
+            ]
+          ],
+          "source_ties": [
+            [
+              "native",
+              "01010101010101010101010101010101"
+            ],
+            [
+              "native",
+              "010101010101010101010101010101011"
+            ],
+            [
+              "otlp",
+              "01010101010101010101010101010101"
+            ]
+          ],
+          "compacted_cut": 5
+        },
+        "result_sha256": "71e9bfb7036e2b8ae0778b1f2de4df00207736081b062c8d66a51c0ad63f935e"
+      },
+      "distributed": {
+        "command": [
+          "/usr/bin/python3",
+          "/home/svs/workspaces/agent_tracing_ws/agent-trace/crates/trajectory-conformance/tests/stage_m_rehearsal.py",
+          "/home/svs/.local/state/agent-trace/mvp/smoke-wbr0na3d/rehearsal"
+        ],
+        "log": "/home/svs/.local/state/agent-trace/mvp/smoke-wbr0na3d/distributed.log",
+        "utc": "2026-12-06T04:08:09.313670+00:00",
+        "elapsed_s": 14.28733281899622,
+        "exit": 0,
+        "sha256": "c9b4e2da57f90fefe3898f6f111fc6beb29b9e26258bc4997dbd01a0f23e41f6",
+        "result": {
+          "tenants": [
+            {
+              "count": 4800,
+              "bytes": 813651,
+              "receipt_oracle_sha256": "76e3bda01ab49e81255a1544cec71b8968be0932cb03c13f55cf0d5fcfd8bb0e",
+              "cut": 4,
+              "core_ms": {
+                "latest_50": 45.443461,
+                "indexed_status": 6.545677,
+                "arrow_with_decode": 51.528305
+              },
+              "status_matches": 20,
+              "hot_traces": 50,
+              "range_verification": {
+                "scope": "tenant-a/red",
+                "release": 4,
+                "events": 4800,
+                "event_bytes": 813651,
+                "oracle_sha256": "a3d2762478ce1ac11909d1b459ff368ea54fe1dec2a46546b38c80cbf08c6608",
+                "batch_range_size": 32
+              }
+            },
+            {
+              "count": 4800,
+              "bytes": 813651,
+              "receipt_oracle_sha256": "658b31a01db366607fbddcee819770c33514be4759137f16022e1fca24888a8c",
+              "cut": 4,
+              "core_ms": {
+                "latest_50": 20.201137,
+                "indexed_status": 6.290839,
+                "arrow_with_decode": 53.21351
+              },
+              "status_matches": 20,
+              "hot_traces": 50,
+              "range_verification": {
+                "scope": "tenant-b/red",
+                "release": 4,
+                "events": 4800,
+                "event_bytes": 813651,
+                "oracle_sha256": "3290ce13c167d9b363809373373f38136c606fa2a290b83105367f7b0cd695e7",
+                "batch_range_size": 32
+              }
+            }
+          ],
+          "census": {
+            "distinct_events": 9600,
+            "event_bytes": 1627302,
+            "blob_bytes": 0,
+            "logical_bytes": 1627302,
+            "failed_batches": 0,
+            "throughput": [
+              {
+                "scope": "tenant-a/red",
+                "shard": 0,
+                "events_by_hour": {
+                  "0": 3760
+                },
+                "events_by_second": {
+                  "0": 1200,
+                  "1": 1200,
+                  "2": 1200,
+                  "3": 160
+                },
+                "offered_batches": 120,
+                "settled_batches": 120,
+                "batches_with_errors": 0,
+                "outside_window_events": 1040,
+                "window_seconds": 4.0
+              },
+              {
+                "scope": "tenant-b/red",
+                "shard": 0,
+                "events_by_hour": {
+                  "0": 3680
+                },
+                "events_by_second": {
+                  "0": 1200,
+                  "1": 1200,
+                  "2": 1200,
+                  "3": 80
+                },
+                "offered_batches": 120,
+                "settled_batches": 120,
+                "batches_with_errors": 0,
+                "outside_window_events": 1120,
+                "window_seconds": 4.0
+              }
+            ]
+          },
+          "drain_seconds": 1.7241957840014948,
+          "writer_restart": true,
+          "duplicate_receipt_rejected": true,
+          "incorrect_census_rejected": true,
+          "ledgers": {
+            "/home/svs/.local/state/agent-trace/mvp/smoke-wbr0na3d/rehearsal/producer-0.jsonl": "12e905db7969f303460f483614cbe7ec78049626f403f177b4f8959ba72704cb",
+            "/home/svs/.local/state/agent-trace/mvp/smoke-wbr0na3d/rehearsal/producer-1.jsonl": "93c9b3792ca49099e13baa96014984bb1764b3ab66dc5b17b154bc7cd7c0cb62"
+          }
+        },
+        "result_sha256": "00d22c73ffcfaabf6a0deb5a1455af7f0525a8ecb6d377b4d516e0f5921b4022"
+      },
+      "blueprint-unit": {
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "--lib",
+          "-p",
+          "trajectory-journal",
+          "-p",
+          "trajectory-trace",
+          "-p",
+          "trajectory-query",
+          "-p",
+          "trajectory-writer",
+          "-p",
+          "trajectory-ingest"
+        ],
+        "log": "/home/svs/.local/state/agent-trace/mvp/smoke-wbr0na3d/blueprint-unit.log",
+        "utc": "2026-12-06T04:08:23.603100+00:00",
+        "elapsed_s": 26.718987934000324,
+        "exit": 0,
+        "sha256": "c7c9ba49024320bce50152de84d03d3cdbce5b51d6b4893a1bf5580e0e2d1d6c"
+      },
+      "E16": {
+        "command": [
+          "/usr/bin/python3",
+          "/home/svs/workspaces/agent_tracing_ws/agent-trace/crates/trajectory-conformance/tests/stage_h.py"
+        ],
+        "log": "/home/svs/.local/state/agent-trace/mvp/smoke-wbr0na3d/E16.log",
+        "utc": "2026-12-06T04:08:50.323687+00:00",
+        "elapsed_s": 4.08024734799983,
+        "exit": 0,
+        "sha256": "c4e6b9f3377129088489be8516fee09bd5f8c5048f6d9e6567f52024fd337952",
+        "result": {
+          "requests": 9,
+          "reference_semijoin": [
+            {
+              "ms": 0.042293,
+              "candidate_visits": 8
+            },
+            {
+              "ms": 0.070616,
+              "candidate_visits": 28
+            },
+            {
+              "ms": 0.033672,
+              "candidate_visits": 8
+            },
+            {
+              "ms": 0.046367,
+              "candidate_visits": 28
+            },
+            {
+              "ms": 0.446696,
+              "candidate_visits": 256
+            },
+            {
+              "ms": 0.48382,
+              "candidate_visits": 260
+            },
+            {
+              "ms": 0.534226,
+              "candidate_visits": 264
+            },
+            {
+              "ms": 0.034212,
+              "candidate_visits": 8
+            },
+            {
+              "ms": 0.052776,
+              "candidate_visits": 8
+            }
+          ],
+          "reference_process_peak_rss_kib": 27364,
+          "oracle_sha256": [
+            "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "f9bd1fe3d33814b4511a9ee37931fa328131a288f9a681f55a9c3cbd222c1b54",
+            "a9f6496702a6c3b5c160b33579a54a48c941de439b9480e4339304b3be7676ca",
+            "fd954ed0c0efa7fbeb991b22622693a0beedbd7cf16bd16ee05c0790e8b858d8",
+            "6c9713cd11ef76bb25b9e7eaf2cd14e3b005babffd11bd77c4c3307ce04e83b1",
+            "0169b11e6a75bd5a66c36495cc6669c8c6e67e0c46f231f19210795868de5800",
+            "5af836f3772d7d23e8d1d9c78291a81192521e09f96600331d3a83dda23d16a3",
+            "76aa43a4391a95cced185e4388b589c2053e7c40b1f02d84ef0b5c56d49c6346",
+            "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+          ],
+          "client_ms": [
+            229.83564,
+            15.133074,
+            15.230567,
+            13.00546,
+            14.577206,
+            15.70139,
+            15.316296,
+            230.607761,
+            217.909972
+          ],
+          "scanned_rows": [
+            5,
+            5,
+            5,
+            5,
+            5,
+            5,
+            5,
+            5,
+            5
+          ],
+          "gateway_peak_rss_kib": 162060,
+          "runs": 5
+        },
+        "result_sha256": "a88bbb18d5a5e2a00cc3f26be89f842088ee713c215d3bda4ea572b741aa5c12",
+        "verdict": "passed"
+      },
+      "E17": {
+        "command": [
+          "/usr/bin/python3",
+          "/home/svs/workspaces/agent_tracing_ws/agent-trace/crates/trajectory-conformance/tests/stage_i.py"
+        ],
+        "log": "/home/svs/.local/state/agent-trace/mvp/smoke-wbr0na3d/E17.log",
+        "utc": "2026-12-06T04:08:54.407288+00:00",
+        "elapsed_s": 5.748324125001091,
+        "exit": 0,
+        "sha256": "39cb04d754f66e3a6dd572ae2bd7863e7847e911b6e0e86ec2ea1345279206d1",
+        "result": {
+          "embedding": {
+            "false_group_rate": 1.0,
+            "missed_group_rate": 0.0,
+            "assignment_ms": 231.675752,
+            "automated_diagnosis_ms": null,
+            "correct_diagnosis": false,
+            "group_count": 1,
+            "model": "word-bigram-hashing-384/v1",
+            "fingerprint": "directed-typed-wl/3/v1"
+          },
+          "structural": {
+            "false_group_rate": 0.0,
+            "missed_group_rate": 0.0,
+            "assignment_ms": 235.608409,
+            "automated_diagnosis_ms": 235.63184,
+            "correct_diagnosis": true,
+            "group_count": 2,
+            "model": "word-bigram-hashing-384/v1",
+            "fingerprint": "directed-typed-wl/3/v1"
+          }
+        },
+        "result_sha256": "db8ab7b1996ba66e91b8521f48ad50c26fd74b4b13f872a07aa19dc23ce3b67e",
+        "verdict": "passed"
+      },
+      "E18": {
+        "command": [
+          "/usr/bin/python3",
+          "/home/svs/workspaces/agent_tracing_ws/agent-trace/crates/trajectory-conformance/tests/stage_j.py"
+        ],
+        "log": "/home/svs/.local/state/agent-trace/mvp/smoke-wbr0na3d/E18.log",
+        "utc": "2026-12-06T04:09:00.159276+00:00",
+        "elapsed_s": 11.771634493998135,
+        "exit": 0,
+        "sha256": "a4fa7682927365d2805bab281724ef03f2bae7d0bfd8a4c1b0a474d3cf0d2bac",
+        "result": [
+          {
+            "kernel": "7.0.0-43-generic",
+            "probe": "bpftrace v0.20.2",
+            "capabilities": "CapEff:\t000000c0000000c4",
+            "children": 2,
+            "dropped": 0,
+            "misattributions": 0,
+            "transport_delta_ms": 0.004345,
+            "cpu_on_ms": 40.539772,
+            "cpu_off_ms": 32.832486,
+            "total_launch_capture_admit_ms": 2002.345708
+          }
+        ],
+        "result_sha256": "7ddef642ccacbbb0c3331beccbfffb5e07567b4e3449c0ebd5cde4fd9f348079",
+        "verdict": "passed"
+      },
+      "E19": {
+        "command": [
+          "/usr/bin/python3",
+          "/home/svs/workspaces/agent_tracing_ws/agent-trace/crates/trajectory-conformance/tests/stage_k.py"
+        ],
+        "log": "/home/svs/.local/state/agent-trace/mvp/smoke-wbr0na3d/E19.log",
+        "utc": "2026-12-06T04:09:11.933868+00:00",
+        "elapsed_s": 4.3681892290042015,
+        "exit": 0,
+        "sha256": "6556561f377b523b810ae8e2ab3bd66a0e0edfb164ad33c368edda80a296e6d4",
+        "result": {
+          "body_sha256": [
+            "d00596f66fd0e9561e92d65940c7046890df00ad180fc91740589c18d1f7733c",
+            "b1005de834c9b1fb772b4c6e9a7d107b7a0a45299595cb14bb13b0f3f3401ac0"
+          ],
+          "live_calls": 0,
+          "mcp_ms": {
+            "cold": {
+              "p50": 50.416962,
+              "p95": 267.383039,
+              "p99": 267.383039,
+              "n": 2
+            },
+            "warm": {
+              "p50": 2.059254,
+              "p95": 2.769995,
+              "p99": 2.769995,
+              "n": 6
+            }
+          },
+          "recorded_response_ms": {
+            "cold": {
+              "p50": 48.815,
+              "p95": 265.378,
+              "p99": 265.378,
+              "n": 2
+            },
+            "warm": {
+              "p50": 0.711,
+              "p95": 1.11,
+              "p99": 1.11,
+              "n": 6
+            }
+          },
+          "target_ms": 1
+        },
+        "result_sha256": "f5db310f7cb74c740c0b5e41684141fdb3da48acdcadd81dca813cdb0505fee0",
+        "verdict": "passed",
+        "sub_ms_comparison": {
+          "cold": false,
+          "warm": false
+        }
+      },
+      "E20": {
+        "command": [
+          "/usr/bin/python3",
+          "/home/svs/workspaces/agent_tracing_ws/agent-trace/crates/trajectory-conformance/tests/stage_l.py"
+        ],
+        "log": "/home/svs/.local/state/agent-trace/mvp/smoke-wbr0na3d/E20.log",
+        "utc": "2026-12-06T04:09:16.305397+00:00",
+        "elapsed_s": 6.9543360359966755,
+        "exit": 0,
+        "sha256": "efed25ef447eb672d4db5989116c57611d112a3e6a610bc4911ecead38090913",
+        "result": {
+          "browser": {
+            "pid": 910724,
+            "chrome": "Chrome/151.0.7922.108",
+            "gpu": [
+              "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver-5.0.0)"
+            ]
+          },
+          "nodes": [
+            [
+              "a-root",
+              null,
+              null
+            ],
+            [
+              "one",
+              "a-root",
+              null
+            ],
+            [
+              "two",
+              "a-root",
+              "one"
+            ],
+            [
+              "c-child",
+              "a-root",
+              null
+            ]
+          ],
+          "cut": 1,
+          "revoked_page_denied": true
+        },
+        "result_sha256": "403a9cfedd2db0285799fc4233307a3e70cdf40905ede087bb1d36bbb81087d6",
+        "verdict": "passed"
+      },
+      "E21": {
+        "command": [
+          "/usr/bin/python3",
+          "/home/svs/workspaces/agent_tracing_ws/agent-trace/crates/trajectory-conformance/tests/step32.py"
+        ],
+        "log": "/home/svs/.local/state/agent-trace/mvp/smoke-wbr0na3d/E21.log",
+        "utc": "2026-12-06T04:09:23.262963+00:00",
+        "elapsed_s": 6.241156265998143,
+        "exit": 0,
+        "sha256": "e4727644eb21bf8d1e6ac4dbed5b3c48f768b3e5b03a1ea4d53e00bb0b03b854",
+        "result": {
+          "check": "E21",
+          "crash_checkpoints": 2,
+          "durable_receipts": 2,
+          "failed_single_replica_ack": true,
+          "quorum": [
+            3,
+            2
+          ],
+          "topology": "three processes on one filesystem",
+          "verified_archived_frames": 2
+        },
+        "result_sha256": "158cf0aa8dce30eb40f6aa8b7e5caa7534fd6c92bc183f9b608eada42134dfca"
+      },
+      "E22": {
+        "command": [
+          "/usr/bin/python3",
+          "/home/svs/workspaces/agent_tracing_ws/agent-trace/crates/trajectory-conformance/tests/step33.py"
+        ],
+        "log": "/home/svs/.local/state/agent-trace/mvp/smoke-wbr0na3d/E22.log",
+        "utc": "2026-12-06T04:09:29.506522+00:00",
+        "elapsed_s": 2.751389017998008,
+        "exit": 0,
+        "sha256": "a0f106274ea05c69bbfd98a8ecf9456673c0ba7dd4315742e9ae56bbee6a3b76",
+        "result": {
+          "check": "E22",
+          "identities": 19,
+          "racing_requests": 76,
+          "rebuilt": true
+        },
+        "result_sha256": "5c4753c0f98f31bd53b646e5ba6d41520b6d13099d454f6cb814165b53b8c9c8"
+      },
+      "E23": {
+        "command": [
+          "/usr/bin/python3",
+          "/home/svs/workspaces/agent_tracing_ws/agent-trace/crates/trajectory-conformance/tests/step34.py"
+        ],
+        "log": "/home/svs/.local/state/agent-trace/mvp/smoke-wbr0na3d/E23.log",
+        "utc": "2026-12-06T04:09:32.260314+00:00",
+        "elapsed_s": 3.967296480004734,
+        "exit": 0,
+        "sha256": "ebc1fd0d611f55eb220b2d479b1584630cf4f7ac98ecc2fe65dd8620c8b85de8",
+        "result": {
+          "check": "E23",
+          "corrected_cost": 6,
+          "held_pin_cost": 10,
+          "recovered_after_seal": true
+        },
+        "result_sha256": "01951b94acd64fe0b909b409f28c2e141fc84d8246318d6d5868d471db3d948d"
+      },
+      "E24": {
+        "command": [
+          "/usr/bin/python3",
+          "/home/svs/workspaces/agent_tracing_ws/agent-trace/crates/trajectory-conformance/tests/step35.py"
+        ],
+        "log": "/home/svs/.local/state/agent-trace/mvp/smoke-wbr0na3d/E24.log",
+        "utc": "2026-12-06T04:09:36.229949+00:00",
+        "elapsed_s": 3.117604423998273,
+        "exit": 0,
+        "sha256": "f82a5243b2f5f90d4a1bd7a6ecf77ccd0c8c30c3a951772f34c1da76d7d94ab9",
+        "result": {
+          "byte_rejections": 4,
+          "check": "E24",
+          "counters": {
+            "byte_rejections": 0,
+            "decoded": 8,
+            "scalar_rows": 0,
+            "tape_rows": 8,
+            "validity": {
+              "absent": 1,
+              "duplicate_key_ambiguous": 1,
+              "json_null": 1,
+              "type_error": 1,
+              "valid": 4
+            }
+          },
+          "ids": [
+            "escaped",
+            "long"
+          ]
+        },
+        "result_sha256": "b75a46fc6fc2c35e95509fc9c11770f525649519dc751e76cce22da6c715dc1a"
+      },
+      "E25": {
+        "command": [
+          "/usr/bin/python3",
+          "/home/svs/workspaces/agent_tracing_ws/agent-trace/crates/trajectory-conformance/tests/step36.py"
+        ],
+        "log": "/home/svs/.local/state/agent-trace/mvp/smoke-wbr0na3d/E25.log",
+        "utc": "2026-12-06T04:09:39.349992+00:00",
+        "elapsed_s": 4.398908101000416,
+        "exit": 0,
+        "sha256": "3bb317cf4f6d84f90b01844049b87e06a4881df36b46ca6a62de26e0a96f9c66",
+        "result": {
+          "check": "E25",
+          "grant_fallback": true,
+          "io": {
+            "charged_bytes": 197033,
+            "gap_bytes": 0,
+            "gets": 3,
+            "index_bytes": 327680
+          },
+          "pinned_release": 1
+        },
+        "result_sha256": "dd988f7d8270dc0b54e7fe32f32674615f84a003da1f53beb96b5c18943b4399"
+      },
+      "E26": {
+        "command": [
+          "/usr/bin/python3",
+          "/home/svs/workspaces/agent_tracing_ws/agent-trace/crates/trajectory-conformance/tests/step37.py"
+        ],
+        "log": "/home/svs/.local/state/agent-trace/mvp/smoke-wbr0na3d/E26.log",
+        "utc": "2026-12-06T04:09:43.751416+00:00",
+        "elapsed_s": 4.753974473998824,
+        "exit": 0,
+        "sha256": "ef780476beba6990e6a986a25865c59c688a4a8f2b782abf76f489ae3e596037",
+        "result": {
+          "check": "E26",
+          "clause_counts": [
+            63,
+            64,
+            65
+          ],
+          "list_plan": "TraceTopKExec\n  VisibleRunScanExec\n  VisibleRunScanExec\n",
+          "witness_plan": "ScopedExistsSemiJoinExec\n  VisibleRunScanExec\n"
+        },
+        "result_sha256": "0d149fe00f418f7c2b89f3898ddb4af6e0e58b22e0bca8c968c7a71b0eef4a3c"
+      },
+      "E27": {
+        "command": [
+          "/usr/bin/python3",
+          "/home/svs/workspaces/agent_tracing_ws/agent-trace/crates/trajectory-conformance/tests/step38.py"
+        ],
+        "log": "/home/svs/.local/state/agent-trace/mvp/smoke-wbr0na3d/E27.log",
+        "utc": "2026-12-06T04:09:48.508012+00:00",
+        "elapsed_s": 4.618117131001782,
+        "exit": 0,
+        "sha256": "dec96034ba75f4e7bdc67edce48809bac8271f61edcf8e7cf5e654c01ee84b0f",
+        "result": {
+          "check": "E27",
+          "covered": 5,
+          "labels": 4,
+          "plan": "ANNSubIndex: name=failure_hnsw, k=10, deltas=1, metric=L2\nANNIvfPartition: uuid=02baf594-ed61-425a-9ab7-d5af4c6e009e, minimum_nprobes=8, maximum_nprobes=Some(8), deltas=1",
+          "recall_hits": 25,
+          "recall_total": 25
+        },
+        "result_sha256": "b70ee1bc65707c7459502237e3367810077fda58cfa59cca8dab9989bbd66a36"
+      },
+      "E28": {
+        "command": [
+          "/usr/bin/python3",
+          "/home/svs/workspaces/agent_tracing_ws/agent-trace/crates/trajectory-conformance/tests/step39.py"
+        ],
+        "log": "/home/svs/.local/state/agent-trace/mvp/smoke-wbr0na3d/E28.log",
+        "utc": "2026-12-06T04:09:53.128729+00:00",
+        "elapsed_s": 9.547461802998441,
+        "exit": 0,
+        "sha256": "6b33c189826132965e9513880a628316919e9f03da85201a04eeaf78440a9c93",
+        "result": {
+          "check": "E28",
+          "runs": [
+            {
+              "capture": "on",
+              "cpu_s": 0.37827099999999997,
+              "elapsed_ms": 773.133019,
+              "error_ms": 6.025,
+              "events": 14,
+              "lost": 0,
+              "max_rss_kib": 28828,
+              "round": 0,
+              "semantic_tokens": 1,
+              "stack": "openssl",
+              "tls_hits": 1,
+              "transport": 1,
+              "version": "OpenSSL 3.0.13 30 Jan 2024 (Library: OpenSSL 3.0.13 30 Jan 2024)"
+            },
+            {
+              "capture": "on",
+              "cpu_s": 0.35909099999999994,
+              "elapsed_ms": 701.712162,
+              "error_ms": 5.929,
+              "events": 14,
+              "lost": 0,
+              "max_rss_kib": 28904,
+              "round": 0,
+              "semantic_tokens": 1,
+              "stack": "boringssl",
+              "tls_hits": 1,
+              "transport": 1,
+              "version": "14.0.0+r11-4build1"
+            },
+            {
+              "capture": "on",
+              "cpu_s": 0.5760879999999999,
+              "elapsed_ms": 896.539607,
+              "error_ms": 5.863,
+              "events": 14,
+              "lost": 0,
+              "max_rss_kib": 32056,
+              "round": 0,
+              "semantic_tokens": 1,
+              "stack": "rustls",
+              "tls_hits": 1,
+              "transport": 1,
+              "version": "0.23.46"
+            },
+            {
+              "capture": "on",
+              "cpu_s": 0.572099,
+              "elapsed_ms": 896.810678,
+              "error_ms": 5.315,
+              "events": 14,
+              "lost": 0,
+              "max_rss_kib": 32148,
+              "round": 0,
+              "semantic_tokens": 1,
+              "stack": "go",
+              "tls_hits": 1,
+              "transport": 1,
+              "version": "go version go1.22.2 linux/amd64"
+            },
+            {
+              "capture": "on",
+              "cpu_s": 0.381032,
+              "elapsed_ms": 754.568894,
+              "error_ms": null,
+              "events": 13,
+              "lost": 0,
+              "max_rss_kib": 29028,
+              "round": 0,
+              "semantic_tokens": 0,
+              "stack": "openssl",
+              "tls_hits": 1,
+              "transport": 1,
+              "version": "OpenSSL 3.0.13 30 Jan 2024 (Library: OpenSSL 3.0.13 30 Jan 2024)"
+            }
+          ]
+        },
+        "result_sha256": "dd17a96493f35b0bf8d2261ba508608501c8b13d45301e0e43f30604f375a2f7"
+      },
+      "E29": {
+        "command": [
+          "/usr/bin/python3",
+          "/home/svs/workspaces/agent_tracing_ws/agent-trace/crates/trajectory-conformance/tests/step40.py"
+        ],
+        "log": "/home/svs/.local/state/agent-trace/mvp/smoke-wbr0na3d/E29.log",
+        "utc": "2026-12-06T04:10:02.679945+00:00",
+        "elapsed_s": 14.28381865999836,
+        "exit": 0,
+        "sha256": "6e437019421965720356ffefa9ae0cc1d73f7686431882691f533bc10c6db219",
+        "result": {
+          "backends": {
+            "webgl2": {
+              "browser": "Chrome/151.0.7922.108",
+              "lz4_page_bytes": 9352,
+              "nodes": [
+                [
+                  "a-root",
+                  null,
+                  null
+                ],
+                [
+                  "one",
+                  "a-root",
+                  null
+                ],
+                [
+                  "two",
+                  "a-root",
+                  "one"
+                ],
+                [
+                  "c-child",
+                  "a-root",
+                  null
+                ]
+              ],
+              "renderer": {
+                "backend": "webgl2",
+                "device": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+                "draws": 3,
+                "gpuBytes": 64,
+                "inspections": 4,
+                "ipcRaw": 10008,
+                "transport": 10008,
+                "uploaded": 160,
+                "wasmCopies": 10008
+              },
+              "revoked": true,
+              "uncompressed_page_bytes": 20168
+            },
+            "webgpu": {
+              "browser": "Chrome/151.0.7922.108",
+              "lz4_page_bytes": 9352,
+              "nodes": [
+                [
+                  "a-root",
+                  null,
+                  null
+                ],
+                [
+                  "one",
+                  "a-root",
+                  null
+                ],
+                [
+                  "two",
+                  "a-root",
+                  "one"
+                ],
+                [
+                  "c-child",
+                  "a-root",
+                  null
+                ]
+              ],
+              "renderer": {
+                "backend": "webgpu",
+                "device": "swiftshader",
+                "draws": 3,
+                "gpuBytes": 80,
+                "inspections": 4,
+                "ipcRaw": 10008,
+                "transport": 10008,
+                "uploaded": 208,
+                "wasmCopies": 10008
+              },
+              "revoked": true,
+              "uncompressed_page_bytes": 20168
+            }
+          },
+          "check": "E29"
+        },
+        "result_sha256": "4135c2bce7f2657c76022e68b9059b3c78ad135d346e38e1ea27d26d647cae79"
+      },
+      "shutdown": {
+        "command": [
+          "docker",
+          "compose",
+          "-p",
+          "trajectory-m-1a71f6ea874f",
+          "-f",
+          "compose.yaml",
+          "-f",
+          "dev/compose.stage-e.yaml",
+          "down",
+          "--volumes"
+        ],
+        "log": "/home/svs/.local/state/agent-trace/mvp/smoke-wbr0na3d/shutdown.log",
+        "utc": "2026-12-06T04:10:20.383259+00:00",
+        "elapsed_s": 0.8795982640003785,
+        "exit": 0,
+        "sha256": "3b5741587d6093cfc3c8ff748a8d853d612879ca98b89463a30f246c2cef03d5"
+      }
+    },
+    "verdict": "passed",
+    "candidate": {
+      "commit": "34a3d125c4474fbe0d91c3165ee2a519624e2246",
+      "sha256": {
+        "Cargo.lock": "04e80d20b023b2a992f7fd4587e21b1c7ecb45b2b3328e9fe2505750878d95e8",
+        "crates/trajectory-conformance/tests/blueprint_bench.py": "bae342b063c2b3390edd0ad44e840c9b9f40e14fa3736d3a53a0f84a6b719975",
+        "crates/trajectory-conformance/tests/nvme_trial.py": "c43312705931e892292dace9d9a60fa5e93cdb346b8ff4e1ae6c2642022e2314",
+        "crates/trajectory-conformance/tests/stage_m.py": "0dd17adc97ed2f9e6bfd17043f382d3639a7eda12f767a1d6a46fe516675e738",
+        "crates/trajectory-conformance/tests/step32.py": "60dd6caea1cda86c6591cd413284e88f7ca17e1c345ad6add7184ff3850ea347",
+        "crates/trajectory-conformance/tests/step33.py": "85af709946681f779401e7ac559b2cee644fa0ff5a4325b752a51162198210e5",
+        "crates/trajectory-conformance/tests/step34.py": "207c9d12bc73a37eb6061e1b508d738f7cf55c2a54de560fe94658d1ab7d35ea",
+        "crates/trajectory-conformance/tests/step35.py": "c8b0a51cc1bbff5adf98eb06a0ceda011494e9ebe98a787183de6129c3b7c837",
+        "crates/trajectory-conformance/tests/step36.py": "c663d3dcfead56e8e87647a8dfcf09034df10939343c9082c5cc80e579a869e7",
+        "crates/trajectory-conformance/tests/step37.py": "71e7d8604e3d8d5d742dc6106d88e747194ce278b7d216419ac35ce1100050db",
+        "crates/trajectory-conformance/tests/step38.py": "40f8cae8429b2cccf7befe6d537eabed252028233360c4a3c47707258cf6c64c",
+        "crates/trajectory-conformance/tests/step39.py": "d1977cacde1862a54ff1654c6d491271786fabc045f6008f27932cc2dc8f5eed",
+        "crates/trajectory-conformance/tests/step39_control.py": "800bffd7dc523b76225369410c6851feafe97764f610476ed3dff8da41bc0b07",
+        "crates/trajectory-conformance/tests/step40.py": "00123b8ffa4edb1d44104cdcd349f954db16c5b9bcbb0774e834ded8fe5cea41",
+        "dev/capture/Dockerfile": "5f92a26da90fc08e05cb5a39e9a220ce49899baf17c42a8ea583aa36bd77fd7e",
+        "target/capture-aya/boringssl-fixture": "b7142e888ba560ef2a2d3b25e876bd612381db3914c59a0272337186b60eecef",
+        "target/capture-aya/debug/rustls-fixture": "376b3a17ddd256fc6dc59ea5c9ca7ac74cad2015e16b3265b9d75cc7eec3386a",
+        "target/capture-aya/debug/trajectory-aya": "e771c573c974a0b75eca0edd19d82b07285f19f12dffd15fadb722ac958cefcc",
+        "target/capture-aya/go-fixture": "d733611e044ecdf70b030c979e2bd8f7a1b89c125f1dc7056665e01f45f07e1d",
+        "target/capture-aya/openssl-fixture": "0f6c4fa47b7800798ad381665797272f8b40c653c036e65c4dd5c1c59efee7af",
+        "target/capture-aya/probes.o": "ae94d018f7a20db19e9937ca119da94c6ba2b946319875a22b7720ebfa05bec3",
+        "target/debug/trajectory": "1f1a175a2bb0a482064e4ce8a0487b18fd2fabce4519828803480bc7af5b3604",
+        "target/debug/trajectory-ingest": "a4ca752bd1847f474fb4f1139b33f271f95ae398059754a86fff411411f6158a",
+        "target/debug/trajectory-native-search-bench": "f4389f686486feddeee2331653a2ec885402a0b4f88bca17e58ec137a9a8306e",
+        "target/debug/trajectory-query": "ac7ff55a93e6803cdbb788711671b5c2c33a0f48a7da49db57cb4d208591c0d8",
+        "target/debug/trajectory-wal-archive": "552760b350db201ad124c38f6603940b948c329fbeb3b33f9c56bd2907b86284",
+        "target/debug/trajectory-wal-replica": "acaaa900d2dbc17bc4d5e38b1dd487d7f950ed950edfcce607f5a9e795d341be",
+        "target/debug/trajectory-writer": "a396868f38ad068fef153eb48172d1cae9ae13649a00d89231b8617140f49737",
+        "tools/capture/aya/Cargo.lock": "ab1c94a5a5c80a70282752a41532bbdf82656561d047f7ce3c15beaac44755f8",
+        "tools/capture/collect.py": "7b35066ae65a7cbfaaad47ed94a7e6ba26759e1f6ac50b2dfdbb74fc24b3d692",
+        "tools/capture/process.bt": "66a84546d491d3a0ea4c215e619fdd7869b133431ba4b33cf82c77b36f61b080",
+        "viewer/app.js": "f793947bd8ec1dd928b558e2885539bbe6619fc4b2930e21ace76352e3683d5a",
+        "viewer/gpu.js": "5eaafa9d2dc461d16867ab9095c832fd06be14ff30d619f1c2d0290f02ae6a79",
+        "viewer/wasm/Cargo.lock": "e2d61abce73b11bfa9fa906a9ccd6e9a8b9cbae377d50f11c04cb069488b2892",
+        "viewer/wasm/target/wasm32-unknown-unknown/release/trajectory_viewer.wasm": "62fa6d3c661b4fceb65f7f6014f15e73477d9cb598726396bc44b391924ac138"
+      },
+      "collector_image": "2094ef1e6c660dffe88d9cabc4c4cc54abca0bb9852188f53f405caa8b77a85e",
+      "kernel": "7.0.0-43-generic",
+      "rust": "rustc 1.96.0 (ac68faa20 2026-05-25)"
+    },
+    "segment": {
+      "verified_events": 4000,
+      "acknowledged_batches": 40,
+      "ack_ms": {
+        "n": 40,
+        "p50": 26.209,
+        "p95": 71.838,
+        "p99": 324.457,
+        "max": 324.457
+      },
+      "publication": {
+        "ack_to_sealed_ms": {
+          "n": 40,
+          "p50": 1208.894,
+          "p95": 1874.71,
+          "p99": 1934.979,
+          "max": 1934.979
+        },
+        "batches_visible_within_5s": 40,
+        "releases_during_load": 2,
+        "total_releases_including_demo_and_drain": 6,
+        "drain_after_end_s": 1.551,
+        "receipt_registration_commits": 40,
+        "receipt_registration_commits_per_s": 10.0,
+        "release_commits_per_s": 0.5,
+        "pg_all_database_commits_delta": 94,
+        "pg_all_database_commits_per_s": 23.5
+      },
+      "final_release": "R6",
+      "host": {
+        "architecture": "x86_64",
+        "kernel": "7.0.0-43-generic",
+        "postgres": "16.15 (Debian 16.15-1.pgdg12+2)",
+        "cpu": "Intel(R) Core(TM) i5-10210U CPU @ 1.60GHz",
+        "available_logical_cpus": 8,
+        "memory": "16174064 kB",
+        "output_device": "/dev/mapper/ubuntu--vg-ubuntu--lv",
+        "output_filesystem": "ext4",
+        "disk_model": null,
+        "python": "3.12.3",
+        "rust": "rustc 1.96.0 (ac68faa20 2026-05-25)",
+        "minio": "RELEASE.2025-10-15T17-29-55Z",
+        "cargo_profile_directory": "debug",
+        "checkout_commit": "34a3d125c4474fbe0d91c3165ee2a519624e2246",
+        "runtime_environment": {
+          "TOKIO_WORKER_THREADS": "4",
+          "MALLOC_ARENA_MAX": "4"
+        },
+        "cargo_lock_sha256": "04e80d20b023b2a992f7fd4587e21b1c7ecb45b2b3328e9fe2505750878d95e8",
+        "binary_sha256": {
+          "trajectory-ingest": "a4ca752bd1847f474fb4f1139b33f271f95ae398059754a86fff411411f6158a",
+          "trajectory-writer": "a396868f38ad068fef153eb48172d1cae9ae13649a00d89231b8617140f49737",
+          "trajectory-query": "ac7ff55a93e6803cdbb788711671b5c2c33a0f48a7da49db57cb4d208591c0d8",
+          "trajectory": "1f1a175a2bb0a482064e4ce8a0487b18fd2fabce4519828803480bc7af5b3604"
+        },
+        "locked_versions": {
+          "arrow-array": "58.4.0",
+          "datafusion": "54.1.0",
+          "lance": "14.0.3"
+        }
+      },
+      "evidence": {
+        "producer.jsonl": {
+          "bytes": 866504,
+          "sha256": "89ab7f2f3ca274856c516d6838bc03225138a9bd06c94aa84e2ec5935af61eaf"
+        },
+        "load.json": {
+          "bytes": 1141,
+          "sha256": "bdacb798129f042bfd85a98f0d85596370f692ce27b60fea806ec30d5a68f5d0"
+        },
+        "release-timeline.json": {
+          "bytes": 717,
+          "sha256": "9faba2ab41e95e4e684dadfc784e36f90e9fa69f3b9dfb2e7842583f17eded7f"
+        },
+        "query-latency.json": {
+          "bytes": 1836,
+          "sha256": "f7d256045f471a386b2fbb3da04a3506dd93aea6b0f16fbb82ee7cf50779df67"
+        },
+        "query-io.json": {
+          "bytes": 5002,
+          "sha256": "b87b8f01acb9a7b7f3575d3799ee7cb6393bc3fcb124200608c6335be1f625ac"
+        }
+      }
+    },
+    "stage_g_fixtures": {
+      "E9": {
+        "counters": {
+          "byte_rejections": 2,
+          "decoded": 3,
+          "scalar_rows": 0,
+          "tape_rows": 3,
+          "validity": {}
+        },
+        "ids": [
+          {
+            "run_id": "long",
+            "scope": "acme/red",
+            "source_ns": "native",
+            "trace_id": "trace"
+          },
+          {
+            "run_id": "tie",
+            "scope": "acme/red",
+            "source_ns": "native",
+            "trace_id": "trace"
+          }
+        ],
+        "release": 1,
+        "sidecar_io": {
+          "charged_bytes": 0,
+          "gap_bytes": 0,
+          "gets": 0,
+          "index_bytes": 0
+        },
+        "sidecar_used": false
+      },
+      "E10": {
+        "rows": [
+          [
+            "absent",
+            "acme/red"
+          ],
+          [
+            "boundary",
+            "acme/red"
+          ],
+          [
+            "long",
+            "acme/red"
+          ],
+          [
+            "moved",
+            "acme/red"
+          ],
+          [
+            "one",
+            "acme/red"
+          ],
+          [
+            "split",
+            "acme/red"
+          ],
+          [
+            "tie",
+            "acme/blue"
+          ],
+          [
+            "tie",
+            "acme/red"
+          ],
+          [
+            "wrong",
+            "acme/red"
+          ],
+          [
+            "zero",
+            "acme/red"
+          ]
+        ],
+        "cuts": {
+          "acme/blue": 1,
+          "acme/red": 1
+        }
+      },
+      "E11": {
+        "costs": [
+          10,
+          6
+        ],
+        "evictions": 3
+      },
+      "E12": [
+        [
+          {
+            "buckets": "{\"-2147483648\":1,\"0\":1,\"461\":2}",
+            "mapping": "log-v1/ns/0.01",
+            "p50_ns": 0.99,
+            "p95_ns": 9999.16647418918,
+            "p99_ns": 9999.16647418918,
+            "project_id": "red",
+            "sample_count": 4,
+            "window_epoch_s": 1767225600
+          }
+        ],
+        [
+          {
+            "buckets": "{\"-2147483648\":1,\"0\":1,\"461\":1}",
+            "mapping": "log-v1/ns/0.01",
+            "p50_ns": 0.99,
+            "p95_ns": 9999.16647418918,
+            "p99_ns": 9999.16647418918,
+            "project_id": "red",
+            "sample_count": 3,
+            "window_epoch_s": 1767225600
+          },
+          {
+            "buckets": "{\"691\":1}",
+            "mapping": "log-v1/ns/0.01",
+            "p50_ns": 994912.7844253504,
+            "p95_ns": 994912.7844253504,
+            "p99_ns": 994912.7844253504,
+            "project_id": "red",
+            "sample_count": 1,
+            "window_epoch_s": 1767225900
+          }
+        ]
+      ],
+      "E13": {
+        "subjects": {
+          "fastcdc-erase": {
+            "reference": "e7e3afaafdb857edb03d06f5bf636980d5effc2db15ec847e2c9eb4c20db9a0a",
+            "io": {
+              "bytes": 64295,
+              "gets": 7
+            },
+            "release": 4
+          },
+          "fastcdc-held": {
+            "reference": "b3330fe72b1774e2630cf59d10c0ce494c9ca8674b5f873ad1a8588589d9fa89",
+            "io": {
+              "bytes": 64295,
+              "gets": 7
+            },
+            "release": 4
+          },
+          "whole-erase": {
+            "reference": "011d3365f2573bd128bc594f85d85969d8775ed3277dfa5ad8ba1f393dbf606b",
+            "io": {
+              "bytes": 64071,
+              "gets": 1
+            },
+            "release": 4
+          },
+          "whole-held": {
+            "reference": "d77468de9715b2180750f22eaf249e1e4a611b62efb61605a92d91f92a6f0688",
+            "io": {
+              "bytes": 64071,
+              "gets": 1
+            },
+            "release": 4
+          }
+        },
+        "sha256": "ab4485319d38b6315c7ece88b000e5f588d62df9ce25faa1e21b9fc548a0e715"
+      }
+    },
+    "stage_g": {
+      "path": "doc/benchmarks/stage-g-v0.5-qualification.json",
+      "sha256": "23cce624b6b2258f6c5b1fb4322072e23c973b275d1e493f573f055d7e4167a1"
+    },
+    "blueprints": {
+      "E21": {
+        "verdict": "passed",
+        "result": {
+          "check": "E21",
+          "crash_checkpoints": 2,
+          "durable_receipts": 2,
+          "failed_single_replica_ack": true,
+          "quorum": [
+            3,
+            2
+          ],
+          "topology": "three processes on one filesystem",
+          "verified_archived_frames": 2
+        }
+      },
+      "E22": {
+        "verdict": "passed",
+        "result": {
+          "check": "E22",
+          "identities": 19,
+          "racing_requests": 76,
+          "rebuilt": true
+        }
+      },
+      "E23": {
+        "verdict": "passed",
+        "result": {
+          "check": "E23",
+          "corrected_cost": 6,
+          "held_pin_cost": 10,
+          "recovered_after_seal": true
+        }
+      },
+      "E24": {
+        "verdict": "passed",
+        "result": {
+          "byte_rejections": 4,
+          "check": "E24",
+          "counters": {
+            "byte_rejections": 0,
+            "decoded": 8,
+            "scalar_rows": 0,
+            "tape_rows": 8,
+            "validity": {
+              "absent": 1,
+              "duplicate_key_ambiguous": 1,
+              "json_null": 1,
+              "type_error": 1,
+              "valid": 4
+            }
+          },
+          "ids": [
+            "escaped",
+            "long"
+          ]
+        }
+      },
+      "E25": {
+        "verdict": "passed",
+        "result": {
+          "check": "E25",
+          "grant_fallback": true,
+          "io": {
+            "charged_bytes": 197033,
+            "gap_bytes": 0,
+            "gets": 3,
+            "index_bytes": 327680
+          },
+          "pinned_release": 1
+        }
+      },
+      "E26": {
+        "verdict": "passed",
+        "result": {
+          "check": "E26",
+          "clause_counts": [
+            63,
+            64,
+            65
+          ],
+          "list_plan": "TraceTopKExec\n  VisibleRunScanExec\n  VisibleRunScanExec\n",
+          "witness_plan": "ScopedExistsSemiJoinExec\n  VisibleRunScanExec\n"
+        }
+      },
+      "E27": {
+        "verdict": "passed",
+        "result": {
+          "check": "E27",
+          "covered": 5,
+          "labels": 4,
+          "plan": "ANNSubIndex: name=failure_hnsw, k=10, deltas=1, metric=L2\nANNIvfPartition: uuid=02baf594-ed61-425a-9ab7-d5af4c6e009e, minimum_nprobes=8, maximum_nprobes=Some(8), deltas=1",
+          "recall_hits": 25,
+          "recall_total": 25
+        }
+      },
+      "E28": {
+        "verdict": "passed",
+        "result": {
+          "check": "E28",
+          "runs": [
+            {
+              "capture": "on",
+              "cpu_s": 0.37827099999999997,
+              "elapsed_ms": 773.133019,
+              "error_ms": 6.025,
+              "events": 14,
+              "lost": 0,
+              "max_rss_kib": 28828,
+              "round": 0,
+              "semantic_tokens": 1,
+              "stack": "openssl",
+              "tls_hits": 1,
+              "transport": 1,
+              "version": "OpenSSL 3.0.13 30 Jan 2024 (Library: OpenSSL 3.0.13 30 Jan 2024)"
+            },
+            {
+              "capture": "on",
+              "cpu_s": 0.35909099999999994,
+              "elapsed_ms": 701.712162,
+              "error_ms": 5.929,
+              "events": 14,
+              "lost": 0,
+              "max_rss_kib": 28904,
+              "round": 0,
+              "semantic_tokens": 1,
+              "stack": "boringssl",
+              "tls_hits": 1,
+              "transport": 1,
+              "version": "14.0.0+r11-4build1"
+            },
+            {
+              "capture": "on",
+              "cpu_s": 0.5760879999999999,
+              "elapsed_ms": 896.539607,
+              "error_ms": 5.863,
+              "events": 14,
+              "lost": 0,
+              "max_rss_kib": 32056,
+              "round": 0,
+              "semantic_tokens": 1,
+              "stack": "rustls",
+              "tls_hits": 1,
+              "transport": 1,
+              "version": "0.23.46"
+            },
+            {
+              "capture": "on",
+              "cpu_s": 0.572099,
+              "elapsed_ms": 896.810678,
+              "error_ms": 5.315,
+              "events": 14,
+              "lost": 0,
+              "max_rss_kib": 32148,
+              "round": 0,
+              "semantic_tokens": 1,
+              "stack": "go",
+              "tls_hits": 1,
+              "transport": 1,
+              "version": "go version go1.22.2 linux/amd64"
+            },
+            {
+              "capture": "on",
+              "cpu_s": 0.381032,
+              "elapsed_ms": 754.568894,
+              "error_ms": null,
+              "events": 13,
+              "lost": 0,
+              "max_rss_kib": 29028,
+              "round": 0,
+              "semantic_tokens": 0,
+              "stack": "openssl",
+              "tls_hits": 1,
+              "transport": 1,
+              "version": "OpenSSL 3.0.13 30 Jan 2024 (Library: OpenSSL 3.0.13 30 Jan 2024)"
+            }
+          ]
+        }
+      },
+      "E29": {
+        "verdict": "passed",
+        "result": {
+          "backends": {
+            "webgl2": {
+              "browser": "Chrome/151.0.7922.108",
+              "lz4_page_bytes": 9352,
+              "nodes": [
+                [
+                  "a-root",
+                  null,
+                  null
+                ],
+                [
+                  "one",
+                  "a-root",
+                  null
+                ],
+                [
+                  "two",
+                  "a-root",
+                  "one"
+                ],
+                [
+                  "c-child",
+                  "a-root",
+                  null
+                ]
+              ],
+              "renderer": {
+                "backend": "webgl2",
+                "device": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+                "draws": 3,
+                "gpuBytes": 64,
+                "inspections": 4,
+                "ipcRaw": 10008,
+                "transport": 10008,
+                "uploaded": 160,
+                "wasmCopies": 10008
+              },
+              "revoked": true,
+              "uncompressed_page_bytes": 20168
+            },
+            "webgpu": {
+              "browser": "Chrome/151.0.7922.108",
+              "lz4_page_bytes": 9352,
+              "nodes": [
+                [
+                  "a-root",
+                  null,
+                  null
+                ],
+                [
+                  "one",
+                  "a-root",
+                  null
+                ],
+                [
+                  "two",
+                  "a-root",
+                  "one"
+                ],
+                [
+                  "c-child",
+                  "a-root",
+                  null
+                ]
+              ],
+              "renderer": {
+                "backend": "webgpu",
+                "device": "swiftshader",
+                "draws": 3,
+                "gpuBytes": 80,
+                "inspections": 4,
+                "ipcRaw": 10008,
+                "transport": 10008,
+                "uploaded": 208,
+                "wasmCopies": 10008
+              },
+              "revoked": true,
+              "uncompressed_page_bytes": 20168
+            }
+          },
+          "check": "E29"
+        }
+      }
+    },
+    "finished": "2026-12-06T04:10:21.264575+00:00"
+  },
+  "verdict": "smoke passed; local benchmarks pending"
+}

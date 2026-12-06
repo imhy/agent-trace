@@ -1,0 +1,208 @@
+{
+  "candidate": {
+    "commit": "34a3d125c4474fbe0d91c3165ee2a519624e2246",
+    "sha256": {
+      "Cargo.lock": "04e80d20b023b2a992f7fd4587e21b1c7ecb45b2b3328e9fe2505750878d95e8",
+      "crates/trajectory-conformance/tests/blueprint_bench.py": "bae342b063c2b3390edd0ad44e840c9b9f40e14fa3736d3a53a0f84a6b719975",
+      "crates/trajectory-conformance/tests/nvme_trial.py": "c43312705931e892292dace9d9a60fa5e93cdb346b8ff4e1ae6c2642022e2314",
+      "crates/trajectory-conformance/tests/stage_m.py": "0dd17adc97ed2f9e6bfd17043f382d3639a7eda12f767a1d6a46fe516675e738",
+      "crates/trajectory-conformance/tests/step32.py": "60dd6caea1cda86c6591cd413284e88f7ca17e1c345ad6add7184ff3850ea347",
+      "crates/trajectory-conformance/tests/step33.py": "85af709946681f779401e7ac559b2cee644fa0ff5a4325b752a51162198210e5",
+      "crates/trajectory-conformance/tests/step34.py": "207c9d12bc73a37eb6061e1b508d738f7cf55c2a54de560fe94658d1ab7d35ea",
+      "crates/trajectory-conformance/tests/step35.py": "c8b0a51cc1bbff5adf98eb06a0ceda011494e9ebe98a787183de6129c3b7c837",
+      "crates/trajectory-conformance/tests/step36.py": "c663d3dcfead56e8e87647a8dfcf09034df10939343c9082c5cc80e579a869e7",
+      "crates/trajectory-conformance/tests/step37.py": "71e7d8604e3d8d5d742dc6106d88e747194ce278b7d216419ac35ce1100050db",
+      "crates/trajectory-conformance/tests/step38.py": "40f8cae8429b2cccf7befe6d537eabed252028233360c4a3c47707258cf6c64c",
+      "crates/trajectory-conformance/tests/step39.py": "d1977cacde1862a54ff1654c6d491271786fabc045f6008f27932cc2dc8f5eed",
+      "crates/trajectory-conformance/tests/step39_control.py": "800bffd7dc523b76225369410c6851feafe97764f610476ed3dff8da41bc0b07",
+      "crates/trajectory-conformance/tests/step40.py": "00123b8ffa4edb1d44104cdcd349f954db16c5b9bcbb0774e834ded8fe5cea41",
+      "dev/capture/Dockerfile": "5f92a26da90fc08e05cb5a39e9a220ce49899baf17c42a8ea583aa36bd77fd7e",
+      "target/capture-aya/boringssl-fixture": "b7142e888ba560ef2a2d3b25e876bd612381db3914c59a0272337186b60eecef",
+      "target/capture-aya/debug/rustls-fixture": "376b3a17ddd256fc6dc59ea5c9ca7ac74cad2015e16b3265b9d75cc7eec3386a",
+      "target/capture-aya/debug/trajectory-aya": "e771c573c974a0b75eca0edd19d82b07285f19f12dffd15fadb722ac958cefcc",
+      "target/capture-aya/go-fixture": "d733611e044ecdf70b030c979e2bd8f7a1b89c125f1dc7056665e01f45f07e1d",
+      "target/capture-aya/openssl-fixture": "0f6c4fa47b7800798ad381665797272f8b40c653c036e65c4dd5c1c59efee7af",
+      "target/capture-aya/probes.o": "ae94d018f7a20db19e9937ca119da94c6ba2b946319875a22b7720ebfa05bec3",
+      "target/debug/trajectory": "1f1a175a2bb0a482064e4ce8a0487b18fd2fabce4519828803480bc7af5b3604",
+      "target/debug/trajectory-ingest": "a4ca752bd1847f474fb4f1139b33f271f95ae398059754a86fff411411f6158a",
+      "target/debug/trajectory-native-search-bench": "f4389f686486feddeee2331653a2ec885402a0b4f88bca17e58ec137a9a8306e",
+      "target/debug/trajectory-query": "ac7ff55a93e6803cdbb788711671b5c2c33a0f48a7da49db57cb4d208591c0d8",
+      "target/debug/trajectory-wal-archive": "552760b350db201ad124c38f6603940b948c329fbeb3b33f9c56bd2907b86284",
+      "target/debug/trajectory-wal-replica": "acaaa900d2dbc17bc4d5e38b1dd487d7f950ed950edfcce607f5a9e795d341be",
+      "target/debug/trajectory-writer": "a396868f38ad068fef153eb48172d1cae9ae13649a00d89231b8617140f49737",
+      "tools/capture/aya/Cargo.lock": "ab1c94a5a5c80a70282752a41532bbdf82656561d047f7ce3c15beaac44755f8",
+      "tools/capture/collect.py": "7b35066ae65a7cbfaaad47ed94a7e6ba26759e1f6ac50b2dfdbb74fc24b3d692",
+      "tools/capture/process.bt": "66a84546d491d3a0ea4c215e619fdd7869b133431ba4b33cf82c77b36f61b080",
+      "viewer/app.js": "f793947bd8ec1dd928b558e2885539bbe6619fc4b2930e21ace76352e3683d5a",
+      "viewer/gpu.js": "5eaafa9d2dc461d16867ab9095c832fd06be14ff30d619f1c2d0290f02ae6a79",
+      "viewer/wasm/Cargo.lock": "e2d61abce73b11bfa9fa906a9ccd6e9a8b9cbae377d50f11c04cb069488b2892",
+      "viewer/wasm/target/wasm32-unknown-unknown/release/trajectory_viewer.wasm": "62fa6d3c661b4fceb65f7f6014f15e73477d9cb598726396bc44b391924ac138"
+    },
+    "collector_image": "2094ef1e6c660dffe88d9cabc4c4cc54abca0bb9852188f53f405caa8b77a85e",
+    "kernel": "7.0.0-43-generic",
+    "rust": "rustc 1.96.0 (ac68faa20 2026-05-25)"
+  },
+  "smoke_verdict": "passed",
+  "fixtures": {
+    "E9": {
+      "counters": {
+        "byte_rejections": 2,
+        "decoded": 3,
+        "scalar_rows": 0,
+        "tape_rows": 3,
+        "validity": {}
+      },
+      "ids": [
+        {
+          "run_id": "long",
+          "scope": "acme/red",
+          "source_ns": "native",
+          "trace_id": "trace"
+        },
+        {
+          "run_id": "tie",
+          "scope": "acme/red",
+          "source_ns": "native",
+          "trace_id": "trace"
+        }
+      ],
+      "release": 1,
+      "sidecar_io": {
+        "charged_bytes": 0,
+        "gap_bytes": 0,
+        "gets": 0,
+        "index_bytes": 0
+      },
+      "sidecar_used": false
+    },
+    "E10": {
+      "rows": [
+        [
+          "absent",
+          "acme/red"
+        ],
+        [
+          "boundary",
+          "acme/red"
+        ],
+        [
+          "long",
+          "acme/red"
+        ],
+        [
+          "moved",
+          "acme/red"
+        ],
+        [
+          "one",
+          "acme/red"
+        ],
+        [
+          "split",
+          "acme/red"
+        ],
+        [
+          "tie",
+          "acme/blue"
+        ],
+        [
+          "tie",
+          "acme/red"
+        ],
+        [
+          "wrong",
+          "acme/red"
+        ],
+        [
+          "zero",
+          "acme/red"
+        ]
+      ],
+      "cuts": {
+        "acme/blue": 1,
+        "acme/red": 1
+      }
+    },
+    "E11": {
+      "costs": [
+        10,
+        6
+      ],
+      "evictions": 3
+    },
+    "E12": [
+      [
+        {
+          "buckets": "{\"-2147483648\":1,\"0\":1,\"461\":2}",
+          "mapping": "log-v1/ns/0.01",
+          "p50_ns": 0.99,
+          "p95_ns": 9999.16647418918,
+          "p99_ns": 9999.16647418918,
+          "project_id": "red",
+          "sample_count": 4,
+          "window_epoch_s": 1767225600
+        }
+      ],
+      [
+        {
+          "buckets": "{\"-2147483648\":1,\"0\":1,\"461\":1}",
+          "mapping": "log-v1/ns/0.01",
+          "p50_ns": 0.99,
+          "p95_ns": 9999.16647418918,
+          "p99_ns": 9999.16647418918,
+          "project_id": "red",
+          "sample_count": 3,
+          "window_epoch_s": 1767225600
+        },
+        {
+          "buckets": "{\"691\":1}",
+          "mapping": "log-v1/ns/0.01",
+          "p50_ns": 994912.7844253504,
+          "p95_ns": 994912.7844253504,
+          "p99_ns": 994912.7844253504,
+          "project_id": "red",
+          "sample_count": 1,
+          "window_epoch_s": 1767225900
+        }
+      ]
+    ],
+    "E13": {
+      "subjects": {
+        "fastcdc-erase": {
+          "reference": "e7e3afaafdb857edb03d06f5bf636980d5effc2db15ec847e2c9eb4c20db9a0a",
+          "io": {
+            "bytes": 64295,
+            "gets": 7
+          },
+          "release": 4
+        },
+        "fastcdc-held": {
+          "reference": "b3330fe72b1774e2630cf59d10c0ce494c9ca8674b5f873ad1a8588589d9fa89",
+          "io": {
+            "bytes": 64295,
+            "gets": 7
+          },
+          "release": 4
+        },
+        "whole-erase": {
+          "reference": "011d3365f2573bd128bc594f85d85969d8775ed3277dfa5ad8ba1f393dbf606b",
+          "io": {
+            "bytes": 64071,
+            "gets": 1
+          },
+          "release": 4
+        },
+        "whole-held": {
+          "reference": "d77468de9715b2180750f22eaf249e1e4a611b62efb61605a92d91f92a6f0688",
+          "io": {
+            "bytes": 64071,
+            "gets": 1
+          },
+          "release": 4
+        }
+      },
+      "sha256": "ab4485319d38b6315c7ece88b000e5f588d62df9ce25faa1e21b9fc548a0e715"
+    }
+  },
+  "scored_benchmarks": "pending"
+}
