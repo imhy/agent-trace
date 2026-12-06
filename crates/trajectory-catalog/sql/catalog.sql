@@ -79,6 +79,18 @@ CREATE TABLE IF NOT EXISTS payload_domain (
     id text PRIMARY KEY, encryption_key bytea, held boolean NOT NULL DEFAULT false,
     erased boolean NOT NULL DEFAULT false, CHECK (erased = (encryption_key IS NULL))
 );
+CREATE TABLE IF NOT EXISTS identity_epoch (
+    singleton boolean PRIMARY KEY CHECK(singleton), value bigint NOT NULL DEFAULT 0
+);
+INSERT INTO identity_epoch(singleton) VALUES(true) ON CONFLICT DO NOTHING;
+CREATE OR REPLACE FUNCTION bump_identity_epoch() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+    UPDATE identity_epoch SET value=value+1 WHERE singleton;
+    RETURN NEW;
+END $$;
+CREATE OR REPLACE TRIGGER payload_identity_epoch AFTER UPDATE OF erased ON payload_domain
+FOR EACH ROW WHEN (OLD.erased IS DISTINCT FROM NEW.erased) EXECUTE FUNCTION bump_identity_epoch();
+
 CREATE TABLE IF NOT EXISTS payload_chunk (
     domain text REFERENCES payload_domain, id text, pack text NOT NULL,
     off_bytes bigint NOT NULL, stored_bytes bigint NOT NULL, raw_bytes bigint NOT NULL,

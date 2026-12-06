@@ -1,5 +1,6 @@
 //! Immutable S3 segments become readable when their receipt transaction commits.
 pub mod frame;
+mod identity;
 pub mod payload;
 mod quorum;
 use anyhow::Context;
@@ -61,6 +62,7 @@ pub struct SegmentJournal {
     catalog: Catalog,
     store: Arc<dyn ObjectStore>,
     wal: Option<Quorum>,
+    identity: Option<Arc<tokio::sync::Mutex<identity::Directory>>>,
 }
 impl SegmentJournal {
     pub fn new(catalog: Catalog, storage: &Storage) -> Result<Self> {
@@ -68,7 +70,27 @@ impl SegmentJournal {
             catalog,
             store: storage.object_store()?,
             wal: Quorum::configured()?,
+            identity: identity::Directory::from_env()?
+                .map(|d| Arc::new(tokio::sync::Mutex::new(d))),
         })
+    }
+    async fn find(
+        &self,
+        conn: &mut PgConnection,
+        protocol: &str,
+        token: &str,
+        digest: &str,
+    ) -> Result<Option<Receipt>> {
+        if let Some(directory) = &self.identity
+            && directory
+                .lock()
+                .await
+                .negative(conn, protocol, token)
+                .await?
+        {
+            return Ok(None);
+        }
+        lookup(conn, protocol, token, digest).await
     }
     async fn stored_body(&self, key: &str, digest: &str) -> Result<Bytes> {
         let bytes = self.store.get(&Path::from(key)).await?.bytes().await?;
@@ -160,7 +182,7 @@ async fn lookup(
 #[async_trait]
 impl Journal for SegmentJournal {
     async fn resolve(&self, protocol: &str, token: &str, digest: &str) -> Result<Option<Receipt>> {
-        lookup(
+        self.find(
             &mut *self.catalog.0.acquire().await?,
             protocol,
             token,
@@ -197,7 +219,10 @@ impl Journal for SegmentJournal {
             .bind(&batch.token)
             .execute(&mut *tx)
             .await?;
-        if let Some(accepted) = lookup(&mut tx, &batch.protocol, &batch.token, &digest).await? {
+        if let Some(accepted) = self
+            .find(&mut tx, &batch.protocol, &batch.token, &digest)
+            .await?
+        {
             tx.commit().await?;
             return Ok(accepted);
         }
