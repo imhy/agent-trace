@@ -254,9 +254,57 @@ impl Server {
         let release = cut(g, v).await?;
         let mut ids = Vec::new();
         let mut counters = search::Counters::default();
+        let mut io = trajectory_trace::sidecar::Io::default();
+        let mut indexed = false;
         if release.id < 0 || release.tables.contains_key(trajectory_model::LATENCY) {
-            let records=pinned_rows(g,&release,"SELECT source_ns,trace_id,run_id,document FROM runs WHERE document IS NOT NULL ORDER BY run_id,source_ns,trace_id",vec![]).await?;
             let literal = string(v, "literal")?;
+            let candidates = if trajectory_model::setting("TRAJECTORY_LEXICAL_SIDECAR", "off")
+                == "on"
+                && v["exhaustive"] != true
+                && v["validity"] != true
+                && let Some(table) = release.tables.get("runs")
+            {
+                let key = trajectory_trace::sidecar::locator(&g.catalog.1, table);
+                let grant = trajectory_model::setting("TRAJECTORY_SIDECAR_GRANT", "16777216")
+                    .parse::<u64>()?;
+                trajectory_trace::sidecar::candidates(
+                    g.objects.as_ref(),
+                    &key,
+                    &path,
+                    literal,
+                    v["byte_grant"].as_u64().unwrap_or(grant).min(grant),
+                    262144,
+                    &mut io,
+                )
+                .await
+                .ok()
+                .filter(|v| v.len() <= 4096)
+            } else {
+                None
+            };
+            let mut query = String::from(
+                "SELECT source_ns,trace_id,run_id,document FROM runs WHERE document IS NOT NULL",
+            );
+            let mut params = vec![];
+            if let Some(keys) = candidates {
+                indexed = true;
+                for k in keys {
+                    if r.visible(scope, &Value::String(k.clone())) {
+                        params.push(ScalarValue::Utf8(Some(k)));
+                    }
+                }
+                if params.is_empty() {
+                    query.push_str(" AND FALSE");
+                } else {
+                    let slots = (1..=params.len())
+                        .map(|i| format!("${i}"))
+                        .collect::<Vec<_>>()
+                        .join(",");
+                    query.push_str(&format!(" AND run_id IN ({slots})"));
+                }
+            }
+            query.push_str(" ORDER BY run_id,source_ns,trace_id");
+            let records = pinned_rows(g, &release, &query, params).await?;
             for row in records {
                 if r.visible(scope, &row["run_id"])
                     && search::evaluate(
@@ -276,7 +324,9 @@ impl Server {
                 }
             }
         }
-        Ok(json!({"release":release.id,"ids":ids,"counters":counters}))
+        Ok(
+            json!({"release":release.id,"ids":ids,"counters":counters,"sidecar_used":indexed,"sidecar_io":io}),
+        )
     }
 
     async fn payload(&self, r: &Reader, v: &Value, manage: bool) -> Result<Value> {

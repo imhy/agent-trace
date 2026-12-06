@@ -504,6 +504,21 @@ pub async fn project_once(
     pages.extend(failed_pages);
     pages.extend(order_pages);
     let manifest: Tables = versions.into_iter().collect();
+    if trajectory_model::setting("TRAJECTORY_LEXICAL_SIDECAR", "off") == "on" {
+        use object_store::{ObjectStoreExt, path::Path};
+        let table = &manifest["runs"];
+        let key = trajectory_trace::sidecar::locator(&catalog.1, table);
+        let mut documents = read_rows(
+            storage,
+            table,
+            &["run_id", "trace_id", "source_ns", "document"],
+            None,
+        )
+        .await?;
+        documents.sort_by(|a, b| run_key(a).cmp(&run_key(b)));
+        let index = trajectory_trace::sidecar::build(&key, &documents)?;
+        store.put(&Path::from(key), index.into()).await?;
+    }
     trajectory_model::crash_checkpoint("after-staging");
     let id = catalog
         .publish_with_index(

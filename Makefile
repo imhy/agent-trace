@@ -45,6 +45,12 @@ smoke-e24:
 	cargo test --locked -p trajectory-query --lib seven_states
 	python3 crates/trajectory-conformance/tests/step35.py
 
+.PHONY: smoke-e25
+smoke-e25:
+	$(MVP_BUILD)
+	cargo test --locked -p trajectory-trace --lib sidecar
+	python3 crates/trajectory-conformance/tests/step36.py
+
 test-stage-b:
 	cargo build --locked -p trajectory-ingest -p trajectory-writer -p trajectory-query --bins
 	cargo test --locked -p trajectory-catalog --test publish -- --ignored

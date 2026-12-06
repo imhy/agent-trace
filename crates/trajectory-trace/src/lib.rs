@@ -18,6 +18,7 @@ pub struct TracePage {
 }
 
 pub mod directory;
+pub mod sidecar;
 
 #[derive(Serialize, Deserialize)]
 pub struct RunRequest {
