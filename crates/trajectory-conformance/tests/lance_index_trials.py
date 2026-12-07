@@ -54,6 +54,20 @@ def record(results, families):
                       "mechanism": "Lance TRJSIDX1 typed path postings and ordered decimal intervals",
                       "typed_index_cases": len(indexed), "byte_budget_fallback_cases": len(fallback),
                       "reference": "strict JSON decoder at the same pinned cut and grant"}
+    feedback = families.get("Q10", {}).get("feedback_index", {}).get("cases", [])
+    physical = {c["physical_index"] for c in feedback if c.get("physical_index")
+                and c["physical_index"] in c["physical_plan"] and "ScalarIndexQuery" in c["physical_plan"]}
+    fields = {"subject_key", "feedback_id", "feedback_key", "score", "revision", "value_bool",
+              "value_number", "value_text"}
+    verified = (physical == {field + "_btree" for field in fields}
+                and {c["execution"] for c in feedback} == {"feedback_current", "feedback_history_winners"}
+                and any("subject" in c["request"] and "score_gte" in c["request"] and not c["actual"]
+                        for c in feedback)
+                and all(c["actual"] == c["expected"] for c in feedback))
+    entries["I13"] = {"status": "trial passed" if verified else "pending", "trial": "Q10",
+                      "mechanism": "Lance B-trees on winning feedback instances and typed scalar columns",
+                      "reference": "raw revision and receipt-order fold at the same cut and grant",
+                      "public_cases": len(feedback), "physical_indexes": sorted(physical)}
     return entries
 
 
@@ -77,7 +91,7 @@ def candidate(configuration):
     return {"agent_trace": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),
             "lance": source, "lock_sha256": sha(ROOT / "Cargo.lock"),
             "sha256": {name: sha(BIN / name) for name in BINARIES},
-            "fixtures_sha256": {name: sha(TESTS / name) for name in (*TRIALS.values(), "query_documents.py")}}
+            "fixtures_sha256": {name: sha(TESTS / name) for name in (*TRIALS.values(), "query_documents.py", "query_feedback.py")}}
 
 
 def main():
@@ -100,10 +114,18 @@ def main():
     run = subprocess.run([sys.executable, TESTS / "query_documents.py"], cwd=ROOT, stdout=subprocess.PIPE,
                          text=True, env={**os.environ, "TRAJECTORY_REQUIRE_DOCUMENT_INDEX": "1"})
     families = {} if run.returncode else json.loads(run.stdout)
+    feedback = subprocess.run([sys.executable, TESTS / "query_feedback.py"], cwd=ROOT,
+                              stdout=subprocess.PIPE, text=True)
+    if feedback.returncode == 0:
+        families["Q10"] = {"feedback_index": json.loads(feedback.stdout)}
+    requirements = record(results, families)
     if before != candidate(config):
         raise RuntimeError("candidate changed during index qualification")
-    print(json.dumps({"candidate": before, "trials": results, "query_families": families, "index_requirements": record(results, families)}, sort_keys=True))
-    return int(run.returncode != 0 or any(v["verdict"] != "passed" for v in results.values()))
+    print(json.dumps({"candidate": before, "trials": results, "query_families": families, "index_requirements": requirements}, sort_keys=True))
+    return int(bool(run.returncode or feedback.returncode)
+               or any(v["verdict"] != "passed" for v in results.values())
+               or any(requirements[index]["status"] != "trial passed" for index in
+                      ("I01", "I08", "I09", "I10", "I11", "I13", "I17")))
 
 
 if __name__ == "__main__":

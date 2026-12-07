@@ -41,6 +41,7 @@ def smoke():
             if physical:
                 assert physical + "_btree" in fast["plan"] and "ScalarIndexQuery" in fast["plan"], fast["plan"]
             cases.append(dict(request=request, actual=actual, expected=expected, execution=fast["execution"],
+                              physical_index=physical + "_btree" if physical else None,
                               physical_plan=fast["plan"] if physical else None))
             return fast
         first = ("a", "first", 1, "10", 0)
