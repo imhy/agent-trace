@@ -178,7 +178,41 @@ def check():
         )
 
 
-def rank_twenty():
+def check_row_remap(stack):
+    import subprocess
+    from stage_b import BIN, sql_admin
+
+    scope = stack.scopes[0]
+    pins = [json.loads(sql_admin(stack.env[0]["DATABASE_URL"],
+            f"SELECT tables->'runs' FROM release WHERE id={cut}")) for cut in (1, 2, 3)]
+    probe = BIN / "examples/row_mapping_trial"
+    snapshots = json.loads(subprocess.check_output([probe], input=json.dumps(pins),
+                           env=stack.env[0], text=True))
+    addresses, points = [], []
+    for release, (pin, snapshot) in enumerate(zip(pins, snapshots, strict=True), 1):
+        assert snapshot["pin"] == pin
+        rows = {row["trace_id"]: row for row in snapshot["rows"]}
+        assert len(snapshot["rows"]) == 2 and set(rows) == {"a","b"}
+        for trace, row in rows.items():
+            expected = "ok" if trace == "a" and release >= 2 else "error"
+            req = dict(scope=scope, source_ns="native", trace_id=trace, run_id="tie", release=release)
+            answer = stack.api("get-run",req)
+            node = answer["run"]
+            assert (answer["release"],node["scope"],node["source_ns"],node["trace_id"],node["run_id"],node["status"]) == (
+                release,scope,"native",trace,"tie",expected)
+            assert row["status"] == expected and node["revision"] == row["revision"]
+            assert "_rowaddr" not in node and "_rowid" not in node
+            points.append(dict(release=release,trace=trace,run="tie",expected=expected,actual=node["status"],revision=node["revision"]))
+        addresses.append({trace: row["_rowaddr"] for trace,row in rows.items()})
+    assert any(f["deletion_file"] for f in snapshots[1]["fragments"]), snapshots[1]
+    assert addresses[0]["a"] != addresses[1]["a"] and addresses[0]["b"] == addresses[1]["b"]
+    assert addresses[1]["b"] != addresses[2]["b"], addresses
+    with probe.open("rb") as handle:
+        digest = hashlib.file_digest(handle, "sha256").hexdigest()
+    return dict(index="I19", points=points, snapshots=snapshots, addresses=addresses, probe_sha256=digest)
+
+
+def rank_twenty(verify_row_remap=False):
     import subprocess
     from scoped_stack import TOKEN, batch as scoped_batch, event as run_event, rejects, scoped_stack
     from stage_b import BIN
@@ -229,8 +263,13 @@ def rank_twenty():
         for command in (["sql","SELECT * FROM runs"], ["trace","denied"]):
             denied = subprocess.run([BIN/"trajectory", *command], env=reader, capture_output=True)
             assert denied.returncode != 0 and b"requires" in denied.stderr, denied
-        s.send(0, scoped_batch("correct-tie", [run_event("tie", "run.finished", trace="a",
-               time="2026-01-01T01:00:00Z", status="ok", revision=1)]))
+        corrections = [run_event("tie", "run.finished", trace="a",
+                       time="2026-01-01T01:00:00Z", status="ok", revision=1)]
+        # Replace enough physical rows in the first fragment to make a Lance
+        # deletion rewrite eligible. These changes preserve their Q03 order.
+        corrections.extend(run_event(run, "run.finished", trace=trace, time=time, status="error",
+                                     user_id="updated-owner", revision=1) for run, trace, time in population[:8])
+        s.send(0, scoped_batch("correct-tie", corrections))
         s.project()
         s.project(compact=True)
         for release in (2, 3):
@@ -240,6 +279,7 @@ def rank_twenty():
         assert last["cuts"] == {scope:1} and identity(last["rows"]) == [("b", "tie")] and last["next_cursor"] is None
         assert len(s.api("status", {"scope":scope, **window, "cursor":timed["next_cursor"]})["rows"]) == 1
         rejects(s.api, "list", {"cursor":first["next_cursor"], "filter":{"status":"ok"}})
+        remap = check_row_remap(s) if verify_row_remap else None
         s.grants[scope]["hidden_runs"].append("tie")
         s.write_policy()
         rejects(s.api, "list", {"cursor":first["next_cursor"]})
@@ -249,7 +289,8 @@ def rank_twenty():
                 "expected_page_one": [*expected, ("a", "tie")], "actual_page_one": identity(first["rows"]),
                 "sql_page_one": identity(reference), "expected_continuation": [("b", "tie")],
                 "actual_continuation": identity(last["rows"]), "continuation_cuts": last["cuts"],
-                "fresh_compacted_page": identity(fresh["rows"]), "revoked_cursor": "denied"}
+                "fresh_compacted_page": identity(fresh["rows"]), "revoked_cursor": "denied",
+                **({"row_remap":remap} if remap else {})}
 
 
 if __name__ == "__main__":
@@ -257,9 +298,10 @@ if __name__ == "__main__":
         raise SystemExit("Stage F requires Python assertions for conformance checks")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--query-report", type=Path)
+    parser.add_argument("--verify-row-remap", action="store_true")
     args = parser.parse_args()
     check()
-    evidence = rank_twenty()
+    evidence = rank_twenty(args.verify_row_remap)
     if args.query_report:
         args.query_report.write_text(json.dumps(evidence, indent=2) + "\n")
     print("Q03 passed the rank-20 collision across correction, compaction and revocation.")

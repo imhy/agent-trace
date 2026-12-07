@@ -97,8 +97,8 @@ bench-stage-e:
 	python3 crates/trajectory-conformance/tests/stage_e.py --output "$(STAGE_E_DIR)/measurement" --seconds "$(STAGE_E_SECONDS)" $(STAGE_E_ARGS)
 
 test-stage-f:
-	cargo build --locked -p trajectory-ingest -p trajectory-writer -p trajectory-query --bins
-	python3 crates/trajectory-conformance/tests/stage_f.py
+	cargo build --locked -p trajectory-ingest -p trajectory-writer -p trajectory-query --bins --example row_mapping_trial
+	python3 crates/trajectory-conformance/tests/stage_f.py --verify-row-remap
 
 bench-stage-f: STAGE_E_ARGS = --concurrent-reads
 bench-stage-f: bench-stage-e
