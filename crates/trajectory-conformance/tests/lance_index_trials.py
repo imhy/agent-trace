@@ -68,6 +68,17 @@ def record(results, families, pruning=None, scalar_ranges=None):
                       "mechanism": "Lance B-trees on winning feedback instances and typed scalar columns",
                       "reference": "raw revision and receipt-order fold at the same cut and grant",
                       "public_cases": len(feedback), "physical_indexes": sorted(physical)}
+    tree = families.get("Q02", {})
+    directory = tree.get("directory", [])
+    if (directory and {cut["release"] for cut in directory} == {tree["old_release"], tree["after_compaction"]}
+            and all(cut["actual_keys"] and cut["actual_keys"] == cut["expected_keys"]
+                    and all(any(index in line["plan"] and "ScalarIndexQuery" in line["plan"] for line in cut[plan])
+                            for plan, index in (("point_plan", "run_id_btree"), ("membership_plan", "trace_id_btree")))
+                    for cut in directory)):
+        entries["I02"] = {"status": "partial", "trial": "Q02", "releases": [cut["release"] for cut in directory],
+                          "mechanism": "Lance B-trees on run and trace identity with exact scoped residuals",
+                          "reference": "colliding external IDs and denied scope at the old cut and after compaction",
+                          "remaining": "measure cold and warm planning at tenfold history on the same candidate"}
     adjacency = families.get("Q02", {}).get("adjacency", {}).get("cases", [])
     edges = {(case["request"]["kind"], case["request"]["direction"]) for case in adjacency
              if case["expected"] == case["actual"] and "ScalarIndexQuery" in case["plan"]}
@@ -144,7 +155,7 @@ def candidate(configuration):
     return {"agent_trace": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),
             "lance": source, "lock_sha256": sha(ROOT / "Cargo.lock"),
             "sha256": {name: sha(BIN / name) for name in BINARIES},
-            "fixtures_sha256": {name: sha(TESTS / name) for name in (*TRIALS.values(), "query_documents.py", "query_feedback.py", "query_adjacency.py", "query_threads.py")}}
+            "fixtures_sha256": {name: sha(TESTS / name) for name in (*TRIALS.values(), "query_documents.py", "query_feedback.py", "query_adjacency.py", "query_threads.py", "query_tree.py")}}
 
 
 def main():
@@ -171,10 +182,13 @@ def main():
                               stdout=subprocess.PIPE, text=True)
     if feedback.returncode == 0:
         families["Q10"] = {"feedback_index": json.loads(feedback.stdout)}
+    tree = subprocess.run([sys.executable, TESTS / "query_tree.py"], cwd=ROOT, stdout=subprocess.PIPE, text=True)
+    if tree.returncode == 0:
+        families["Q02"] = json.loads(tree.stdout)
     adjacency = subprocess.run([sys.executable, TESTS / "query_adjacency.py"], cwd=ROOT,
                                stdout=subprocess.PIPE, text=True)
     if adjacency.returncode == 0:
-        families["Q02"] = {"adjacency": json.loads(adjacency.stdout)}
+        families.setdefault("Q02", {})["adjacency"] = json.loads(adjacency.stdout)
     threads = subprocess.run([sys.executable, TESTS / "query_threads.py"], cwd=ROOT,
                              stdout=subprocess.PIPE, text=True)
     if threads.returncode == 0:
@@ -188,7 +202,7 @@ def main():
     if before != candidate(config):
         raise RuntimeError("candidate changed during index qualification")
     print(json.dumps({"candidate": before, "trials": results, "query_families": families, **engine, "index_requirements": requirements}, sort_keys=True))
-    return int(bool(run.returncode or feedback.returncode or adjacency.returncode or threads.returncode or not all(engine.values()))
+    return int(bool(run.returncode or feedback.returncode or tree.returncode or adjacency.returncode or threads.returncode or not all(engine.values()))
                or any(v["verdict"] != "passed" for v in results.values())
                or any(requirements[index]["status"] != "trial passed" for index in
                       ("I01", "I05", "I07", "I08", "I09", "I10", "I11", "I13", "I17")))
