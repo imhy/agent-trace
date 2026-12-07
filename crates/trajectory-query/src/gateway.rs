@@ -48,6 +48,7 @@ mod run_search;
 struct Gateway {
     arena: Arc<tokio::sync::Mutex<arena::Arena>>,
     pinned: Arc<Mutex<Option<(i64, SessionContext)>>>,
+    point_contexts: Arc<Mutex<std::collections::BTreeMap<&'static str, (i64, SessionContext)>>>,
     catalog: Catalog,
     storage: Storage,
     secret: String,
@@ -276,12 +277,44 @@ impl Gateway {
         *self.pinned.lock().unwrap() = Some((release.id, ctx.clone()));
         Ok(ctx)
     }
-    async fn trace_context(&self, release: &Release, trace: &str) -> Result<SessionContext> {
+    async fn trace_context(
+        &self,
+        release: &Release,
+        trace: &str,
+        table: Option<&'static str>,
+    ) -> Result<SessionContext> {
         if release.id < 0 {
-            self.live_context(release.id, Some(trace)).await
-        } else {
-            self.context(release).await
+            return self.live_context(release.id, Some(trace)).await;
         }
+        let Some(name) = table else {
+            return self.context(release).await;
+        };
+        if let Some((id, ctx)) = self.pinned.lock().unwrap().as_ref()
+            && *id == release.id
+        {
+            return Ok(ctx.clone());
+        }
+        if let Some((id, ctx)) = self.point_contexts.lock().unwrap().get(name)
+            && *id == release.id
+        {
+            return Ok(ctx.clone());
+        }
+        // A sealed point or replay read uses just one pinned table. Keep its
+        // Lance session across reads without opening other release manifests.
+        let version = release.tables.get(name).context("missing pinned table")?;
+        let ds = DatasetBuilder::from_uri(&version.uri)
+            .with_version(version.version)
+            .with_storage_options(self.storage.options())
+            .load()
+            .await?;
+        let ctx = SessionContext::new();
+        let provider = lance::datafusion::LanceTableProvider::new(Arc::new(ds), false, false);
+        self.register_projection(&ctx, name, Arc::new(provider))?;
+        self.point_contexts
+            .lock()
+            .unwrap()
+            .insert(name, (release.id, ctx.clone()));
+        Ok(ctx)
     }
     async fn plan(
         &self,
@@ -373,9 +406,15 @@ impl Gateway {
             after = cursor.after;
         }
         let release = self.pin(id).await?;
-        let ctx = self.trace_context(&release, &req.trace_id).await?;
         let ranked =
             use_ranked && (release.id < 0 || release.tables.contains_key(trajectory_model::REPLAY));
+        let ctx = self
+            .trace_context(
+                &release,
+                &req.trace_id,
+                ranked.then_some(trajectory_model::REPLAY),
+            )
+            .await?;
         let mut nodes = if ranked {
             // Ranked cursors count every emitted node, including when the byte limit
             // ends a page early. The next rank is exact at the cursor's pinned cut.
@@ -531,7 +570,9 @@ impl Gateway {
         } else {
             "CAST(NULL AS BIGINT) AS revision"
         };
-        let ctx = self.trace_context(&release, &req.trace_id).await?;
+        let ctx = self
+            .trace_context(&release, &req.trace_id, Some("runs"))
+            .await?;
         let mut thread_fields = "";
         if include_thread {
             let runs = ctx.table("runs").await?;
@@ -786,6 +827,7 @@ pub async fn serve(catalog: Catalog, addr: SocketAddr) -> Result<()> {
     let gateway = Gateway {
         arena: Default::default(),
         pinned: Default::default(),
+        point_contexts: Default::default(),
         catalog,
         storage,
         secret,
