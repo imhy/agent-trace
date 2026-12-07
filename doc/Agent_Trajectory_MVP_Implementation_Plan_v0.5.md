@@ -382,6 +382,8 @@ List each Q01–Q16 family with its profile and status. For each advertised oper
 
 Complete the I01–I19 qualification matrix for the candidate. Record the Lance mechanism and storage tier, predicate and coverage, build/rebuild/remap evidence, exact fallback and execution plan or measurement. Identify selective indexes left disabled, deferred I18 paths and I19 internal maintenance checks. Keep production enablement separate from the required E22/E25/E27 comparisons. [Lance requirements and per-index checks](Agent_Trajectory_Framework_v0.13.md#index-qualification-decisions)
 
+Agent Trace `cf0e475` and Lance `4757b2a49` passed E22, E25 and E27 on the same binaries as the typed document and experiment feedback trials. Q06 exercised eight typed-index cases and a byte-budget fallback. Q10 exercised 18 feedback selections with eight physical B-trees, including corrections, compaction and reconstruction from retained history. Recorded MCP replay returned both attempts byte-for-byte with zero live tool calls. The one-millisecond reference was met by warm server lookup (P95 0.396 ms). Cold server lookup and warm end-to-end MCP took 435.5 ms and 1.408 ms at P95, respectively. These development trials used a local Lance source override. [Candidate, plans and measurements](benchmarks/lance-index-trials-cf0e475.json)
+
 ## Stage N · Integrated smoke tests and benchmarks
 
 **Entry.** Freeze the candidate after the Stage F migration, the joint E22/E25/E27 checks and the public query coverage review. Record both repository revisions and artifact hashes. If later query work changed the build, repeat the three index checks on the final artifacts.
