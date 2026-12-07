@@ -115,6 +115,21 @@ pub(crate) fn object_fields(
     serde_json::Value::Object(selected)
 }
 
+/// Resolve a referenced message string through decoded object keys. A repeated
+/// component is ambiguous and yields no content.
+pub(crate) fn string_at(doc: Option<&str>, path: &[String]) -> Option<String> {
+    let mut raw = serde_json::from_str::<Box<RawValue>>(doc?).ok()?;
+    for key in path {
+        let Pairs(fields) = serde_json::from_str(raw.get()).ok()?;
+        let mut found = fields.into_iter().filter(|(k, _)| k == key);
+        raw = found.next()?.1;
+        if found.next().is_some() {
+            return None;
+        }
+    }
+    serde_json::from_str(raw.get()).ok()
+}
+
 // Decimal comparisons support 76 digits and scales between -76 and +76.
 // Keep original evidence untouched and propagate unsupported values as unknown.
 fn number(text: &str) -> Option<BigDecimal> {
