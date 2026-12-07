@@ -8,6 +8,11 @@ from stage_e_meter import query_meter
 from stage_e_report import distribution
 
 
+def planning_budget(summary):
+    return all(summary[phase][metric]["within_2x"] for phase in ("cold", "warm")
+               for metric in ("planning_ms", "planning_requests"))
+
+
 def cold_points(output, env, releases, traces):
     samples = []
     plans = {}
@@ -39,14 +44,15 @@ def cold_points(output, env, releases, traces):
                             row = cli(env, "run", trace, run, "--release", release)
                             after = counter()
                             assert row["release"] == release
-                            assert (row["node"]["trace_id"], row["node"]["run_id"], row["node"]["status"]) == (trace, run, status)
+                            assert (row["node"]["source_ns"], row["node"]["trace_id"], row["node"]["run_id"],
+                                    row["node"]["status"]) == ("native", trace, run, status)
                             records = [json.loads(line.removeprefix("point_scan_metrics ")) for line in metrics.readlines()
                                        if line.startswith("point_scan_metrics ")]
                             assert len(records) == 1 and f"R{records[0]['release']}" == release, records
                             record = records[0]
                             assert "ScalarIndexQuery" in record["plan"], record
                             plans.setdefault(label, record["plan"])
-                            sample = dict(trace_id=trace, run_id=run, cut=label, mode=mode, phase=phase)
+                            sample = dict(source_ns="native", trace_id=trace, run_id=run, cut=label, mode=mode, phase=phase)
                             if mode == "direct":
                                 sample["planning_ms"] = record["planning_ms"]
                             else:
@@ -74,5 +80,6 @@ def cold_points(output, env, releases, traces):
             metrics[name] = values
         summary[phase] = metrics
     return dict(releases=releases, traces=len(traces), plans=plans, samples=samples, summary=summary,
+                within_planning_budget=planning_budget(summary),
                 planning_boundary="Gateway receipt-cut lookup through completed physical plan, before execution",
                 cache="New query process per cold cell. Same process and point for warm. Shared PostgreSQL and MinIO.")

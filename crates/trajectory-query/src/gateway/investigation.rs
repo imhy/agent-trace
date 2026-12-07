@@ -381,6 +381,9 @@ impl Server {
             trajectory_journal::payload::Payloads::new(g.catalog.clone(), &g.storage).await?;
         if manage {
             ensure!(r.grants[scope].manage, "payload administration denied");
+            if v["action"] == "dependencies" {
+                return lookup::payload_dependencies(self, r, scope, &store, v).await;
+            }
             if v["action"] == "inventory" {
                 return store
                     .inventory(string(v, "subject")?, string(v, "policy")?)

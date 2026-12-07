@@ -130,6 +130,20 @@ impl CachedRecording {
         Ok(bytes)
     }
 }
+/// Read the immutable manifest bindings registered at admission. The writer
+/// copies these opaque identifiers into the pinned Lance dependency relation.
+pub async fn manifest_domains(
+    catalog: &Catalog,
+    ids: Vec<String>,
+) -> Result<BTreeMap<String, String>> {
+    let rows: Vec<(String, String)> =
+        sqlx::query_as("SELECT id,domain FROM payload_manifest WHERE id=ANY($1)")
+            .bind(ids)
+            .fetch_all(&catalog.0)
+            .await?;
+    Ok(rows.into_iter().collect())
+}
+
 impl Payloads {
     pub async fn new(catalog: Catalog, storage: &Storage) -> Result<Self> {
         let secret = catalog.signing_key().await?;
@@ -139,7 +153,7 @@ impl Payloads {
             secret,
         })
     }
-    fn domain(&self, subject: &str, policy: &str) -> Result<String> {
+    pub fn domain(&self, subject: &str, policy: &str) -> Result<String> {
         ensure!(
             !subject.is_empty()
                 && !policy.is_empty()
@@ -418,6 +432,11 @@ impl Payloads {
         tx.commit().await?;
         Ok((result.0, result.1, domain, secret))
     }
+    pub async fn active_domain(&self, domain: &str) -> Result<bool> {
+        Ok(sqlx::query_scalar("SELECT EXISTS(SELECT 1 FROM payload_domain WHERE id=$1 AND NOT erased AND encryption_key IS NOT NULL)")
+            .bind(domain).fetch_one(&self.catalog.0).await?)
+    }
+
     pub async fn inventory(&self, subject: &str, policy: &str) -> Result<serde_json::Value> {
         let domain = self.domain(subject, policy)?;
         let mut tx = self.catalog.0.begin().await?;

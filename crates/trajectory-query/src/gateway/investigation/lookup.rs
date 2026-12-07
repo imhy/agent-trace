@@ -49,10 +49,25 @@ async fn attachments(
     if release.id > 0 && !release.tables.contains_key(trajectory_model::LATENCY) {
         return Ok(Vec::new());
     }
-    let args = [&key.source_ns, &key.trace_id, &key.run_id]
-        .map(|s| ScalarValue::Utf8(Some(s.clone())))
-        .to_vec();
-    let refs = pinned_rows(g, release, "SELECT DISTINCT payload_ref FROM events WHERE source_ns=$1 AND trace_id=$2 AND run_id=$3 AND payload_ref IS NOT NULL ORDER BY payload_ref",args).await?;
+    let refs = if release
+        .tables
+        .contains_key(trajectory_model::PAYLOAD_BINDINGS)
+    {
+        let run = trajectory_trace::ordering::endpoint_key(
+            scope,
+            &key.source_ns,
+            &key.trace_id,
+            &key.run_id,
+            None,
+        );
+        pinned_rows(g,release,"SELECT DISTINCT payload_ref FROM payload_bindings WHERE run_key=$1 ORDER BY payload_ref",
+                    vec![ScalarValue::Utf8(Some(run))]).await?
+    } else {
+        let args = [&key.source_ns, &key.trace_id, &key.run_id]
+            .map(|s| ScalarValue::Utf8(Some(s.clone())))
+            .to_vec();
+        pinned_rows(g,release,"SELECT DISTINCT payload_ref FROM events WHERE source_ns=$1 AND trace_id=$2 AND run_id=$3 AND payload_ref IS NOT NULL ORDER BY payload_ref",args).await?
+    };
     let mut out = Vec::new();
     if refs.is_empty() {
         return Ok(out);
@@ -70,6 +85,93 @@ async fn attachments(
     }
     out.sort_by(|a, b| (&a.1.name, &a.0).cmp(&(&b.1.name, &b.0)));
     Ok(out)
+}
+
+pub(super) async fn payload_dependencies(
+    server: &Server,
+    reader: &Reader,
+    scope: &str,
+    store: &Payloads,
+    v: &Value,
+) -> Result<Value> {
+    use super::analytics_page::{Page, Paging};
+    use datafusion::prelude::{col, lit};
+    let domain = store.domain(string(v, "subject")?, string(v, "policy")?)?;
+    let paging: Paging = serde_json::from_value(v.clone())?;
+    let page = Page::open(
+        server,
+        reader,
+        scope,
+        "payload-dependencies",
+        &(scope, &domain),
+        paging,
+    )
+    .await?;
+    let empty = || json!({"release":page.release.id,"rows":[],"next_cursor":null});
+    if !store.active_domain(&domain).await? {
+        return Ok(empty());
+    }
+    let g = server.project(reader, scope)?;
+    let ctx = g.context(&page.release).await?;
+    let mut df = if page
+        .release
+        .tables
+        .contains_key(trajectory_model::PAYLOAD_BINDINGS)
+    {
+        ctx.table(trajectory_model::PAYLOAD_BINDINGS)
+            .await?
+            .filter(col("domain_id").eq(lit(domain.clone())))?
+    } else {
+        let events = ctx.table("events").await?;
+        if events
+            .schema()
+            .as_arrow()
+            .field_with_name("payload_ref")
+            .is_err()
+        {
+            return Ok(empty());
+        }
+        let refs: Vec<String> =
+            sqlx::query_scalar("SELECT id FROM payload_manifest WHERE domain=$1")
+                .bind(&domain)
+                .fetch_all(&g.catalog.0)
+                .await?;
+        if refs.is_empty() {
+            return Ok(empty());
+        }
+        events.filter(col("payload_ref").in_list(refs.into_iter().map(lit).collect(), false))?
+    };
+    let hidden = &reader.grants[scope].hidden_runs;
+    if !hidden.is_empty() {
+        df = df.filter(col("run_id").in_list(hidden.iter().cloned().map(lit).collect(), true))?;
+    }
+    let df = df
+        .select_columns(&[
+            "source_ns",
+            "trace_id",
+            "run_id",
+            "attempt_id",
+            "event_id",
+            "revision",
+        ])?
+        .sort(vec![
+            col("source_ns").sort(true, false),
+            col("trace_id").sort(true, false),
+            col("event_id").sort(true, false),
+        ])?;
+    let rows = rows(&df.collect().await?)?
+        .into_iter()
+        .map(|row| {
+            (
+                json!([row["source_ns"], row["trace_id"], row["event_id"]]),
+                row,
+            )
+        })
+        .collect();
+    if !store.active_domain(&domain).await? {
+        return Ok(empty());
+    }
+    page.finish(&server.key, rows)
 }
 
 async fn metadata(

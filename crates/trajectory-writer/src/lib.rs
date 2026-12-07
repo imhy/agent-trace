@@ -6,6 +6,7 @@ mod feedback;
 mod indexes;
 pub mod latency;
 pub mod monitor;
+mod payload_bindings;
 pub mod projection;
 mod replay;
 pub use replay::nodes as replay_nodes;
@@ -33,6 +34,9 @@ use trajectory_model::{LATENCY, Storage, TABLES, TOOL_ERRORS};
 pub fn schema(name: &str) -> Arc<Schema> {
     use DataType::{Int64, Utf8};
     let time = DataType::Timestamp(TimeUnit::Nanosecond, Some("UTC".into()));
+    if name == trajectory_model::PAYLOAD_BINDINGS {
+        return payload_bindings::binding_schema();
+    }
     if name == monitor::TABLE {
         return monitor::schema();
     }
@@ -192,6 +196,9 @@ pub fn schema(name: &str) -> Arc<Schema> {
 
 fn indexed_columns(name: &str) -> &'static [&'static str] {
     match name {
+        trajectory_model::PAYLOAD_BINDINGS => {
+            &["run_key", "identity_key", "domain_id", "payload_ref"]
+        }
         monitor::TABLE => &["evaluation_key", "run_id"],
         trajectory_model::CONTRIBUTIONS => &["trace_id", "thread_id", "user_id", "window_epoch_s"],
         trajectory_model::REPLAY => &["trace_id", "replay_key"],
@@ -517,6 +524,7 @@ async fn stage(
             replay::bootstrap(storage, &root, &mut manifest).await?;
         }
         feedback::bootstrap(storage, &root, &mut manifest).await?;
+        payload_bindings::bootstrap(catalog, storage, &root, &mut manifest).await?;
         stage_lexical(storage, &mut manifest, true).await?;
         trajectory_model::crash_checkpoint("after-staging");
         let id = catalog.publish(&claim, &manifest).await?;
@@ -675,6 +683,15 @@ async fn stage(
     } else {
         None
     };
+    let previous_bindings = table(trajectory_model::PAYLOAD_BINDINGS);
+    let bindings = if previous_bindings.is_some() || !incremental {
+        let (remove, rows) =
+            payload_bindings::delta(catalog, storage, previous_bindings, &prior_events, &events)
+                .await?;
+        Some((trajectory_model::PAYLOAD_BINDINGS, remove, rows))
+    } else {
+        None
+    };
     let (event_delete, events) = changes(
         prior_events,
         events,
@@ -704,6 +721,7 @@ async fn stage(
         (LATENCY, latency_filter, quantiles),
     ];
     output.extend(contributions);
+    output.extend(bindings);
     output.extend(replay);
     let experiment_table = trajectory_model::experiment::TABLE;
     if !observations.is_empty() || table(experiment_table).is_some() {
@@ -734,6 +752,7 @@ async fn stage(
     if !manifest.contains_key(trajectory_model::REPLAY) {
         replay::bootstrap(storage, &root, &mut manifest).await?;
     }
+    payload_bindings::bootstrap(catalog, storage, &root, &mut manifest).await?;
     stage_lexical(storage, &mut manifest, false).await?;
     trajectory_model::crash_checkpoint("after-staging");
     let id = catalog.publish(&claim, &manifest).await?;
