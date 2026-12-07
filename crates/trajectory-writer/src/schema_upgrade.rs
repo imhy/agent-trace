@@ -10,7 +10,7 @@ use lance::dataset::InsertBuilder;
 use std::sync::Arc;
 use trajectory_catalog::TableVersion;
 use trajectory_model::{Scope, Storage};
-use trajectory_trace::ordering::order_key;
+use trajectory_trace::ordering::RunOrder;
 
 fn upgrade_run_batch(scope: &Scope, batch: RecordBatch) -> Result<RecordBatch> {
     let strings = |name| {
@@ -21,6 +21,7 @@ fn upgrade_run_batch(scope: &Scope, batch: RecordBatch) -> Result<RecordBatch> {
     };
     let runs = strings("run_id")?;
     let statuses = strings("status")?;
+    let parents = strings("parent_run_id")?;
     let sources = strings("source_ns")?;
     let traces = strings("trace_id")?;
     let starts = batch
@@ -35,25 +36,35 @@ fn upgrade_run_batch(scope: &Scope, batch: RecordBatch) -> Result<RecordBatch> {
                 scope.tenant.as_str(),
                 batch.num_rows(),
             ))) as _,
-            "start_order_key" | "status_order_key" => Arc::new(StringArray::from_iter_values(
-                (0..batch.num_rows()).map(|i| {
-                    let key = order_key(
+            "start_order_key" | "status_order_key" | "oldest_order_key" | "root_newest_key"
+            | "root_oldest_key" => {
+                Arc::new(StringArray::from_iter((0..batch.num_rows()).map(|i| {
+                    let order = match field.name().as_str() {
+                        "oldest_order_key" => RunOrder::Oldest,
+                        "root_newest_key" => RunOrder::NewestRoots,
+                        "root_oldest_key" => RunOrder::OldestRoots,
+                        _ => RunOrder::Newest,
+                    };
+                    if order.roots() && parents.is_valid(i) {
+                        return None;
+                    }
+                    let key = order.key(
                         scope,
                         starts.is_valid(i).then(|| starts.value(i)),
                         runs.value(i),
                         sources.value(i),
                         traces.value(i),
                     );
-                    if field.name() == "status_order_key" {
+                    Some(if field.name() == "status_order_key" {
                         format!(
                             "{}{key}",
                             trajectory_trace::ordering::component(statuses.value(i))
                         )
                     } else {
                         key
-                    }
-                }),
-            )) as _,
+                    })
+                }))) as _
+            }
             name => match batch.column_by_name(name) {
                 Some(column) => column.clone(),
                 None if field.is_nullable() => new_null_array(field.data_type(), batch.num_rows()),
@@ -188,7 +199,12 @@ mod tests {
                 .filter(|f| {
                     !matches!(
                         f.name().as_str(),
-                        "tenant_id" | "start_order_key" | "status_order_key"
+                        "tenant_id"
+                            | "start_order_key"
+                            | "status_order_key"
+                            | "oldest_order_key"
+                            | "root_newest_key"
+                            | "root_oldest_key"
                     )
                 })
                 .cloned()
@@ -218,9 +234,15 @@ mod tests {
         assert_eq!(rows[0]["revision"], 7);
         assert_eq!(
             rows[0]["start_order_key"],
-            order_key(&scope, Some(-1), "tie", "native", "b")
+            RunOrder::Newest.key(&scope, Some(-1), "tie", "native", "b")
         );
-        let key = order_key(&scope, Some(-1), "tie", "native", "b");
+        assert_eq!(
+            rows[0]["oldest_order_key"],
+            RunOrder::Oldest.key(&scope, Some(-1), "tie", "native", "b")
+        );
+        assert_eq!(rows[0]["root_oldest_key"], rows[0]["oldest_order_key"]);
+        assert_eq!(rows[0]["root_newest_key"], rows[0]["start_order_key"]);
+        let key = RunOrder::Newest.key(&scope, Some(-1), "tie", "native", "b");
         assert_eq!(rows[0]["status_order_key"], format!("6572726f72!{key}"));
         assert!(
             open(&storage, &old)

@@ -174,17 +174,18 @@ pub(super) async fn topk(
     cuts: &BTreeMap<String, i64>,
     low: &str,
     filter: &RunFilter,
+    order: ordering::RunOrder,
     limit: usize,
 ) -> Result<(BTreeMap<String, Value>, String)> {
     let mut scans = vec![];
     for (scope, id) in cuts {
         let gateway = server.project(reader, scope)?;
-        let frame = ordered_query(gateway, reader, *id, low, filter, limit, false).await?;
+        let frame = ordered_query(gateway, reader, *id, low, filter, order, limit, false).await?;
         let project = gateway.catalog.1.clone();
         let low = low.to_owned();
         scans.push(
             visible(frame, move |rows| {
-                Ok(ordering::list_entries(&project, &rows)?
+                Ok(ordering::ordered_entries(&project, &rows, order)?
                     .into_iter()
                     .filter(|(key, _)| key >= &low)
                     .take(limit)
@@ -233,22 +234,32 @@ async fn ordered_query(
     id: i64,
     low: &str,
     filter: &RunFilter,
+    order: ordering::RunOrder,
     limit: usize,
     exhaustive: bool,
 ) -> Result<DataFrame> {
     let cut = g.pin(Some(id)).await?;
     let ctx = g.context(&cut).await?;
     let grant = r.grants.get(&g.catalog.1.name()).context("access denied")?;
-    let df = super::super::run_search::ordered_frame(
-        &ctx,
-        filter,
-        super::super::run_search::eligible_runs(&g.catalog.1.project, &grant.hidden_runs),
-        low,
-        limit,
-        exhaustive,
-        true,
-    )
-    .await?;
+    let eligible =
+        super::super::run_search::eligible_runs(&g.catalog.1.project, &grant.hidden_runs);
+    let df = if order == ordering::RunOrder::Newest {
+        super::super::run_search::ordered_frame(
+            &ctx, filter, eligible, low, limit, exhaustive, true,
+        )
+        .await?
+    } else {
+        let runs = ctx.table("runs").await?.filter(eligible)?;
+        super::super::run_search::alternate_order_frame(
+            runs,
+            order,
+            filter,
+            &Default::default(),
+            low,
+            limit,
+            exhaustive,
+        )?
+    };
     let public = [
         "tenant_id",
         "project_id",
@@ -267,16 +278,17 @@ pub(super) async fn ordered(
     id: i64,
     low: &str,
     filter: &RunFilter,
+    order: ordering::RunOrder,
     limit: usize,
     exhaustive: bool,
 ) -> Result<BTreeMap<String, Value>> {
-    let df = ordered_query(g, r, id, low, filter, limit, exhaustive).await?;
+    let df = ordered_query(g, r, id, low, filter, order, limit, exhaustive).await?;
     let batches = super::super::run_search::execute(df, id, "http_list")
         .await?
         .try_collect::<Vec<_>>()
         .await?;
     let rows = crate::rows(&batches)?;
-    Ok(ordering::list_entries(&g.catalog.1, &rows)?
+    Ok(ordering::ordered_entries(&g.catalog.1, &rows, order)?
         .into_iter()
         .filter(|(key, _)| key.as_str() >= low)
         .take(limit)
