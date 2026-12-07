@@ -9,11 +9,14 @@ from stage_b import ready,service,sql_admin
 
 def check_shared_fact(stack, release, first, second):
     rows = stack.sql(f"""AT RELEASE 'R{release}' SELECT partition,batch_seq,event_id
-        FROM raw_receipts WHERE event_id='shared/run.finished' ORDER BY partition,batch_seq""")
+        FROM raw_receipts WHERE trace_id='shared-trace' AND event_id='shared/run.finished' ORDER BY partition,batch_seq""")
     assert rows == [{"partition": receipt["partition"], "batch_seq": receipt["batch_seq"],
                      "event_id": "shared/run.finished"} for receipt in (first, second)]
+    key = "".join(s.encode().hex() + "!" for s in ("acme", "red", "native", "shared-trace", "shared/run.finished"))
+    plan = stack.sql(f"AT RELEASE 'R{release}' EXPLAIN ANALYZE SELECT event_id FROM events WHERE identity_key='{key}'")
+    assert any("identity_key_btree" in row["plan"] and "ScalarIndexQuery" in row["plan"] for row in plan), plan
     facts = stack.sql(f"""AT RELEASE 'R{release}' SELECT partition,batch_seq,source_ns,trace_id,event_id
-        FROM events WHERE event_id='shared/run.finished'""")
+        FROM events WHERE identity_key='{key}'""")
     assert facts == [{"partition": first["partition"], "batch_seq": first["batch_seq"],
                       "source_ns": "native", "trace_id": "shared-trace", "event_id": "shared/run.finished"}], facts
 
@@ -38,12 +41,15 @@ def smoke():
             raise AssertionError("conflicting retry accepted")
         shared = [event("shared", "run.finished", trace="shared-trace", status="error", revision=3)]
         req_a = batch("shared-a", shared)
-        req_b = {**batch("shared-b", shared), "partition": 1}
+        sibling = {**shared[0], "trace_id": "other-trace"}
+        req_b = {**batch("shared-b", [*shared, sibling]), "partition": 1}
         first = s.send(0, req_a)
         assert s.project().strip() == "Published R1"
         second = s.send(0, req_b)
         assert second != first and s.project().strip() == "Published R2"
         check_shared_fact(s, 2, first, second)
+        assert s.sql("AT RELEASE 'R2' SELECT trace_id FROM events WHERE event_id='shared/run.finished' ORDER BY trace_id") == [
+            {"trace_id": "other-trace"}, {"trace_id": "shared-trace"}]
         log=(s.path/"trajectory-ingest").read_text()
         assert "negative=true" in log and "negative=false" in log and "ribbons=3" in log, log
         governed={"batch":batch("managed",[event("managed")]),"body":"cHJpdmF0ZQ==",

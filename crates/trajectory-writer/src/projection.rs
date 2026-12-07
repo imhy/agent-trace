@@ -11,6 +11,83 @@ pub struct Fact {
     pub event: Event,
     position: Receipt,
 }
+pub(crate) fn identity_key(scope: &Scope, source: &str, trace: &str, event: &str) -> String {
+    [scope.tenant.as_str(), &scope.project, source, trace, event]
+        .into_iter()
+        .map(trajectory_trace::ordering::component)
+        .collect()
+}
+
+// Equal revisions retain the first position in partition-major replay.
+type Rank = (u32, std::cmp::Reverse<(i16, i64, u32)>);
+
+impl Fact {
+    fn rank(&self) -> Rank {
+        (
+            self.event.revision,
+            std::cmp::Reverse((
+                self.position.partition,
+                self.position.batch_seq,
+                self.position.ordinal,
+            )),
+        )
+    }
+}
+
+/// Look up the current winning revisions in the exact pinned Lance dataset.
+/// Only batches whose facts can change a trace need its full predecessor rows.
+pub(crate) async fn winning_updates(
+    scope: &Scope,
+    storage: &trajectory_model::Storage,
+    table: &trajectory_catalog::TableVersion,
+    incoming: Vec<Fact>,
+) -> Result<Vec<Fact>> {
+    use datafusion::prelude::{col, lit};
+    let mut winners = BTreeMap::<String, Fact>::new();
+    for fact in incoming {
+        let key = identity_key(
+            scope,
+            fact.source,
+            &fact.event.trace_id,
+            &fact.event.event_id,
+        );
+        if winners
+            .get(&key)
+            .is_none_or(|prior| fact.rank() > prior.rank())
+        {
+            winners.insert(key, fact);
+        }
+    }
+    let columns = [
+        "identity_key",
+        "revision",
+        "partition",
+        "batch_seq",
+        "ordinal",
+    ];
+    let keys: Vec<_> = winners.keys().cloned().collect();
+    for chunk in keys.chunks(512) {
+        let expr = col("identity_key").in_list(chunk.iter().cloned().map(lit).collect(), false);
+        for row in super::read_rows(storage, table, &columns, Some(expr)).await? {
+            let key = row["identity_key"]
+                .as_str()
+                .context("missing event identity")?;
+            let rank: Rank = (
+                serde_json::from_value(row["revision"].clone())?,
+                std::cmp::Reverse((
+                    serde_json::from_value(row["partition"].clone())?,
+                    serde_json::from_value(row["batch_seq"].clone())?,
+                    serde_json::from_value(row["ordinal"].clone())?,
+                )),
+            );
+            if winners.get(key).is_some_and(|fact| fact.rank() <= rank) {
+                winners.remove(key);
+            }
+        }
+    }
+    Ok(winners.into_values().collect())
+}
+
 fn with_position(mut row: Value, position: &Receipt) -> Value {
     row["incarnation"] = json!(position.incarnation);
     row["partition"] = json!(position.partition);
@@ -122,18 +199,7 @@ pub fn fold(scope: &Scope, incoming: Vec<Fact>, prior: &[Value]) -> Result<[Vec<
             fact.event.trace_id.clone(),
             fact.event.event_id.clone(),
         );
-        // Equal revisions retain the first position in the original partition-major replay.
-        let rank = |f: &Fact| {
-            (
-                f.event.revision,
-                std::cmp::Reverse((
-                    f.position.partition,
-                    f.position.batch_seq,
-                    f.position.ordinal,
-                )),
-            )
-        };
-        if facts.get(&key).is_none_or(|old| rank(&fact) > rank(old)) {
+        if facts.get(&key).is_none_or(|old| fact.rank() > old.rank()) {
             facts.insert(key, fact);
         }
     }
@@ -173,7 +239,9 @@ pub fn fold(scope: &Scope, incoming: Vec<Fact>, prior: &[Value]) -> Result<[Vec<
         // Hash winning facts in event order, independent of receipt or delivery count.
         run.digest.update(serde_json::to_vec(&e)?);
         run.digest.update(b"\n");
+        let key = identity_key(scope, fact.source, &e.trace_id, &e.event_id);
         let mut row = serde_json::to_value(e)?;
+        row["identity_key"] = json!(key);
         row["source_ns"] = json!(fact.source);
         row["project_id"] = json!(project);
         events.push(with_position(row, &fact.position));

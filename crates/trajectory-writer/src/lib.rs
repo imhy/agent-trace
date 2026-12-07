@@ -3,7 +3,7 @@ mod compaction;
 mod indexes;
 pub mod latency;
 pub mod projection;
-mod run_schema;
+mod schema_upgrade;
 mod windows;
 use anyhow::{Context, Result};
 use arrow_array::{RecordBatch, RecordBatchIterator};
@@ -50,6 +50,7 @@ pub fn schema(name: &str) -> Arc<Schema> {
             ("evidence_ref", Utf8, false),
         ],
         "events" => vec![
+            ("identity_key", Utf8, false),
             ("event_id", Utf8, false),
             ("run_id", Utf8, false),
             ("attempt_id", Utf8, true),
@@ -111,6 +112,15 @@ pub fn schema(name: &str) -> Arc<Schema> {
     Arc::new(Schema::new(fields))
 }
 
+fn indexed_columns(name: &str) -> &'static [&'static str] {
+    match name {
+        "runs" => &["trace_id", "run_id", "start_order_key"],
+        "trace_edges" => &["trace_id"],
+        "events" => &["trace_id", "identity_key"],
+        _ => &[],
+    }
+}
+
 async fn seal(
     storage: &Storage,
     uri: &str,
@@ -119,11 +129,7 @@ async fn seal(
     remove: Option<Expr>,
     rows: Vec<Value>,
 ) -> Result<TableVersion> {
-    let indexed: &[&str] = match name {
-        "runs" => &["trace_id", "run_id", "start_order_key"],
-        "trace_edges" | "events" => &["trace_id"],
-        _ => &[],
-    };
+    let indexed = indexed_columns(name);
     if let Some(table) = previous
         && remove.is_none()
         && rows.is_empty()
@@ -335,7 +341,6 @@ fn changes(
 pub struct WriterState {
     compact: bool,
     at: Option<i64>,
-    traces: HashSet<String>,
     windows: windows::Windows,
     latency: latency::Histogram,
 }
@@ -364,15 +369,16 @@ pub async fn project_once(
     let root = catalog.1.object(&format!("releases/{}", claim.id));
     if let Some(r) = previous.as_mut()
         && TABLES.iter().all(|name| r.tables.contains_key(*name))
-        && let Some(upgraded) = run_schema::upgrade(
-            &catalog.1,
-            storage,
-            format!("s3://{}/{root}/runs.lance", storage.bucket),
-            &r.tables["runs"],
-        )
-        .await?
     {
-        r.tables.insert("runs".into(), upgraded);
+        for name in ["runs", "events"] {
+            let destination = format!("s3://{}/{root}/{name}.lance", storage.bucket);
+            if let Some(upgraded) =
+                schema_upgrade::upgrade(name, &catalog.1, storage, destination, &r.tables[name])
+                    .await?
+            {
+                r.tables.insert(name.into(), upgraded);
+            }
+        }
     }
     let tables = previous.as_ref().map(|r| &r.tables);
     // A complete projection and its journal cut suffice to resume, including
@@ -390,11 +396,6 @@ pub async fn project_once(
     let mut rebuild_latency = false;
     if incremental && state.at != Some(claim.predecessor) {
         let tables = tables.unwrap();
-        state.traces = read_rows(storage, &tables["runs"], &["trace_id"], None)
-            .await?
-            .into_iter()
-            .filter_map(|r| r["trace_id"].as_str().map(str::to_owned))
-            .collect();
         state.latency = latency::Histogram::restore(
             &read_rows(storage, &tables["runs"], &["start_time", "end_time"], None).await?,
         )?;
@@ -439,19 +440,32 @@ pub async fn project_once(
     }
     let project = &catalog.1.project;
     let (raw, incoming) = projection::decode(project, batches)?;
-    let touched: HashSet<_> = incoming.iter().map(|f| f.event.trace_id.clone()).collect();
-    let existing: Vec<_> = touched
-        .intersection(&state.traces)
-        .map(|id| lit(id.clone()))
-        .collect();
-    let filter = (!existing.is_empty()).then(|| col("trace_id").in_list(existing, false));
-    let (prior_events, mut prior_runs, prior_edges) = if let Some(expr) = &filter {
-        let t = tables.unwrap();
-        tokio::try_join!(
-            read_rows(storage, &t["events"], &[], Some(expr.clone())),
-            read_rows(storage, &t["runs"], &[], Some(expr.clone())),
-            read_rows(storage, &t["trace_edges"], &[], Some(expr.clone()))
-        )?
+    let incoming = if incremental {
+        projection::winning_updates(&catalog.1, storage, &tables.unwrap()["events"], incoming)
+            .await?
+    } else {
+        incoming
+    };
+    let touched: HashSet<_> = incoming.iter().map(|f| f.event.trace_id.as_str()).collect();
+    let (prior_events, mut prior_runs, prior_edges) = if let Some(t) =
+        tables.filter(|_| incremental && !touched.is_empty())
+    {
+        let filter = col("trace_id").in_list(touched.into_iter().map(lit).collect(), false);
+        let prior_runs = read_rows(storage, &t["runs"], &[], Some(filter)).await?;
+        if prior_runs.is_empty() {
+            (vec![], prior_runs, vec![])
+        } else {
+            let existing = prior_runs
+                .iter()
+                .map(|r| r["trace_id"].as_str().context("missing trace ID"))
+                .collect::<Result<HashSet<_>>>()?;
+            let filter = col("trace_id").in_list(existing.into_iter().map(lit).collect(), false);
+            let (events, edges) = tokio::try_join!(
+                read_rows(storage, &t["events"], &[], Some(filter.clone())),
+                read_rows(storage, &t["trace_edges"], &[], Some(filter))
+            )?;
+            (events, prior_runs, edges)
+        }
     } else {
         (vec![], vec![], vec![])
     };
@@ -535,6 +549,5 @@ pub async fn project_once(
     let id = catalog.publish(&claim, &manifest).await?;
     trajectory_model::crash_checkpoint("after-publish");
     state.at = Some(id);
-    state.traces.extend(touched);
     Ok(Some(id))
 }
