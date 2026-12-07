@@ -172,6 +172,47 @@ def trial(s, scale=1):
     }
 
 
+def query_witnesses(s):
+    scope = s.scopes[1]
+    def node(run, service, status):
+        return event(run, "run.finished", trace="T", parent_run_id="root", status=status,
+                     document=json.dumps({"service": service}))
+    s.send(1, batch("q04-members", [event("root", trace="T"), node("f", "Y", "error"),
+                                    node("x", "X", "ok"), node("hidden", "X", "error")]))
+    assert s.project(1).strip() == "Published R1"
+    failure = {"field": "status", "eq": "error"}
+    tool = {"field": "document.service", "eq": "X"}
+    def clause(*tests):
+        return {"scope": "trace", "predicates": tests}
+    same = [clause(failure, tool)]
+    split = [clause(failure), clause(tool)]
+    cases = []
+    def check(release, clauses, witnesses):
+        query = dict(scope=scope, release=release, entity="trace", clauses=clauses)
+        exact = s.api("witness", {**query, "physical": False})
+        executed = s.api("witness", {**query, "physical": True})
+        expected = [] if not witnesses else [{"id": ["native", "T"], "witnesses": [
+            {"source_ns": "native", "trace_id": "T", "run_id": run} for run in witnesses]}]
+        assert expected == executed["entities"] == exact["entities"]
+        cases.append(dict(request=query, expected=expected, actual=executed["entities"], plan=executed["physical_plan"]))
+    check(1, same, [])
+    check(1, split, ["f", "x"])
+    s.send(1, batch("q04-new-witness", [node("g", "X", "error")]))
+    assert s.project(1).strip() == "Published R2"
+    check(2, same, ["g"])
+    assert s.project(1, compact=True).strip() == "Published R3"
+    check(1, split, ["f", "x"])
+    check(3, same, ["g"])
+    s.grants[scope]["hidden_runs"].append("g")
+    s.write_policy()
+    check(2, same, [])
+    return {"family": "Q04", "fixture": "stage_h.py", "scope": scope, "caller": "fixture-reader", "cases": cases}
+
+
 if __name__ == "__main__":
     with scoped_stack() as s:
-        print(json.dumps(trial(s, int(os.environ.get("WITNESS_SCALE", "1")))))
+        scale = int(os.environ.get("WITNESS_SCALE", "1"))
+        result = trial(s, scale)
+        if scale == 1:
+            result["Q04"] = query_witnesses(s)
+        print(json.dumps(result))
