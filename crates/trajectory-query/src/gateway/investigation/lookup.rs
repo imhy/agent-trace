@@ -84,13 +84,16 @@ async fn metadata(
     }
     let g = server.project(reader, scope)?;
     let response = g
-        .run(RunRequest {
-            project: g.catalog.1.project.clone(),
-            source_ns: key.source_ns.clone(),
-            trace_id: key.trace_id.clone(),
-            run_id: key.run_id.clone(),
-            release: Some(crate::release_label(release.id)),
-        })
+        .run(
+            RunRequest {
+                project: g.catalog.1.project.clone(),
+                source_ns: key.source_ns.clone(),
+                trace_id: key.trace_id.clone(),
+                run_id: key.run_id.clone(),
+                release: Some(crate::release_label(release.id)),
+            },
+            true,
+        )
         .await?;
     if response["node"].is_null() {
         return Ok(None);

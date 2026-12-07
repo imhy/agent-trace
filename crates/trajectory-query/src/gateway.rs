@@ -507,7 +507,7 @@ impl Gateway {
             .await?;
         rows(&batches)
     }
-    async fn run(&self, req: RunRequest) -> Result<Value> {
+    async fn run(&self, req: RunRequest, include_thread: bool) -> Result<Value> {
         ensure!(req.project == self.catalog.1.project, "invalid project");
         let release = self
             .pin(req.release.as_deref().map(release_id).transpose()?)
@@ -517,10 +517,22 @@ impl Gateway {
         } else {
             "CAST(NULL AS BIGINT) AS revision"
         };
-        let sql = format!(
-            "SELECT source_ns,trace_id,run_id,'run' AS kind, run_id AS id,parent_run_id AS parent_id,status,start_time,end_time,failed_attempts,{revision} FROM runs WHERE trace_id=$1 AND source_ns=$2 AND run_id=$3"
-        );
         let ctx = self.trace_context(&release, &req.trace_id).await?;
+        let mut thread_fields = "";
+        if include_thread {
+            let runs = ctx.table("runs").await?;
+            let schema = runs.schema().as_arrow();
+            if schema.field_with_name("thread_id").is_ok() {
+                thread_fields = if schema.field_with_name("turn_id").is_ok() {
+                    ",thread_id,CASE WHEN thread_id IS NOT NULL THEN coalesce(turn_id,trace_id) END AS turn_id"
+                } else {
+                    ",thread_id,CASE WHEN thread_id IS NOT NULL THEN trace_id END AS turn_id"
+                };
+            }
+        }
+        let sql = format!(
+            "SELECT source_ns,trace_id,run_id,'run' AS kind, run_id AS id,parent_run_id AS parent_id,status,start_time,end_time,failed_attempts,{revision}{thread_fields} FROM runs WHERE trace_id=$1 AND source_ns=$2 AND run_id=$3"
+        );
         let args = [req.trace_id, req.source_ns, req.run_id]
             .map(|v| ScalarValue::Utf8(Some(v)))
             .to_vec();
@@ -705,7 +717,10 @@ impl FlightSqlService for Gateway {
             ),
             "GetRun" => serde_json::to_vec(
                 &self
-                    .run(serde_json::from_slice(&action.body).map_err(invalid)?)
+                    .run(
+                        serde_json::from_slice(&action.body).map_err(invalid)?,
+                        false,
+                    )
                     .await
                     .map_err(invalid)?,
             ),

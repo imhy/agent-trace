@@ -78,6 +78,16 @@ def record(results, families, pruning=None, scalar_ranges=None):
                           "mechanism": "Lance B-trees on forward and reverse typed endpoints",
                           "reference": "independent parent, attempt and retry ledger before and after relinking",
                           "remaining": "qualify thread membership and separately scoped cross-trace links"}
+        threads = families.get("Q08", {})
+        reverse = threads.get("reverse_memberships", [])
+        plans = threads.get("membership_plans", {})
+        if (reverse and all(row["actual"] == row["expected"] for row in reverse)
+                and {row["release"] for row in reverse} >= {1, 3, 4}
+                and all(any("ScalarIndexQuery" in line["plan"] and index in line["plan"]
+                            for line in plans.get(direction, []))
+                        for direction, index in (("thread_to_turns", "thread_id_btree"), ("run_to_thread", "run_id_btree")))):
+            entries["I04"].update(thread_trial="Q08", reverse_membership_cases=len(reverse),
+                                  remaining="qualify separately scoped cross-trace links")
     if pruning and pruning.get("index") == "I05":
         layouts = [pruning[order] for order in ("sorted", "shuffled")]
         def valid_layout(layout):
@@ -134,7 +144,7 @@ def candidate(configuration):
     return {"agent_trace": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),
             "lance": source, "lock_sha256": sha(ROOT / "Cargo.lock"),
             "sha256": {name: sha(BIN / name) for name in BINARIES},
-            "fixtures_sha256": {name: sha(TESTS / name) for name in (*TRIALS.values(), "query_documents.py", "query_feedback.py", "query_adjacency.py")}}
+            "fixtures_sha256": {name: sha(TESTS / name) for name in (*TRIALS.values(), "query_documents.py", "query_feedback.py", "query_adjacency.py", "query_threads.py")}}
 
 
 def main():
@@ -165,6 +175,10 @@ def main():
                                stdout=subprocess.PIPE, text=True)
     if adjacency.returncode == 0:
         families["Q02"] = {"adjacency": json.loads(adjacency.stdout)}
+    threads = subprocess.run([sys.executable, TESTS / "query_threads.py"], cwd=ROOT,
+                             stdout=subprocess.PIPE, text=True)
+    if threads.returncode == 0:
+        families["Q08"] = json.loads(threads.stdout)
     engine = {}
     for key, example in (("fragment_pruning", "pruning_trial"), ("scalar_ranges", "scalar_range_trial")):
         trial = subprocess.run(["cargo", *config, "run", "--quiet", "--locked", "-p", "trajectory-writer",
@@ -174,7 +188,7 @@ def main():
     if before != candidate(config):
         raise RuntimeError("candidate changed during index qualification")
     print(json.dumps({"candidate": before, "trials": results, "query_families": families, **engine, "index_requirements": requirements}, sort_keys=True))
-    return int(bool(run.returncode or feedback.returncode or adjacency.returncode or not all(engine.values()))
+    return int(bool(run.returncode or feedback.returncode or adjacency.returncode or threads.returncode or not all(engine.values()))
                or any(v["verdict"] != "passed" for v in results.values())
                or any(requirements[index]["status"] != "trial passed" for index in
                       ("I01", "I05", "I07", "I08", "I09", "I10", "I11", "I13", "I17")))
