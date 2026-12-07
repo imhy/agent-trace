@@ -1,0 +1,807 @@
+{
+  "agent_trace": "5695f3655fc0f64da0db4074e73aa8cd245cce7c",
+  "lance": {
+    "version": "14.0.3",
+    "source": "registry+https://github.com/rust-lang/crates.io-index",
+    "checksum": "f2d220b0b8bcadec407aa4677dbfbcafee2fa69e56421d1ce07f156ad8c08503"
+  },
+  "lock_sha256": "b93744a3a3075a1cf188baf84501cc11f63d2ccc1aa37442dd1e22c6cacd08a0",
+  "example_sha256": "1ca9dadf44ecb41255cc5b3c280db45b34448a498e953820dc164068a1781e6d",
+  "command": "cargo run --locked -p trajectory-writer --example scalar_range_trial",
+  "trial": {
+    "index": "I07",
+    "original": {
+      "cases": [
+        {
+          "expected": [
+            2
+          ],
+          "name": "id_equal",
+          "paths": [
+            {
+              "ids": [
+                2
+              ],
+              "indexed": false,
+              "plan": "AnalyzeExec verbose=true, elapsed=1.890022ms, metrics=[]\n  TracedExec, elapsed=1.890022ms, metrics=[]\n    ProjectionExec: elapsed=1.890022ms, expr=[id@0 as id], metrics=[output_rows=1, elapsed_compute=11.04\u00b5s, output_bytes=4.0 B, output_batches=1, expr_0_eval_time=1.20\u00b5s]\n      LanceRead: elapsed=1.604521ms, uri=tmp/.tmptPWgky/promotions.lance/data, projection=[id, external_id], num_fragments=1, range_before=None, range_after=None, row_id=true, row_addr=false, full_filter=external_id = Utf8(\"b\"), refine_filter=external_id = Utf8(\"b\"), metrics=[output_rows=1, elapsed_compute=1.15ms, output_bytes=0.0 B, output_batches=0, fragments_scanned=1, ranges_scanned=1, rows_scanned=5, bytes_read=168, iops=1, requests=1, task_wait_time=1.15ms]\n"
+            },
+            {
+              "ids": [
+                2
+              ],
+              "indexed": true,
+              "plan": "AnalyzeExec verbose=true, elapsed=3.113541ms, metrics=[]\n  TracedExec, elapsed=3.113541ms, metrics=[]\n    LanceRead: elapsed=3.113541ms, uri=tmp/.tmptPWgky/promotions.lance/data, projection=[id], num_fragments=1, range_before=None, range_after=None, row_id=false, row_addr=false, full_filter=external_id = Utf8(\"b\"), refine_filter=--, metrics=[output_rows=1, elapsed_compute=2.00ms, output_bytes=0.0 B, output_batches=0, fragments_scanned=1, ranges_scanned=1, rows_scanned=1, bytes_read=32, iops=1, requests=1, task_wait_time=2.00ms]\n      ScalarIndexQuery: elapsed=570.05\u00b5s, query=[external_id = b]@external_id_btree(BTree), metrics=[output_rows=2, elapsed_compute=512.68\u00b5s, output_bytes=5.2 KB, output_batches=2, index_cache_hits=1, index_cache_misses=0, index_comparisons=5, indices_loaded=0, parts_loaded=0, bytes_read=0, iops=0, requests=0, index_cpu_queue_wait_time=1ns, index_distance_topk_time=1ns, index_open_time=1ns, index_partition_load_time=1ns, index_partition_prepare_time=1ns, index_prefilter_wait_time=1ns, index_query_prepare_time=1ns, index_result_materialize_time=1ns, index_search_time=1ns, search_time=400.43\u00b5s, serialization_time=45.39\u00b5s]\n"
+            }
+          ]
+        },
+        {
+          "expected": [
+            1
+          ],
+          "name": "id_in",
+          "paths": [
+            {
+              "ids": [
+                1
+              ],
+              "indexed": false,
+              "plan": "AnalyzeExec verbose=true, elapsed=2.123244ms, metrics=[]\n  TracedExec, elapsed=2.123244ms, metrics=[]\n    ProjectionExec: elapsed=2.123244ms, expr=[id@0 as id], metrics=[output_rows=1, elapsed_compute=12.96\u00b5s, output_bytes=4.0 B, output_batches=1, expr_0_eval_time=1.34\u00b5s]\n      LanceRead: elapsed=1.796625ms, uri=tmp/.tmptPWgky/promotions.lance/data, projection=[id, external_id], num_fragments=1, range_before=None, range_after=None, row_id=true, row_addr=false, full_filter=external_id = Utf8(\"a\") OR external_id = Utf8(\"f\") OR external_id = Utf8(\"missing\"), refine_filter=external_id = Utf8(\"a\") OR external_id = Utf8(\"f\") OR external_id = Utf8(\"missing\"), metrics=[output_rows=1, elapsed_compute=1.26ms, output_bytes=0.0 B, output_batches=0, fragments_scanned=1, ranges_scanned=1, rows_scanned=5, bytes_read=168, iops=1, requests=1, task_wait_time=1.26ms]\n"
+            },
+            {
+              "ids": [
+                1
+              ],
+              "indexed": true,
+              "plan": "AnalyzeExec verbose=true, elapsed=5.865687ms, metrics=[]\n  TracedExec, elapsed=5.865687ms, metrics=[]\n    LanceRead: elapsed=5.865687ms, uri=tmp/.tmptPWgky/promotions.lance/data, projection=[id], num_fragments=1, range_before=None, range_after=None, row_id=false, row_addr=false, full_filter=external_id = Utf8(\"a\") OR external_id = Utf8(\"f\") OR external_id = Utf8(\"missing\"), refine_filter=--, metrics=[output_rows=1, elapsed_compute=4.50ms, output_bytes=0.0 B, output_batches=0, fragments_scanned=1, ranges_scanned=1, rows_scanned=1, bytes_read=32, iops=1, requests=1, task_wait_time=4.49ms]\n      ScalarIndexQuery: elapsed=829.773\u00b5s, query=OR(OR([external_id = a]@external_id_btree(BTree),[external_id = f]@external_id_btree(BTree)),[external_id = missing]@external_id_btree(BTree)), metrics=[output_rows=2, elapsed_compute=781.02\u00b5s, output_bytes=5.2 KB, output_batches=2, index_cache_hits=1, index_cache_misses=0, index_comparisons=5, indices_loaded=0, parts_loaded=0, bytes_read=0, iops=0, requests=0, index_cpu_queue_wait_time=1ns, index_distance_topk_time=1ns, index_open_time=1ns, index_partition_load_time=1ns, index_partition_prepare_time=1ns, index_prefilter_wait_time=1ns, index_query_prepare_time=1ns, index_result_materialize_time=1ns, index_search_time=1ns, search_time=639.67\u00b5s, serialization_time=39.24\u00b5s]\n"
+            }
+          ]
+        },
+        {
+          "expected": [
+            3
+          ],
+          "name": "utc_nanosecond",
+          "paths": [
+            {
+              "ids": [
+                3
+              ],
+              "indexed": false,
+              "plan": "AnalyzeExec verbose=true, elapsed=2.673206ms, metrics=[]\n  TracedExec, elapsed=2.673206ms, metrics=[]\n    ProjectionExec: elapsed=2.673206ms, expr=[id@0 as id], metrics=[output_rows=1, elapsed_compute=10.81\u00b5s, output_bytes=4.0 B, output_batches=1, expr_0_eval_time=1.38\u00b5s]\n      LanceRead: elapsed=2.378658ms, uri=tmp/.tmptPWgky/promotions.lance/data, projection=[id, at], num_fragments=1, range_before=None, range_after=None, row_id=true, row_addr=false, full_filter=at >= TimestampNanosecond(1700000000000001000, Some(\"UTC\")) AND at < TimestampNanosecond(1700000000000001001, Some(\"UTC\")), refine_filter=at >= TimestampNanosecond(1700000000000001000, Some(\"UTC\")) AND at < TimestampNanosecond(1700000000000001001, Some(\"UTC\")), metrics=[output_rows=1, elapsed_compute=1.88ms, output_bytes=0.0 B, output_batches=0, fragments_scanned=1, ranges_scanned=1, rows_scanned=5, bytes_read=320, iops=1, requests=1, task_wait_time=1.88ms]\n"
+            },
+            {
+              "ids": [
+                3
+              ],
+              "indexed": true,
+              "plan": "AnalyzeExec verbose=true, elapsed=3.10787ms, metrics=[]\n  TracedExec, elapsed=3.10787ms, metrics=[]\n    LanceRead: elapsed=3.10787ms, uri=tmp/.tmptPWgky/promotions.lance/data, projection=[id], num_fragments=1, range_before=None, range_after=None, row_id=false, row_addr=false, full_filter=at >= TimestampNanosecond(1700000000000001000, Some(\"UTC\")) AND at < TimestampNanosecond(1700000000000001001, Some(\"UTC\")), refine_filter=--, metrics=[output_rows=1, elapsed_compute=1.97ms, output_bytes=0.0 B, output_batches=0, fragments_scanned=1, ranges_scanned=1, rows_scanned=1, bytes_read=32, iops=1, requests=1, task_wait_time=1.97ms]\n      ScalarIndexQuery: elapsed=624.433\u00b5s, query=[at >= 1700000000000001000 && at < 1700000000000001001]@at_btree(BTree), metrics=[output_rows=2, elapsed_compute=565.26\u00b5s, output_bytes=5.2 KB, output_batches=2, index_cache_hits=1, index_cache_misses=0, index_comparisons=5, indices_loaded=0, parts_loaded=0, bytes_read=0, iops=0, requests=0, index_cpu_queue_wait_time=1ns, index_distance_topk_time=1ns, index_open_time=1ns, index_partition_load_time=1ns, index_partition_prepare_time=1ns, index_prefilter_wait_time=1ns, index_query_prepare_time=1ns, index_result_materialize_time=1ns, index_search_time=1ns, search_time=450.24\u00b5s, serialization_time=45.30\u00b5s]\n"
+            }
+          ]
+        },
+        {
+          "expected": [
+            3
+          ],
+          "name": "latency_nanosecond",
+          "paths": [
+            {
+              "ids": [
+                3
+              ],
+              "indexed": false,
+              "plan": "AnalyzeExec verbose=true, elapsed=3.565738ms, metrics=[]\n  TracedExec, elapsed=3.565738ms, metrics=[]\n    ProjectionExec: elapsed=3.565738ms, expr=[id@0 as id], metrics=[output_rows=1, elapsed_compute=12.41\u00b5s, output_bytes=4.0 B, output_batches=1, expr_0_eval_time=1.25\u00b5s]\n      LanceRead: elapsed=3.272442ms, uri=tmp/.tmptPWgky/promotions.lance/data, projection=[id, latency_ns], num_fragments=1, range_before=None, range_after=None, row_id=true, row_addr=false, full_filter=latency_ns > Int64(999999) AND latency_ns <= Int64(1000000), refine_filter=latency_ns > Int64(999999) AND latency_ns <= Int64(1000000), metrics=[output_rows=1, elapsed_compute=2.74ms, output_bytes=0.0 B, output_batches=0, fragments_scanned=1, ranges_scanned=1, rows_scanned=5, bytes_read=448, iops=1, requests=1, task_wait_time=2.74ms]\n"
+            },
+            {
+              "ids": [
+                3
+              ],
+              "indexed": true,
+              "plan": "AnalyzeExec verbose=true, elapsed=2.413424ms, metrics=[]\n  TracedExec, elapsed=2.413424ms, metrics=[]\n    LanceRead: elapsed=2.413424ms, uri=tmp/.tmptPWgky/promotions.lance/data, projection=[id], num_fragments=1, range_before=None, range_after=None, row_id=false, row_addr=false, full_filter=latency_ns > Int64(999999) AND latency_ns <= Int64(1000000), refine_filter=--, metrics=[output_rows=1, elapsed_compute=1.11ms, output_bytes=0.0 B, output_batches=0, fragments_scanned=1, ranges_scanned=1, rows_scanned=1, bytes_read=32, iops=1, requests=1, task_wait_time=1.11ms]\n      ScalarIndexQuery: elapsed=713.302\u00b5s, query=[latency_ns > 999999 && latency_ns <= 1000000]@latency_ns_btree(BTree), metrics=[output_rows=2, elapsed_compute=646.81\u00b5s, output_bytes=5.2 KB, output_batches=2, index_cache_hits=1, index_cache_misses=0, index_comparisons=5, indices_loaded=0, parts_loaded=0, bytes_read=0, iops=0, requests=0, index_cpu_queue_wait_time=1ns, index_distance_topk_time=1ns, index_open_time=1ns, index_partition_load_time=1ns, index_partition_prepare_time=1ns, index_prefilter_wait_time=1ns, index_query_prepare_time=1ns, index_result_materialize_time=1ns, index_search_time=1ns, search_time=518.16\u00b5s, serialization_time=50.27\u00b5s]\n"
+            }
+          ]
+        },
+        {
+          "expected": [
+            3
+          ],
+          "name": "price_cents",
+          "paths": [
+            {
+              "ids": [
+                3
+              ],
+              "indexed": false,
+              "plan": "AnalyzeExec verbose=true, elapsed=2.132351ms, metrics=[]\n  TracedExec, elapsed=2.132351ms, metrics=[]\n    ProjectionExec: elapsed=2.132351ms, expr=[id@0 as id], metrics=[output_rows=1, elapsed_compute=11.93\u00b5s, output_bytes=4.0 B, output_batches=1, expr_0_eval_time=1.61\u00b5s]\n      LanceRead: elapsed=1.80467ms, uri=tmp/.tmptPWgky/promotions.lance/data, projection=[id, price], num_fragments=1, range_before=None, range_after=None, row_id=true, row_addr=false, full_filter=price > Decimal128(Some(100),12,2) AND price < Decimal128(Some(102),12,2), refine_filter=price > Decimal128(Some(100),12,2) AND price < Decimal128(Some(102),12,2), metrics=[output_rows=1, elapsed_compute=1.28ms, output_bytes=0.0 B, output_batches=0, fragments_scanned=1, ranges_scanned=1, rows_scanned=5, bytes_read=616, iops=1, requests=1, task_wait_time=1.28ms]\n"
+            },
+            {
+              "ids": [
+                3
+              ],
+              "indexed": true,
+              "plan": "AnalyzeExec verbose=true, elapsed=3.225934ms, metrics=[]\n  TracedExec, elapsed=3.225934ms, metrics=[]\n    LanceRead: elapsed=3.225934ms, uri=tmp/.tmptPWgky/promotions.lance/data, projection=[id], num_fragments=1, range_before=None, range_after=None, row_id=false, row_addr=false, full_filter=price > Decimal128(Some(100),12,2) AND price < Decimal128(Some(102),12,2), refine_filter=--, metrics=[output_rows=1, elapsed_compute=2.05ms, output_bytes=0.0 B, output_batches=0, fragments_scanned=1, ranges_scanned=1, rows_scanned=1, bytes_read=32, iops=1, requests=1, task_wait_time=2.05ms]\n      ScalarIndexQuery: elapsed=623.973\u00b5s, query=[price > Some(100),12,2 && price < Some(102),12,2]@price_btree(BTree), metrics=[output_rows=2, elapsed_compute=565.30\u00b5s, output_bytes=5.2 KB, output_batches=2, index_cache_hits=1, index_cache_misses=0, index_comparisons=5, indices_loaded=0, parts_loaded=0, bytes_read=0, iops=0, requests=0, index_cpu_queue_wait_time=1ns, index_distance_topk_time=1ns, index_open_time=1ns, index_partition_load_time=1ns, index_partition_prepare_time=1ns, index_prefilter_wait_time=1ns, index_query_prepare_time=1ns, index_result_materialize_time=1ns, index_search_time=1ns, search_time=448.20\u00b5s, serialization_time=46.30\u00b5s]\n"
+            }
+          ]
+        },
+        {
+          "expected": [
+            1
+          ],
+          "name": "negative_cent",
+          "paths": [
+            {
+              "ids": [
+                1
+              ],
+              "indexed": false,
+              "plan": "AnalyzeExec verbose=true, elapsed=3.284394ms, metrics=[]\n  TracedExec, elapsed=3.284394ms, metrics=[]\n    ProjectionExec: elapsed=3.284394ms, expr=[id@0 as id], metrics=[output_rows=1, elapsed_compute=12.50\u00b5s, output_bytes=4.0 B, output_batches=1, expr_0_eval_time=1.16\u00b5s]\n      LanceRead: elapsed=3.008302ms, uri=tmp/.tmptPWgky/promotions.lance/data, projection=[id, price], num_fragments=1, range_before=None, range_after=None, row_id=true, row_addr=false, full_filter=price = Decimal128(Some(-1),12,2), refine_filter=price = Decimal128(Some(-1),12,2), metrics=[output_rows=1, elapsed_compute=2.52ms, output_bytes=0.0 B, output_batches=0, fragments_scanned=1, ranges_scanned=1, rows_scanned=5, bytes_read=616, iops=1, requests=1, task_wait_time=2.52ms]\n"
+            },
+            {
+              "ids": [
+                1
+              ],
+              "indexed": true,
+              "plan": "AnalyzeExec verbose=true, elapsed=5.248016ms, metrics=[]\n  TracedExec, elapsed=5.248016ms, metrics=[]\n    LanceRead: elapsed=5.248016ms, uri=tmp/.tmptPWgky/promotions.lance/data, projection=[id], num_fragments=1, range_before=None, range_after=None, row_id=false, row_addr=false, full_filter=price = Decimal128(Some(-1),12,2), refine_filter=--, metrics=[output_rows=1, elapsed_compute=4.07ms, output_bytes=0.0 B, output_batches=0, fragments_scanned=1, ranges_scanned=1, rows_scanned=1, bytes_read=32, iops=1, requests=1, task_wait_time=4.07ms]\n      ScalarIndexQuery: elapsed=626.828\u00b5s, query=[price = Some(-1),12,2]@price_btree(BTree), metrics=[output_rows=2, elapsed_compute=557.40\u00b5s, output_bytes=5.2 KB, output_batches=2, index_cache_hits=1, index_cache_misses=0, index_comparisons=5, indices_loaded=0, parts_loaded=0, bytes_read=0, iops=0, requests=0, index_cpu_queue_wait_time=1ns, index_distance_topk_time=1ns, index_open_time=1ns, index_partition_load_time=1ns, index_partition_prepare_time=1ns, index_prefilter_wait_time=1ns, index_query_prepare_time=1ns, index_result_materialize_time=1ns, index_search_time=1ns, search_time=432.29\u00b5s, serialization_time=50.06\u00b5s]\n"
+            }
+          ]
+        },
+        {
+          "expected": [
+            5
+          ],
+          "name": "numeric_null",
+          "paths": [
+            {
+              "ids": [
+                5
+              ],
+              "indexed": false,
+              "plan": "AnalyzeExec verbose=true, elapsed=2.766112ms, metrics=[]\n  TracedExec, elapsed=2.766112ms, metrics=[]\n    ProjectionExec: elapsed=2.766112ms, expr=[id@0 as id], metrics=[output_rows=1, elapsed_compute=12.04\u00b5s, output_bytes=4.0 B, output_batches=1, expr_0_eval_time=1.43\u00b5s]\n      LanceRead: elapsed=2.467817ms, uri=tmp/.tmptPWgky/promotions.lance/data, projection=[id, price], num_fragments=1, range_before=None, range_after=None, row_id=true, row_addr=false, full_filter=price IS NULL, refine_filter=price IS NULL, metrics=[output_rows=1, elapsed_compute=2.03ms, output_bytes=0.0 B, output_batches=0, fragments_scanned=1, ranges_scanned=1, rows_scanned=5, bytes_read=616, iops=1, requests=1, task_wait_time=2.03ms]\n"
+            },
+            {
+              "ids": [
+                5
+              ],
+              "indexed": true,
+              "plan": "AnalyzeExec verbose=true, elapsed=3.893469ms, metrics=[]\n  TracedExec, elapsed=3.893469ms, metrics=[]\n    LanceRead: elapsed=3.893469ms, uri=tmp/.tmptPWgky/promotions.lance/data, projection=[id], num_fragments=1, range_before=None, range_after=None, row_id=false, row_addr=false, full_filter=price IS NULL, refine_filter=--, metrics=[output_rows=1, elapsed_compute=2.91ms, output_bytes=0.0 B, output_batches=0, fragments_scanned=1, ranges_scanned=1, rows_scanned=1, bytes_read=32, iops=1, requests=1, task_wait_time=2.91ms]\n      ScalarIndexQuery: elapsed=481.632\u00b5s, query=[price IS NULL]@price_btree(BTree), metrics=[output_rows=2, elapsed_compute=425.25\u00b5s, output_bytes=5.2 KB, output_batches=2, index_cache_hits=1, index_cache_misses=0, index_comparisons=5, indices_loaded=0, parts_loaded=0, bytes_read=0, iops=0, requests=0, index_cpu_queue_wait_time=1ns, index_distance_topk_time=1ns, index_open_time=1ns, index_partition_load_time=1ns, index_partition_prepare_time=1ns, index_prefilter_wait_time=1ns, index_query_prepare_time=1ns, index_result_materialize_time=1ns, index_search_time=1ns, search_time=313.83\u00b5s, serialization_time=48.18\u00b5s]\n"
+            }
+          ]
+        }
+      ],
+      "fields": [
+        {
+          "field_id": 1,
+          "name": "external_id",
+          "type": "Utf8",
+          "uncovered": []
+        },
+        {
+          "field_id": 2,
+          "name": "at",
+          "type": "Timestamp(ns, \"UTC\")",
+          "uncovered": []
+        },
+        {
+          "field_id": 3,
+          "name": "latency_ns",
+          "type": "Int64",
+          "uncovered": []
+        },
+        {
+          "field_id": 4,
+          "name": "price",
+          "type": "Decimal128(12, 2)",
+          "uncovered": []
+        }
+      ],
+      "version": 5
+    },
+    "pinned_after_rewrite": {
+      "cases": [
+        {
+          "expected": [
+            2
+          ],
+          "name": "id_equal",
+          "paths": [
+            {
+              "ids": [
+                2
+              ],
+              "indexed": false,
+              "plan": "AnalyzeExec verbose=true, elapsed=6.263781ms, metrics=[]\n  TracedExec, elapsed=6.263781ms, metrics=[]\n    ProjectionExec: elapsed=6.263781ms, expr=[id@0 as id], metrics=[output_rows=1, elapsed_compute=17.63\u00b5s, output_bytes=4.0 B, output_batches=1, expr_0_eval_time=2.01\u00b5s]\n      LanceRead: elapsed=5.931482ms, uri=tmp/.tmptPWgky/promotions.lance/data, projection=[id, external_id], num_fragments=2, range_before=None, range_after=None, row_id=true, row_addr=false, full_filter=external_id = Utf8(\"b\"), refine_filter=external_id = Utf8(\"b\"), metrics=[output_rows=1, elapsed_compute=5.00ms, output_bytes=0.0 B, output_batches=0, fragments_scanned=2, ranges_scanned=3, rows_scanned=6, bytes_read=320, iops=2, requests=2, task_wait_time=4.99ms]\n"
+            },
+            {
+              "ids": [
+                2
+              ],
+              "indexed": true,
+              "plan": "AnalyzeExec verbose=true, elapsed=2.905577ms, metrics=[]\n  TracedExec, elapsed=2.905577ms, metrics=[]\n    LanceRead: elapsed=2.905577ms, uri=tmp/.tmptPWgky/promotions.lance/data, projection=[id], num_fragments=2, range_before=None, range_after=None, row_id=false, row_addr=false, full_filter=external_id = Utf8(\"b\"), refine_filter=--, metrics=[output_rows=1, elapsed_compute=1.39ms, output_bytes=0.0 B, output_batches=0, fragments_scanned=2, ranges_scanned=2, rows_scanned=3, bytes_read=184, iops=2, requests=2, task_wait_time=1.39ms]\n      ScalarIndexQuery: elapsed=571.213\u00b5s, query=[external_id = b]@external_id_btree(BTree), metrics=[output_rows=2, elapsed_compute=513.07\u00b5s, output_bytes=5.2 KB, output_batches=2, index_cache_hits=1, index_cache_misses=0, index_comparisons=5, indices_loaded=0, parts_loaded=0, bytes_read=0, iops=0, requests=0, index_cpu_queue_wait_time=1ns, index_distance_topk_time=1ns, index_open_time=1ns, index_partition_load_time=1ns, index_partition_prepare_time=1ns, index_prefilter_wait_time=1ns, index_query_prepare_time=1ns, index_result_materialize_time=1ns, index_search_time=1ns, search_time=386.72\u00b5s, serialization_time=46.09\u00b5s]\n"
+            }
+          ]
+        },
+        {
+          "expected": [
+            1,
+            6
+          ],
+          "name": "id_in",
+          "paths": [
+            {
+              "ids": [
+                1,
+                6
+              ],
+              "indexed": false,
+              "plan": "AnalyzeExec verbose=true, elapsed=6.971132ms, metrics=[]\n  TracedExec, elapsed=6.971132ms, metrics=[]\n    ProjectionExec: elapsed=6.971132ms, expr=[id@0 as id], metrics=[output_rows=2, elapsed_compute=22.94\u00b5s, output_bytes=8.0 B, output_batches=2, expr_0_eval_time=2.43\u00b5s]\n      LanceRead: elapsed=6.650784ms, uri=tmp/.tmptPWgky/promotions.lance/data, projection=[id, external_id], num_fragments=2, range_before=None, range_after=None, row_id=true, row_addr=false, full_filter=external_id = Utf8(\"a\") OR external_id = Utf8(\"f\") OR external_id = Utf8(\"missing\"), refine_filter=external_id = Utf8(\"a\") OR external_id = Utf8(\"f\") OR external_id = Utf8(\"missing\"), metrics=[output_rows=2, elapsed_compute=5.67ms, output_bytes=0.0 B, output_batches=0, fragments_scanned=2, ranges_scanned=3, rows_scanned=6, bytes_read=320, iops=2, requests=2, task_wait_time=5.67ms]\n"
+            },
+            {
+              "ids": [
+                1,
+                6
+              ],
+              "indexed": true,
+              "plan": "AnalyzeExec verbose=true, elapsed=4.17398ms, metrics=[]\n  TracedExec, elapsed=4.17398ms, metrics=[]\n    LanceRead: elapsed=4.17398ms, uri=tmp/.tmptPWgky/promotions.lance/data, projection=[id], num_fragments=2, range_before=None, range_after=None, row_id=false, row_addr=false, full_filter=external_id = Utf8(\"a\") OR external_id = Utf8(\"f\") OR external_id = Utf8(\"missing\"), refine_filter=--, metrics=[output_rows=2, elapsed_compute=2.21ms, output_bytes=0.0 B, output_batches=0, fragments_scanned=2, ranges_scanned=2, rows_scanned=3, bytes_read=184, iops=2, requests=2, task_wait_time=2.21ms]\n      ScalarIndexQuery: elapsed=924.832\u00b5s, query=OR(OR([external_id = a]@external_id_btree(BTree),[external_id = f]@external_id_btree(BTree)),[external_id = missing]@external_id_btree(BTree)), metrics=[output_rows=2, elapsed_compute=861.60\u00b5s, output_bytes=5.2 KB, output_batches=2, index_cache_hits=1, index_cache_misses=0, index_comparisons=5, indices_loaded=0, parts_loaded=0, bytes_read=0, iops=0, requests=0, index_cpu_queue_wait_time=1ns, index_distance_topk_time=1ns, index_open_time=1ns, index_partition_load_time=1ns, index_partition_prepare_time=1ns, index_prefilter_wait_time=1ns, index_query_prepare_time=1ns, index_result_materialize_time=1ns, index_search_time=1ns, search_time=687.23\u00b5s, serialization_time=46.93\u00b5s]\n"
+            }
+          ]
+        },
+        {
+          "expected": [
+            3,
+            6
+          ],
+          "name": "utc_nanosecond",
+          "paths": [
+            {
+              "ids": [
+                3,
+                6
+              ],
+              "indexed": false,
+              "plan": "AnalyzeExec verbose=true, elapsed=3.189004ms, metrics=[]\n  TracedExec, elapsed=3.189004ms, metrics=[]\n    ProjectionExec: elapsed=3.189004ms, expr=[id@0 as id], metrics=[output_rows=2, elapsed_compute=13.19\u00b5s, output_bytes=8.0 B, output_batches=1, expr_0_eval_time=1.19\u00b5s]\n      LanceRead: elapsed=2.841706ms, uri=tmp/.tmptPWgky/promotions.lance/data, projection=[id, at], num_fragments=2, range_before=None, range_after=None, row_id=true, row_addr=false, full_filter=at >= TimestampNanosecond(1700000000000001000, Some(\"UTC\")) AND at < TimestampNanosecond(1700000000000001001, Some(\"UTC\")), refine_filter=at >= TimestampNanosecond(1700000000000001000, Some(\"UTC\")) AND at < TimestampNanosecond(1700000000000001001, Some(\"UTC\")), metrics=[output_rows=2, elapsed_compute=2.09ms, output_bytes=0.0 B, output_batches=0, fragments_scanned=2, ranges_scanned=3, rows_scanned=6, bytes_read=336, iops=2, requests=2, task_wait_time=2.09ms]\n"
+            },
+            {
+              "ids": [
+                3,
+                6
+              ],
+              "indexed": true,
+              "plan": "AnalyzeExec verbose=true, elapsed=2.529043ms, metrics=[]\n  TracedExec, elapsed=2.529043ms, metrics=[]\n    LanceRead: elapsed=2.529043ms, uri=tmp/.tmptPWgky/promotions.lance/data, projection=[id], num_fragments=2, range_before=None, range_after=None, row_id=false, row_addr=false, full_filter=at >= TimestampNanosecond(1700000000000001000, Some(\"UTC\")) AND at < TimestampNanosecond(1700000000000001001, Some(\"UTC\")), refine_filter=--, metrics=[output_rows=2, elapsed_compute=1.20ms, output_bytes=0.0 B, output_batches=0, fragments_scanned=1, ranges_scanned=1, rows_scanned=2, bytes_read=16, iops=1, requests=1, task_wait_time=1.20ms]\n      ScalarIndexQuery: elapsed=551.245\u00b5s, query=[at >= 1700000000000001000 && at < 1700000000000001001]@at_btree(BTree), metrics=[output_rows=2, elapsed_compute=496.50\u00b5s, output_bytes=5.2 KB, output_batches=2, index_cache_hits=1, index_cache_misses=0, index_comparisons=5, indices_loaded=0, parts_loaded=0, bytes_read=0, iops=0, requests=0, index_cpu_queue_wait_time=1ns, index_distance_topk_time=1ns, index_open_time=1ns, index_partition_load_time=1ns, index_partition_prepare_time=1ns, index_prefilter_wait_time=1ns, index_query_prepare_time=1ns, index_result_materialize_time=1ns, index_search_time=1ns, search_time=387.01\u00b5s, serialization_time=40.93\u00b5s]\n"
+            }
+          ]
+        },
+        {
+          "expected": [
+            3,
+            6
+          ],
+          "name": "latency_nanosecond",
+          "paths": [
+            {
+              "ids": [
+                3,
+                6
+              ],
+              "indexed": false,
+              "plan": "AnalyzeExec verbose=true, elapsed=3.325363ms, metrics=[]\n  TracedExec, elapsed=3.325363ms, metrics=[]\n    ProjectionExec: elapsed=3.325363ms, expr=[id@0 as id], metrics=[output_rows=2, elapsed_compute=14.01\u00b5s, output_bytes=8.0 B, output_batches=1, expr_0_eval_time=1.34\u00b5s]\n      LanceRead: elapsed=2.989907ms, uri=tmp/.tmptPWgky/promotions.lance/data, projection=[id, latency_ns], num_fragments=2, range_before=None, range_after=None, row_id=true, row_addr=false, full_filter=latency_ns > Int64(999999) AND latency_ns <= Int64(1000000), refine_filter=latency_ns > Int64(999999) AND latency_ns <= Int64(1000000), metrics=[output_rows=2, elapsed_compute=1.87ms, output_bytes=0.0 B, output_batches=0, fragments_scanned=2, ranges_scanned=3, rows_scanned=6, bytes_read=464, iops=2, requests=2, task_wait_time=1.87ms]\n"
+            },
+            {
+              "ids": [
+                3,
+                6
+              ],
+              "indexed": true,
+              "plan": "AnalyzeExec verbose=true, elapsed=2.335046ms, metrics=[]\n  TracedExec, elapsed=2.335046ms, metrics=[]\n    LanceRead: elapsed=2.335046ms, uri=tmp/.tmptPWgky/promotions.lance/data, projection=[id], num_fragments=2, range_before=None, range_after=None, row_id=false, row_addr=false, full_filter=latency_ns > Int64(999999) AND latency_ns <= Int64(1000000), refine_filter=--, metrics=[output_rows=2, elapsed_compute=1.07ms, output_bytes=0.0 B, output_batches=0, fragments_scanned=1, ranges_scanned=1, rows_scanned=2, bytes_read=16, iops=1, requests=1, task_wait_time=1.07ms]\n      ScalarIndexQuery: elapsed=540.405\u00b5s, query=[latency_ns > 999999 && latency_ns <= 1000000]@latency_ns_btree(BTree), metrics=[output_rows=2, elapsed_compute=488.79\u00b5s, output_bytes=5.2 KB, output_batches=2, index_cache_hits=1, index_cache_misses=0, index_comparisons=5, indices_loaded=0, parts_loaded=0, bytes_read=0, iops=0, requests=0, index_cpu_queue_wait_time=1ns, index_distance_topk_time=1ns, index_open_time=1ns, index_partition_load_time=1ns, index_partition_prepare_time=1ns, index_prefilter_wait_time=1ns, index_query_prepare_time=1ns, index_result_materialize_time=1ns, index_search_time=1ns, search_time=382.80\u00b5s, serialization_time=40.83\u00b5s]\n"
+            }
+          ]
+        },
+        {
+          "expected": [
+            6
+          ],
+          "name": "price_cents",
+          "paths": [
+            {
+              "ids": [
+                6
+              ],
+              "indexed": false,
+              "plan": "AnalyzeExec verbose=true, elapsed=3.404802ms, metrics=[]\n  TracedExec, elapsed=3.404802ms, metrics=[]\n    ProjectionExec: elapsed=3.404802ms, expr=[id@0 as id], metrics=[output_rows=1, elapsed_compute=13.77\u00b5s, output_bytes=4.0 B, output_batches=1, expr_0_eval_time=1.61\u00b5s]\n      LanceRead: elapsed=3.053237ms, uri=tmp/.tmptPWgky/promotions.lance/data, projection=[id, price], num_fragments=2, range_before=None, range_after=None, row_id=true, row_addr=false, full_filter=price > Decimal128(Some(100),12,2) AND price < Decimal128(Some(102),12,2), refine_filter=price > Decimal128(Some(100),12,2) AND price < Decimal128(Some(102),12,2), metrics=[output_rows=1, elapsed_compute=2.11ms, output_bytes=0.0 B, output_batches=0, fragments_scanned=2, ranges_scanned=3, rows_scanned=6, bytes_read=632, iops=2, requests=2, task_wait_time=2.10ms]\n"
+            },
+            {
+              "ids": [
+                6
+              ],
+              "indexed": true,
+              "plan": "AnalyzeExec verbose=true, elapsed=2.6696ms, metrics=[]\n  TracedExec, elapsed=2.6696ms, metrics=[]\n    LanceRead: elapsed=2.6696ms, uri=tmp/.tmptPWgky/promotions.lance/data, projection=[id], num_fragments=2, range_before=None, range_after=None, row_id=false, row_addr=false, full_filter=price > Decimal128(Some(100),12,2) AND price < Decimal128(Some(102),12,2), refine_filter=--, metrics=[output_rows=1, elapsed_compute=1.22ms, output_bytes=0.0 B, output_batches=0, fragments_scanned=1, ranges_scanned=1, rows_scanned=2, bytes_read=16, iops=1, requests=1, task_wait_time=1.22ms]\n      ScalarIndexQuery: elapsed=526.638\u00b5s, query=[price > Some(100),12,2 && price < Some(102),12,2]@price_btree(BTree), metrics=[output_rows=2, elapsed_compute=472.95\u00b5s, output_bytes=5.2 KB, output_batches=2, index_cache_hits=1, index_cache_misses=0, index_comparisons=5, indices_loaded=0, parts_loaded=0, bytes_read=0, iops=0, requests=0, index_cpu_queue_wait_time=1ns, index_distance_topk_time=1ns, index_open_time=1ns, index_partition_load_time=1ns, index_partition_prepare_time=1ns, index_prefilter_wait_time=1ns, index_query_prepare_time=1ns, index_result_materialize_time=1ns, index_search_time=1ns, search_time=367.32\u00b5s, serialization_time=38.72\u00b5s]\n"
+            }
+          ]
+        },
+        {
+          "expected": [
+            1
+          ],
+          "name": "negative_cent",
+          "paths": [
+            {
+              "ids": [
+                1
+              ],
+              "indexed": false,
+              "plan": "AnalyzeExec verbose=true, elapsed=3.203832ms, metrics=[]\n  TracedExec, elapsed=3.203832ms, metrics=[]\n    ProjectionExec: elapsed=3.203832ms, expr=[id@0 as id], metrics=[output_rows=1, elapsed_compute=13.38\u00b5s, output_bytes=4.0 B, output_batches=1, expr_0_eval_time=1.39\u00b5s]\n      LanceRead: elapsed=2.884106ms, uri=tmp/.tmptPWgky/promotions.lance/data, projection=[id, price], num_fragments=2, range_before=None, range_after=None, row_id=true, row_addr=false, full_filter=price = Decimal128(Some(-1),12,2), refine_filter=price = Decimal128(Some(-1),12,2), metrics=[output_rows=1, elapsed_compute=2.03ms, output_bytes=0.0 B, output_batches=0, fragments_scanned=2, ranges_scanned=3, rows_scanned=6, bytes_read=632, iops=2, requests=2, task_wait_time=2.03ms]\n"
+            },
+            {
+              "ids": [
+                1
+              ],
+              "indexed": true,
+              "plan": "AnalyzeExec verbose=true, elapsed=3.451131ms, metrics=[]\n  TracedExec, elapsed=3.451131ms, metrics=[]\n    LanceRead: elapsed=3.451131ms, uri=tmp/.tmptPWgky/promotions.lance/data, projection=[id], num_fragments=2, range_before=None, range_after=None, row_id=false, row_addr=false, full_filter=price = Decimal128(Some(-1),12,2), refine_filter=--, metrics=[output_rows=1, elapsed_compute=1.97ms, output_bytes=0.0 B, output_batches=0, fragments_scanned=2, ranges_scanned=2, rows_scanned=3, bytes_read=48, iops=2, requests=2, task_wait_time=1.97ms]\n      ScalarIndexQuery: elapsed=527.329\u00b5s, query=[price = Some(-1),12,2]@price_btree(BTree), metrics=[output_rows=2, elapsed_compute=470.38\u00b5s, output_bytes=5.2 KB, output_batches=2, index_cache_hits=1, index_cache_misses=0, index_comparisons=5, indices_loaded=0, parts_loaded=0, bytes_read=0, iops=0, requests=0, index_cpu_queue_wait_time=1ns, index_distance_topk_time=1ns, index_open_time=1ns, index_partition_load_time=1ns, index_partition_prepare_time=1ns, index_prefilter_wait_time=1ns, index_query_prepare_time=1ns, index_result_materialize_time=1ns, index_search_time=1ns, search_time=360.03\u00b5s, serialization_time=43.21\u00b5s]\n"
+            }
+          ]
+        },
+        {
+          "expected": [
+            3,
+            5
+          ],
+          "name": "numeric_null",
+          "paths": [
+            {
+              "ids": [
+                3,
+                5
+              ],
+              "indexed": false,
+              "plan": "AnalyzeExec verbose=true, elapsed=3.249679ms, metrics=[]\n  TracedExec, elapsed=3.249679ms, metrics=[]\n    ProjectionExec: elapsed=3.249679ms, expr=[id@0 as id], metrics=[output_rows=2, elapsed_compute=16.64\u00b5s, output_bytes=8.0 B, output_batches=2, expr_0_eval_time=2.12\u00b5s]\n      LanceRead: elapsed=2.925905ms, uri=tmp/.tmptPWgky/promotions.lance/data, projection=[id, price], num_fragments=2, range_before=None, range_after=None, row_id=true, row_addr=false, full_filter=price IS NULL, refine_filter=price IS NULL, metrics=[output_rows=2, elapsed_compute=1.83ms, output_bytes=0.0 B, output_batches=0, fragments_scanned=2, ranges_scanned=3, rows_scanned=6, bytes_read=632, iops=2, requests=2, task_wait_time=1.83ms]\n"
+            },
+            {
+              "ids": [
+                3,
+                5
+              ],
+              "indexed": true,
+              "plan": "AnalyzeExec verbose=true, elapsed=3.291188ms, metrics=[]\n  TracedExec, elapsed=3.291188ms, metrics=[]\n    LanceRead: elapsed=3.291188ms, uri=tmp/.tmptPWgky/promotions.lance/data, projection=[id], num_fragments=2, range_before=None, range_after=None, row_id=false, row_addr=false, full_filter=price IS NULL, refine_filter=--, metrics=[output_rows=2, elapsed_compute=1.79ms, output_bytes=0.0 B, output_batches=0, fragments_scanned=2, ranges_scanned=2, rows_scanned=3, bytes_read=48, iops=2, requests=2, task_wait_time=1.79ms]\n      ScalarIndexQuery: elapsed=494.357\u00b5s, query=[price IS NULL]@price_btree(BTree), metrics=[output_rows=2, elapsed_compute=438.99\u00b5s, output_bytes=5.2 KB, output_batches=2, index_cache_hits=1, index_cache_misses=0, index_comparisons=5, indices_loaded=0, parts_loaded=0, bytes_read=0, iops=0, requests=0, index_cpu_queue_wait_time=1ns, index_distance_topk_time=1ns, index_open_time=1ns, index_partition_load_time=1ns, index_partition_prepare_time=1ns, index_prefilter_wait_time=1ns, index_query_prepare_time=1ns, index_result_materialize_time=1ns, index_search_time=1ns, search_time=331.79\u00b5s, serialization_time=41.04\u00b5s]\n"
+            }
+          ]
+        }
+      ],
+      "fields": [
+        {
+          "field_id": 1,
+          "name": "external_id",
+          "type": "Utf8",
+          "uncovered": [
+            1
+          ]
+        },
+        {
+          "field_id": 2,
+          "name": "at",
+          "type": "Timestamp(ns, \"UTC\")",
+          "uncovered": [
+            1
+          ]
+        },
+        {
+          "field_id": 3,
+          "name": "latency_ns",
+          "type": "Int64",
+          "uncovered": [
+            1
+          ]
+        },
+        {
+          "field_id": 4,
+          "name": "price",
+          "type": "Decimal128(12, 2)",
+          "uncovered": [
+            1
+          ]
+        }
+      ],
+      "version": 7
+    },
+    "rebuilt": {
+      "cases": [
+        {
+          "expected": [
+            2
+          ],
+          "name": "id_equal",
+          "paths": [
+            {
+              "ids": [
+                2
+              ],
+              "indexed": false,
+              "plan": "AnalyzeExec verbose=true, elapsed=2.783546ms, metrics=[]\n  TracedExec, elapsed=2.783546ms, metrics=[]\n    ProjectionExec: elapsed=2.783546ms, expr=[id@0 as id], metrics=[output_rows=1, elapsed_compute=13.32\u00b5s, output_bytes=4.0 B, output_batches=1, expr_0_eval_time=1.58\u00b5s]\n      LanceRead: elapsed=2.497243ms, uri=tmp/.tmptPWgky/promotions.lance/data, projection=[id, external_id], num_fragments=2, range_before=None, range_after=None, row_id=true, row_addr=false, full_filter=external_id = Utf8(\"b\"), refine_filter=external_id = Utf8(\"b\"), metrics=[output_rows=1, elapsed_compute=1.80ms, output_bytes=0.0 B, output_batches=0, fragments_scanned=2, ranges_scanned=2, rows_scanned=6, bytes_read=312, iops=2, requests=2, task_wait_time=1.80ms]\n"
+            },
+            {
+              "ids": [
+                2
+              ],
+              "indexed": true,
+              "plan": "AnalyzeExec verbose=true, elapsed=3.524109ms, metrics=[]\n  TracedExec, elapsed=3.524109ms, metrics=[]\n    LanceRead: elapsed=3.524109ms, uri=tmp/.tmptPWgky/promotions.lance/data, projection=[id], num_fragments=2, range_before=None, range_after=None, row_id=false, row_addr=false, full_filter=external_id = Utf8(\"b\"), refine_filter=--, metrics=[output_rows=1, elapsed_compute=2.37ms, output_bytes=0.0 B, output_batches=0, fragments_scanned=1, ranges_scanned=1, rows_scanned=1, bytes_read=24, iops=1, requests=1, task_wait_time=2.37ms]\n      ScalarIndexQuery: elapsed=597.402\u00b5s, query=[external_id = b]@external_id_btree(BTree), metrics=[output_rows=2, elapsed_compute=538.35\u00b5s, output_bytes=5.2 KB, output_batches=2, index_cache_hits=1, index_cache_misses=0, index_comparisons=6, indices_loaded=0, parts_loaded=0, bytes_read=0, iops=0, requests=0, index_cpu_queue_wait_time=1ns, index_distance_topk_time=1ns, index_open_time=1ns, index_partition_load_time=1ns, index_partition_prepare_time=1ns, index_prefilter_wait_time=1ns, index_query_prepare_time=1ns, index_result_materialize_time=1ns, index_search_time=1ns, search_time=417.53\u00b5s, serialization_time=47.13\u00b5s]\n"
+            }
+          ]
+        },
+        {
+          "expected": [
+            1,
+            6
+          ],
+          "name": "id_in",
+          "paths": [
+            {
+              "ids": [
+                1,
+                6
+              ],
+              "indexed": false,
+              "plan": "AnalyzeExec verbose=true, elapsed=4.492585ms, metrics=[]\n  TracedExec, elapsed=4.492585ms, metrics=[]\n    ProjectionExec: elapsed=4.492585ms, expr=[id@0 as id], metrics=[output_rows=2, elapsed_compute=21.57\u00b5s, output_bytes=8.0 B, output_batches=2, expr_0_eval_time=2.21\u00b5s]\n      LanceRead: elapsed=4.181404ms, uri=tmp/.tmptPWgky/promotions.lance/data, projection=[id, external_id], num_fragments=2, range_before=None, range_after=None, row_id=true, row_addr=false, full_filter=external_id = Utf8(\"a\") OR external_id = Utf8(\"f\") OR external_id = Utf8(\"missing\"), refine_filter=external_id = Utf8(\"a\") OR external_id = Utf8(\"f\") OR external_id = Utf8(\"missing\"), metrics=[output_rows=2, elapsed_compute=3.29ms, output_bytes=0.0 B, output_batches=0, fragments_scanned=2, ranges_scanned=2, rows_scanned=6, bytes_read=312, iops=2, requests=2, task_wait_time=3.29ms]\n"
+            },
+            {
+              "ids": [
+                1,
+                6
+              ],
+              "indexed": true,
+              "plan": "AnalyzeExec verbose=true, elapsed=4.087086ms, metrics=[]\n  TracedExec, elapsed=4.087086ms, metrics=[]\n    LanceRead: elapsed=4.087086ms, uri=tmp/.tmptPWgky/promotions.lance/data, projection=[id], num_fragments=2, range_before=None, range_after=None, row_id=false, row_addr=false, full_filter=external_id = Utf8(\"a\") OR external_id = Utf8(\"f\") OR external_id = Utf8(\"missing\"), refine_filter=--, metrics=[output_rows=2, elapsed_compute=1.72ms, output_bytes=0.0 B, output_batches=0, fragments_scanned=2, ranges_scanned=2, rows_scanned=2, bytes_read=40, iops=2, requests=2, task_wait_time=1.72ms]\n      ScalarIndexQuery: elapsed=1.057013ms, query=OR(OR([external_id = a]@external_id_btree(BTree),[external_id = f]@external_id_btree(BTree)),[external_id = missing]@external_id_btree(BTree)), metrics=[output_rows=2, elapsed_compute=995.81\u00b5s, output_bytes=5.3 KB, output_batches=2, index_cache_hits=2, index_cache_misses=0, index_comparisons=12, indices_loaded=0, parts_loaded=0, bytes_read=0, iops=0, requests=0, index_cpu_queue_wait_time=1ns, index_distance_topk_time=1ns, index_open_time=1ns, index_partition_load_time=1ns, index_partition_prepare_time=1ns, index_prefilter_wait_time=1ns, index_query_prepare_time=1ns, index_result_materialize_time=1ns, index_search_time=1ns, search_time=807.03\u00b5s, serialization_time=71.06\u00b5s]\n"
+            }
+          ]
+        },
+        {
+          "expected": [
+            3,
+            6
+          ],
+          "name": "utc_nanosecond",
+          "paths": [
+            {
+              "ids": [
+                3,
+                6
+              ],
+              "indexed": false,
+              "plan": "AnalyzeExec verbose=true, elapsed=3.021186ms, metrics=[]\n  TracedExec, elapsed=3.021186ms, metrics=[]\n    ProjectionExec: elapsed=3.021186ms, expr=[id@0 as id], metrics=[output_rows=2, elapsed_compute=12.19\u00b5s, output_bytes=8.0 B, output_batches=1, expr_0_eval_time=1.72\u00b5s]\n      LanceRead: elapsed=2.694637ms, uri=tmp/.tmptPWgky/promotions.lance/data, projection=[id, at], num_fragments=2, range_before=None, range_after=None, row_id=true, row_addr=false, full_filter=at >= TimestampNanosecond(1700000000000001000, Some(\"UTC\")) AND at < TimestampNanosecond(1700000000000001001, Some(\"UTC\")), refine_filter=at >= TimestampNanosecond(1700000000000001000, Some(\"UTC\")) AND at < TimestampNanosecond(1700000000000001001, Some(\"UTC\")), metrics=[output_rows=2, elapsed_compute=1.98ms, output_bytes=0.0 B, output_batches=0, fragments_scanned=2, ranges_scanned=2, rows_scanned=6, bytes_read=320, iops=2, requests=2, task_wait_time=1.98ms]\n"
+            },
+            {
+              "ids": [
+                3,
+                6
+              ],
+              "indexed": true,
+              "plan": "AnalyzeExec verbose=true, elapsed=2.197695ms, metrics=[]\n  TracedExec, elapsed=2.197695ms, metrics=[]\n    LanceRead: elapsed=2.197695ms, uri=tmp/.tmptPWgky/promotions.lance/data, projection=[id], num_fragments=2, range_before=None, range_after=None, row_id=false, row_addr=false, full_filter=at >= TimestampNanosecond(1700000000000001000, Some(\"UTC\")) AND at < TimestampNanosecond(1700000000000001001, Some(\"UTC\")), refine_filter=--, metrics=[output_rows=2, elapsed_compute=1.07ms, output_bytes=0.0 B, output_batches=0, fragments_scanned=1, ranges_scanned=1, rows_scanned=2, bytes_read=16, iops=1, requests=1, task_wait_time=1.07ms]\n      ScalarIndexQuery: elapsed=642.347\u00b5s, query=[at >= 1700000000000001000 && at < 1700000000000001001]@at_btree(BTree), metrics=[output_rows=2, elapsed_compute=583.17\u00b5s, output_bytes=5.2 KB, output_batches=2, index_cache_hits=1, index_cache_misses=0, index_comparisons=6, indices_loaded=0, parts_loaded=0, bytes_read=0, iops=0, requests=0, index_cpu_queue_wait_time=1ns, index_distance_topk_time=1ns, index_open_time=1ns, index_partition_load_time=1ns, index_partition_prepare_time=1ns, index_prefilter_wait_time=1ns, index_query_prepare_time=1ns, index_result_materialize_time=1ns, index_search_time=1ns, search_time=462.87\u00b5s, serialization_time=48.29\u00b5s]\n"
+            }
+          ]
+        },
+        {
+          "expected": [
+            3,
+            6
+          ],
+          "name": "latency_nanosecond",
+          "paths": [
+            {
+              "ids": [
+                3,
+                6
+              ],
+              "indexed": false,
+              "plan": "AnalyzeExec verbose=true, elapsed=3.164929ms, metrics=[]\n  TracedExec, elapsed=3.164929ms, metrics=[]\n    ProjectionExec: elapsed=3.164929ms, expr=[id@0 as id], metrics=[output_rows=2, elapsed_compute=14.17\u00b5s, output_bytes=8.0 B, output_batches=1, expr_0_eval_time=1.67\u00b5s]\n      LanceRead: elapsed=2.876131ms, uri=tmp/.tmptPWgky/promotions.lance/data, projection=[id, latency_ns], num_fragments=2, range_before=None, range_after=None, row_id=true, row_addr=false, full_filter=latency_ns > Int64(999999) AND latency_ns <= Int64(1000000), refine_filter=latency_ns > Int64(999999) AND latency_ns <= Int64(1000000), metrics=[output_rows=2, elapsed_compute=2.06ms, output_bytes=0.0 B, output_batches=0, fragments_scanned=2, ranges_scanned=2, rows_scanned=6, bytes_read=448, iops=2, requests=2, task_wait_time=2.06ms]\n"
+            },
+            {
+              "ids": [
+                3,
+                6
+              ],
+              "indexed": true,
+              "plan": "AnalyzeExec verbose=true, elapsed=6.233314ms, metrics=[]\n  TracedExec, elapsed=6.233314ms, metrics=[]\n    LanceRead: elapsed=6.233314ms, uri=tmp/.tmptPWgky/promotions.lance/data, projection=[id], num_fragments=2, range_before=None, range_after=None, row_id=false, row_addr=false, full_filter=latency_ns > Int64(999999) AND latency_ns <= Int64(1000000), refine_filter=--, metrics=[output_rows=2, elapsed_compute=5.03ms, output_bytes=0.0 B, output_batches=0, fragments_scanned=1, ranges_scanned=1, rows_scanned=2, bytes_read=16, iops=1, requests=1, task_wait_time=5.02ms]\n      ScalarIndexQuery: elapsed=602.472\u00b5s, query=[latency_ns > 999999 && latency_ns <= 1000000]@latency_ns_btree(BTree), metrics=[output_rows=2, elapsed_compute=544.48\u00b5s, output_bytes=5.2 KB, output_batches=2, index_cache_hits=1, index_cache_misses=0, index_comparisons=6, indices_loaded=0, parts_loaded=0, bytes_read=0, iops=0, requests=0, index_cpu_queue_wait_time=1ns, index_distance_topk_time=1ns, index_open_time=1ns, index_partition_load_time=1ns, index_partition_prepare_time=1ns, index_prefilter_wait_time=1ns, index_query_prepare_time=1ns, index_result_materialize_time=1ns, index_search_time=1ns, search_time=432.15\u00b5s, serialization_time=42.16\u00b5s]\n"
+            }
+          ]
+        },
+        {
+          "expected": [
+            6
+          ],
+          "name": "price_cents",
+          "paths": [
+            {
+              "ids": [
+                6
+              ],
+              "indexed": false,
+              "plan": "AnalyzeExec verbose=true, elapsed=6.699056ms, metrics=[]\n  TracedExec, elapsed=6.699056ms, metrics=[]\n    ProjectionExec: elapsed=6.699056ms, expr=[id@0 as id], metrics=[output_rows=1, elapsed_compute=17.19\u00b5s, output_bytes=4.0 B, output_batches=1, expr_0_eval_time=1.60\u00b5s]\n      LanceRead: elapsed=6.28928ms, uri=tmp/.tmptPWgky/promotions.lance/data, projection=[id, price], num_fragments=2, range_before=None, range_after=None, row_id=true, row_addr=false, full_filter=price > Decimal128(Some(100),12,2) AND price < Decimal128(Some(102),12,2), refine_filter=price > Decimal128(Some(100),12,2) AND price < Decimal128(Some(102),12,2), metrics=[output_rows=1, elapsed_compute=5.26ms, output_bytes=0.0 B, output_batches=0, fragments_scanned=2, ranges_scanned=2, rows_scanned=6, bytes_read=608, iops=2, requests=2, task_wait_time=5.26ms]\n"
+            },
+            {
+              "ids": [
+                6
+              ],
+              "indexed": true,
+              "plan": "AnalyzeExec verbose=true, elapsed=6.2948ms, metrics=[]\n  TracedExec, elapsed=6.2948ms, metrics=[]\n    LanceRead: elapsed=6.2948ms, uri=tmp/.tmptPWgky/promotions.lance/data, projection=[id], num_fragments=2, range_before=None, range_after=None, row_id=false, row_addr=false, full_filter=price > Decimal128(Some(100),12,2) AND price < Decimal128(Some(102),12,2), refine_filter=--, metrics=[output_rows=1, elapsed_compute=5.03ms, output_bytes=0.0 B, output_batches=0, fragments_scanned=1, ranges_scanned=1, rows_scanned=1, bytes_read=16, iops=1, requests=1, task_wait_time=5.03ms]\n      ScalarIndexQuery: elapsed=630.865\u00b5s, query=[price > Some(100),12,2 && price < Some(102),12,2]@price_btree(BTree), metrics=[output_rows=2, elapsed_compute=571.18\u00b5s, output_bytes=5.2 KB, output_batches=2, index_cache_hits=1, index_cache_misses=0, index_comparisons=6, indices_loaded=0, parts_loaded=0, bytes_read=0, iops=0, requests=0, index_cpu_queue_wait_time=1ns, index_distance_topk_time=1ns, index_open_time=1ns, index_partition_load_time=1ns, index_partition_prepare_time=1ns, index_prefilter_wait_time=1ns, index_query_prepare_time=1ns, index_result_materialize_time=1ns, index_search_time=1ns, search_time=454.09\u00b5s, serialization_time=47.06\u00b5s]\n"
+            }
+          ]
+        },
+        {
+          "expected": [
+            1
+          ],
+          "name": "negative_cent",
+          "paths": [
+            {
+              "ids": [
+                1
+              ],
+              "indexed": false,
+              "plan": "AnalyzeExec verbose=true, elapsed=6.165665ms, metrics=[]\n  TracedExec, elapsed=6.165665ms, metrics=[]\n    ProjectionExec: elapsed=6.165665ms, expr=[id@0 as id], metrics=[output_rows=1, elapsed_compute=17.75\u00b5s, output_bytes=4.0 B, output_batches=1, expr_0_eval_time=2.29\u00b5s]\n      LanceRead: elapsed=5.852301ms, uri=tmp/.tmptPWgky/promotions.lance/data, projection=[id, price], num_fragments=2, range_before=None, range_after=None, row_id=true, row_addr=false, full_filter=price = Decimal128(Some(-1),12,2), refine_filter=price = Decimal128(Some(-1),12,2), metrics=[output_rows=1, elapsed_compute=1.89ms, output_bytes=0.0 B, output_batches=0, fragments_scanned=2, ranges_scanned=2, rows_scanned=6, bytes_read=608, iops=2, requests=2, task_wait_time=1.89ms]\n"
+            },
+            {
+              "ids": [
+                1
+              ],
+              "indexed": true,
+              "plan": "AnalyzeExec verbose=true, elapsed=6.123706ms, metrics=[]\n  TracedExec, elapsed=6.123706ms, metrics=[]\n    LanceRead: elapsed=6.123706ms, uri=tmp/.tmptPWgky/promotions.lance/data, projection=[id], num_fragments=2, range_before=None, range_after=None, row_id=false, row_addr=false, full_filter=price = Decimal128(Some(-1),12,2), refine_filter=--, metrics=[output_rows=1, elapsed_compute=4.97ms, output_bytes=0.0 B, output_batches=0, fragments_scanned=1, ranges_scanned=1, rows_scanned=1, bytes_read=24, iops=1, requests=1, task_wait_time=4.97ms]\n      ScalarIndexQuery: elapsed=578.146\u00b5s, query=[price = Some(-1),12,2]@price_btree(BTree), metrics=[output_rows=2, elapsed_compute=522.34\u00b5s, output_bytes=5.2 KB, output_batches=2, index_cache_hits=1, index_cache_misses=0, index_comparisons=6, indices_loaded=0, parts_loaded=0, bytes_read=0, iops=0, requests=0, index_cpu_queue_wait_time=1ns, index_distance_topk_time=1ns, index_open_time=1ns, index_partition_load_time=1ns, index_partition_prepare_time=1ns, index_prefilter_wait_time=1ns, index_query_prepare_time=1ns, index_result_materialize_time=1ns, index_search_time=1ns, search_time=406.73\u00b5s, serialization_time=46.62\u00b5s]\n"
+            }
+          ]
+        },
+        {
+          "expected": [
+            3,
+            5
+          ],
+          "name": "numeric_null",
+          "paths": [
+            {
+              "ids": [
+                3,
+                5
+              ],
+              "indexed": false,
+              "plan": "AnalyzeExec verbose=true, elapsed=6.132873ms, metrics=[]\n  TracedExec, elapsed=6.132873ms, metrics=[]\n    ProjectionExec: elapsed=6.132873ms, expr=[id@0 as id], metrics=[output_rows=2, elapsed_compute=17.40\u00b5s, output_bytes=8.0 B, output_batches=2, expr_0_eval_time=2.07\u00b5s]\n      LanceRead: elapsed=5.831573ms, uri=tmp/.tmptPWgky/promotions.lance/data, projection=[id, price], num_fragments=2, range_before=None, range_after=None, row_id=true, row_addr=false, full_filter=price IS NULL, refine_filter=price IS NULL, metrics=[output_rows=2, elapsed_compute=1.79ms, output_bytes=0.0 B, output_batches=0, fragments_scanned=2, ranges_scanned=2, rows_scanned=6, bytes_read=608, iops=2, requests=2, task_wait_time=1.79ms]\n"
+            },
+            {
+              "ids": [
+                3,
+                5
+              ],
+              "indexed": true,
+              "plan": "AnalyzeExec verbose=true, elapsed=5.060852ms, metrics=[]\n  TracedExec, elapsed=5.060852ms, metrics=[]\n    LanceRead: elapsed=5.060852ms, uri=tmp/.tmptPWgky/promotions.lance/data, projection=[id], num_fragments=2, range_before=None, range_after=None, row_id=false, row_addr=false, full_filter=price IS NULL, refine_filter=--, metrics=[output_rows=2, elapsed_compute=3.70ms, output_bytes=0.0 B, output_batches=0, fragments_scanned=2, ranges_scanned=2, rows_scanned=2, bytes_read=40, iops=2, requests=2, task_wait_time=3.70ms]\n      ScalarIndexQuery: elapsed=578.697\u00b5s, query=[price IS NULL]@price_btree(BTree), metrics=[output_rows=2, elapsed_compute=510.12\u00b5s, output_bytes=5.3 KB, output_batches=2, index_cache_hits=1, index_cache_misses=0, index_comparisons=6, indices_loaded=0, parts_loaded=0, bytes_read=0, iops=0, requests=0, index_cpu_queue_wait_time=1ns, index_distance_topk_time=1ns, index_open_time=1ns, index_partition_load_time=1ns, index_partition_prepare_time=1ns, index_prefilter_wait_time=1ns, index_query_prepare_time=1ns, index_result_materialize_time=1ns, index_search_time=1ns, search_time=385.50\u00b5s, serialization_time=52.68\u00b5s]\n"
+            }
+          ]
+        }
+      ],
+      "fields": [
+        {
+          "field_id": 1,
+          "name": "external_id",
+          "type": "Utf8",
+          "uncovered": []
+        },
+        {
+          "field_id": 2,
+          "name": "at",
+          "type": "Timestamp(ns, \"UTC\")",
+          "uncovered": []
+        },
+        {
+          "field_id": 3,
+          "name": "latency_ns",
+          "type": "Int64",
+          "uncovered": []
+        },
+        {
+          "field_id": 4,
+          "name": "price",
+          "type": "Decimal128(12, 2)",
+          "uncovered": []
+        }
+      ],
+      "version": 13
+    },
+    "tier": "sealed",
+    "uncovered": {
+      "cases": [
+        {
+          "expected": [
+            2
+          ],
+          "name": "id_equal",
+          "paths": [
+            {
+              "ids": [
+                2
+              ],
+              "indexed": false,
+              "plan": "AnalyzeExec verbose=true, elapsed=3.027188ms, metrics=[]\n  TracedExec, elapsed=3.027188ms, metrics=[]\n    ProjectionExec: elapsed=3.027188ms, expr=[id@0 as id], metrics=[output_rows=1, elapsed_compute=11.42\u00b5s, output_bytes=4.0 B, output_batches=1, expr_0_eval_time=1.48\u00b5s]\n      LanceRead: elapsed=2.710587ms, uri=tmp/.tmptPWgky/promotions.lance/data, projection=[id, external_id], num_fragments=2, range_before=None, range_after=None, row_id=true, row_addr=false, full_filter=external_id = Utf8(\"b\"), refine_filter=external_id = Utf8(\"b\"), metrics=[output_rows=1, elapsed_compute=1.72ms, output_bytes=0.0 B, output_batches=0, fragments_scanned=2, ranges_scanned=3, rows_scanned=6, bytes_read=320, iops=2, requests=2, task_wait_time=1.72ms]\n"
+            },
+            {
+              "ids": [
+                2
+              ],
+              "indexed": true,
+              "plan": "AnalyzeExec verbose=true, elapsed=3.010295ms, metrics=[]\n  TracedExec, elapsed=3.010295ms, metrics=[]\n    LanceRead: elapsed=3.010295ms, uri=tmp/.tmptPWgky/promotions.lance/data, projection=[id], num_fragments=2, range_before=None, range_after=None, row_id=false, row_addr=false, full_filter=external_id = Utf8(\"b\"), refine_filter=--, metrics=[output_rows=1, elapsed_compute=1.74ms, output_bytes=0.0 B, output_batches=0, fragments_scanned=2, ranges_scanned=2, rows_scanned=3, bytes_read=184, iops=2, requests=2, task_wait_time=1.74ms]\n      ScalarIndexQuery: elapsed=517.57\u00b5s, query=[external_id = b]@external_id_btree(BTree), metrics=[output_rows=2, elapsed_compute=461.19\u00b5s, output_bytes=5.2 KB, output_batches=2, index_cache_hits=1, index_cache_misses=0, index_comparisons=5, indices_loaded=0, parts_loaded=0, bytes_read=0, iops=0, requests=0, index_cpu_queue_wait_time=1ns, index_distance_topk_time=1ns, index_open_time=1ns, index_partition_load_time=1ns, index_partition_prepare_time=1ns, index_prefilter_wait_time=1ns, index_query_prepare_time=1ns, index_result_materialize_time=1ns, index_search_time=1ns, search_time=358.71\u00b5s, serialization_time=37.76\u00b5s]\n"
+            }
+          ]
+        },
+        {
+          "expected": [
+            1,
+            6
+          ],
+          "name": "id_in",
+          "paths": [
+            {
+              "ids": [
+                1,
+                6
+              ],
+              "indexed": false,
+              "plan": "AnalyzeExec verbose=true, elapsed=3.143909ms, metrics=[]\n  TracedExec, elapsed=3.143909ms, metrics=[]\n    ProjectionExec: elapsed=3.143909ms, expr=[id@0 as id], metrics=[output_rows=2, elapsed_compute=18.17\u00b5s, output_bytes=8.0 B, output_batches=2, expr_0_eval_time=2.43\u00b5s]\n      LanceRead: elapsed=2.81793ms, uri=tmp/.tmptPWgky/promotions.lance/data, projection=[id, external_id], num_fragments=2, range_before=None, range_after=None, row_id=true, row_addr=false, full_filter=external_id = Utf8(\"a\") OR external_id = Utf8(\"f\") OR external_id = Utf8(\"missing\"), refine_filter=external_id = Utf8(\"a\") OR external_id = Utf8(\"f\") OR external_id = Utf8(\"missing\"), metrics=[output_rows=2, elapsed_compute=1.87ms, output_bytes=0.0 B, output_batches=0, fragments_scanned=2, ranges_scanned=3, rows_scanned=6, bytes_read=320, iops=2, requests=2, task_wait_time=1.87ms]\n"
+            },
+            {
+              "ids": [
+                1,
+                6
+              ],
+              "indexed": true,
+              "plan": "AnalyzeExec verbose=true, elapsed=3.863893ms, metrics=[]\n  TracedExec, elapsed=3.863893ms, metrics=[]\n    LanceRead: elapsed=3.863893ms, uri=tmp/.tmptPWgky/promotions.lance/data, projection=[id], num_fragments=2, range_before=None, range_after=None, row_id=false, row_addr=false, full_filter=external_id = Utf8(\"a\") OR external_id = Utf8(\"f\") OR external_id = Utf8(\"missing\"), refine_filter=--, metrics=[output_rows=2, elapsed_compute=2.01ms, output_bytes=0.0 B, output_batches=0, fragments_scanned=2, ranges_scanned=2, rows_scanned=3, bytes_read=184, iops=2, requests=2, task_wait_time=2.01ms]\n      ScalarIndexQuery: elapsed=905.305\u00b5s, query=OR(OR([external_id = a]@external_id_btree(BTree),[external_id = f]@external_id_btree(BTree)),[external_id = missing]@external_id_btree(BTree)), metrics=[output_rows=2, elapsed_compute=848.73\u00b5s, output_bytes=5.2 KB, output_batches=2, index_cache_hits=1, index_cache_misses=0, index_comparisons=5, indices_loaded=0, parts_loaded=0, bytes_read=0, iops=0, requests=0, index_cpu_queue_wait_time=1ns, index_distance_topk_time=1ns, index_open_time=1ns, index_partition_load_time=1ns, index_partition_prepare_time=1ns, index_prefilter_wait_time=1ns, index_query_prepare_time=1ns, index_result_materialize_time=1ns, index_search_time=1ns, search_time=690.52\u00b5s, serialization_time=47.46\u00b5s]\n"
+            }
+          ]
+        },
+        {
+          "expected": [
+            3,
+            6
+          ],
+          "name": "utc_nanosecond",
+          "paths": [
+            {
+              "ids": [
+                3,
+                6
+              ],
+              "indexed": false,
+              "plan": "AnalyzeExec verbose=true, elapsed=3.132056ms, metrics=[]\n  TracedExec, elapsed=3.132056ms, metrics=[]\n    ProjectionExec: elapsed=3.132056ms, expr=[id@0 as id], metrics=[output_rows=2, elapsed_compute=11.55\u00b5s, output_bytes=8.0 B, output_batches=1, expr_0_eval_time=1.26\u00b5s]\n      LanceRead: elapsed=2.805056ms, uri=tmp/.tmptPWgky/promotions.lance/data, projection=[id, at], num_fragments=2, range_before=None, range_after=None, row_id=true, row_addr=false, full_filter=at >= TimestampNanosecond(1700000000000001000, Some(\"UTC\")) AND at < TimestampNanosecond(1700000000000001001, Some(\"UTC\")), refine_filter=at >= TimestampNanosecond(1700000000000001000, Some(\"UTC\")) AND at < TimestampNanosecond(1700000000000001001, Some(\"UTC\")), metrics=[output_rows=2, elapsed_compute=2.07ms, output_bytes=0.0 B, output_batches=0, fragments_scanned=2, ranges_scanned=3, rows_scanned=6, bytes_read=336, iops=2, requests=2, task_wait_time=2.06ms]\n"
+            },
+            {
+              "ids": [
+                3,
+                6
+              ],
+              "indexed": true,
+              "plan": "AnalyzeExec verbose=true, elapsed=6.674701ms, metrics=[]\n  TracedExec, elapsed=6.674701ms, metrics=[]\n    LanceRead: elapsed=6.674701ms, uri=tmp/.tmptPWgky/promotions.lance/data, projection=[id], num_fragments=2, range_before=None, range_after=None, row_id=false, row_addr=false, full_filter=at >= TimestampNanosecond(1700000000000001000, Some(\"UTC\")) AND at < TimestampNanosecond(1700000000000001001, Some(\"UTC\")), refine_filter=--, metrics=[output_rows=2, elapsed_compute=5.16ms, output_bytes=0.0 B, output_batches=0, fragments_scanned=1, ranges_scanned=1, rows_scanned=2, bytes_read=16, iops=1, requests=1, task_wait_time=5.15ms]\n      ScalarIndexQuery: elapsed=599.096\u00b5s, query=[at >= 1700000000000001000 && at < 1700000000000001001]@at_btree(BTree), metrics=[output_rows=2, elapsed_compute=539.38\u00b5s, output_bytes=5.2 KB, output_batches=2, index_cache_hits=1, index_cache_misses=0, index_comparisons=5, indices_loaded=0, parts_loaded=0, bytes_read=0, iops=0, requests=0, index_cpu_queue_wait_time=1ns, index_distance_topk_time=1ns, index_open_time=1ns, index_partition_load_time=1ns, index_partition_prepare_time=1ns, index_prefilter_wait_time=1ns, index_query_prepare_time=1ns, index_result_materialize_time=1ns, index_search_time=1ns, search_time=422.37\u00b5s, serialization_time=44.55\u00b5s]\n"
+            }
+          ]
+        },
+        {
+          "expected": [
+            3,
+            6
+          ],
+          "name": "latency_nanosecond",
+          "paths": [
+            {
+              "ids": [
+                3,
+                6
+              ],
+              "indexed": false,
+              "plan": "AnalyzeExec verbose=true, elapsed=5.950197ms, metrics=[]\n  TracedExec, elapsed=5.950197ms, metrics=[]\n    ProjectionExec: elapsed=5.950197ms, expr=[id@0 as id], metrics=[output_rows=2, elapsed_compute=15.12\u00b5s, output_bytes=8.0 B, output_batches=1, expr_0_eval_time=1.79\u00b5s]\n      LanceRead: elapsed=5.622136ms, uri=tmp/.tmptPWgky/promotions.lance/data, projection=[id, latency_ns], num_fragments=2, range_before=None, range_after=None, row_id=true, row_addr=false, full_filter=latency_ns > Int64(999999) AND latency_ns <= Int64(1000000), refine_filter=latency_ns > Int64(999999) AND latency_ns <= Int64(1000000), metrics=[output_rows=2, elapsed_compute=4.74ms, output_bytes=0.0 B, output_batches=0, fragments_scanned=2, ranges_scanned=3, rows_scanned=6, bytes_read=464, iops=2, requests=2, task_wait_time=4.74ms]\n"
+            },
+            {
+              "ids": [
+                3,
+                6
+              ],
+              "indexed": true,
+              "plan": "AnalyzeExec verbose=true, elapsed=2.509396ms, metrics=[]\n  TracedExec, elapsed=2.509396ms, metrics=[]\n    LanceRead: elapsed=2.509396ms, uri=tmp/.tmptPWgky/promotions.lance/data, projection=[id], num_fragments=2, range_before=None, range_after=None, row_id=false, row_addr=false, full_filter=latency_ns > Int64(999999) AND latency_ns <= Int64(1000000), refine_filter=--, metrics=[output_rows=2, elapsed_compute=1.13ms, output_bytes=0.0 B, output_batches=0, fragments_scanned=1, ranges_scanned=1, rows_scanned=2, bytes_read=16, iops=1, requests=1, task_wait_time=1.13ms]\n      ScalarIndexQuery: elapsed=545.764\u00b5s, query=[latency_ns > 999999 && latency_ns <= 1000000]@latency_ns_btree(BTree), metrics=[output_rows=2, elapsed_compute=490.70\u00b5s, output_bytes=5.2 KB, output_batches=2, index_cache_hits=1, index_cache_misses=0, index_comparisons=5, indices_loaded=0, parts_loaded=0, bytes_read=0, iops=0, requests=0, index_cpu_queue_wait_time=1ns, index_distance_topk_time=1ns, index_open_time=1ns, index_partition_load_time=1ns, index_partition_prepare_time=1ns, index_prefilter_wait_time=1ns, index_query_prepare_time=1ns, index_result_materialize_time=1ns, index_search_time=1ns, search_time=387.31\u00b5s, serialization_time=39.77\u00b5s]\n"
+            }
+          ]
+        },
+        {
+          "expected": [
+            6
+          ],
+          "name": "price_cents",
+          "paths": [
+            {
+              "ids": [
+                6
+              ],
+              "indexed": false,
+              "plan": "AnalyzeExec verbose=true, elapsed=2.969748ms, metrics=[]\n  TracedExec, elapsed=2.969748ms, metrics=[]\n    ProjectionExec: elapsed=2.969748ms, expr=[id@0 as id], metrics=[output_rows=1, elapsed_compute=12.34\u00b5s, output_bytes=4.0 B, output_batches=1, expr_0_eval_time=1.22\u00b5s]\n      LanceRead: elapsed=2.650012ms, uri=tmp/.tmptPWgky/promotions.lance/data, projection=[id, price], num_fragments=2, range_before=None, range_after=None, row_id=true, row_addr=false, full_filter=price > Decimal128(Some(100),12,2) AND price < Decimal128(Some(102),12,2), refine_filter=price > Decimal128(Some(100),12,2) AND price < Decimal128(Some(102),12,2), metrics=[output_rows=1, elapsed_compute=1.90ms, output_bytes=0.0 B, output_batches=0, fragments_scanned=2, ranges_scanned=3, rows_scanned=6, bytes_read=632, iops=2, requests=2, task_wait_time=1.89ms]\n"
+            },
+            {
+              "ids": [
+                6
+              ],
+              "indexed": true,
+              "plan": "AnalyzeExec verbose=true, elapsed=2.84937ms, metrics=[]\n  TracedExec, elapsed=2.84937ms, metrics=[]\n    LanceRead: elapsed=2.84937ms, uri=tmp/.tmptPWgky/promotions.lance/data, projection=[id], num_fragments=2, range_before=None, range_after=None, row_id=false, row_addr=false, full_filter=price > Decimal128(Some(100),12,2) AND price < Decimal128(Some(102),12,2), refine_filter=--, metrics=[output_rows=1, elapsed_compute=1.31ms, output_bytes=0.0 B, output_batches=0, fragments_scanned=1, ranges_scanned=1, rows_scanned=2, bytes_read=16, iops=1, requests=1, task_wait_time=1.31ms]\n      ScalarIndexQuery: elapsed=632.309\u00b5s, query=[price > Some(100),12,2 && price < Some(102),12,2]@price_btree(BTree), metrics=[output_rows=2, elapsed_compute=569.70\u00b5s, output_bytes=5.2 KB, output_batches=2, index_cache_hits=1, index_cache_misses=0, index_comparisons=5, indices_loaded=0, parts_loaded=0, bytes_read=0, iops=0, requests=0, index_cpu_queue_wait_time=1ns, index_distance_topk_time=1ns, index_open_time=1ns, index_partition_load_time=1ns, index_partition_prepare_time=1ns, index_prefilter_wait_time=1ns, index_query_prepare_time=1ns, index_result_materialize_time=1ns, index_search_time=1ns, search_time=447.06\u00b5s, serialization_time=47.71\u00b5s]\n"
+            }
+          ]
+        },
+        {
+          "expected": [
+            1
+          ],
+          "name": "negative_cent",
+          "paths": [
+            {
+              "ids": [
+                1
+              ],
+              "indexed": false,
+              "plan": "AnalyzeExec verbose=true, elapsed=3.47207ms, metrics=[]\n  TracedExec, elapsed=3.47207ms, metrics=[]\n    ProjectionExec: elapsed=3.47207ms, expr=[id@0 as id], metrics=[output_rows=1, elapsed_compute=13.61\u00b5s, output_bytes=4.0 B, output_batches=1, expr_0_eval_time=1.44\u00b5s]\n      LanceRead: elapsed=3.078023ms, uri=tmp/.tmptPWgky/promotions.lance/data, projection=[id, price], num_fragments=2, range_before=None, range_after=None, row_id=true, row_addr=false, full_filter=price = Decimal128(Some(-1),12,2), refine_filter=price = Decimal128(Some(-1),12,2), metrics=[output_rows=1, elapsed_compute=2.18ms, output_bytes=0.0 B, output_batches=0, fragments_scanned=2, ranges_scanned=3, rows_scanned=6, bytes_read=632, iops=2, requests=2, task_wait_time=2.18ms]\n"
+            },
+            {
+              "ids": [
+                1
+              ],
+              "indexed": true,
+              "plan": "AnalyzeExec verbose=true, elapsed=3.363605ms, metrics=[]\n  TracedExec, elapsed=3.363605ms, metrics=[]\n    LanceRead: elapsed=3.363605ms, uri=tmp/.tmptPWgky/promotions.lance/data, projection=[id], num_fragments=2, range_before=None, range_after=None, row_id=false, row_addr=false, full_filter=price = Decimal128(Some(-1),12,2), refine_filter=--, metrics=[output_rows=1, elapsed_compute=1.83ms, output_bytes=0.0 B, output_batches=0, fragments_scanned=2, ranges_scanned=2, rows_scanned=3, bytes_read=48, iops=2, requests=2, task_wait_time=1.83ms]\n      ScalarIndexQuery: elapsed=573.136\u00b5s, query=[price = Some(-1),12,2]@price_btree(BTree), metrics=[output_rows=2, elapsed_compute=511.73\u00b5s, output_bytes=5.2 KB, output_batches=2, index_cache_hits=1, index_cache_misses=0, index_comparisons=5, indices_loaded=0, parts_loaded=0, bytes_read=0, iops=0, requests=0, index_cpu_queue_wait_time=1ns, index_distance_topk_time=1ns, index_open_time=1ns, index_partition_load_time=1ns, index_partition_prepare_time=1ns, index_prefilter_wait_time=1ns, index_query_prepare_time=1ns, index_result_materialize_time=1ns, index_search_time=1ns, search_time=392.91\u00b5s, serialization_time=46.27\u00b5s]\n"
+            }
+          ]
+        },
+        {
+          "expected": [
+            3,
+            5
+          ],
+          "name": "numeric_null",
+          "paths": [
+            {
+              "ids": [
+                3,
+                5
+              ],
+              "indexed": false,
+              "plan": "AnalyzeExec verbose=true, elapsed=3.259348ms, metrics=[]\n  TracedExec, elapsed=3.259348ms, metrics=[]\n    ProjectionExec: elapsed=3.259348ms, expr=[id@0 as id], metrics=[output_rows=2, elapsed_compute=19.26\u00b5s, output_bytes=8.0 B, output_batches=2, expr_0_eval_time=2.18\u00b5s]\n      LanceRead: elapsed=2.898162ms, uri=tmp/.tmptPWgky/promotions.lance/data, projection=[id, price], num_fragments=2, range_before=None, range_after=None, row_id=true, row_addr=false, full_filter=price IS NULL, refine_filter=price IS NULL, metrics=[output_rows=2, elapsed_compute=2.04ms, output_bytes=0.0 B, output_batches=0, fragments_scanned=2, ranges_scanned=3, rows_scanned=6, bytes_read=632, iops=2, requests=2, task_wait_time=2.04ms]\n"
+            },
+            {
+              "ids": [
+                3,
+                5
+              ],
+              "indexed": true,
+              "plan": "AnalyzeExec verbose=true, elapsed=7.063717ms, metrics=[]\n  TracedExec, elapsed=7.063717ms, metrics=[]\n    LanceRead: elapsed=7.063717ms, uri=tmp/.tmptPWgky/promotions.lance/data, projection=[id], num_fragments=2, range_before=None, range_after=None, row_id=false, row_addr=false, full_filter=price IS NULL, refine_filter=--, metrics=[output_rows=2, elapsed_compute=2.02ms, output_bytes=0.0 B, output_batches=0, fragments_scanned=2, ranges_scanned=2, rows_scanned=3, bytes_read=48, iops=2, requests=2, task_wait_time=2.02ms]\n      ScalarIndexQuery: elapsed=556.424\u00b5s, query=[price IS NULL]@price_btree(BTree), metrics=[output_rows=2, elapsed_compute=494.94\u00b5s, output_bytes=5.2 KB, output_batches=2, index_cache_hits=1, index_cache_misses=0, index_comparisons=5, indices_loaded=0, parts_loaded=0, bytes_read=0, iops=0, requests=0, index_cpu_queue_wait_time=1ns, index_distance_topk_time=1ns, index_open_time=1ns, index_partition_load_time=1ns, index_partition_prepare_time=1ns, index_prefilter_wait_time=1ns, index_query_prepare_time=1ns, index_result_materialize_time=1ns, index_search_time=1ns, search_time=374.26\u00b5s, serialization_time=48.39\u00b5s]\n"
+            }
+          ]
+        }
+      ],
+      "fields": [
+        {
+          "field_id": 1,
+          "name": "external_id",
+          "type": "Utf8",
+          "uncovered": [
+            1
+          ]
+        },
+        {
+          "field_id": 2,
+          "name": "at",
+          "type": "Timestamp(ns, \"UTC\")",
+          "uncovered": [
+            1
+          ]
+        },
+        {
+          "field_id": 3,
+          "name": "latency_ns",
+          "type": "Int64",
+          "uncovered": [
+            1
+          ]
+        },
+        {
+          "field_id": 4,
+          "name": "price",
+          "type": "Decimal128(12, 2)",
+          "uncovered": [
+            1
+          ]
+        }
+      ],
+      "version": 7
+    }
+  }
+}
