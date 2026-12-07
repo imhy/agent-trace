@@ -72,5 +72,70 @@ def smoke():
                               "R2":{"n":2,"errors":1,"cost_usd":"4","p95_ns":30_000_000,"error_ids":["a"]}})
 
 
+def trace_trial():
+    from stage_b import sql_admin
+    with scoped_stack() as stack:
+        scope = stack.scopes[0]
+        stack.grants[scope]["hidden_runs"] = []
+        stack.write_policy()
+        def open_run(run, trace, ms, user, thread):
+            return event(run, trace=trace, time=f"2026-01-01T09:00:00.{ms:03d}Z",
+                         user_id=user, thread_id=thread)
+        def close_run(run, trace, ms, status, currency, units, scale, tokens, revision=0):
+            return event(run, "run.finished", trace=trace, time=f"2026-01-01T09:00:00.{ms:03d}Z",
+                         status=status, cost_currency=currency, cost_units=units, cost_scale=scale,
+                         total_tokens=tokens, revision=revision)
+        stack.send(0, batch("trace-population", [
+            open_run("one","A",0,"u","H"), close_run("one","A",10,"error","USD",115,2,4),
+            open_run("two","A",5,"v","J"), close_run("two","A",35,"ok","USD",-1,1,2),
+            open_run("one","B",2,"u","H"), close_run("one","B",4,"timeout","EUR",7,0,3),
+            open_run("one","C",90,"u","H"), open_run("two","C",80,"u","H"),
+            close_run("two","C",99,"ok","USD",0,0,0),
+        ]))
+        assert stack.project().strip() == "Published R1"
+        request = dict(scope=scope, grain="trace", start=START, end=END, bucket_seconds=600)
+        cases = []
+        def check(cut, source, expected, **options):
+            req = {**request, "release":cut, **options}
+            candidate = stack.api("group-stats",req)
+            exact = stack.api("group-stats",{**req,"exhaustive":True})
+            assert candidate.pop("input") == source and exact.pop("input") == "runs"
+            assert candidate == exact and candidate["policy"] and candidate["grain"] == "trace", (candidate,exact)
+            actual = [(b["group"], b["stats"]["count"], b["stats"]["errors"], b["stats"]["p95_ns"],
+                       b["stats"]["cost"], b["stats"]["total_tokens"]) for b in candidate["buckets"]]
+            assert actual == expected, (req,actual,expected)
+            cases.append(dict(request=req,input=source,actual=actual,expected=expected))
+        path = "trace_summaries"
+        original = [(None,3,2,35_000_000,{"USD":"1.05","EUR":"7"},"9")]
+        corrected = [(None,3,1,40_000_000,{"USD":"1.9","EUR":"7"},"11")]
+        check(1,path,original)
+        check(1,path,[("timeout",1,1,2_000_000,{"EUR":"7"},"3")],dimension="status",filter={"status":"timeout"})
+        check(1,path,[(None,1,1,35_000_000,{"USD":"1.05"},"6"),
+                      ("u",2,1,2_000_000,{"EUR":"7","USD":"0"},"3")],dimension="user_id")
+        check(1,"run_contributions",[(None,3,2,10_000_000,{"USD":"1.15","EUR":"7"},"7")],thread_id="H")
+        stack.send(0,batch("trace-repair",[close_run("one","A",40,"ok","USD",2,0,6,revision=1)]))
+        assert stack.project().strip() == "Published R2"
+        assert stack.project(compact=True).strip() == "Published R3"
+        stack.restart_query()
+        check(1,path,original)
+        check(3,path,corrected)
+        plans = stack.sql("AT RELEASE 'R3' EXPLAIN ANALYZE SELECT trace_id FROM trace_summaries WHERE status='timeout'")
+        assert any("status_btree" in row["plan"] and "ScalarIndexQuery" in row["plan"] for row in plans), plans
+        sql_admin(stack.env[0]["DATABASE_URL"], "UPDATE release SET tables=tables-'trace_summaries' WHERE id=3")
+        stack.restart_query()
+        check(3,"run_contributions",corrected)
+        assert stack.project(compact=True).strip() == "Published R4"
+        check(4,path,corrected)
+        stack.grants[scope]["hidden_users"] = ["u"]
+        stack.write_policy()
+        check(1,path,original,dimension="user_id")
+        stack.grants[scope]["hidden_runs"] = ["one"]
+        stack.write_policy()
+        check(1,"run_contributions",[(None,2,0,30_000_000,{"USD":"-0.1"},"2")])
+        return dict(index="I14", grain="trace", cases=cases, plan=plans)
+
+
 if __name__=="__main__":
-    print(json.dumps(smoke(),sort_keys=True))
+    result = smoke()
+    result["trace_trial"] = trace_trial()
+    print(json.dumps(result,sort_keys=True))

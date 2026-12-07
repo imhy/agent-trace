@@ -4,6 +4,7 @@ use super::{
     stats::{self, Member, RunId, Summary},
     *,
 };
+mod materialized;
 use chrono::{DateTime, Utc};
 use std::{cmp::Reverse, collections::BTreeSet};
 use trajectory_model::MessageRef;
@@ -58,6 +59,16 @@ fn header(turns: &[Turn], req: &Selection, window: bool) -> Value {
         first.get_or_insert_with(|| key.clone());
         last = Some(key);
     }
+    finish_header(summary, run_count, errors, first, last)
+}
+
+fn finish_header(
+    summary: Summary,
+    run_count: usize,
+    errors: usize,
+    first: Option<Value>,
+    last: Option<Value>,
+) -> Value {
     let mut result = summary.finish();
     result["turns"] = result["count"].clone();
     result["turns_with_errors"] = result["errors"].clone();
@@ -131,6 +142,24 @@ pub(super) async fn query(s: &Server, r: &Reader, value: Value, op: &str) -> Res
     );
     let g = s.project(r, &req.scope)?;
     let page = Page::open(s, r, &req.scope, op, &req, paging).await?;
+    let header_metadata = |input: &str| {
+        json!({"input": input, "grain": "turn", "policy": r.policy,
+        "currency": "reported per currency", "scope": req.scope, "start": req.start, "end": req.end})
+    };
+    if !detail
+        && !req.exhaustive
+        && req.feedback_key.is_none()
+        && r.grants[&req.scope].hidden_runs.is_empty()
+        && page
+            .release
+            .tables
+            .contains_key(trajectory_model::TURN_SUMMARIES)
+    {
+        let rows = materialized::headers(g, &page.release, &req, op).await?;
+        let mut reply = page.finish(&s.key, rows)?;
+        reply["population"] = header_metadata(trajectory_model::TURN_SUMMARIES);
+        return Ok(reply);
+    }
     let mut rows = stats::members(
         g,
         r,
@@ -245,5 +274,20 @@ pub(super) async fn query(s: &Server, r: &Reader, value: Value, op: &str) -> Res
             .map(|(Reverse(t), thread, row)| (json!([t, thread]), row))
             .collect();
     }
-    page.finish(&s.key, output)
+    let input = if !req.exhaustive
+        && (page.release.id < 0
+            || page
+                .release
+                .tables
+                .contains_key(trajectory_model::CONTRIBUTIONS))
+    {
+        trajectory_model::CONTRIBUTIONS
+    } else {
+        "runs"
+    };
+    let mut reply = page.finish(&s.key, output)?;
+    if !detail {
+        reply["population"] = header_metadata(input);
+    }
+    Ok(reply)
 }

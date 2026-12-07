@@ -1,0 +1,4313 @@
+{
+  "candidate": {
+    "agent_trace": "580508dd1da733ed4fdfd21f803e3d98849a80d4",
+    "binaries": {
+      "trajectory": "b75c11be962f67fd0b0a1a06f7170a9e842d0f5bff3940ae7826bcfa6001a7a4",
+      "trajectory-ingest": "9e7fab7a15d509144189fe5e9b349f581fe29078a4d786aba58e8a40e649c3df",
+      "trajectory-query": "82ede5781ca6c74682fe3acc3dc41d69ff88376edc6f660ab9e27fffb3cb26a2",
+      "trajectory-wal-replica": "d70173b713835e3dc97c83ee501491de6ef735392034c0281e86240a27159ad2",
+      "trajectory-writer": "e0cb946a8192f8c5f1ac2360fbf7d41542e6e4c780c26c9266e9840a154c4479"
+    },
+    "database": "poll_f_580508d_20261207",
+    "lance": "ea8f8b54cbe4306dea389532cb212a64b00971bf",
+    "lock_sha256": "95455f8c9a01ff3e2c87101112db0c3697de5f66de9d5c1da3238d685a6145d6"
+  },
+  "history_samples": {
+    "large": {
+      "first_page": {
+        "generated-trace-11188": {
+          "bytes": 293720,
+          "errors": 0,
+          "gets": 5,
+          "heads": 0,
+          "ms": 58.272301
+        },
+        "generated-trace-11447": {
+          "bytes": 293800,
+          "errors": 0,
+          "gets": 5,
+          "heads": 0,
+          "ms": 72.55721
+        },
+        "generated-trace-12531": {
+          "bytes": 291328,
+          "errors": 0,
+          "gets": 5,
+          "heads": 0,
+          "ms": 74.573147
+        },
+        "generated-trace-1294": {
+          "bytes": 291920,
+          "errors": 0,
+          "gets": 6,
+          "heads": 0,
+          "ms": 69.563624
+        },
+        "generated-trace-14092": {
+          "bytes": 293480,
+          "errors": 0,
+          "gets": 5,
+          "heads": 0,
+          "ms": 46.009251
+        },
+        "generated-trace-1530": {
+          "bytes": 451440,
+          "errors": 0,
+          "gets": 11,
+          "heads": 0,
+          "ms": 81.888232
+        },
+        "generated-trace-1649": {
+          "bytes": 375456,
+          "errors": 0,
+          "gets": 7,
+          "heads": 0,
+          "ms": 59.721561
+        },
+        "generated-trace-21600": {
+          "bytes": 387768,
+          "errors": 0,
+          "gets": 8,
+          "heads": 0,
+          "ms": 64.386128
+        },
+        "generated-trace-27914": {
+          "bytes": 383224,
+          "errors": 0,
+          "gets": 8,
+          "heads": 0,
+          "ms": 68.686181
+        },
+        "generated-trace-30233": {
+          "bytes": 384600,
+          "errors": 0,
+          "gets": 8,
+          "heads": 0,
+          "ms": 71.836288
+        },
+        "generated-trace-32732": {
+          "bytes": 512132,
+          "errors": 0,
+          "gets": 8,
+          "heads": 0,
+          "ms": 80.381311
+        },
+        "generated-trace-34638": {
+          "bytes": 449544,
+          "errors": 0,
+          "gets": 10,
+          "heads": 0,
+          "ms": 75.156838
+        },
+        "generated-trace-37722": {
+          "bytes": 450856,
+          "errors": 0,
+          "gets": 10,
+          "heads": 0,
+          "ms": 82.483442
+        },
+        "generated-trace-37907": {
+          "bytes": 294264,
+          "errors": 0,
+          "gets": 5,
+          "heads": 0,
+          "ms": 64.036942
+        },
+        "generated-trace-37950": {
+          "bytes": 67672,
+          "errors": 0,
+          "gets": 1,
+          "heads": 0,
+          "ms": 49.353675
+        },
+        "generated-trace-4468": {
+          "bytes": 422516,
+          "errors": 0,
+          "gets": 11,
+          "heads": 0,
+          "ms": 52.59716
+        },
+        "generated-trace-4797": {
+          "bytes": 286496,
+          "errors": 0,
+          "gets": 5,
+          "heads": 0,
+          "ms": 76.307008
+        },
+        "generated-trace-5242": {
+          "bytes": 287992,
+          "errors": 0,
+          "gets": 5,
+          "heads": 0,
+          "ms": 74.824316
+        },
+        "generated-trace-5716": {
+          "bytes": 148203,
+          "errors": 0,
+          "gets": 4,
+          "heads": 0,
+          "ms": 72.30964
+        },
+        "generated-trace-7145": {
+          "bytes": 287288,
+          "errors": 0,
+          "gets": 5,
+          "heads": 0,
+          "ms": 73.280788
+        },
+        "tr7": {
+          "bytes": 1572569,
+          "errors": 0,
+          "gets": 42,
+          "heads": 9,
+          "ms": 487.098213
+        }
+      },
+      "full_tree": {
+        "generated-trace-11188": {
+          "bytes": 67544,
+          "errors": 0,
+          "gets": 1,
+          "heads": 0,
+          "ms": 56.648621
+        },
+        "generated-trace-11447": {
+          "bytes": 67544,
+          "errors": 0,
+          "gets": 1,
+          "heads": 0,
+          "ms": 43.376469
+        },
+        "generated-trace-12531": {
+          "bytes": 67544,
+          "errors": 0,
+          "gets": 1,
+          "heads": 0,
+          "ms": 50.824947
+        },
+        "generated-trace-1294": {
+          "bytes": 65624,
+          "errors": 0,
+          "gets": 1,
+          "heads": 0,
+          "ms": 56.340847
+        },
+        "generated-trace-14092": {
+          "bytes": 67672,
+          "errors": 0,
+          "gets": 1,
+          "heads": 0,
+          "ms": 52.776922
+        },
+        "generated-trace-1530": {
+          "bytes": 65624,
+          "errors": 0,
+          "gets": 1,
+          "heads": 0,
+          "ms": 47.843352
+        },
+        "generated-trace-1649": {
+          "bytes": 65624,
+          "errors": 0,
+          "gets": 1,
+          "heads": 0,
+          "ms": 52.785339
+        },
+        "generated-trace-21600": {
+          "bytes": 67544,
+          "errors": 0,
+          "gets": 1,
+          "heads": 0,
+          "ms": 50.198945
+        },
+        "generated-trace-27914": {
+          "bytes": 67672,
+          "errors": 0,
+          "gets": 1,
+          "heads": 0,
+          "ms": 46.201577
+        },
+        "generated-trace-30233": {
+          "bytes": 67544,
+          "errors": 0,
+          "gets": 1,
+          "heads": 0,
+          "ms": 54.107443
+        },
+        "generated-trace-32732": {
+          "bytes": 129536,
+          "errors": 0,
+          "gets": 1,
+          "heads": 0,
+          "ms": 34.989847
+        },
+        "generated-trace-34638": {
+          "bytes": 67544,
+          "errors": 0,
+          "gets": 1,
+          "heads": 0,
+          "ms": 55.572502
+        },
+        "generated-trace-37722": {
+          "bytes": 67544,
+          "errors": 0,
+          "gets": 1,
+          "heads": 0,
+          "ms": 52.758436
+        },
+        "generated-trace-37907": {
+          "bytes": 67672,
+          "errors": 0,
+          "gets": 1,
+          "heads": 0,
+          "ms": 52.901598
+        },
+        "generated-trace-37950": {
+          "bytes": 67672,
+          "errors": 0,
+          "gets": 1,
+          "heads": 0,
+          "ms": 35.140994
+        },
+        "generated-trace-4468": {
+          "bytes": 65624,
+          "errors": 0,
+          "gets": 1,
+          "heads": 0,
+          "ms": 34.26081
+        },
+        "generated-trace-4797": {
+          "bytes": 65688,
+          "errors": 0,
+          "gets": 1,
+          "heads": 0,
+          "ms": 34.704564
+        },
+        "generated-trace-5242": {
+          "bytes": 65624,
+          "errors": 0,
+          "gets": 1,
+          "heads": 0,
+          "ms": 57.554946
+        },
+        "generated-trace-5716": {
+          "bytes": 57415,
+          "errors": 0,
+          "gets": 1,
+          "heads": 0,
+          "ms": 56.67913
+        },
+        "generated-trace-7145": {
+          "bytes": 65688,
+          "errors": 0,
+          "gets": 1,
+          "heads": 0,
+          "ms": 34.801349
+        },
+        "tr7": {
+          "bytes": 12467,
+          "errors": 0,
+          "gets": 3,
+          "heads": 0,
+          "ms": 83.4215
+        }
+      },
+      "single_run": {
+        "generated-trace-11188": {
+          "bytes": 256626,
+          "errors": 0,
+          "gets": 6,
+          "heads": 0,
+          "ms": 107.398745
+        },
+        "generated-trace-11447": {
+          "bytes": 125490,
+          "errors": 0,
+          "gets": 2,
+          "heads": 0,
+          "ms": 77.178386
+        },
+        "generated-trace-12531": {
+          "bytes": 259922,
+          "errors": 0,
+          "gets": 6,
+          "heads": 0,
+          "ms": 80.298354
+        },
+        "generated-trace-1294": {
+          "bytes": 255538,
+          "errors": 0,
+          "gets": 6,
+          "heads": 0,
+          "ms": 109.391481
+        },
+        "generated-trace-14092": {
+          "bytes": 256474,
+          "errors": 0,
+          "gets": 6,
+          "heads": 0,
+          "ms": 106.97569
+        },
+        "generated-trace-1530": {
+          "bytes": 526818,
+          "errors": 0,
+          "gets": 16,
+          "heads": 0,
+          "ms": 105.702168
+        },
+        "generated-trace-1649": {
+          "bytes": 259210,
+          "errors": 0,
+          "gets": 6,
+          "heads": 0,
+          "ms": 62.76287
+        },
+        "generated-trace-21600": {
+          "bytes": 387738,
+          "errors": 0,
+          "gets": 10,
+          "heads": 0,
+          "ms": 109.116934
+        },
+        "generated-trace-27914": {
+          "bytes": 389922,
+          "errors": 0,
+          "gets": 10,
+          "heads": 0,
+          "ms": 98.881903
+        },
+        "generated-trace-30233": {
+          "bytes": 388714,
+          "errors": 0,
+          "gets": 10,
+          "heads": 0,
+          "ms": 98.351083
+        },
+        "generated-trace-32732": {
+          "bytes": 550599,
+          "errors": 0,
+          "gets": 16,
+          "heads": 0,
+          "ms": 111.912285
+        },
+        "generated-trace-34638": {
+          "bytes": 392634,
+          "errors": 0,
+          "gets": 12,
+          "heads": 0,
+          "ms": 99.259101
+        },
+        "generated-trace-37722": {
+          "bytes": 523186,
+          "errors": 0,
+          "gets": 16,
+          "heads": 0,
+          "ms": 118.881348
+        },
+        "generated-trace-37907": {
+          "bytes": 125106,
+          "errors": 0,
+          "gets": 2,
+          "heads": 0,
+          "ms": 67.58242
+        },
+        "generated-trace-37950": {
+          "bytes": 125106,
+          "errors": 0,
+          "gets": 2,
+          "heads": 0,
+          "ms": 69.714257
+        },
+        "generated-trace-4468": {
+          "bytes": 507514,
+          "errors": 0,
+          "gets": 16,
+          "heads": 0,
+          "ms": 102.654857
+        },
+        "generated-trace-4797": {
+          "bytes": 254522,
+          "errors": 0,
+          "gets": 6,
+          "heads": 0,
+          "ms": 103.406808
+        },
+        "generated-trace-5242": {
+          "bytes": 255170,
+          "errors": 0,
+          "gets": 6,
+          "heads": 0,
+          "ms": 106.779337
+        },
+        "generated-trace-5716": {
+          "bytes": 336239,
+          "errors": 0,
+          "gets": 10,
+          "heads": 0,
+          "ms": 109.586952
+        },
+        "generated-trace-7145": {
+          "bytes": 255714,
+          "errors": 0,
+          "gets": 6,
+          "heads": 0,
+          "ms": 90.620981
+        },
+        "tr7": {
+          "bytes": 311762,
+          "errors": 0,
+          "gets": 40,
+          "heads": 1,
+          "ms": 120.265678
+        }
+      }
+    },
+    "small": {
+      "first_page": {
+        "generated-trace-11188": {
+          "bytes": 289640,
+          "errors": 0,
+          "gets": 5,
+          "heads": 0,
+          "ms": 43.95837
+        },
+        "generated-trace-11447": {
+          "bytes": 201856,
+          "errors": 0,
+          "gets": 3,
+          "heads": 0,
+          "ms": 33.8448
+        },
+        "generated-trace-12531": {
+          "bytes": 201856,
+          "errors": 0,
+          "gets": 3,
+          "heads": 0,
+          "ms": 32.981256
+        },
+        "generated-trace-1294": {
+          "bytes": 285792,
+          "errors": 0,
+          "gets": 5,
+          "heads": 0,
+          "ms": 60.0558
+        },
+        "generated-trace-14092": {
+          "bytes": 202112,
+          "errors": 0,
+          "gets": 3,
+          "heads": 0,
+          "ms": 42.624371
+        },
+        "generated-trace-1530": {
+          "bytes": 285816,
+          "errors": 0,
+          "gets": 5,
+          "heads": 0,
+          "ms": 60.810597
+        },
+        "generated-trace-1649": {
+          "bytes": 438944,
+          "errors": 0,
+          "gets": 10,
+          "heads": 0,
+          "ms": 56.333625
+        },
+        "generated-trace-21600": {
+          "bytes": 290384,
+          "errors": 0,
+          "gets": 5,
+          "heads": 0,
+          "ms": 49.111798
+        },
+        "generated-trace-27914": {
+          "bytes": 290680,
+          "errors": 0,
+          "gets": 5,
+          "heads": 0,
+          "ms": 57.949459
+        },
+        "generated-trace-30233": {
+          "bytes": 290384,
+          "errors": 0,
+          "gets": 5,
+          "heads": 0,
+          "ms": 38.662569
+        },
+        "generated-trace-32732": {
+          "bytes": 494464,
+          "errors": 0,
+          "gets": 7,
+          "heads": 0,
+          "ms": 67.246114
+        },
+        "generated-trace-34638": {
+          "bytes": 201856,
+          "errors": 0,
+          "gets": 3,
+          "heads": 0,
+          "ms": 48.243966
+        },
+        "generated-trace-37722": {
+          "bytes": 358228,
+          "errors": 0,
+          "gets": 7,
+          "heads": 0,
+          "ms": 65.370034
+        },
+        "generated-trace-37907": {
+          "bytes": 202112,
+          "errors": 0,
+          "gets": 3,
+          "heads": 0,
+          "ms": 33.595244
+        },
+        "generated-trace-37950": {
+          "bytes": 67672,
+          "errors": 0,
+          "gets": 1,
+          "heads": 0,
+          "ms": 56.165573
+        },
+        "generated-trace-4468": {
+          "bytes": 326456,
+          "errors": 0,
+          "gets": 6,
+          "heads": 0,
+          "ms": 42.504693
+        },
+        "generated-trace-4797": {
+          "bytes": 198144,
+          "errors": 0,
+          "gets": 3,
+          "heads": 0,
+          "ms": 46.256314
+        },
+        "generated-trace-5242": {
+          "bytes": 283792,
+          "errors": 0,
+          "gets": 5,
+          "heads": 0,
+          "ms": 38.679181
+        },
+        "generated-trace-5716": {
+          "bytes": 57415,
+          "errors": 0,
+          "gets": 1,
+          "heads": 0,
+          "ms": 31.836156
+        },
+        "generated-trace-7145": {
+          "bytes": 284248,
+          "errors": 0,
+          "gets": 5,
+          "heads": 0,
+          "ms": 52.653781
+        },
+        "tr7": {
+          "bytes": 314046,
+          "errors": 0,
+          "gets": 29,
+          "heads": 8,
+          "ms": 472.311528
+        }
+      },
+      "full_tree": {
+        "generated-trace-11188": {
+          "bytes": 67544,
+          "errors": 0,
+          "gets": 1,
+          "heads": 0,
+          "ms": 39.668645
+        },
+        "generated-trace-11447": {
+          "bytes": 67544,
+          "errors": 0,
+          "gets": 1,
+          "heads": 0,
+          "ms": 28.002821
+        },
+        "generated-trace-12531": {
+          "bytes": 67544,
+          "errors": 0,
+          "gets": 1,
+          "heads": 0,
+          "ms": 27.258364
+        },
+        "generated-trace-1294": {
+          "bytes": 65624,
+          "errors": 0,
+          "gets": 1,
+          "heads": 0,
+          "ms": 39.724993
+        },
+        "generated-trace-14092": {
+          "bytes": 67672,
+          "errors": 0,
+          "gets": 1,
+          "heads": 0,
+          "ms": 27.352251
+        },
+        "generated-trace-1530": {
+          "bytes": 65624,
+          "errors": 0,
+          "gets": 1,
+          "heads": 0,
+          "ms": 28.932871
+        },
+        "generated-trace-1649": {
+          "bytes": 65624,
+          "errors": 0,
+          "gets": 1,
+          "heads": 0,
+          "ms": 35.536491
+        },
+        "generated-trace-21600": {
+          "bytes": 67544,
+          "errors": 0,
+          "gets": 1,
+          "heads": 0,
+          "ms": 28.427618
+        },
+        "generated-trace-27914": {
+          "bytes": 67672,
+          "errors": 0,
+          "gets": 1,
+          "heads": 0,
+          "ms": 28.550923
+        },
+        "generated-trace-30233": {
+          "bytes": 67544,
+          "errors": 0,
+          "gets": 1,
+          "heads": 0,
+          "ms": 27.44077
+        },
+        "generated-trace-32732": {
+          "bytes": 129536,
+          "errors": 0,
+          "gets": 1,
+          "heads": 0,
+          "ms": 37.535794
+        },
+        "generated-trace-34638": {
+          "bytes": 67544,
+          "errors": 0,
+          "gets": 1,
+          "heads": 0,
+          "ms": 38.986195
+        },
+        "generated-trace-37722": {
+          "bytes": 67544,
+          "errors": 0,
+          "gets": 1,
+          "heads": 0,
+          "ms": 39.270026
+        },
+        "generated-trace-37907": {
+          "bytes": 67672,
+          "errors": 0,
+          "gets": 1,
+          "heads": 0,
+          "ms": 28.191218
+        },
+        "generated-trace-37950": {
+          "bytes": 67672,
+          "errors": 0,
+          "gets": 1,
+          "heads": 0,
+          "ms": 31.105625
+        },
+        "generated-trace-4468": {
+          "bytes": 65624,
+          "errors": 0,
+          "gets": 1,
+          "heads": 0,
+          "ms": 28.313632
+        },
+        "generated-trace-4797": {
+          "bytes": 65688,
+          "errors": 0,
+          "gets": 1,
+          "heads": 0,
+          "ms": 28.246474
+        },
+        "generated-trace-5242": {
+          "bytes": 65624,
+          "errors": 0,
+          "gets": 1,
+          "heads": 0,
+          "ms": 25.174035
+        },
+        "generated-trace-5716": {
+          "bytes": 57415,
+          "errors": 0,
+          "gets": 1,
+          "heads": 0,
+          "ms": 27.069473
+        },
+        "generated-trace-7145": {
+          "bytes": 65688,
+          "errors": 0,
+          "gets": 1,
+          "heads": 0,
+          "ms": 40.20695
+        },
+        "tr7": {
+          "bytes": 12467,
+          "errors": 0,
+          "gets": 3,
+          "heads": 0,
+          "ms": 55.773609
+        }
+      },
+      "single_run": {
+        "generated-trace-11188": {
+          "bytes": 123954,
+          "errors": 0,
+          "gets": 2,
+          "heads": 0,
+          "ms": 50.974784
+        },
+        "generated-trace-11447": {
+          "bytes": 125490,
+          "errors": 0,
+          "gets": 2,
+          "heads": 0,
+          "ms": 64.094466
+        },
+        "generated-trace-12531": {
+          "bytes": 127410,
+          "errors": 0,
+          "gets": 2,
+          "heads": 0,
+          "ms": 42.379103
+        },
+        "generated-trace-1294": {
+          "bytes": 251450,
+          "errors": 0,
+          "gets": 6,
+          "heads": 0,
+          "ms": 83.994364
+        },
+        "generated-trace-14092": {
+          "bytes": 123826,
+          "errors": 0,
+          "gets": 2,
+          "heads": 0,
+          "ms": 65.255035
+        },
+        "generated-trace-1530": {
+          "bytes": 249034,
+          "errors": 0,
+          "gets": 6,
+          "heads": 0,
+          "ms": 53.268771
+        },
+        "generated-trace-1649": {
+          "bytes": 387402,
+          "errors": 0,
+          "gets": 12,
+          "heads": 0,
+          "ms": 54.558958
+        },
+        "generated-trace-21600": {
+          "bytes": 254634,
+          "errors": 0,
+          "gets": 6,
+          "heads": 0,
+          "ms": 49.480179
+        },
+        "generated-trace-27914": {
+          "bytes": 256914,
+          "errors": 0,
+          "gets": 6,
+          "heads": 0,
+          "ms": 65.49421
+        },
+        "generated-trace-30233": {
+          "bytes": 255874,
+          "errors": 0,
+          "gets": 6,
+          "heads": 0,
+          "ms": 53.396293
+        },
+        "generated-trace-32732": {
+          "bytes": 371279,
+          "errors": 0,
+          "gets": 8,
+          "heads": 0,
+          "ms": 60.420363
+        },
+        "generated-trace-34638": {
+          "bytes": 126514,
+          "errors": 0,
+          "gets": 2,
+          "heads": 0,
+          "ms": 61.099475
+        },
+        "generated-trace-37722": {
+          "bytes": 204402,
+          "errors": 0,
+          "gets": 4,
+          "heads": 0,
+          "ms": 50.535157
+        },
+        "generated-trace-37907": {
+          "bytes": 125106,
+          "errors": 0,
+          "gets": 2,
+          "heads": 0,
+          "ms": 63.489183
+        },
+        "generated-trace-37950": {
+          "bytes": 125106,
+          "errors": 0,
+          "gets": 2,
+          "heads": 0,
+          "ms": 49.997533
+        },
+        "generated-trace-4468": {
+          "bytes": 262390,
+          "errors": 0,
+          "gets": 8,
+          "heads": 0,
+          "ms": 67.622131
+        },
+        "generated-trace-4797": {
+          "bytes": 124082,
+          "errors": 0,
+          "gets": 2,
+          "heads": 0,
+          "ms": 43.882385
+        },
+        "generated-trace-5242": {
+          "bytes": 125362,
+          "errors": 0,
+          "gets": 2,
+          "heads": 0,
+          "ms": 56.289661
+        },
+        "generated-trace-5716": {
+          "bytes": 206063,
+          "errors": 0,
+          "gets": 6,
+          "heads": 0,
+          "ms": 70.234363
+        },
+        "generated-trace-7145": {
+          "bytes": 124338,
+          "errors": 0,
+          "gets": 2,
+          "heads": 0,
+          "ms": 56.53607
+        },
+        "tr7": {
+          "bytes": 389586,
+          "errors": 0,
+          "gets": 37,
+          "heads": 0,
+          "ms": 104.410374
+        }
+      }
+    }
+  },
+  "load": {
+    "ack_ms": {
+      "max": 179.142,
+      "n": 18000,
+      "p50": 10.046,
+      "p95": 13.056,
+      "p99": 15.54
+    },
+    "acknowledged_batches": 18000,
+    "demo": {
+      "after_late_event": "R2",
+      "before_late_event": "R1",
+      "stable_receipt": {
+        "batch_seq": 1,
+        "event_count": 5,
+        "incarnation": "da58e734-02c1-4635-b53e-461c9329a6a4",
+        "ordinal": 0,
+        "partition": 0
+      }
+    },
+    "end_utc_ns": 1796680058088552700,
+    "events_acknowledged_within_window": 1800000,
+    "events_per_batch": 100,
+    "evidence": {
+      "load.json": {
+        "bytes": 1216,
+        "sha256": "1aac126caa19e1a45df721a5a2869934bccd153c1e58f68db1e8b9507091d164"
+      },
+      "producer.jsonl": {
+        "bytes": 407467375,
+        "sha256": "32ccf66cf22f9cd3735e03f3eab898801ff13818916b2eb139e2c0f2ad6ee233"
+      },
+      "query-io.json": {
+        "bytes": 5192,
+        "sha256": "788acf4d7411d6d0dd6063117a3a0c86f3094669d627a58ec52c982c3a2b9e5a"
+      },
+      "query-latency.json": {
+        "bytes": 1889,
+        "sha256": "e24b988530ea1712ed58f97318b556a7f3a79dfa1dc37506795e5450af1c86ac"
+      },
+      "release-timeline.json": {
+        "bytes": 161915,
+        "sha256": "7ae6ef5a7fe5fba10ef41f5f4115b80ebe7c35c29368388d2207ec1fc6927e48"
+      }
+    },
+    "failed_http_or_unknown_attempts_retried": 3,
+    "final_release": "R1287",
+    "first_visible_release_sql_checks": 5,
+    "host": {
+      "architecture": "x86_64",
+      "available_logical_cpus": 16,
+      "binary_sha256": {
+        "trajectory": "b75c11be962f67fd0b0a1a06f7170a9e842d0f5bff3940ae7826bcfa6001a7a4",
+        "trajectory-ingest": "9e7fab7a15d509144189fe5e9b349f581fe29078a4d786aba58e8a40e649c3df",
+        "trajectory-query": "82ede5781ca6c74682fe3acc3dc41d69ff88376edc6f660ab9e27fffb3cb26a2",
+        "trajectory-writer": "e0cb946a8192f8c5f1ac2360fbf7d41542e6e4c780c26c9266e9840a154c4479"
+      },
+      "cargo_lock_sha256": "95455f8c9a01ff3e2c87101112db0c3697de5f66de9d5c1da3238d685a6145d6",
+      "cargo_profile_directory": "debug",
+      "checkout_commit": "580508dd1da733ed4fdfd21f803e3d98849a80d4",
+      "cpu": "AMD Ryzen 7 3700X 8-Core Processor",
+      "disk_model": "Samsung SSD 990 PRO 1TB",
+      "kernel": "7.0.0-44-generic",
+      "locked_versions": {
+        "arrow-array": "58.4.0",
+        "datafusion": "54.1.0",
+        "lance": "14.0.3"
+      },
+      "memory": "32803796 kB",
+      "minio": "minio version RELEASE.2025-10-15T17-29-55Z (commit-id=DEVELOPMENT.GOGET)",
+      "output_device": "/dev/nvme0n1",
+      "output_filesystem": "ext4",
+      "postgres": "16.15 (Ubuntu 16.15-0ubuntu0.24.04.1)",
+      "python": "3.12.3",
+      "runtime_environment": {
+        "MALLOC_ARENA_MAX": "2",
+        "TOKIO_WORKER_THREADS": "4"
+      },
+      "rust": "rustc 1.96.0 (ac68faa20 2026-05-25)"
+    },
+    "journal": "segment",
+    "launch_lag_ms": {
+      "max": 112.558,
+      "n": 18000,
+      "p50": 6.405,
+      "p95": 10.24,
+      "p99": 11.348
+    },
+    "publication": {
+      "ack_to_sealed_ms": {
+        "max": 18199.004,
+        "n": 18000,
+        "p50": 2074.177,
+        "p95": 3366.482,
+        "p99": 10222.915
+      },
+      "batches_visible_within_5s": 17653,
+      "drain_after_end_s": 2.41,
+      "pg_all_database_commits_delta": 43845,
+      "pg_all_database_commits_per_s": 24.3583,
+      "receipt_registration_commits": 18000,
+      "receipt_registration_commits_per_s": 10.0,
+      "release_commits_per_s": 0.7128,
+      "releases_during_load": 1283,
+      "total_releases_including_demo_and_drain": 1287
+    },
+    "queries": {
+      "failed_runs": {
+        "first": {
+          "bytes": 185673107,
+          "gets": 6054,
+          "heads": 9,
+          "latency_ms": 3655.525808
+        },
+        "subsequent": {
+          "bytes": {
+            "max": 49611786,
+            "n": 20,
+            "p50": 49611786,
+            "p95": 49611786,
+            "p99": 49611786
+          },
+          "gets": {
+            "max": 2571,
+            "n": 20,
+            "p50": 2571,
+            "p95": 2571,
+            "p99": 2571
+          },
+          "heads": {
+            "max": 0,
+            "n": 20,
+            "p50": 0,
+            "p95": 0,
+            "p99": 0
+          },
+          "latency_ms": {
+            "max": 1928.501,
+            "n": 20,
+            "p50": 1741.875,
+            "p95": 1888.773,
+            "p99": 1928.501
+          }
+        }
+      },
+      "trace_page": {
+        "first": {
+          "bytes": 267691,
+          "gets": 22,
+          "heads": 1,
+          "latency_ms": 62.682439
+        },
+        "subsequent": {
+          "bytes": {
+            "max": 8133,
+            "n": 20,
+            "p50": 8133,
+            "p95": 8133,
+            "p99": 8133
+          },
+          "gets": {
+            "max": 2,
+            "n": 20,
+            "p50": 2,
+            "p95": 2,
+            "p99": 2
+          },
+          "heads": {
+            "max": 0,
+            "n": 20,
+            "p50": 0,
+            "p95": 0,
+            "p99": 0
+          },
+          "latency_ms": {
+            "max": 43.811,
+            "n": 20,
+            "p50": 33.871,
+            "p95": 41.66,
+            "p99": 43.811
+          }
+        }
+      }
+    },
+    "restart_ms": 204.693184,
+    "seconds": 1800,
+    "seed": 42,
+    "start_utc_ns": 1796678258088552700,
+    "target_events_per_s": 1000,
+    "verified_events": 1800000
+  },
+  "load_time_queries": [
+    {
+      "cut": [
+        3889,
+        3889
+      ],
+      "failed_ids": [
+        "generated-run-194324",
+        "generated-run-194319",
+        "generated-run-194318",
+        "generated-run-194314",
+        "generated-run-194313",
+        "generated-run-194311",
+        "generated-run-194308",
+        "generated-run-194307",
+        "generated-run-194303",
+        "generated-run-194301",
+        "generated-run-194297",
+        "generated-run-194296",
+        "generated-run-194295",
+        "generated-run-194294",
+        "generated-run-194290",
+        "generated-run-194282",
+        "generated-run-194280",
+        "generated-run-194279",
+        "generated-run-194275",
+        "generated-run-194264"
+      ],
+      "failed_runs_ms": 90.326317,
+      "full_tree_ms": 471.798707,
+      "release": 639,
+      "single_run_ms": 132.605385,
+      "start_ns": 1796679038229802752,
+      "trace": "tr7"
+    },
+    {
+      "cut": [
+        3946,
+        3947
+      ],
+      "failed_ids": [
+        "generated-run-197193",
+        "generated-run-197190",
+        "generated-run-197187",
+        "generated-run-197184",
+        "generated-run-197171",
+        "generated-run-197170",
+        "generated-run-197167",
+        "generated-run-197166",
+        "generated-run-197165",
+        "generated-run-197152",
+        "generated-run-197149",
+        "generated-run-197142",
+        "generated-run-197135",
+        "generated-run-197134",
+        "generated-run-197133",
+        "generated-run-197131",
+        "generated-run-197129",
+        "generated-run-197123",
+        "generated-run-197120",
+        "generated-run-197114"
+      ],
+      "failed_runs_ms": 97.964927,
+      "full_tree_ms": 339.951659,
+      "release": 647,
+      "single_run_ms": 91.864984,
+      "start_ns": 1796679048124210000,
+      "trace": "generated-trace-14592"
+    },
+    {
+      "cut": [
+        3992,
+        3992
+      ],
+      "failed_ids": [
+        "generated-run-199474",
+        "generated-run-199470",
+        "generated-run-199469",
+        "generated-run-199468",
+        "generated-run-199464",
+        "generated-run-199462",
+        "generated-run-199461",
+        "generated-run-199458",
+        "generated-run-199457",
+        "generated-run-199454",
+        "generated-run-199453",
+        "generated-run-199447",
+        "generated-run-199446",
+        "generated-run-199445",
+        "generated-run-199438",
+        "generated-run-199432",
+        "generated-run-199431",
+        "generated-run-199430",
+        "generated-run-199426",
+        "generated-run-199423"
+      ],
+      "failed_runs_ms": 107.876826,
+      "full_tree_ms": 469.92511,
+      "release": 654,
+      "single_run_ms": 133.107935,
+      "start_ns": 1796679058124257692,
+      "trace": "generated-trace-3278"
+    },
+    {
+      "cut": [
+        4044,
+        4044
+      ],
+      "failed_ids": [
+        "generated-run-202073",
+        "generated-run-202070",
+        "generated-run-202059",
+        "generated-run-202057",
+        "generated-run-202051",
+        "generated-run-202047",
+        "generated-run-202044",
+        "generated-run-202041",
+        "generated-run-202040",
+        "generated-run-202036",
+        "generated-run-202035",
+        "generated-run-202032",
+        "generated-run-202029",
+        "generated-run-202027",
+        "generated-run-202026",
+        "generated-run-202019",
+        "generated-run-202017",
+        "generated-run-202013",
+        "generated-run-202012",
+        "generated-run-202005"
+      ],
+      "failed_runs_ms": 84.854955,
+      "full_tree_ms": 363.599302,
+      "release": 662,
+      "single_run_ms": 115.35452,
+      "start_ns": 1796679068126276540,
+      "trace": "generated-trace-97196"
+    },
+    {
+      "cut": [
+        4090,
+        4091
+      ],
+      "failed_ids": [
+        "generated-run-204395",
+        "generated-run-204393",
+        "generated-run-204385",
+        "generated-run-204383",
+        "generated-run-204379",
+        "generated-run-204378",
+        "generated-run-204376",
+        "generated-run-204374",
+        "generated-run-204371",
+        "generated-run-204363",
+        "generated-run-204358",
+        "generated-run-204356",
+        "generated-run-204353",
+        "generated-run-204350",
+        "generated-run-204349",
+        "generated-run-204341",
+        "generated-run-204339",
+        "generated-run-204337",
+        "generated-run-204336",
+        "generated-run-204334"
+      ],
+      "failed_runs_ms": 120.008422,
+      "full_tree_ms": 418.111155,
+      "release": 669,
+      "single_run_ms": 120.989922,
+      "start_ns": 1796679078131731250,
+      "trace": "tr7"
+    },
+    {
+      "cut": [
+        4145,
+        4145
+      ],
+      "failed_ids": [
+        "generated-run-207117",
+        "generated-run-207116",
+        "generated-run-207109",
+        "generated-run-207107",
+        "generated-run-207106",
+        "generated-run-207104",
+        "generated-run-207103",
+        "generated-run-207102",
+        "generated-run-207097",
+        "generated-run-207094",
+        "generated-run-207090",
+        "generated-run-207086",
+        "generated-run-207083",
+        "generated-run-207079",
+        "generated-run-207076",
+        "generated-run-207067",
+        "generated-run-207061",
+        "generated-run-207056",
+        "generated-run-207049",
+        "generated-run-207048"
+      ],
+      "failed_runs_ms": 122.987288,
+      "full_tree_ms": 477.99579,
+      "release": 677,
+      "single_run_ms": 132.358372,
+      "start_ns": 1796679088123513934,
+      "trace": "generated-trace-32098"
+    },
+    {
+      "cut": [
+        4193,
+        4194
+      ],
+      "failed_ids": [
+        "generated-run-209549",
+        "generated-run-209548",
+        "generated-run-209546",
+        "generated-run-209545",
+        "generated-run-209544",
+        "generated-run-209541",
+        "generated-run-209538",
+        "generated-run-209536",
+        "generated-run-209535",
+        "generated-run-209534",
+        "generated-run-209531",
+        "generated-run-209530",
+        "generated-run-209527",
+        "generated-run-209525",
+        "generated-run-209524",
+        "generated-run-209518",
+        "generated-run-209517",
+        "generated-run-209514",
+        "generated-run-209513",
+        "generated-run-209511"
+      ],
+      "failed_runs_ms": 101.463095,
+      "full_tree_ms": 452.080583,
+      "release": 684,
+      "single_run_ms": 107.56892,
+      "start_ns": 1796679098124024303,
+      "trace": "generated-trace-29256"
+    },
+    {
+      "cut": [
+        4243,
+        4244
+      ],
+      "failed_ids": [
+        "generated-run-212049",
+        "generated-run-212043",
+        "generated-run-212039",
+        "generated-run-212036",
+        "generated-run-212032",
+        "generated-run-212026",
+        "generated-run-212020",
+        "generated-run-212019",
+        "generated-run-212016",
+        "generated-run-212013",
+        "generated-run-212011",
+        "generated-run-212007",
+        "generated-run-212004",
+        "generated-run-212002",
+        "generated-run-211998",
+        "generated-run-211988",
+        "generated-run-211983",
+        "generated-run-211982",
+        "generated-run-211981",
+        "generated-run-211980"
+      ],
+      "failed_runs_ms": 96.437168,
+      "full_tree_ms": 478.081117,
+      "release": 691,
+      "single_run_ms": 112.711006,
+      "start_ns": 1796679108124161849,
+      "trace": "generated-trace-18289"
+    },
+    {
+      "cut": [
+        4293,
+        4294
+      ],
+      "failed_ids": [
+        "generated-run-214548",
+        "generated-run-214547",
+        "generated-run-214546",
+        "generated-run-214545",
+        "generated-run-214542",
+        "generated-run-214538",
+        "generated-run-214537",
+        "generated-run-214535",
+        "generated-run-214534",
+        "generated-run-214532",
+        "generated-run-214528",
+        "generated-run-214525",
+        "generated-run-214523",
+        "generated-run-214514",
+        "generated-run-214511",
+        "generated-run-214507",
+        "generated-run-214506",
+        "generated-run-214501",
+        "generated-run-214499",
+        "generated-run-214498"
+      ],
+      "failed_runs_ms": 87.809523,
+      "full_tree_ms": 476.465551,
+      "release": 698,
+      "single_run_ms": 88.068253,
+      "start_ns": 1796679118123084106,
+      "trace": "tr7"
+    },
+    {
+      "cut": [
+        4335,
+        4336
+      ],
+      "failed_ids": [
+        "generated-run-216649",
+        "generated-run-216644",
+        "generated-run-216640",
+        "generated-run-216639",
+        "generated-run-216638",
+        "generated-run-216631",
+        "generated-run-216625",
+        "generated-run-216621",
+        "generated-run-216611",
+        "generated-run-216608",
+        "generated-run-216604",
+        "generated-run-216601",
+        "generated-run-216600",
+        "generated-run-216590",
+        "generated-run-216586",
+        "generated-run-216585",
+        "generated-run-216580",
+        "generated-run-216576",
+        "generated-run-216575",
+        "generated-run-216572"
+      ],
+      "failed_runs_ms": 100.730535,
+      "full_tree_ms": 552.458272,
+      "release": 704,
+      "single_run_ms": 91.559169,
+      "start_ns": 1796679128123680230,
+      "trace": "generated-trace-13434"
+    },
+    {
+      "cut": [
+        4391,
+        4392
+      ],
+      "failed_ids": [
+        "generated-run-219446",
+        "generated-run-219444",
+        "generated-run-219429",
+        "generated-run-219428",
+        "generated-run-219427",
+        "generated-run-219426",
+        "generated-run-219423",
+        "generated-run-219420",
+        "generated-run-219419",
+        "generated-run-219418",
+        "generated-run-219415",
+        "generated-run-219409",
+        "generated-run-219408",
+        "generated-run-219404",
+        "generated-run-219403",
+        "generated-run-219399",
+        "generated-run-219396",
+        "generated-run-219393",
+        "generated-run-219391",
+        "generated-run-219389"
+      ],
+      "failed_runs_ms": 92.783932,
+      "full_tree_ms": 426.834757,
+      "release": 711,
+      "single_run_ms": 91.911326,
+      "start_ns": 1796679138126553297,
+      "trace": "generated-trace-88696"
+    },
+    {
+      "cut": [
+        4444,
+        4444
+      ],
+      "failed_ids": [
+        "generated-run-222073",
+        "generated-run-222072",
+        "generated-run-222071",
+        "generated-run-222069",
+        "generated-run-222068",
+        "generated-run-222067",
+        "generated-run-222064",
+        "generated-run-222062",
+        "generated-run-222061",
+        "generated-run-222058",
+        "generated-run-222052",
+        "generated-run-222043",
+        "generated-run-222035",
+        "generated-run-222031",
+        "generated-run-222027",
+        "generated-run-222017",
+        "generated-run-222015",
+        "generated-run-222011",
+        "generated-run-222009",
+        "generated-run-222004"
+      ],
+      "failed_runs_ms": 83.739887,
+      "full_tree_ms": 473.304402,
+      "release": 719,
+      "single_run_ms": 118.318964,
+      "start_ns": 1796679148123202423,
+      "trace": "generated-trace-97080"
+    },
+    {
+      "cut": [
+        4490,
+        4491
+      ],
+      "failed_ids": [
+        "generated-run-224398",
+        "generated-run-224396",
+        "generated-run-224394",
+        "generated-run-224392",
+        "generated-run-224389",
+        "generated-run-224388",
+        "generated-run-224381",
+        "generated-run-224380",
+        "generated-run-224376",
+        "generated-run-224374",
+        "generated-run-224370",
+        "generated-run-224368",
+        "generated-run-224367",
+        "generated-run-224363",
+        "generated-run-224361",
+        "generated-run-224357",
+        "generated-run-224356",
+        "generated-run-224352",
+        "generated-run-224347",
+        "generated-run-224345"
+      ],
+      "failed_runs_ms": 103.528558,
+      "full_tree_ms": 459.689321,
+      "release": 726,
+      "single_run_ms": 107.59762,
+      "start_ns": 1796679158123467311,
+      "trace": "tr7"
+    },
+    {
+      "cut": [
+        4545,
+        4545
+      ],
+      "failed_ids": [
+        "generated-run-227115",
+        "generated-run-227113",
+        "generated-run-227106",
+        "generated-run-227105",
+        "generated-run-227103",
+        "generated-run-227098",
+        "generated-run-227095",
+        "generated-run-227089",
+        "generated-run-227088",
+        "generated-run-227087",
+        "generated-run-227083",
+        "generated-run-227082",
+        "generated-run-227080",
+        "generated-run-227075",
+        "generated-run-227071",
+        "generated-run-227070",
+        "generated-run-227068",
+        "generated-run-227062",
+        "generated-run-227060",
+        "generated-run-227056"
+      ],
+      "failed_runs_ms": 83.173432,
+      "full_tree_ms": 555.506458,
+      "release": 734,
+      "single_run_ms": 118.645272,
+      "start_ns": 1796679168125649863,
+      "trace": "generated-trace-11395"
+    },
+    {
+      "cut": [
+        4594,
+        4594
+      ],
+      "failed_ids": [
+        "generated-run-229573",
+        "generated-run-229572",
+        "generated-run-229570",
+        "generated-run-229569",
+        "generated-run-229560",
+        "generated-run-229559",
+        "generated-run-229556",
+        "generated-run-229551",
+        "generated-run-229547",
+        "generated-run-229546",
+        "generated-run-229537",
+        "generated-run-229536",
+        "generated-run-229535",
+        "generated-run-229533",
+        "generated-run-229531",
+        "generated-run-229528",
+        "generated-run-229526",
+        "generated-run-229524",
+        "generated-run-229523",
+        "generated-run-229518"
+      ],
+      "failed_runs_ms": 84.252837,
+      "full_tree_ms": 428.824761,
+      "release": 741,
+      "single_run_ms": 98.235994,
+      "start_ns": 1796679178124137191,
+      "trace": "generated-trace-77397"
+    },
+    {
+      "cut": [
+        4644,
+        4644
+      ],
+      "failed_ids": [
+        "generated-run-232074",
+        "generated-run-232070",
+        "generated-run-232064",
+        "generated-run-232056",
+        "generated-run-232054",
+        "generated-run-232052",
+        "generated-run-232050",
+        "generated-run-232048",
+        "generated-run-232045",
+        "generated-run-232032",
+        "generated-run-232029",
+        "generated-run-232024",
+        "generated-run-232023",
+        "generated-run-232021",
+        "generated-run-232019",
+        "generated-run-232018",
+        "generated-run-232013",
+        "generated-run-232007",
+        "generated-run-232005",
+        "generated-run-232004"
+      ],
+      "failed_runs_ms": 96.624148,
+      "full_tree_ms": 492.919335,
+      "release": 748,
+      "single_run_ms": 117.862186,
+      "start_ns": 1796679188123125490,
+      "trace": "generated-trace-55302"
+    },
+    {
+      "cut": [
+        4695,
+        4695
+      ],
+      "failed_ids": [
+        "generated-run-234624",
+        "generated-run-234623",
+        "generated-run-234622",
+        "generated-run-234618",
+        "generated-run-234609",
+        "generated-run-234605",
+        "generated-run-234604",
+        "generated-run-234603",
+        "generated-run-234601",
+        "generated-run-234596",
+        "generated-run-234593",
+        "generated-run-234589",
+        "generated-run-234587",
+        "generated-run-234585",
+        "generated-run-234582",
+        "generated-run-234581",
+        "generated-run-234578",
+        "generated-run-234572",
+        "generated-run-234566",
+        "generated-run-234564"
+      ],
+      "failed_runs_ms": 87.167793,
+      "full_tree_ms": 477.655488,
+      "release": 755,
+      "single_run_ms": 93.902408,
+      "start_ns": 1796679198123285051,
+      "trace": "tr7"
+    },
+    {
+      "cut": [
+        4739,
+        4740
+      ],
+      "failed_ids": [
+        "generated-run-236849",
+        "generated-run-236846",
+        "generated-run-236845",
+        "generated-run-236844",
+        "generated-run-236842",
+        "generated-run-236837",
+        "generated-run-236836",
+        "generated-run-236831",
+        "generated-run-236829",
+        "generated-run-236828",
+        "generated-run-236827",
+        "generated-run-236826",
+        "generated-run-236822",
+        "generated-run-236820",
+        "generated-run-236814",
+        "generated-run-236807",
+        "generated-run-236804",
+        "generated-run-236803",
+        "generated-run-236794",
+        "generated-run-236792"
+      ],
+      "failed_runs_ms": 96.860435,
+      "full_tree_ms": 436.222587,
+      "release": 761,
+      "single_run_ms": 115.811568,
+      "start_ns": 1796679208124355863,
+      "trace": "generated-trace-3905"
+    },
+    {
+      "cut": [
+        4782,
+        4783
+      ],
+      "failed_ids": [
+        "generated-run-238999",
+        "generated-run-238995",
+        "generated-run-238993",
+        "generated-run-238989",
+        "generated-run-238988",
+        "generated-run-238987",
+        "generated-run-238985",
+        "generated-run-238979",
+        "generated-run-238977",
+        "generated-run-238974",
+        "generated-run-238973",
+        "generated-run-238971",
+        "generated-run-238970",
+        "generated-run-238968",
+        "generated-run-238965",
+        "generated-run-238963",
+        "generated-run-238962",
+        "generated-run-238961",
+        "generated-run-238957",
+        "generated-run-238956"
+      ],
+      "failed_runs_ms": 105.400622,
+      "full_tree_ms": 497.839043,
+      "release": 767,
+      "single_run_ms": 103.600782,
+      "start_ns": 1796679218123535974,
+      "trace": "generated-trace-12280"
+    },
+    {
+      "cut": [
+        4840,
+        4840
+      ],
+      "failed_ids": [
+        "generated-run-241874",
+        "generated-run-241873",
+        "generated-run-241869",
+        "generated-run-241865",
+        "generated-run-241861",
+        "generated-run-241857",
+        "generated-run-241851",
+        "generated-run-241847",
+        "generated-run-241845",
+        "generated-run-241842",
+        "generated-run-241840",
+        "generated-run-241839",
+        "generated-run-241836",
+        "generated-run-241828",
+        "generated-run-241827",
+        "generated-run-241826",
+        "generated-run-241820",
+        "generated-run-241819",
+        "generated-run-241813",
+        "generated-run-241807"
+      ],
+      "failed_runs_ms": 118.311967,
+      "full_tree_ms": 552.241964,
+      "release": 774,
+      "single_run_ms": 107.398881,
+      "start_ns": 1796679228127717852,
+      "trace": "generated-trace-28657"
+    },
+    {
+      "cut": [
+        4894,
+        4895
+      ],
+      "failed_ids": [
+        "generated-run-244599",
+        "generated-run-244591",
+        "generated-run-244588",
+        "generated-run-244586",
+        "generated-run-244584",
+        "generated-run-244581",
+        "generated-run-244576",
+        "generated-run-244567",
+        "generated-run-244565",
+        "generated-run-244559",
+        "generated-run-244556",
+        "generated-run-244548",
+        "generated-run-244547",
+        "generated-run-244541",
+        "generated-run-244536",
+        "generated-run-244530",
+        "generated-run-244521",
+        "generated-run-244520",
+        "generated-run-244519",
+        "generated-run-244516"
+      ],
+      "failed_runs_ms": 110.244424,
+      "full_tree_ms": 511.319251,
+      "release": 782,
+      "single_run_ms": 126.797551,
+      "start_ns": 1796679238122936585,
+      "trace": "tr7"
+    },
+    {
+      "cut": [
+        4942,
+        4943
+      ],
+      "failed_ids": [
+        "generated-run-246996",
+        "generated-run-246994",
+        "generated-run-246991",
+        "generated-run-246973",
+        "generated-run-246970",
+        "generated-run-246966",
+        "generated-run-246961",
+        "generated-run-246960",
+        "generated-run-246952",
+        "generated-run-246945",
+        "generated-run-246941",
+        "generated-run-246940",
+        "generated-run-246939",
+        "generated-run-246938",
+        "generated-run-246933",
+        "generated-run-246932",
+        "generated-run-246931",
+        "generated-run-246928",
+        "generated-run-246927",
+        "generated-run-246926"
+      ],
+      "failed_runs_ms": 87.447942,
+      "full_tree_ms": 433.823522,
+      "release": 789,
+      "single_run_ms": 96.773578,
+      "start_ns": 1796679248129629474,
+      "trace": "generated-trace-66237"
+    },
+    {
+      "cut": [
+        4991,
+        4992
+      ],
+      "failed_ids": [
+        "generated-run-249449",
+        "generated-run-249447",
+        "generated-run-249443",
+        "generated-run-249440",
+        "generated-run-249439",
+        "generated-run-249436",
+        "generated-run-249434",
+        "generated-run-249433",
+        "generated-run-249426",
+        "generated-run-249425",
+        "generated-run-249420",
+        "generated-run-249418",
+        "generated-run-249417",
+        "generated-run-249414",
+        "generated-run-249412",
+        "generated-run-249406",
+        "generated-run-249404",
+        "generated-run-249402",
+        "generated-run-249401",
+        "generated-run-249399"
+      ],
+      "failed_runs_ms": 112.617421,
+      "full_tree_ms": 477.191556,
+      "release": 796,
+      "single_run_ms": 137.560211,
+      "start_ns": 1796679258124264715,
+      "trace": "generated-trace-78907"
+    },
+    {
+      "cut": [
+        5042,
+        5042
+      ],
+      "failed_ids": [
+        "generated-run-251971",
+        "generated-run-251970",
+        "generated-run-251967",
+        "generated-run-251966",
+        "generated-run-251965",
+        "generated-run-251955",
+        "generated-run-251954",
+        "generated-run-251946",
+        "generated-run-251943",
+        "generated-run-251941",
+        "generated-run-251940",
+        "generated-run-251939",
+        "generated-run-251938",
+        "generated-run-251935",
+        "generated-run-251933",
+        "generated-run-251930",
+        "generated-run-251927",
+        "generated-run-251925",
+        "generated-run-251921",
+        "generated-run-251920"
+      ],
+      "failed_runs_ms": 100.117386,
+      "full_tree_ms": 415.394065,
+      "release": 803,
+      "single_run_ms": 113.045412,
+      "start_ns": 1796679268126056871,
+      "trace": "generated-trace-3478"
+    }
+  ],
+  "scale": {
+    "ack_to_visible_p95_ms": 3366.482,
+    "all_events_verified": true,
+    "concurrent_queries": {
+      "failed_runs_ms": {
+        "max": 122.987,
+        "n": 24,
+        "p50": 96.86,
+        "p95": 120.008,
+        "p99": 122.987
+      },
+      "full_tree_ms": {
+        "max": 555.506,
+        "n": 24,
+        "p50": 471.799,
+        "p95": 552.458,
+        "p99": 555.506
+      },
+      "single_run_ms": {
+        "max": 137.56,
+        "n": 24,
+        "p50": 112.711,
+        "p95": 133.108,
+        "p99": 137.56
+      }
+    },
+    "evidence_sha256": {
+      "live-queries.json": "f269abd7beba8c20c5638692d72aa8bb678b251622a926d34aed92e047ca4ea4",
+      "results.json": "65086b56f711f8dfd73e7b73fcd04e8926dbe3565a49f625503e507930d2c555",
+      "stage-f-scale-samples.json": "63fff6a5737499ce8c3b83c3d093fed8e316fb7e2a00b227ee304feedbae5b9e",
+      "stage-f-source.json": "570c27b5f5abaec1b290d1d2aed738be134ebfff9a5626a15b90eff5f61f136d"
+    },
+    "f1_pass": true,
+    "history_multiplier": 10.0,
+    "load_events": {
+      "large": 1800000,
+      "small": 180000
+    },
+    "matched_page_byte_ratios": {
+      "first_page": {
+        "max": 5.007,
+        "n": 21,
+        "p50": 1.324,
+        "p95": 2.581,
+        "p99": 5.007
+      },
+      "full_tree": {
+        "max": 1.0,
+        "n": 21,
+        "p50": 1.0,
+        "p95": 1.0,
+        "p99": 1.0
+      },
+      "single_run": {
+        "max": 3.103,
+        "n": 21,
+        "p50": 1.632,
+        "p95": 2.56,
+        "p99": 3.103
+      }
+    },
+    "point_lookup": {
+      "cache": "New query process per cold cell. Same process and point for warm. Shared PostgreSQL and MinIO.",
+      "planning_boundary": "Gateway receipt-cut lookup through completed physical plan, before execution",
+      "plans": {
+        "large": "ProjectionExec: expr=[source_ns@0 as source_ns, trace_id@1 as trace_id, run_id@2 as run_id, run as kind, run_id@2 as id, parent_run_id@8 as parent_id, status@9 as status, start_time@3 as start_time, end_time@4 as end_time, failed_attempts@5 as failed_attempts, revision@6 as revision], metrics=[output_rows=1, elapsed_compute=52.34\u00b5s, output_bytes=317.0 B, output_batches=1, expr_0_eval_time=3.35\u00b5s, expr_10_eval_time=250ns, expr_1_eval_time=341ns, expr_2_eval_time=311ns, expr_3_eval_time=18.19\u00b5s, expr_4_eval_time=401ns, expr_5_eval_time=301ns, expr_6_eval_time=521ns, expr_7_eval_time=381ns, expr_8_eval_time=281ns, expr_9_eval_time=431ns]\n  LanceRead: uri=releases/42775d22-020c-4d25-9287-e247f2040b5f/runs.lance/data, projection=[parent_run_id, status], source=stream(_rowid), metrics=[output_rows=1, elapsed_compute=75.68\u00b5s, output_bytes=253.0 B, output_batches=1, fragments_scanned=1, ranges_scanned=1, rows_scanned=1, bytes_read=5.25 K, iops=2, requests=2]\n    LanceRead: uri=releases/42775d22-020c-4d25-9287-e247f2040b5f/runs.lance/data, projection=[source_ns, trace_id, run_id, start_time, end_time, failed_attempts, revision], num_fragments=1287, range_before=None, range_after=None, row_id=true, row_addr=false, full_filter=trace_id = Utf8(\"tr7\") AND source_ns = Utf8(\"native\") AND run_id = Utf8(\"p7\"), refine_filter=source_ns = Utf8(\"native\"), metrics=[output_rows=1, elapsed_compute=6.51ms, output_bytes=0.0 B, output_batches=0, fragments_scanned=1, ranges_scanned=1, rows_scanned=1, bytes_read=5.38 K, iops=2, requests=2, task_wait_time=6.51ms]\n      CooperativeExec, metrics=[]\n        ScalarIndexQuery: query=AND([trace_id = tr7]@trace_id_btree(BTree),[run_id = p7]@run_id_btree(BTree)), metrics=[output_rows=2, elapsed_compute=47.04ms, output_bytes=6.8 KB, output_batches=2, index_cache_hits=0, index_cache_misses=2, index_comparisons=3.74 K, indices_loaded=26, membership_pages_checked=0, membership_pages_skipped=0, parts_loaded=2, bytes_read=0, iops=0, requests=0, index_cpu_queue_wait_time=1ns, index_distance_topk_time=1ns, index_open_time=1ns, index_partition_load_time=1ns, index_partition_prepare_time=1ns, index_prefilter_wait_time=1ns, index_query_prepare_time=1ns, index_result_materialize_time=1ns, index_search_time=1ns, search_time=51.05ms, serialization_time=226.10\u00b5s]\n",
+        "small": "ProjectionExec: expr=[source_ns@0 as source_ns, trace_id@1 as trace_id, run_id@2 as run_id, run as kind, run_id@2 as id, parent_run_id@8 as parent_id, status@9 as status, start_time@3 as start_time, end_time@4 as end_time, failed_attempts@5 as failed_attempts, revision@6 as revision], metrics=[output_rows=1, elapsed_compute=46.65\u00b5s, output_bytes=317.0 B, output_batches=1, expr_0_eval_time=2.81\u00b5s, expr_10_eval_time=351ns, expr_1_eval_time=431ns, expr_2_eval_time=311ns, expr_3_eval_time=15.33\u00b5s, expr_4_eval_time=390ns, expr_5_eval_time=300ns, expr_6_eval_time=281ns, expr_7_eval_time=351ns, expr_8_eval_time=231ns, expr_9_eval_time=281ns]\n  LanceRead: uri=releases/42775d22-020c-4d25-9287-e247f2040b5f/runs.lance/data, projection=[parent_run_id, status], source=stream(_rowid), metrics=[output_rows=1, elapsed_compute=61.65\u00b5s, output_bytes=253.0 B, output_batches=1, fragments_scanned=1, ranges_scanned=1, rows_scanned=1, bytes_read=5.25 K, iops=2, requests=2]\n    LanceRead: uri=releases/42775d22-020c-4d25-9287-e247f2040b5f/runs.lance/data, projection=[source_ns, trace_id, run_id, start_time, end_time, failed_attempts, revision], num_fragments=174, range_before=None, range_after=None, row_id=true, row_addr=false, full_filter=trace_id = Utf8(\"tr7\") AND source_ns = Utf8(\"native\") AND run_id = Utf8(\"p7\"), refine_filter=source_ns = Utf8(\"native\"), metrics=[output_rows=1, elapsed_compute=5.76ms, output_bytes=0.0 B, output_batches=0, fragments_scanned=1, ranges_scanned=1, rows_scanned=1, bytes_read=5.38 K, iops=2, requests=2, task_wait_time=5.76ms]\n      CooperativeExec, metrics=[]\n        ScalarIndexQuery: query=AND([trace_id = tr7]@trace_id_btree(BTree),[run_id = p7]@run_id_btree(BTree)), metrics=[output_rows=2, elapsed_compute=62.93ms, output_bytes=5.2 KB, output_batches=2, index_cache_hits=0, index_cache_misses=2, index_comparisons=6.83 K, indices_loaded=26, membership_pages_checked=0, membership_pages_skipped=0, parts_loaded=2, bytes_read=0, iops=0, requests=0, index_cpu_queue_wait_time=1ns, index_distance_topk_time=1ns, index_open_time=1ns, index_partition_load_time=1ns, index_partition_prepare_time=1ns, index_prefilter_wait_time=1ns, index_query_prepare_time=1ns, index_result_materialize_time=1ns, index_search_time=1ns, search_time=71.06ms, serialization_time=77.76\u00b5s]\n"
+      },
+      "releases": {
+        "large": "R1287",
+        "small": "R174"
+      },
+      "samples": [
+        {
+          "cut": "small",
+          "mode": "direct",
+          "phase": "cold",
+          "planning_ms": 365.91920700000003,
+          "run_id": "p7",
+          "trace_id": "tr7"
+        },
+        {
+          "cut": "small",
+          "mode": "direct",
+          "phase": "warm",
+          "planning_ms": 25.976206,
+          "run_id": "p7",
+          "trace_id": "tr7"
+        },
+        {
+          "cut": "small",
+          "get": 45,
+          "head": 8,
+          "list": 0,
+          "list_prefixes": [],
+          "mode": "metered",
+          "objects": 38,
+          "phase": "cold",
+          "planning_requests": 16,
+          "response_bytes": 552216,
+          "run_id": "p7",
+          "trace_id": "tr7"
+        },
+        {
+          "cut": "small",
+          "get": 0,
+          "head": 0,
+          "list": 0,
+          "list_prefixes": [],
+          "mode": "metered",
+          "objects": 0,
+          "phase": "warm",
+          "planning_requests": 0,
+          "response_bytes": 0,
+          "run_id": "p7",
+          "trace_id": "tr7"
+        },
+        {
+          "cut": "large",
+          "mode": "direct",
+          "phase": "cold",
+          "planning_ms": 459.362969,
+          "run_id": "p7",
+          "trace_id": "tr7"
+        },
+        {
+          "cut": "large",
+          "mode": "direct",
+          "phase": "warm",
+          "planning_ms": 26.798281,
+          "run_id": "p7",
+          "trace_id": "tr7"
+        },
+        {
+          "cut": "large",
+          "get": 60,
+          "head": 9,
+          "list": 0,
+          "list_prefixes": [],
+          "mode": "metered",
+          "objects": 38,
+          "phase": "cold",
+          "planning_requests": 30,
+          "response_bytes": 1616640,
+          "run_id": "p7",
+          "trace_id": "tr7"
+        },
+        {
+          "cut": "large",
+          "get": 0,
+          "head": 0,
+          "list": 0,
+          "list_prefixes": [],
+          "mode": "metered",
+          "objects": 0,
+          "phase": "warm",
+          "planning_requests": 0,
+          "response_bytes": 0,
+          "run_id": "p7",
+          "trace_id": "tr7"
+        },
+        {
+          "cut": "large",
+          "mode": "direct",
+          "phase": "cold",
+          "planning_ms": 468.657789,
+          "run_id": "generated-run-1294",
+          "trace_id": "generated-trace-1294"
+        },
+        {
+          "cut": "large",
+          "mode": "direct",
+          "phase": "warm",
+          "planning_ms": 30.560149000000003,
+          "run_id": "generated-run-1294",
+          "trace_id": "generated-trace-1294"
+        },
+        {
+          "cut": "large",
+          "get": 60,
+          "head": 9,
+          "list": 0,
+          "list_prefixes": [],
+          "mode": "metered",
+          "objects": 38,
+          "phase": "cold",
+          "planning_requests": 30,
+          "response_bytes": 1799836,
+          "run_id": "generated-run-1294",
+          "trace_id": "generated-trace-1294"
+        },
+        {
+          "cut": "large",
+          "get": 2,
+          "head": 0,
+          "list": 0,
+          "list_prefixes": [],
+          "mode": "metered",
+          "objects": 1,
+          "phase": "warm",
+          "planning_requests": 0,
+          "response_bytes": 122930,
+          "run_id": "generated-run-1294",
+          "trace_id": "generated-trace-1294"
+        },
+        {
+          "cut": "small",
+          "mode": "direct",
+          "phase": "cold",
+          "planning_ms": 403.540027,
+          "run_id": "generated-run-1294",
+          "trace_id": "generated-trace-1294"
+        },
+        {
+          "cut": "small",
+          "mode": "direct",
+          "phase": "warm",
+          "planning_ms": 21.298804,
+          "run_id": "generated-run-1294",
+          "trace_id": "generated-trace-1294"
+        },
+        {
+          "cut": "small",
+          "get": 47,
+          "head": 8,
+          "list": 0,
+          "list_prefixes": [],
+          "mode": "metered",
+          "objects": 38,
+          "phase": "cold",
+          "planning_requests": 16,
+          "response_bytes": 569748,
+          "run_id": "generated-run-1294",
+          "trace_id": "generated-trace-1294"
+        },
+        {
+          "cut": "small",
+          "get": 2,
+          "head": 0,
+          "list": 0,
+          "list_prefixes": [],
+          "mode": "metered",
+          "objects": 1,
+          "phase": "warm",
+          "planning_requests": 0,
+          "response_bytes": 122930,
+          "run_id": "generated-run-1294",
+          "trace_id": "generated-trace-1294"
+        },
+        {
+          "cut": "small",
+          "mode": "direct",
+          "phase": "cold",
+          "planning_ms": 389.05368200000004,
+          "run_id": "generated-run-1530",
+          "trace_id": "generated-trace-1530"
+        },
+        {
+          "cut": "small",
+          "mode": "direct",
+          "phase": "warm",
+          "planning_ms": 14.97086,
+          "run_id": "generated-run-1530",
+          "trace_id": "generated-trace-1530"
+        },
+        {
+          "cut": "small",
+          "get": 47,
+          "head": 8,
+          "list": 0,
+          "list_prefixes": [],
+          "mode": "metered",
+          "objects": 38,
+          "phase": "cold",
+          "planning_requests": 16,
+          "response_bytes": 567332,
+          "run_id": "generated-run-1530",
+          "trace_id": "generated-trace-1530"
+        },
+        {
+          "cut": "small",
+          "get": 2,
+          "head": 0,
+          "list": 0,
+          "list_prefixes": [],
+          "mode": "metered",
+          "objects": 1,
+          "phase": "warm",
+          "planning_requests": 0,
+          "response_bytes": 124338,
+          "run_id": "generated-run-1530",
+          "trace_id": "generated-trace-1530"
+        },
+        {
+          "cut": "large",
+          "mode": "direct",
+          "phase": "cold",
+          "planning_ms": 429.564911,
+          "run_id": "generated-run-1530",
+          "trace_id": "generated-trace-1530"
+        },
+        {
+          "cut": "large",
+          "mode": "direct",
+          "phase": "warm",
+          "planning_ms": 17.018728,
+          "run_id": "generated-run-1530",
+          "trace_id": "generated-trace-1530"
+        },
+        {
+          "cut": "large",
+          "get": 70,
+          "head": 9,
+          "list": 0,
+          "list_prefixes": [],
+          "mode": "metered",
+          "objects": 40,
+          "phase": "cold",
+          "planning_requests": 30,
+          "response_bytes": 2071116,
+          "run_id": "generated-run-1530",
+          "trace_id": "generated-trace-1530"
+        },
+        {
+          "cut": "large",
+          "get": 2,
+          "head": 0,
+          "list": 0,
+          "list_prefixes": [],
+          "mode": "metered",
+          "objects": 1,
+          "phase": "warm",
+          "planning_requests": 0,
+          "response_bytes": 124338,
+          "run_id": "generated-run-1530",
+          "trace_id": "generated-trace-1530"
+        },
+        {
+          "cut": "large",
+          "mode": "direct",
+          "phase": "cold",
+          "planning_ms": 494.32152099999996,
+          "run_id": "generated-run-1649",
+          "trace_id": "generated-trace-1649"
+        },
+        {
+          "cut": "large",
+          "mode": "direct",
+          "phase": "warm",
+          "planning_ms": 17.566129,
+          "run_id": "generated-run-1649",
+          "trace_id": "generated-trace-1649"
+        },
+        {
+          "cut": "large",
+          "get": 70,
+          "head": 9,
+          "list": 0,
+          "list_prefixes": [],
+          "mode": "metered",
+          "objects": 40,
+          "phase": "cold",
+          "planning_requests": 30,
+          "response_bytes": 2072228,
+          "run_id": "generated-run-1649",
+          "trace_id": "generated-trace-1649"
+        },
+        {
+          "cut": "large",
+          "get": 2,
+          "head": 0,
+          "list": 0,
+          "list_prefixes": [],
+          "mode": "metered",
+          "objects": 1,
+          "phase": "warm",
+          "planning_requests": 0,
+          "response_bytes": 125490,
+          "run_id": "generated-run-1649",
+          "trace_id": "generated-trace-1649"
+        },
+        {
+          "cut": "small",
+          "mode": "direct",
+          "phase": "cold",
+          "planning_ms": 321.164918,
+          "run_id": "generated-run-1649",
+          "trace_id": "generated-trace-1649"
+        },
+        {
+          "cut": "small",
+          "mode": "direct",
+          "phase": "warm",
+          "planning_ms": 15.044160000000002,
+          "run_id": "generated-run-1649",
+          "trace_id": "generated-trace-1649"
+        },
+        {
+          "cut": "small",
+          "get": 57,
+          "head": 8,
+          "list": 0,
+          "list_prefixes": [],
+          "mode": "metered",
+          "objects": 40,
+          "phase": "cold",
+          "planning_requests": 16,
+          "response_bytes": 830396,
+          "run_id": "generated-run-1649",
+          "trace_id": "generated-trace-1649"
+        },
+        {
+          "cut": "small",
+          "get": 2,
+          "head": 0,
+          "list": 0,
+          "list_prefixes": [],
+          "mode": "metered",
+          "objects": 1,
+          "phase": "warm",
+          "planning_requests": 0,
+          "response_bytes": 125490,
+          "run_id": "generated-run-1649",
+          "trace_id": "generated-trace-1649"
+        },
+        {
+          "cut": "small",
+          "mode": "direct",
+          "phase": "cold",
+          "planning_ms": 397.97310200000004,
+          "run_id": "generated-run-4468",
+          "trace_id": "generated-trace-4468"
+        },
+        {
+          "cut": "small",
+          "mode": "direct",
+          "phase": "warm",
+          "planning_ms": 23.509569000000003,
+          "run_id": "generated-run-4468",
+          "trace_id": "generated-trace-4468"
+        },
+        {
+          "cut": "small",
+          "get": 49,
+          "head": 8,
+          "list": 0,
+          "list_prefixes": [],
+          "mode": "metered",
+          "objects": 40,
+          "phase": "cold",
+          "planning_requests": 16,
+          "response_bytes": 580688,
+          "run_id": "generated-run-4468",
+          "trace_id": "generated-trace-4468"
+        },
+        {
+          "cut": "small",
+          "get": 2,
+          "head": 0,
+          "list": 0,
+          "list_prefixes": [],
+          "mode": "metered",
+          "objects": 1,
+          "phase": "warm",
+          "planning_requests": 0,
+          "response_bytes": 123186,
+          "run_id": "generated-run-4468",
+          "trace_id": "generated-trace-4468"
+        },
+        {
+          "cut": "large",
+          "mode": "direct",
+          "phase": "cold",
+          "planning_ms": 426.32183499999996,
+          "run_id": "generated-run-4468",
+          "trace_id": "generated-trace-4468"
+        },
+        {
+          "cut": "large",
+          "mode": "direct",
+          "phase": "warm",
+          "planning_ms": 16.765905,
+          "run_id": "generated-run-4468",
+          "trace_id": "generated-trace-4468"
+        },
+        {
+          "cut": "large",
+          "get": 70,
+          "head": 9,
+          "list": 0,
+          "list_prefixes": [],
+          "mode": "metered",
+          "objects": 40,
+          "phase": "cold",
+          "planning_requests": 30,
+          "response_bytes": 2051812,
+          "run_id": "generated-run-4468",
+          "trace_id": "generated-trace-4468"
+        },
+        {
+          "cut": "large",
+          "get": 2,
+          "head": 0,
+          "list": 0,
+          "list_prefixes": [],
+          "mode": "metered",
+          "objects": 1,
+          "phase": "warm",
+          "planning_requests": 0,
+          "response_bytes": 123186,
+          "run_id": "generated-run-4468",
+          "trace_id": "generated-trace-4468"
+        },
+        {
+          "cut": "large",
+          "mode": "direct",
+          "phase": "cold",
+          "planning_ms": 447.199747,
+          "run_id": "generated-run-4797",
+          "trace_id": "generated-trace-4797"
+        },
+        {
+          "cut": "large",
+          "mode": "direct",
+          "phase": "warm",
+          "planning_ms": 30.403778,
+          "run_id": "generated-run-4797",
+          "trace_id": "generated-trace-4797"
+        },
+        {
+          "cut": "large",
+          "get": 60,
+          "head": 9,
+          "list": 0,
+          "list_prefixes": [],
+          "mode": "metered",
+          "objects": 38,
+          "phase": "cold",
+          "planning_requests": 30,
+          "response_bytes": 1798820,
+          "run_id": "generated-run-4797",
+          "trace_id": "generated-trace-4797"
+        },
+        {
+          "cut": "large",
+          "get": 2,
+          "head": 0,
+          "list": 0,
+          "list_prefixes": [],
+          "mode": "metered",
+          "objects": 1,
+          "phase": "warm",
+          "planning_requests": 0,
+          "response_bytes": 124082,
+          "run_id": "generated-run-4797",
+          "trace_id": "generated-trace-4797"
+        },
+        {
+          "cut": "small",
+          "mode": "direct",
+          "phase": "cold",
+          "planning_ms": 402.862028,
+          "run_id": "generated-run-4797",
+          "trace_id": "generated-trace-4797"
+        },
+        {
+          "cut": "small",
+          "mode": "direct",
+          "phase": "warm",
+          "planning_ms": 23.648533,
+          "run_id": "generated-run-4797",
+          "trace_id": "generated-trace-4797"
+        },
+        {
+          "cut": "small",
+          "get": 47,
+          "head": 8,
+          "list": 0,
+          "list_prefixes": [],
+          "mode": "metered",
+          "objects": 38,
+          "phase": "cold",
+          "planning_requests": 16,
+          "response_bytes": 562756,
+          "run_id": "generated-run-4797",
+          "trace_id": "generated-trace-4797"
+        },
+        {
+          "cut": "small",
+          "get": 2,
+          "head": 0,
+          "list": 0,
+          "list_prefixes": [],
+          "mode": "metered",
+          "objects": 1,
+          "phase": "warm",
+          "planning_requests": 0,
+          "response_bytes": 124082,
+          "run_id": "generated-run-4797",
+          "trace_id": "generated-trace-4797"
+        },
+        {
+          "cut": "small",
+          "mode": "direct",
+          "phase": "cold",
+          "planning_ms": 427.775801,
+          "run_id": "generated-run-5242",
+          "trace_id": "generated-trace-5242"
+        },
+        {
+          "cut": "small",
+          "mode": "direct",
+          "phase": "warm",
+          "planning_ms": 14.278922,
+          "run_id": "generated-run-5242",
+          "trace_id": "generated-trace-5242"
+        },
+        {
+          "cut": "small",
+          "get": 47,
+          "head": 8,
+          "list": 0,
+          "list_prefixes": [],
+          "mode": "metered",
+          "objects": 38,
+          "phase": "cold",
+          "planning_requests": 16,
+          "response_bytes": 564036,
+          "run_id": "generated-run-5242",
+          "trace_id": "generated-trace-5242"
+        },
+        {
+          "cut": "small",
+          "get": 2,
+          "head": 0,
+          "list": 0,
+          "list_prefixes": [],
+          "mode": "metered",
+          "objects": 1,
+          "phase": "warm",
+          "planning_requests": 0,
+          "response_bytes": 125362,
+          "run_id": "generated-run-5242",
+          "trace_id": "generated-trace-5242"
+        },
+        {
+          "cut": "large",
+          "mode": "direct",
+          "phase": "cold",
+          "planning_ms": 437.495901,
+          "run_id": "generated-run-5242",
+          "trace_id": "generated-trace-5242"
+        },
+        {
+          "cut": "large",
+          "mode": "direct",
+          "phase": "warm",
+          "planning_ms": 17.476837,
+          "run_id": "generated-run-5242",
+          "trace_id": "generated-trace-5242"
+        },
+        {
+          "cut": "large",
+          "get": 60,
+          "head": 9,
+          "list": 0,
+          "list_prefixes": [],
+          "mode": "metered",
+          "objects": 38,
+          "phase": "cold",
+          "planning_requests": 30,
+          "response_bytes": 1799468,
+          "run_id": "generated-run-5242",
+          "trace_id": "generated-trace-5242"
+        },
+        {
+          "cut": "large",
+          "get": 2,
+          "head": 0,
+          "list": 0,
+          "list_prefixes": [],
+          "mode": "metered",
+          "objects": 1,
+          "phase": "warm",
+          "planning_requests": 0,
+          "response_bytes": 125362,
+          "run_id": "generated-run-5242",
+          "trace_id": "generated-trace-5242"
+        },
+        {
+          "cut": "large",
+          "mode": "direct",
+          "phase": "cold",
+          "planning_ms": 437.034747,
+          "run_id": "generated-run-5716",
+          "trace_id": "generated-trace-5716"
+        },
+        {
+          "cut": "large",
+          "mode": "direct",
+          "phase": "warm",
+          "planning_ms": 31.229036,
+          "run_id": "generated-run-5716",
+          "trace_id": "generated-trace-5716"
+        },
+        {
+          "cut": "large",
+          "get": 64,
+          "head": 9,
+          "list": 0,
+          "list_prefixes": [],
+          "mode": "metered",
+          "objects": 38,
+          "phase": "cold",
+          "planning_requests": 30,
+          "response_bytes": 1880537,
+          "run_id": "generated-run-5716",
+          "trace_id": "generated-trace-5716"
+        },
+        {
+          "cut": "large",
+          "get": 2,
+          "head": 0,
+          "list": 0,
+          "list_prefixes": [],
+          "mode": "metered",
+          "objects": 1,
+          "phase": "warm",
+          "planning_requests": 0,
+          "response_bytes": 34240,
+          "run_id": "generated-run-5716",
+          "trace_id": "generated-trace-5716"
+        },
+        {
+          "cut": "small",
+          "mode": "direct",
+          "phase": "cold",
+          "planning_ms": 345.730796,
+          "run_id": "generated-run-5716",
+          "trace_id": "generated-trace-5716"
+        },
+        {
+          "cut": "small",
+          "mode": "direct",
+          "phase": "warm",
+          "planning_ms": 24.084871,
+          "run_id": "generated-run-5716",
+          "trace_id": "generated-trace-5716"
+        },
+        {
+          "cut": "small",
+          "get": 51,
+          "head": 8,
+          "list": 0,
+          "list_prefixes": [],
+          "mode": "metered",
+          "objects": 38,
+          "phase": "cold",
+          "planning_requests": 16,
+          "response_bytes": 644737,
+          "run_id": "generated-run-5716",
+          "trace_id": "generated-trace-5716"
+        },
+        {
+          "cut": "small",
+          "get": 2,
+          "head": 0,
+          "list": 0,
+          "list_prefixes": [],
+          "mode": "metered",
+          "objects": 1,
+          "phase": "warm",
+          "planning_requests": 0,
+          "response_bytes": 34240,
+          "run_id": "generated-run-5716",
+          "trace_id": "generated-trace-5716"
+        },
+        {
+          "cut": "small",
+          "mode": "direct",
+          "phase": "cold",
+          "planning_ms": 456.33444099999997,
+          "run_id": "generated-run-7145",
+          "trace_id": "generated-trace-7145"
+        },
+        {
+          "cut": "small",
+          "mode": "direct",
+          "phase": "warm",
+          "planning_ms": 24.506814,
+          "run_id": "generated-run-7145",
+          "trace_id": "generated-trace-7145"
+        },
+        {
+          "cut": "small",
+          "get": 45,
+          "head": 8,
+          "list": 0,
+          "list_prefixes": [],
+          "mode": "metered",
+          "objects": 38,
+          "phase": "cold",
+          "planning_requests": 16,
+          "response_bytes": 666100,
+          "run_id": "generated-run-7145",
+          "trace_id": "generated-trace-7145"
+        },
+        {
+          "cut": "small",
+          "get": 2,
+          "head": 0,
+          "list": 0,
+          "list_prefixes": [],
+          "mode": "metered",
+          "objects": 1,
+          "phase": "warm",
+          "planning_requests": 0,
+          "response_bytes": 124338,
+          "run_id": "generated-run-7145",
+          "trace_id": "generated-trace-7145"
+        },
+        {
+          "cut": "large",
+          "mode": "direct",
+          "phase": "cold",
+          "planning_ms": 479.07303,
+          "run_id": "generated-run-7145",
+          "trace_id": "generated-trace-7145"
+        },
+        {
+          "cut": "large",
+          "mode": "direct",
+          "phase": "warm",
+          "planning_ms": 16.952198000000003,
+          "run_id": "generated-run-7145",
+          "trace_id": "generated-trace-7145"
+        },
+        {
+          "cut": "large",
+          "get": 60,
+          "head": 9,
+          "list": 0,
+          "list_prefixes": [],
+          "mode": "metered",
+          "objects": 38,
+          "phase": "cold",
+          "planning_requests": 30,
+          "response_bytes": 1800012,
+          "run_id": "generated-run-7145",
+          "trace_id": "generated-trace-7145"
+        },
+        {
+          "cut": "large",
+          "get": 2,
+          "head": 0,
+          "list": 0,
+          "list_prefixes": [],
+          "mode": "metered",
+          "objects": 1,
+          "phase": "warm",
+          "planning_requests": 0,
+          "response_bytes": 124338,
+          "run_id": "generated-run-7145",
+          "trace_id": "generated-trace-7145"
+        },
+        {
+          "cut": "large",
+          "mode": "direct",
+          "phase": "cold",
+          "planning_ms": 495.191736,
+          "run_id": "generated-run-11188",
+          "trace_id": "generated-trace-11188"
+        },
+        {
+          "cut": "large",
+          "mode": "direct",
+          "phase": "warm",
+          "planning_ms": 27.391993,
+          "run_id": "generated-run-11188",
+          "trace_id": "generated-trace-11188"
+        },
+        {
+          "cut": "large",
+          "get": 60,
+          "head": 9,
+          "list": 0,
+          "list_prefixes": [],
+          "mode": "metered",
+          "objects": 38,
+          "phase": "cold",
+          "planning_requests": 30,
+          "response_bytes": 1800924,
+          "run_id": "generated-run-11188",
+          "trace_id": "generated-trace-11188"
+        },
+        {
+          "cut": "large",
+          "get": 2,
+          "head": 0,
+          "list": 0,
+          "list_prefixes": [],
+          "mode": "metered",
+          "objects": 1,
+          "phase": "warm",
+          "planning_requests": 0,
+          "response_bytes": 123954,
+          "run_id": "generated-run-11188",
+          "trace_id": "generated-trace-11188"
+        },
+        {
+          "cut": "small",
+          "mode": "direct",
+          "phase": "cold",
+          "planning_ms": 320.978584,
+          "run_id": "generated-run-11188",
+          "trace_id": "generated-trace-11188"
+        },
+        {
+          "cut": "small",
+          "mode": "direct",
+          "phase": "warm",
+          "planning_ms": 14.917626,
+          "run_id": "generated-run-11188",
+          "trace_id": "generated-trace-11188"
+        },
+        {
+          "cut": "small",
+          "get": 47,
+          "head": 8,
+          "list": 0,
+          "list_prefixes": [],
+          "mode": "metered",
+          "objects": 38,
+          "phase": "cold",
+          "planning_requests": 16,
+          "response_bytes": 570772,
+          "run_id": "generated-run-11188",
+          "trace_id": "generated-trace-11188"
+        },
+        {
+          "cut": "small",
+          "get": 2,
+          "head": 0,
+          "list": 0,
+          "list_prefixes": [],
+          "mode": "metered",
+          "objects": 1,
+          "phase": "warm",
+          "planning_requests": 0,
+          "response_bytes": 123954,
+          "run_id": "generated-run-11188",
+          "trace_id": "generated-trace-11188"
+        },
+        {
+          "cut": "small",
+          "mode": "direct",
+          "phase": "cold",
+          "planning_ms": 305.678277,
+          "run_id": "generated-run-11447",
+          "trace_id": "generated-trace-11447"
+        },
+        {
+          "cut": "small",
+          "mode": "direct",
+          "phase": "warm",
+          "planning_ms": 14.8881,
+          "run_id": "generated-run-11447",
+          "trace_id": "generated-trace-11447"
+        },
+        {
+          "cut": "small",
+          "get": 47,
+          "head": 8,
+          "list": 0,
+          "list_prefixes": [],
+          "mode": "metered",
+          "objects": 38,
+          "phase": "cold",
+          "planning_requests": 16,
+          "response_bytes": 572308,
+          "run_id": "generated-run-11447",
+          "trace_id": "generated-trace-11447"
+        },
+        {
+          "cut": "small",
+          "get": 2,
+          "head": 0,
+          "list": 0,
+          "list_prefixes": [],
+          "mode": "metered",
+          "objects": 1,
+          "phase": "warm",
+          "planning_requests": 0,
+          "response_bytes": 125490,
+          "run_id": "generated-run-11447",
+          "trace_id": "generated-trace-11447"
+        },
+        {
+          "cut": "large",
+          "mode": "direct",
+          "phase": "cold",
+          "planning_ms": 431.560196,
+          "run_id": "generated-run-11447",
+          "trace_id": "generated-trace-11447"
+        },
+        {
+          "cut": "large",
+          "mode": "direct",
+          "phase": "warm",
+          "planning_ms": 21.737502,
+          "run_id": "generated-run-11447",
+          "trace_id": "generated-trace-11447"
+        },
+        {
+          "cut": "large",
+          "get": 60,
+          "head": 9,
+          "list": 0,
+          "list_prefixes": [],
+          "mode": "metered",
+          "objects": 38,
+          "phase": "cold",
+          "planning_requests": 30,
+          "response_bytes": 1802460,
+          "run_id": "generated-run-11447",
+          "trace_id": "generated-trace-11447"
+        },
+        {
+          "cut": "large",
+          "get": 2,
+          "head": 0,
+          "list": 0,
+          "list_prefixes": [],
+          "mode": "metered",
+          "objects": 1,
+          "phase": "warm",
+          "planning_requests": 0,
+          "response_bytes": 125490,
+          "run_id": "generated-run-11447",
+          "trace_id": "generated-trace-11447"
+        },
+        {
+          "cut": "large",
+          "mode": "direct",
+          "phase": "cold",
+          "planning_ms": 476.249262,
+          "run_id": "generated-run-12531",
+          "trace_id": "generated-trace-12531"
+        },
+        {
+          "cut": "large",
+          "mode": "direct",
+          "phase": "warm",
+          "planning_ms": 17.013634,
+          "run_id": "generated-run-12531",
+          "trace_id": "generated-trace-12531"
+        },
+        {
+          "cut": "large",
+          "get": 60,
+          "head": 9,
+          "list": 0,
+          "list_prefixes": [],
+          "mode": "metered",
+          "objects": 38,
+          "phase": "cold",
+          "planning_requests": 30,
+          "response_bytes": 1804220,
+          "run_id": "generated-run-12531",
+          "trace_id": "generated-trace-12531"
+        },
+        {
+          "cut": "large",
+          "get": 2,
+          "head": 0,
+          "list": 0,
+          "list_prefixes": [],
+          "mode": "metered",
+          "objects": 1,
+          "phase": "warm",
+          "planning_requests": 0,
+          "response_bytes": 127410,
+          "run_id": "generated-run-12531",
+          "trace_id": "generated-trace-12531"
+        },
+        {
+          "cut": "small",
+          "mode": "direct",
+          "phase": "cold",
+          "planning_ms": 402.853819,
+          "run_id": "generated-run-12531",
+          "trace_id": "generated-trace-12531"
+        },
+        {
+          "cut": "small",
+          "mode": "direct",
+          "phase": "warm",
+          "planning_ms": 26.700936000000002,
+          "run_id": "generated-run-12531",
+          "trace_id": "generated-trace-12531"
+        },
+        {
+          "cut": "small",
+          "get": 47,
+          "head": 8,
+          "list": 0,
+          "list_prefixes": [],
+          "mode": "metered",
+          "objects": 38,
+          "phase": "cold",
+          "planning_requests": 16,
+          "response_bytes": 574228,
+          "run_id": "generated-run-12531",
+          "trace_id": "generated-trace-12531"
+        },
+        {
+          "cut": "small",
+          "get": 2,
+          "head": 0,
+          "list": 0,
+          "list_prefixes": [],
+          "mode": "metered",
+          "objects": 1,
+          "phase": "warm",
+          "planning_requests": 0,
+          "response_bytes": 127410,
+          "run_id": "generated-run-12531",
+          "trace_id": "generated-trace-12531"
+        },
+        {
+          "cut": "small",
+          "mode": "direct",
+          "phase": "cold",
+          "planning_ms": 316.70584299999996,
+          "run_id": "generated-run-14092",
+          "trace_id": "generated-trace-14092"
+        },
+        {
+          "cut": "small",
+          "mode": "direct",
+          "phase": "warm",
+          "planning_ms": 14.333924,
+          "run_id": "generated-run-14092",
+          "trace_id": "generated-trace-14092"
+        },
+        {
+          "cut": "small",
+          "get": 47,
+          "head": 8,
+          "list": 0,
+          "list_prefixes": [],
+          "mode": "metered",
+          "objects": 38,
+          "phase": "cold",
+          "planning_requests": 16,
+          "response_bytes": 566820,
+          "run_id": "generated-run-14092",
+          "trace_id": "generated-trace-14092"
+        },
+        {
+          "cut": "small",
+          "get": 2,
+          "head": 0,
+          "list": 0,
+          "list_prefixes": [],
+          "mode": "metered",
+          "objects": 1,
+          "phase": "warm",
+          "planning_requests": 0,
+          "response_bytes": 123826,
+          "run_id": "generated-run-14092",
+          "trace_id": "generated-trace-14092"
+        },
+        {
+          "cut": "large",
+          "mode": "direct",
+          "phase": "cold",
+          "planning_ms": 441.836713,
+          "run_id": "generated-run-14092",
+          "trace_id": "generated-trace-14092"
+        },
+        {
+          "cut": "large",
+          "mode": "direct",
+          "phase": "warm",
+          "planning_ms": 16.876261,
+          "run_id": "generated-run-14092",
+          "trace_id": "generated-trace-14092"
+        },
+        {
+          "cut": "large",
+          "get": 60,
+          "head": 9,
+          "list": 0,
+          "list_prefixes": [],
+          "mode": "metered",
+          "objects": 38,
+          "phase": "cold",
+          "planning_requests": 30,
+          "response_bytes": 1800772,
+          "run_id": "generated-run-14092",
+          "trace_id": "generated-trace-14092"
+        },
+        {
+          "cut": "large",
+          "get": 2,
+          "head": 0,
+          "list": 0,
+          "list_prefixes": [],
+          "mode": "metered",
+          "objects": 1,
+          "phase": "warm",
+          "planning_requests": 0,
+          "response_bytes": 123826,
+          "run_id": "generated-run-14092",
+          "trace_id": "generated-trace-14092"
+        },
+        {
+          "cut": "large",
+          "mode": "direct",
+          "phase": "cold",
+          "planning_ms": 522.60503,
+          "run_id": "generated-run-21600",
+          "trace_id": "generated-trace-21600"
+        },
+        {
+          "cut": "large",
+          "mode": "direct",
+          "phase": "warm",
+          "planning_ms": 17.589449,
+          "run_id": "generated-run-21600",
+          "trace_id": "generated-trace-21600"
+        },
+        {
+          "cut": "large",
+          "get": 70,
+          "head": 9,
+          "list": 0,
+          "list_prefixes": [],
+          "mode": "metered",
+          "objects": 40,
+          "phase": "cold",
+          "planning_requests": 30,
+          "response_bytes": 2069916,
+          "run_id": "generated-run-21600",
+          "trace_id": "generated-trace-21600"
+        },
+        {
+          "cut": "large",
+          "get": 2,
+          "head": 0,
+          "list": 0,
+          "list_prefixes": [],
+          "mode": "metered",
+          "objects": 1,
+          "phase": "warm",
+          "planning_requests": 0,
+          "response_bytes": 124722,
+          "run_id": "generated-run-21600",
+          "trace_id": "generated-trace-21600"
+        },
+        {
+          "cut": "small",
+          "mode": "direct",
+          "phase": "cold",
+          "planning_ms": 457.15213,
+          "run_id": "generated-run-21600",
+          "trace_id": "generated-trace-21600"
+        },
+        {
+          "cut": "small",
+          "mode": "direct",
+          "phase": "warm",
+          "planning_ms": 14.265724,
+          "run_id": "generated-run-21600",
+          "trace_id": "generated-trace-21600"
+        },
+        {
+          "cut": "small",
+          "get": 57,
+          "head": 8,
+          "list": 0,
+          "list_prefixes": [],
+          "mode": "metered",
+          "objects": 40,
+          "phase": "cold",
+          "planning_requests": 16,
+          "response_bytes": 829364,
+          "run_id": "generated-run-21600",
+          "trace_id": "generated-trace-21600"
+        },
+        {
+          "cut": "small",
+          "get": 2,
+          "head": 0,
+          "list": 0,
+          "list_prefixes": [],
+          "mode": "metered",
+          "objects": 1,
+          "phase": "warm",
+          "planning_requests": 0,
+          "response_bytes": 124722,
+          "run_id": "generated-run-21600",
+          "trace_id": "generated-trace-21600"
+        },
+        {
+          "cut": "small",
+          "mode": "direct",
+          "phase": "cold",
+          "planning_ms": 435.219313,
+          "run_id": "generated-run-27914",
+          "trace_id": "generated-trace-27914"
+        },
+        {
+          "cut": "small",
+          "mode": "direct",
+          "phase": "warm",
+          "planning_ms": 27.368886,
+          "run_id": "generated-run-27914",
+          "trace_id": "generated-trace-27914"
+        },
+        {
+          "cut": "small",
+          "get": 57,
+          "head": 8,
+          "list": 0,
+          "list_prefixes": [],
+          "mode": "metered",
+          "objects": 40,
+          "phase": "cold",
+          "planning_requests": 16,
+          "response_bytes": 831644,
+          "run_id": "generated-run-27914",
+          "trace_id": "generated-trace-27914"
+        },
+        {
+          "cut": "small",
+          "get": 2,
+          "head": 0,
+          "list": 0,
+          "list_prefixes": [],
+          "mode": "metered",
+          "objects": 1,
+          "phase": "warm",
+          "planning_requests": 0,
+          "response_bytes": 126642,
+          "run_id": "generated-run-27914",
+          "trace_id": "generated-trace-27914"
+        },
+        {
+          "cut": "large",
+          "mode": "direct",
+          "phase": "cold",
+          "planning_ms": 448.985079,
+          "run_id": "generated-run-27914",
+          "trace_id": "generated-trace-27914"
+        },
+        {
+          "cut": "large",
+          "mode": "direct",
+          "phase": "warm",
+          "planning_ms": 17.555483,
+          "run_id": "generated-run-27914",
+          "trace_id": "generated-trace-27914"
+        },
+        {
+          "cut": "large",
+          "get": 70,
+          "head": 9,
+          "list": 0,
+          "list_prefixes": [],
+          "mode": "metered",
+          "objects": 40,
+          "phase": "cold",
+          "planning_requests": 30,
+          "response_bytes": 2072100,
+          "run_id": "generated-run-27914",
+          "trace_id": "generated-trace-27914"
+        },
+        {
+          "cut": "large",
+          "get": 2,
+          "head": 0,
+          "list": 0,
+          "list_prefixes": [],
+          "mode": "metered",
+          "objects": 1,
+          "phase": "warm",
+          "planning_requests": 0,
+          "response_bytes": 126642,
+          "run_id": "generated-run-27914",
+          "trace_id": "generated-trace-27914"
+        },
+        {
+          "cut": "large",
+          "mode": "direct",
+          "phase": "cold",
+          "planning_ms": 461.467421,
+          "run_id": "generated-run-30233",
+          "trace_id": "generated-trace-30233"
+        },
+        {
+          "cut": "large",
+          "mode": "direct",
+          "phase": "warm",
+          "planning_ms": 18.693087000000002,
+          "run_id": "generated-run-30233",
+          "trace_id": "generated-trace-30233"
+        },
+        {
+          "cut": "large",
+          "get": 70,
+          "head": 9,
+          "list": 0,
+          "list_prefixes": [],
+          "mode": "metered",
+          "objects": 40,
+          "phase": "cold",
+          "planning_requests": 30,
+          "response_bytes": 2070892,
+          "run_id": "generated-run-30233",
+          "trace_id": "generated-trace-30233"
+        },
+        {
+          "cut": "large",
+          "get": 2,
+          "head": 0,
+          "list": 0,
+          "list_prefixes": [],
+          "mode": "metered",
+          "objects": 1,
+          "phase": "warm",
+          "planning_requests": 0,
+          "response_bytes": 125874,
+          "run_id": "generated-run-30233",
+          "trace_id": "generated-trace-30233"
+        },
+        {
+          "cut": "small",
+          "mode": "direct",
+          "phase": "cold",
+          "planning_ms": 394.15994,
+          "run_id": "generated-run-30233",
+          "trace_id": "generated-trace-30233"
+        },
+        {
+          "cut": "small",
+          "mode": "direct",
+          "phase": "warm",
+          "planning_ms": 14.241126,
+          "run_id": "generated-run-30233",
+          "trace_id": "generated-trace-30233"
+        },
+        {
+          "cut": "small",
+          "get": 57,
+          "head": 8,
+          "list": 0,
+          "list_prefixes": [],
+          "mode": "metered",
+          "objects": 40,
+          "phase": "cold",
+          "planning_requests": 16,
+          "response_bytes": 830604,
+          "run_id": "generated-run-30233",
+          "trace_id": "generated-trace-30233"
+        },
+        {
+          "cut": "small",
+          "get": 2,
+          "head": 0,
+          "list": 0,
+          "list_prefixes": [],
+          "mode": "metered",
+          "objects": 1,
+          "phase": "warm",
+          "planning_requests": 0,
+          "response_bytes": 125874,
+          "run_id": "generated-run-30233",
+          "trace_id": "generated-trace-30233"
+        },
+        {
+          "cut": "small",
+          "mode": "direct",
+          "phase": "cold",
+          "planning_ms": 405.488639,
+          "run_id": "generated-run-32732",
+          "trace_id": "generated-trace-32732"
+        },
+        {
+          "cut": "small",
+          "mode": "direct",
+          "phase": "warm",
+          "planning_ms": 14.092894,
+          "run_id": "generated-run-32732",
+          "trace_id": "generated-trace-32732"
+        },
+        {
+          "cut": "small",
+          "get": 53,
+          "head": 8,
+          "list": 0,
+          "list_prefixes": [],
+          "mode": "metered",
+          "objects": 40,
+          "phase": "cold",
+          "planning_requests": 16,
+          "response_bytes": 809953,
+          "run_id": "generated-run-32732",
+          "trace_id": "generated-trace-32732"
+        },
+        {
+          "cut": "small",
+          "get": 2,
+          "head": 0,
+          "list": 0,
+          "list_prefixes": [],
+          "mode": "metered",
+          "objects": 1,
+          "phase": "warm",
+          "planning_requests": 0,
+          "response_bytes": 77472,
+          "run_id": "generated-run-32732",
+          "trace_id": "generated-trace-32732"
+        },
+        {
+          "cut": "large",
+          "mode": "direct",
+          "phase": "cold",
+          "planning_ms": 495.68839399999996,
+          "run_id": "generated-run-32732",
+          "trace_id": "generated-trace-32732"
+        },
+        {
+          "cut": "large",
+          "mode": "direct",
+          "phase": "warm",
+          "planning_ms": 31.901145999999997,
+          "run_id": "generated-run-32732",
+          "trace_id": "generated-trace-32732"
+        },
+        {
+          "cut": "large",
+          "get": 74,
+          "head": 9,
+          "list": 0,
+          "list_prefixes": [],
+          "mode": "metered",
+          "objects": 40,
+          "phase": "cold",
+          "planning_requests": 30,
+          "response_bytes": 2227465,
+          "run_id": "generated-run-32732",
+          "trace_id": "generated-trace-32732"
+        },
+        {
+          "cut": "large",
+          "get": 2,
+          "head": 0,
+          "list": 0,
+          "list_prefixes": [],
+          "mode": "metered",
+          "objects": 1,
+          "phase": "warm",
+          "planning_requests": 0,
+          "response_bytes": 77472,
+          "run_id": "generated-run-32732",
+          "trace_id": "generated-trace-32732"
+        },
+        {
+          "cut": "large",
+          "mode": "direct",
+          "phase": "cold",
+          "planning_ms": 503.50503599999996,
+          "run_id": "generated-run-34638",
+          "trace_id": "generated-trace-34638"
+        },
+        {
+          "cut": "large",
+          "mode": "direct",
+          "phase": "warm",
+          "planning_ms": 16.872722,
+          "run_id": "generated-run-34638",
+          "trace_id": "generated-trace-34638"
+        },
+        {
+          "cut": "large",
+          "get": 70,
+          "head": 9,
+          "list": 0,
+          "list_prefixes": [],
+          "mode": "metered",
+          "objects": 40,
+          "phase": "cold",
+          "planning_requests": 30,
+          "response_bytes": 2067188,
+          "run_id": "generated-run-34638",
+          "trace_id": "generated-trace-34638"
+        },
+        {
+          "cut": "large",
+          "get": 2,
+          "head": 0,
+          "list": 0,
+          "list_prefixes": [],
+          "mode": "metered",
+          "objects": 1,
+          "phase": "warm",
+          "planning_requests": 0,
+          "response_bytes": 126514,
+          "run_id": "generated-run-34638",
+          "trace_id": "generated-trace-34638"
+        },
+        {
+          "cut": "small",
+          "mode": "direct",
+          "phase": "cold",
+          "planning_ms": 361.54821999999996,
+          "run_id": "generated-run-34638",
+          "trace_id": "generated-trace-34638"
+        },
+        {
+          "cut": "small",
+          "mode": "direct",
+          "phase": "warm",
+          "planning_ms": 14.453809999999999,
+          "run_id": "generated-run-34638",
+          "trace_id": "generated-trace-34638"
+        },
+        {
+          "cut": "small",
+          "get": 49,
+          "head": 8,
+          "list": 0,
+          "list_prefixes": [],
+          "mode": "metered",
+          "objects": 40,
+          "phase": "cold",
+          "planning_requests": 16,
+          "response_bytes": 650116,
+          "run_id": "generated-run-34638",
+          "trace_id": "generated-trace-34638"
+        },
+        {
+          "cut": "small",
+          "get": 2,
+          "head": 0,
+          "list": 0,
+          "list_prefixes": [],
+          "mode": "metered",
+          "objects": 1,
+          "phase": "warm",
+          "planning_requests": 0,
+          "response_bytes": 126514,
+          "run_id": "generated-run-34638",
+          "trace_id": "generated-trace-34638"
+        },
+        {
+          "cut": "small",
+          "mode": "direct",
+          "phase": "cold",
+          "planning_ms": 366.25978999999995,
+          "run_id": "generated-run-37722",
+          "trace_id": "generated-trace-37722"
+        },
+        {
+          "cut": "small",
+          "mode": "direct",
+          "phase": "warm",
+          "planning_ms": 14.961846000000001,
+          "run_id": "generated-run-37722",
+          "trace_id": "generated-trace-37722"
+        },
+        {
+          "cut": "small",
+          "get": 49,
+          "head": 8,
+          "list": 0,
+          "list_prefixes": [],
+          "mode": "metered",
+          "objects": 40,
+          "phase": "cold",
+          "planning_requests": 16,
+          "response_bytes": 643076,
+          "run_id": "generated-run-37722",
+          "trace_id": "generated-trace-37722"
+        },
+        {
+          "cut": "small",
+          "get": 2,
+          "head": 0,
+          "list": 0,
+          "list_prefixes": [],
+          "mode": "metered",
+          "objects": 1,
+          "phase": "warm",
+          "planning_requests": 0,
+          "response_bytes": 126514,
+          "run_id": "generated-run-37722",
+          "trace_id": "generated-trace-37722"
+        },
+        {
+          "cut": "large",
+          "mode": "direct",
+          "phase": "cold",
+          "planning_ms": 499.027637,
+          "run_id": "generated-run-37722",
+          "trace_id": "generated-trace-37722"
+        },
+        {
+          "cut": "large",
+          "mode": "direct",
+          "phase": "warm",
+          "planning_ms": 17.124029999999998,
+          "run_id": "generated-run-37722",
+          "trace_id": "generated-trace-37722"
+        },
+        {
+          "cut": "large",
+          "get": 70,
+          "head": 9,
+          "list": 0,
+          "list_prefixes": [],
+          "mode": "metered",
+          "objects": 40,
+          "phase": "cold",
+          "planning_requests": 30,
+          "response_bytes": 2067484,
+          "run_id": "generated-run-37722",
+          "trace_id": "generated-trace-37722"
+        },
+        {
+          "cut": "large",
+          "get": 2,
+          "head": 0,
+          "list": 0,
+          "list_prefixes": [],
+          "mode": "metered",
+          "objects": 1,
+          "phase": "warm",
+          "planning_requests": 0,
+          "response_bytes": 126514,
+          "run_id": "generated-run-37722",
+          "trace_id": "generated-trace-37722"
+        },
+        {
+          "cut": "large",
+          "mode": "direct",
+          "phase": "cold",
+          "planning_ms": 504.138443,
+          "run_id": "generated-run-37907",
+          "trace_id": "generated-trace-37907"
+        },
+        {
+          "cut": "large",
+          "mode": "direct",
+          "phase": "warm",
+          "planning_ms": 28.027825,
+          "run_id": "generated-run-37907",
+          "trace_id": "generated-trace-37907"
+        },
+        {
+          "cut": "large",
+          "get": 70,
+          "head": 9,
+          "list": 0,
+          "list_prefixes": [],
+          "mode": "metered",
+          "objects": 40,
+          "phase": "cold",
+          "planning_requests": 30,
+          "response_bytes": 2066076,
+          "run_id": "generated-run-37907",
+          "trace_id": "generated-trace-37907"
+        },
+        {
+          "cut": "large",
+          "get": 2,
+          "head": 0,
+          "list": 0,
+          "list_prefixes": [],
+          "mode": "metered",
+          "objects": 1,
+          "phase": "warm",
+          "planning_requests": 0,
+          "response_bytes": 125106,
+          "run_id": "generated-run-37907",
+          "trace_id": "generated-trace-37907"
+        },
+        {
+          "cut": "small",
+          "mode": "direct",
+          "phase": "cold",
+          "planning_ms": 456.935188,
+          "run_id": "generated-run-37907",
+          "trace_id": "generated-trace-37907"
+        },
+        {
+          "cut": "small",
+          "mode": "direct",
+          "phase": "warm",
+          "planning_ms": 25.350641,
+          "run_id": "generated-run-37907",
+          "trace_id": "generated-trace-37907"
+        },
+        {
+          "cut": "small",
+          "get": 49,
+          "head": 8,
+          "list": 0,
+          "list_prefixes": [],
+          "mode": "metered",
+          "objects": 40,
+          "phase": "cold",
+          "planning_requests": 16,
+          "response_bytes": 641668,
+          "run_id": "generated-run-37907",
+          "trace_id": "generated-trace-37907"
+        },
+        {
+          "cut": "small",
+          "get": 2,
+          "head": 0,
+          "list": 0,
+          "list_prefixes": [],
+          "mode": "metered",
+          "objects": 1,
+          "phase": "warm",
+          "planning_requests": 0,
+          "response_bytes": 125106,
+          "run_id": "generated-run-37907",
+          "trace_id": "generated-trace-37907"
+        },
+        {
+          "cut": "small",
+          "mode": "direct",
+          "phase": "cold",
+          "planning_ms": 357.934568,
+          "run_id": "generated-run-37950",
+          "trace_id": "generated-trace-37950"
+        },
+        {
+          "cut": "small",
+          "mode": "direct",
+          "phase": "warm",
+          "planning_ms": 26.721138,
+          "run_id": "generated-run-37950",
+          "trace_id": "generated-trace-37950"
+        },
+        {
+          "cut": "small",
+          "get": 49,
+          "head": 8,
+          "list": 0,
+          "list_prefixes": [],
+          "mode": "metered",
+          "objects": 40,
+          "phase": "cold",
+          "planning_requests": 16,
+          "response_bytes": 641668,
+          "run_id": "generated-run-37950",
+          "trace_id": "generated-trace-37950"
+        },
+        {
+          "cut": "small",
+          "get": 2,
+          "head": 0,
+          "list": 0,
+          "list_prefixes": [],
+          "mode": "metered",
+          "objects": 1,
+          "phase": "warm",
+          "planning_requests": 0,
+          "response_bytes": 125106,
+          "run_id": "generated-run-37950",
+          "trace_id": "generated-trace-37950"
+        },
+        {
+          "cut": "large",
+          "mode": "direct",
+          "phase": "cold",
+          "planning_ms": 495.825384,
+          "run_id": "generated-run-37950",
+          "trace_id": "generated-trace-37950"
+        },
+        {
+          "cut": "large",
+          "mode": "direct",
+          "phase": "warm",
+          "planning_ms": 30.669801,
+          "run_id": "generated-run-37950",
+          "trace_id": "generated-trace-37950"
+        },
+        {
+          "cut": "large",
+          "get": 70,
+          "head": 9,
+          "list": 0,
+          "list_prefixes": [],
+          "mode": "metered",
+          "objects": 40,
+          "phase": "cold",
+          "planning_requests": 30,
+          "response_bytes": 2066076,
+          "run_id": "generated-run-37950",
+          "trace_id": "generated-trace-37950"
+        },
+        {
+          "cut": "large",
+          "get": 2,
+          "head": 0,
+          "list": 0,
+          "list_prefixes": [],
+          "mode": "metered",
+          "objects": 1,
+          "phase": "warm",
+          "planning_requests": 0,
+          "response_bytes": 125106,
+          "run_id": "generated-run-37950",
+          "trace_id": "generated-trace-37950"
+        }
+      ],
+      "summary": {
+        "cold": {
+          "get": {
+            "large": {
+              "max": 74,
+              "n": 21,
+              "p50": 70,
+              "p95": 70,
+              "p99": 74
+            },
+            "large_to_small_p95": 1.228,
+            "small": {
+              "max": 57,
+              "n": 21,
+              "p50": 49,
+              "p95": 57,
+              "p99": 57
+            }
+          },
+          "head": {
+            "large": {
+              "max": 9,
+              "n": 21,
+              "p50": 9,
+              "p95": 9,
+              "p99": 9
+            },
+            "large_to_small_p95": 1.125,
+            "small": {
+              "max": 8,
+              "n": 21,
+              "p50": 8,
+              "p95": 8,
+              "p99": 8
+            }
+          },
+          "list": {
+            "large": {
+              "max": 0,
+              "n": 21,
+              "p50": 0,
+              "p95": 0,
+              "p99": 0
+            },
+            "large_to_small_p95": null,
+            "small": {
+              "max": 0,
+              "n": 21,
+              "p50": 0,
+              "p95": 0,
+              "p99": 0
+            }
+          },
+          "objects": {
+            "large": {
+              "max": 40,
+              "n": 21,
+              "p50": 40,
+              "p95": 40,
+              "p99": 40
+            },
+            "large_to_small_p95": 1.0,
+            "small": {
+              "max": 40,
+              "n": 21,
+              "p50": 38,
+              "p95": 40,
+              "p99": 40
+            }
+          },
+          "planning_ms": {
+            "large": {
+              "max": 522.605,
+              "n": 21,
+              "p50": 468.658,
+              "p95": 504.138,
+              "p99": 522.605
+            },
+            "large_to_small_p95": 1.103,
+            "small": {
+              "max": 457.152,
+              "n": 21,
+              "p50": 394.16,
+              "p95": 456.935,
+              "p99": 457.152
+            },
+            "within_2x": true
+          },
+          "planning_requests": {
+            "large": {
+              "max": 30,
+              "n": 21,
+              "p50": 30,
+              "p95": 30,
+              "p99": 30
+            },
+            "large_to_small_p95": 1.875,
+            "small": {
+              "max": 16,
+              "n": 21,
+              "p50": 16,
+              "p95": 16,
+              "p99": 16
+            },
+            "within_2x": true
+          },
+          "response_bytes": {
+            "large": {
+              "max": 2227465,
+              "n": 21,
+              "p50": 2051812,
+              "p95": 2072228,
+              "p99": 2227465
+            },
+            "large_to_small_p95": 2.495,
+            "small": {
+              "max": 831644,
+              "n": 21,
+              "p50": 641668,
+              "p95": 830604,
+              "p99": 831644
+            }
+          }
+        },
+        "warm": {
+          "get": {
+            "large": {
+              "max": 2,
+              "n": 21,
+              "p50": 2,
+              "p95": 2,
+              "p99": 2
+            },
+            "large_to_small_p95": 1.0,
+            "small": {
+              "max": 2,
+              "n": 21,
+              "p50": 2,
+              "p95": 2,
+              "p99": 2
+            }
+          },
+          "head": {
+            "large": {
+              "max": 0,
+              "n": 21,
+              "p50": 0,
+              "p95": 0,
+              "p99": 0
+            },
+            "large_to_small_p95": null,
+            "small": {
+              "max": 0,
+              "n": 21,
+              "p50": 0,
+              "p95": 0,
+              "p99": 0
+            }
+          },
+          "list": {
+            "large": {
+              "max": 0,
+              "n": 21,
+              "p50": 0,
+              "p95": 0,
+              "p99": 0
+            },
+            "large_to_small_p95": null,
+            "small": {
+              "max": 0,
+              "n": 21,
+              "p50": 0,
+              "p95": 0,
+              "p99": 0
+            }
+          },
+          "objects": {
+            "large": {
+              "max": 1,
+              "n": 21,
+              "p50": 1,
+              "p95": 1,
+              "p99": 1
+            },
+            "large_to_small_p95": 1.0,
+            "small": {
+              "max": 1,
+              "n": 21,
+              "p50": 1,
+              "p95": 1,
+              "p99": 1
+            }
+          },
+          "planning_ms": {
+            "large": {
+              "max": 31.901,
+              "n": 21,
+              "p50": 17.589,
+              "p95": 31.229,
+              "p99": 31.901
+            },
+            "large_to_small_p95": 1.169,
+            "small": {
+              "max": 27.369,
+              "n": 21,
+              "p50": 15.044,
+              "p95": 26.721,
+              "p99": 27.369
+            },
+            "within_2x": true
+          },
+          "planning_requests": {
+            "large": {
+              "max": 0,
+              "n": 21,
+              "p50": 0,
+              "p95": 0,
+              "p99": 0
+            },
+            "large_to_small_p95": null,
+            "small": {
+              "max": 0,
+              "n": 21,
+              "p50": 0,
+              "p95": 0,
+              "p99": 0
+            },
+            "within_2x": true
+          },
+          "response_bytes": {
+            "large": {
+              "max": 127410,
+              "n": 21,
+              "p50": 124722,
+              "p95": 126642,
+              "p99": 127410
+            },
+            "large_to_small_p95": 1.0,
+            "small": {
+              "max": 127410,
+              "n": 21,
+              "p50": 124722,
+              "p95": 126642,
+              "p99": 127410
+            }
+          }
+        }
+      },
+      "traces": 21
+    },
+    "releases": {
+      "large": "R1287",
+      "small": "R174"
+    },
+    "seed": 42,
+    "summary": {
+      "large": {
+        "first_page": {
+          "bytes": {
+            "max": 1572569,
+            "n": 21,
+            "p50": 294264,
+            "p95": 512132,
+            "p99": 1572569
+          },
+          "gets": {
+            "max": 42,
+            "n": 21,
+            "p50": 6,
+            "p95": 11,
+            "p99": 42
+          },
+          "heads": {
+            "max": 9,
+            "n": 21,
+            "p50": 0,
+            "p95": 0,
+            "p99": 9
+          },
+          "ms": {
+            "max": 487.098,
+            "n": 21,
+            "p50": 72.31,
+            "p95": 82.483,
+            "p99": 487.098
+          }
+        },
+        "full_tree": {
+          "bytes": {
+            "max": 129536,
+            "n": 21,
+            "p50": 67544,
+            "p95": 67672,
+            "p99": 129536
+          },
+          "gets": {
+            "max": 3,
+            "n": 21,
+            "p50": 1,
+            "p95": 1,
+            "p99": 3
+          },
+          "heads": {
+            "max": 0,
+            "n": 21,
+            "p50": 0,
+            "p95": 0,
+            "p99": 0
+          },
+          "ms": {
+            "max": 83.421,
+            "n": 21,
+            "p50": 52.758,
+            "p95": 57.555,
+            "p99": 83.421
+          }
+        },
+        "single_run": {
+          "bytes": {
+            "max": 550599,
+            "n": 21,
+            "p50": 259922,
+            "p95": 526818,
+            "p99": 550599
+          },
+          "gets": {
+            "max": 40,
+            "n": 21,
+            "p50": 6,
+            "p95": 16,
+            "p99": 40
+          },
+          "heads": {
+            "max": 1,
+            "n": 21,
+            "p50": 0,
+            "p95": 0,
+            "p99": 1
+          },
+          "ms": {
+            "max": 120.266,
+            "n": 21,
+            "p50": 103.407,
+            "p95": 118.881,
+            "p99": 120.266
+          }
+        }
+      },
+      "small": {
+        "first_page": {
+          "bytes": {
+            "max": 494464,
+            "n": 21,
+            "p50": 285792,
+            "p95": 438944,
+            "p99": 494464
+          },
+          "gets": {
+            "max": 29,
+            "n": 21,
+            "p50": 5,
+            "p95": 10,
+            "p99": 29
+          },
+          "heads": {
+            "max": 8,
+            "n": 21,
+            "p50": 0,
+            "p95": 0,
+            "p99": 8
+          },
+          "ms": {
+            "max": 472.312,
+            "n": 21,
+            "p50": 48.244,
+            "p95": 67.246,
+            "p99": 472.312
+          }
+        },
+        "full_tree": {
+          "bytes": {
+            "max": 129536,
+            "n": 21,
+            "p50": 67544,
+            "p95": 67672,
+            "p99": 129536
+          },
+          "gets": {
+            "max": 3,
+            "n": 21,
+            "p50": 1,
+            "p95": 1,
+            "p99": 3
+          },
+          "heads": {
+            "max": 0,
+            "n": 21,
+            "p50": 0,
+            "p95": 0,
+            "p99": 0
+          },
+          "ms": {
+            "max": 55.774,
+            "n": 21,
+            "p50": 28.551,
+            "p95": 40.207,
+            "p99": 55.774
+          }
+        },
+        "single_run": {
+          "bytes": {
+            "max": 389586,
+            "n": 21,
+            "p50": 204402,
+            "p95": 387402,
+            "p99": 389586
+          },
+          "gets": {
+            "max": 37,
+            "n": 21,
+            "p50": 4,
+            "p95": 12,
+            "p99": 37
+          },
+          "heads": {
+            "max": 0,
+            "n": 21,
+            "p50": 0,
+            "p95": 0,
+            "p99": 0
+          },
+          "ms": {
+            "max": 104.41,
+            "n": 21,
+            "p50": 56.536,
+            "p95": 83.994,
+            "p99": 104.41
+          }
+        }
+      }
+    },
+    "trace_count": 21,
+    "trace_ids": [
+      "tr7",
+      "generated-trace-1294",
+      "generated-trace-1530",
+      "generated-trace-1649",
+      "generated-trace-4468",
+      "generated-trace-4797",
+      "generated-trace-5242",
+      "generated-trace-5716",
+      "generated-trace-7145",
+      "generated-trace-11188",
+      "generated-trace-11447",
+      "generated-trace-12531",
+      "generated-trace-14092",
+      "generated-trace-21600",
+      "generated-trace-27914",
+      "generated-trace-30233",
+      "generated-trace-32732",
+      "generated-trace-34638",
+      "generated-trace-37722",
+      "generated-trace-37907",
+      "generated-trace-37950"
+    ],
+    "trace_page_p95_ratio_within_2x": false
+  }
+}

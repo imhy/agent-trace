@@ -4,7 +4,7 @@ use anyhow::{Context, Result};
 use arrow_schema::{DataType, Field, Schema};
 use chrono::{DateTime, Utc};
 use serde_json::{Value, json};
-use std::sync::Arc;
+use std::{collections::BTreeMap, sync::Arc};
 use trajectory_catalog::Tables;
 use trajectory_model::{CONTRIBUTIONS, Storage};
 
@@ -74,4 +74,62 @@ pub(super) async fn bootstrap(storage: &Storage, root: &str, manifest: &mut Tabl
     let table = seal(storage, &uri, CONTRIBUTIONS, None, None, rows(&runs)?).await?;
     manifest.insert(CONTRIBUTIONS.to_owned(), table);
     Ok(())
+}
+
+#[derive(Default)]
+pub(super) struct Usage {
+    tokens: u128,
+    token_samples: usize,
+    costs: BTreeMap<(String, u64), i128>,
+    cost_samples: usize,
+}
+
+impl Usage {
+    pub fn fields() -> Vec<Field> {
+        use DataType::{List, Struct, UInt64, Utf8};
+        let costs = Struct(
+            [
+                Field::new("currency", Utf8, false),
+                Field::new("scale", UInt64, false),
+                Field::new("units", Utf8, false),
+            ]
+            .into_iter()
+            .collect(),
+        );
+        vec![
+            Field::new("tokens", Utf8, false),
+            Field::new("token_samples", UInt64, false),
+            Field::new(
+                "amounts",
+                List(Arc::new(Field::new("item", costs, false))),
+                false,
+            ),
+            Field::new("cost_samples", UInt64, false),
+        ]
+    }
+
+    pub fn add(&mut self, row: &Value) {
+        if let Some(n) = row["total_tokens"].as_u64() {
+            self.tokens += u128::from(n);
+            self.token_samples += 1;
+        }
+        if let (Some(n), Some(scale), Some(currency)) = (
+            row["cost_units"].as_i64(),
+            row["cost_scale"].as_u64(),
+            row["cost_currency"].as_str(),
+        ) {
+            *self.costs.entry((currency.to_owned(), scale)).or_default() += i128::from(n);
+            self.cost_samples += 1;
+        }
+    }
+
+    pub fn write(self, row: &mut Value) {
+        let amounts: Vec<_> = self.costs.into_iter().map(|((currency, scale), units)| {
+            json!({"currency": currency, "scale": scale, "units": units.to_string()})
+        }).collect();
+        row["tokens"] = json!(self.tokens.to_string());
+        row["token_samples"] = json!(self.token_samples);
+        row["amounts"] = json!(amounts);
+        row["cost_samples"] = json!(self.cost_samples);
+    }
 }

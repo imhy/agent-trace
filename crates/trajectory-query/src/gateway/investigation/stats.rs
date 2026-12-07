@@ -247,6 +247,21 @@ pub(super) async fn feedback(
     Ok(())
 }
 
+#[derive(Deserialize)]
+struct Amount {
+    currency: String,
+    units: String,
+    scale: i64,
+}
+
+#[derive(Deserialize)]
+pub(super) struct Usage {
+    tokens: String,
+    token_samples: usize,
+    amounts: Vec<Amount>,
+    cost_samples: usize,
+}
+
 #[derive(Default)]
 pub(super) struct Summary {
     count: usize,
@@ -284,15 +299,31 @@ impl Summary {
         self.count += bucket.run_count;
         self.errors += bucket.errors;
         self.latencies.extend(bucket.latencies_ns);
-        self.tokens += bucket.tokens.parse::<u128>()?;
-        self.token_samples += bucket.token_samples;
-        self.cost_samples += bucket.cost_samples;
-        for amount in bucket.amounts {
-            *self.amounts.entry(amount.currency).or_default() +=
+        self.add_usage(&bucket.usage)
+    }
+
+    fn add_usage(&mut self, usage: &Usage) -> Result<()> {
+        self.tokens += usage.tokens.parse::<u128>()?;
+        self.token_samples += usage.token_samples;
+        self.cost_samples += usage.cost_samples;
+        for amount in &usage.amounts {
+            *self.amounts.entry(amount.currency.clone()).or_default() +=
                 BigDecimal::new(amount.units.parse()?, amount.scale);
         }
         Ok(())
     }
+    pub(super) fn add_group(
+        &mut self,
+        failed: bool,
+        duration: Option<i64>,
+        usage: &Usage,
+    ) -> Result<()> {
+        self.count += 1;
+        self.errors += usize::from(failed);
+        self.latencies.extend(duration);
+        self.add_usage(usage)
+    }
+
     pub fn finish(mut self) -> Value {
         self.latencies.sort_unstable();
         let quantile = |p: usize| {
@@ -329,6 +360,75 @@ pub(super) fn span(group: &[&Member]) -> (Option<DateTime<Utc>>, Option<i64>) {
     (start, duration)
 }
 
+type Bins = BTreeMap<(i64, Option<String>), Summary>;
+
+#[derive(Deserialize)]
+struct GroupSummary {
+    source_ns: String,
+    start_time: DateTime<Utc>,
+    duration_ns: Option<i64>,
+    status: String,
+    thread_id: Option<String>,
+    user_id: Option<String>,
+    #[serde(flatten)]
+    usage: Usage,
+}
+
+async fn add_groups(
+    table: &str,
+    g: &Gateway,
+    reader: &Reader,
+    at: &Release,
+    req: &Request,
+    bins: &mut Bins,
+) -> Result<()> {
+    let ctx = g.context(at).await?;
+    let lo = req.filter.start.map_or(req.start, |t| t.max(req.start));
+    let hi = req.filter.end.map_or(req.end, |t| t.min(req.end));
+    let ts = |time| -> Result<_> {
+        Ok(lit(ScalarValue::TimestampNanosecond(
+            Some(crate::nanos(time)?),
+            Some("UTC".into()),
+        )))
+    };
+    let mut frame = ctx.table(table).await?.filter(
+        col("start_time")
+            .gt_eq(ts(lo)?)
+            .and(col("start_time").lt(ts(hi)?)),
+    )?;
+    if let Some(thread) = &req.thread_id {
+        frame = frame.filter(col("thread_id").eq(lit(thread.clone())))?;
+    }
+    if let Some(status) = &req.filter.status {
+        frame = frame.filter(col("status").eq(lit(status.clone())))?;
+    }
+    let width = i64::from(req.bucket_seconds);
+    let hidden = &reader.grants[&req.scope].hidden_users;
+    let mut stream = frame.execute_stream().await?;
+    while let Some(batch) = stream.try_next().await? {
+        for row in rows(&[batch])? {
+            let group: GroupSummary = serde_json::from_value(row)?;
+            let failed = matches!(group.status.as_str(), "timeout" | "error");
+            let dimension = req.dimension.and_then(|dim| match dim {
+                Dimension::Status => Some(group.status),
+                Dimension::SourceNs => Some(group.source_ns),
+                Dimension::ThreadId => group.thread_id,
+                Dimension::UserId => group.user_id.filter(|id| !hidden.contains(id)),
+            });
+            let bucket = group.start_time.timestamp().div_euclid(width) * width;
+            let summary = bins.entry((bucket, dimension)).or_default();
+            summary.add_group(failed, group.duration_ns, &group.usage)?;
+        }
+    }
+    Ok(())
+}
+
+fn bucket_rows(bins: Bins) -> Vec<Value> {
+    bins.into_iter().map(|((ts, group), summary)| {
+        json!({"bucket_start": DateTime::from_timestamp(ts, 0), "group": group, "stats": summary.finish()})
+    }).collect()
+}
+
 pub(super) async fn query(
     server: &Server,
     reader: &Reader,
@@ -362,6 +462,31 @@ pub(super) async fn query(
     }
     let g = server.project(reader, &req.scope)?;
     let release = g.pin(req.release).await?;
+    let mut bins = BTreeMap::<(i64, Option<String>), Summary>::new();
+    if req.dimension.is_none() {
+        for i in 0..=(last - first) / width {
+            bins.insert((first + i * width, None), Summary::default());
+        }
+    }
+    let mut result = json!({"scope":req.scope, "release":release.id, "grain":req.grain,
+        "quantile":"exact_nearest_rank", "policy":reader.policy, "currency":"reported per currency",
+        "dimension":req.dimension, "bucket_seconds":req.bucket_seconds, "start":req.start, "end":req.end});
+    let table = match req.grain {
+        Grain::Trace if req.thread_id.is_none() => Some(trajectory_model::TRACE_SUMMARIES),
+        Grain::Turn => Some(trajectory_model::TURN_SUMMARIES),
+        _ => None,
+    };
+    if let Some(table) = table.filter(|table| release.tables.contains_key(*table))
+        && !drill
+        && !req.exhaustive
+        && req.feedback_key.is_none()
+        && reader.grants[&req.scope].hidden_runs.is_empty()
+    {
+        add_groups(table, g, reader, &release, &req, &mut bins).await?;
+        result["input"] = json!(table);
+        result["buckets"] = json!(bucket_rows(bins));
+        return Ok(result);
+    }
     let window = (req.grain == Grain::Run).then_some((req.start, req.end));
     let mut members = members(
         g,
@@ -391,12 +516,6 @@ pub(super) async fn query(
             }
         };
         populations.entry(key).or_default().push(m);
-    }
-    let mut bins = BTreeMap::<(i64, Option<String>), Summary>::new();
-    if req.dimension.is_none() {
-        for i in 0..=(last - first) / width {
-            bins.insert((first + i * width, None), Summary::default());
-        }
     }
     let mut ids = Vec::new();
     for (identity, group) in populations {
@@ -454,19 +573,17 @@ pub(super) async fn query(
                 .add(&group, latency);
         }
     }
-    let mut result = json!({"scope":req.scope,"release":release.id,"grain":req.grain,"quantile":"exact_nearest_rank",
-        "input":if !req.exhaustive && (release.id<0 || release.tables.contains_key(CONTRIBUTIONS)) {CONTRIBUTIONS} else {"runs"}});
+    result["input"] = json!(if !req.exhaustive
+        && (release.id < 0 || release.tables.contains_key(CONTRIBUTIONS))
+    {
+        CONTRIBUTIONS
+    } else {
+        "runs"
+    });
     if drill {
         result["ids"] = json!(ids);
     } else {
-        result["buckets"] = json!(
-            bins.into_iter()
-                .map(
-                    |((ts, value), summary)| json!({"bucket_start":DateTime::from_timestamp(ts,0),
-            "group":value,"stats":summary.finish()})
-                )
-                .collect::<Vec<_>>()
-        );
+        result["buckets"] = json!(bucket_rows(bins));
     }
     Ok(result)
 }

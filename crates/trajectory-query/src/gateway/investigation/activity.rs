@@ -26,23 +26,14 @@ struct Request {
 }
 
 #[derive(Deserialize)]
-pub(super) struct Amount {
-    pub currency: String,
-    pub units: String,
-    pub scale: i64,
-}
-
-#[derive(Deserialize)]
 pub(super) struct RootBucket {
     user_id: String,
     latest_completion: DateTime<Utc>,
     pub run_count: usize,
     pub errors: usize,
     pub latencies_ns: Vec<i64>,
-    pub tokens: String,
-    pub token_samples: usize,
-    pub amounts: Vec<Amount>,
-    pub cost_samples: usize,
+    #[serde(flatten)]
+    pub usage: stats::Usage,
 }
 
 type Users = BTreeMap<String, (DateTime<Utc>, Summary)>;
