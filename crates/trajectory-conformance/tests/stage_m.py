@@ -125,6 +125,7 @@ def identity():
         TESTS / "query_lookup.py",
         TESTS / "query_documents.py",
         TESTS / "query_stats.py",
+        TESTS / "query_activity.py",
         TESTS / "query_threads.py",
         TESTS / "query_tree.py",
         TESTS / "stage_e_meter.py",
@@ -406,6 +407,7 @@ class Run:
             "Q03": json.loads(ordered_report.read_bytes()),
             "Q08": self.step("thread-membership", [sys.executable, TESTS / "query_threads.py"], True),
             "Q09": self.step("grouped-statistics", [sys.executable, TESTS / "query_stats.py"], True),
+            "Q12": self.step("user-activity", [sys.executable, TESTS / "query_activity.py"], True),
             "Q10": self.step("experiment-comparison", [sys.executable, TESTS / "query_experiments.py"], True)
         }
         self.data["query_families"]["Q03"]["cross_project"] = self.data["stage_g_fixtures"]["E10"]

@@ -101,13 +101,24 @@ enum Metric {
     Feedback,
 }
 
+pub(super) enum Population<'a> {
+    Runs {
+        thread: Option<&'a str>,
+        window: Option<(DateTime<Utc>, DateTime<Utc>)>,
+    },
+    CompletedRoots {
+        user: Option<&'a str>,
+        start: DateTime<Utc>,
+        end: DateTime<Utc>,
+    },
+}
+
 pub(super) async fn members(
     gateway: &Gateway,
     reader: &Reader,
     scope: &str,
     cut: &Release,
-    thread: Option<&str>,
-    window: Option<(DateTime<Utc>, DateTime<Utc>)>,
+    population: Population<'_>,
     exhaustive: bool,
 ) -> Result<Vec<Member>> {
     let ctx = gateway.context(cut).await?;
@@ -122,16 +133,30 @@ pub(super) async fn members(
         frame =
             frame.filter(col("run_id").in_list(hidden.iter().cloned().map(lit).collect(), true))?;
     }
-    if let Some(thread) = thread {
-        if frame
-            .schema()
-            .as_arrow()
-            .field_with_name("thread_id")
-            .is_err()
-        {
+    let (field, exact, window_field, window) = match population {
+        Population::Runs { thread, window } => ("thread_id", thread, "start_time", window),
+        Population::CompletedRoots { user, start, end } => {
+            if frame
+                .schema()
+                .as_arrow()
+                .field_with_name("user_id")
+                .is_err()
+            {
+                return Ok(vec![]);
+            }
+            frame = frame.filter(
+                col("parent_run_id")
+                    .is_null()
+                    .and(col("user_id").is_not_null()),
+            )?;
+            ("user_id", user, "end_time", Some((start, end)))
+        }
+    };
+    if let Some(value) = exact {
+        if frame.schema().as_arrow().field_with_name(field).is_err() {
             return Ok(vec![]);
         }
-        frame = frame.filter(col("thread_id").eq(lit(thread)))?;
+        frame = frame.filter(col(field).eq(lit(value)))?;
     }
     if let Some((start, end)) = window {
         let ts = |time| -> Result<_> {
@@ -141,11 +166,11 @@ pub(super) async fn members(
             )))
         };
         frame = frame.filter(
-            col("start_time")
+            col(window_field)
                 .gt_eq(ts(start)?)
-                .and(col("start_time").lt(ts(end)?)),
+                .and(col(window_field).lt(ts(end)?)),
         )?;
-        if table == CONTRIBUTIONS {
+        if table == CONTRIBUTIONS && window_field == "start_time" {
             let lo = start.timestamp().div_euclid(300) * 300;
             let hi = end.timestamp().div_euclid(300) * 300;
             frame = frame.filter(col("window_epoch_s").between(lit(lo), lit(hi)))?;
@@ -330,8 +355,10 @@ pub(super) async fn query(
         reader,
         &req.scope,
         &release,
-        req.thread_id.as_deref(),
-        window,
+        Population::Runs {
+            thread: req.thread_id.as_deref(),
+            window,
+        },
         req.exhaustive,
     )
     .await?;

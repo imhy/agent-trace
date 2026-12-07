@@ -1,3 +1,4 @@
+mod activity;
 mod analytics_page;
 mod causes;
 mod core;
@@ -476,6 +477,7 @@ async fn dispatch(
             "query-threads" | "thread-stats" | "thread-turns" | "thread-messages" => {
                 threads::query(&s, &r, v, &op).await
             }
+            "user-activity" => activity::query(&s, &r, v).await,
             "filter-documents" => documents::query(&s, &r, v).await,
             "search" => s.search(&r, &v).await,
             "cost" => s.cost(&r, &v).await,

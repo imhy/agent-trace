@@ -136,8 +136,10 @@ pub(super) async fn query(s: &Server, r: &Reader, value: Value, op: &str) -> Res
         r,
         &req.scope,
         &page.release,
-        req.thread_id.as_deref(),
-        None,
+        stats::Population::Runs {
+            thread: req.thread_id.as_deref(),
+            window: None,
+        },
         req.exhaustive,
     )
     .await?;
