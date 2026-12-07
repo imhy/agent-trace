@@ -3,6 +3,7 @@ use anyhow::{Result, ensure};
 use serde::{Deserialize, Serialize};
 
 pub const TABLE: &str = "experiment_observations";
+pub const MEMBERSHIP: &str = "experiment_membership";
 pub const CURRENT_FEEDBACK: &str = "feedback_current";
 
 pub fn subject_key(source: &str, trace: &str, run: &str) -> Result<String> {

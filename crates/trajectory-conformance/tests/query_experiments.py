@@ -31,15 +31,18 @@ def smoke():
 
         comparisons = []
 
-        def verify(release, expected):
+        def verify(release, expected, path="experiment_membership"):
             results = []
             for operation in ("compare-experiments", "export-experiments"):
                 response = s.api(operation, {**req, "release":release})
+                exact = s.api(operation, {**req, "release":release, "exhaustive":True})
+                assert response["membership"] == path and exact["membership"] == "experiment_membership_history"
+                assert exact["rows"] == response["rows"] and exact.get("sha256") == response.get("sha256")
                 assert response["release"] == release and response["experiments"] == ["A", "B"]
                 rows = [(r["example_id"], [[(v["run_id"], v.get("score")) for v in cell] for cell in r["cells"]])
                         for r in response["rows"]]
                 assert rows == expected, (release, rows, expected)
-                comparisons.append({"release":release, "operation":operation, "expected":expected, "actual":rows})
+                comparisons.append({"release":release, "operation":operation, "expected":expected, "actual":rows, "membership":path})
                 results.append(response)
             assert results[0]["rows"] == results[1]["rows"]
             return results[1]["sha256"]
@@ -64,8 +67,39 @@ def smoke():
         assert verify(1, r1[:2]) != old_digest and verify(2, r2[:2]) != new_digest
         plan = s.sql("AT RELEASE 'R2' EXPLAIN ANALYZE SELECT identity_key FROM experiment_observations WHERE dataset_id='D'")
         assert "Lance" in json.dumps(plan), plan
+        s.grants[scope]["hidden_examples"] = []
+        s.grants[scope]["hidden_runs"] = []
+        s.write_policy()
+        # Remove one repetition without removing either its example or its sibling.
+        member = next(row for row in observations if row["kind"] == "repetition" and row["run_id"] == "a2")
+        example = next(row for row in observations if row["kind"] == "example" and row["example_id"] == "y")
+        post(url,dict(batch_token="remove-member",partition=0,observations=[
+            dict(member,removed=True,revision=2),dict(example,removed=True,revision=2)]))
+        assert s.project().strip() == "Published R4"
+        fewer = [("x", [[("a1",2)], [("b1",2)]]), r2[2]]
+        changed = verify(4,fewer)
+        post(url,dict(batch_token="late-member",partition=1,observations=[
+            dict(member,revision=1),dict(example,revision=1)]))
+        assert s.project().strip() == "Published R5"
+        verify(5,fewer)
+        assert verify(4,fewer) == changed and verify(1,r1) == old_digest
+        plans = {}
+        for field, key in [("subject_key",json.dumps(["native","T","a2"],separators=(",",":"))),
+                           ("dataset_id","D"),("example_id","x"),("experiment_id","A")]:
+            actual = s.sql(f"AT RELEASE 'R4' EXPLAIN ANALYZE SELECT removed FROM experiment_membership WHERE {field}='{key}'")
+            assert any("ScalarIndexQuery" in r["plan"] and field+"_btree" in r["plan"] for r in actual), (field,actual)
+            plans[field] = actual
+        from stage_b import sql_admin
+        sql_admin(s.env[0]["DATABASE_URL"],"UPDATE release SET tables=tables-'experiment_membership' WHERE id=5")
+        s.restart_query()
+        verify(5,fewer,path="experiment_membership_history")
+        assert s.project(compact=True).strip() == "Published R6"
+        verify(6,fewer)
+        s.grants[scope]["hidden_runs"] = ["a1"]
+        s.write_policy()
+        verify(4,[("x",[[],[("b1",2)]]),r2[2]])
         return {"family":"Q10", "fixture":"query_experiments.py", "comparisons":comparisons,
-                "dataset_lookup_plan":plan, "scope":scope, "caller":"fixture-reader", "request":req,
+                "dataset_lookup_plan":plan, "membership_plans":plans, "scope":scope, "caller":"fixture-reader", "request":req,
                 "operations":["compare-experiments","export-experiments"], "releases":[1,2,3],
                 "before_revocation":[r1,r2], "after_revocation":[r1[:2],r2[:2]],
                 "export_digests":[old_digest,new_digest], "old_cursor_after_revocation":"denied"}

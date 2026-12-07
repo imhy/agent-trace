@@ -38,11 +38,7 @@ struct Page {
     after: String,
 }
 
-const MEMBERS: &str = "WITH ranked AS (
-    SELECT *,ROW_NUMBER() OVER (PARTITION BY identity_key ORDER BY revision DESC,partition,batch_seq,ordinal) AS position
-    FROM experiment_observations WHERE dataset_id=$1 AND kind IN ('example','repetition')
-), members AS (SELECT * FROM ranked WHERE position=1 AND NOT removed)
-SELECT f.identity_key,f.example_id,f.experiment_id,f.source_ns,f.trace_id,f.run_id,f.feedback_key,f.feedback_id,
+const FIELDS: &str = "SELECT f.identity_key,f.example_id,f.experiment_id,f.source_ns,f.trace_id,f.run_id,f.feedback_key,f.feedback_id,
        f.revision,f.score,f.value_text,f.value_number,f.value_bool FROM ";
 
 pub(super) async fn query(server: &Server, reader: &Reader, request: Value) -> Result<Value> {
@@ -97,7 +93,13 @@ pub(super) async fn query(server: &Server, reader: &Reader, request: Value) -> R
     } else {
         "feedback_history_winners"
     };
-    let mut sql=format!("{MEMBERS}{source} f JOIN members e ON e.kind='example' AND e.dataset_id=f.dataset_id AND e.example_id=f.example_id
+    let membership = if req.exhaustive {
+        "experiment_membership_history"
+    } else {
+        trajectory_model::experiment::MEMBERSHIP
+    };
+    let mut sql=format!("WITH members AS (SELECT * FROM {membership} WHERE dataset_id=$1 AND NOT removed)
+        {FIELDS}{source} f JOIN members e ON e.kind='example' AND e.dataset_id=f.dataset_id AND e.example_id=f.example_id
         JOIN members m ON m.kind='repetition' AND m.dataset_id=f.dataset_id AND m.example_id=f.example_id AND m.experiment_id=f.experiment_id
         AND m.source_ns=f.source_ns AND m.trace_id=f.trace_id AND m.run_id=f.run_id
         JOIN runs r ON r.source_ns=f.source_ns AND r.trace_id=f.trace_id AND r.run_id=f.run_id

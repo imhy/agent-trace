@@ -173,7 +173,16 @@ pub(super) async fn query(s: &Server, r: &Reader, value: Value, op: &str) -> Res
     )
     .await?;
     if let Some(key) = &req.feedback_key {
-        stats::feedback(g, r, &req.scope, &page.release, key, &mut rows).await?;
+        stats::feedback(
+            g,
+            r,
+            &req.scope,
+            &page.release,
+            key,
+            &mut rows,
+            req.exhaustive,
+        )
+        .await?;
     }
     let messages = if op == "thread-messages" {
         messages(g, &page.release, r, &req).await?

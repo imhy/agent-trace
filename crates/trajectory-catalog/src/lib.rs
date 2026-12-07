@@ -147,7 +147,8 @@ impl Catalog {
                         || name == trajectory_model::PAYLOAD_BINDINGS
                         || name == trajectory_model::REPLAY
                         || name == trajectory_model::experiment::TABLE
-                        || name == trajectory_model::experiment::CURRENT_FEEDBACK
+                        || (name == trajectory_model::experiment::CURRENT_FEEDBACK
+                            || name == trajectory_model::experiment::MEMBERSHIP)
                             && tables.contains_key(trajectory_model::experiment::TABLE))
                         && t.version > 0
                         && !t.uri.is_empty()
