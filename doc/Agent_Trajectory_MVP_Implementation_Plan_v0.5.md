@@ -390,6 +390,8 @@ I04 exposes `trace-neighbors` for incoming and outgoing parent, attempt-owner an
 
 The I05 sealed-fragment trial uses the same 1,026 rows in sorted and shuffled layouts. It deliberately withholds zone-map coverage from the fragment containing the twentieth eligible run and a null start. Both indexed queries agree with an exhaustive scan at the original cut, the uncovered cut, and after a fragment rewrite and index rebuild. The fixture disables file-level statistics to force evaluation where the zone map has no bounds. Stage N records the candidate’s executed plans and fragment coverage. [Fragment pruning trial](../crates/trajectory-writer/examples/pruning_trial.rs)
 
+Agent Trace `fe80ce1` and Lance `4757b2a49` repeated E22, E25 and E27 together with the public typed document, feedback and adjacency trials. All 15 same-trace traversal cases agreed with the edge ledger. Both I05 layouts returned the correct twentieth winner from an uncovered fragment, including when reopening the old cut after compaction. I04 still needs separate thread-membership and cross-trace qualification. [Joint index results and executed plans](benchmarks/lance-index-trials-fe80ce1.json)
+
 ## Stage N · Integrated smoke tests and benchmarks
 
 **Entry.** Freeze the candidate after the Stage F migration, the joint E22/E25/E27 checks and the public query coverage review. Record both repository revisions and artifact hashes. If later query work changed the build, repeat the three index checks on the final artifacts.
