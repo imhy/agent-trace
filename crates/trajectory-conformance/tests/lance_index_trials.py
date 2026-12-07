@@ -69,6 +69,29 @@ def record(results, families, pruning=None, scalar_ranges=None):
                       "mechanism": "Lance B-trees on winning feedback instances and typed scalar columns",
                       "reference": "raw revision and receipt-order fold at the same cut and grant",
                       "public_cases": len(feedback), "physical_indexes": sorted(physical)}
+    experiments = families.get("Q10", {}).get("experiments", {})
+    monitor = families.get("Q15", {})
+    comparisons = experiments.get("comparisons", [])
+    membership_plans = experiments.get("membership_plans", {})
+    indexed = {field for field, plan in membership_plans.items() if any(
+        "ScalarIndexQuery" in line["plan"] and field + "_btree" in line["plan"] for line in plan)}
+    restored = monitor.get("restored_catalog", {})
+    pin = restored.get("pin", {})
+    if (indexed == {"subject_key", "dataset_id", "experiment_id", "example_id"}
+            and {c["release"] for c in comparisons} >= {1, 2, 3, 4, 5, 6}
+            and {c["operation"] for c in comparisons} == {"compare-experiments", "export-experiments"}
+            and {c["membership"] for c in comparisons} == {"experiment_membership", "experiment_membership_history"}
+            and all(c["actual"] == c["expected"] for c in comparisons)
+            and pin.get("execution") == monitor.get("execution") and pin.get("pin") and pin.get("cut")
+            and len(pin.get("actions", [])) == 2 and restored.get("redelivery") == monitor.get("delivery")
+            and restored.get("export_digest") == monitor["pinned_export"]["sha256"]
+            and monitor["recovery"]["transition"] == "recovery" and monitor["revoked"]["matched"] == 0):
+        entries["I16"] = {"status": "partial", "tier": "sealed", "trials": ["Q10", "Q15"],
+                          "mechanism": "Lance winning experiment membership and pinned monitor output",
+                          "membership_fields": sorted(indexed), "comparison_cases": len(comparisons),
+                          "restored_frontier": pin["cut"], "restored_outbox_actions": len(pin["actions"]),
+                          "reference": "pinned observation history, ledger membership and restored catalog",
+                          "remaining": "qualify reverse export membership and correction-repair dependencies"}
     tree = families.get("Q02", {})
     directory = tree.get("directory", [])
     if (directory and {cut["release"] for cut in directory} == {tree["old_release"], tree["after_compaction"]}
@@ -277,7 +300,7 @@ def candidate(configuration):
     return {"agent_trace": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),
             "lance": source, "lock_sha256": sha(ROOT / "Cargo.lock"),
             "sha256": {name: sha(BIN / name) for name in BINARIES},
-            "fixtures_sha256": {name: sha(TESTS / name) for name in (*TRIALS.values(), "query_documents.py", "query_feedback.py", "query_adjacency.py", "query_threads.py", "query_tree.py", "query_links.py", "stage_h.py", "stage_f.py", "query_lookup.py", "query_payload_bindings.py", "query_activity.py", "query_stats.py")}}
+            "fixtures_sha256": {name: sha(TESTS / name) for name in (*TRIALS.values(), "query_documents.py", "query_feedback.py", "query_adjacency.py", "query_threads.py", "query_tree.py", "query_links.py", "stage_h.py", "stage_f.py", "query_lookup.py", "query_payload_bindings.py", "query_activity.py", "query_stats.py", "query_experiments.py", "query_monitor.py", "scoped_stack.py")}}
 
 
 def main():
@@ -306,6 +329,12 @@ def main():
                               stdout=subprocess.PIPE, text=True)
     if feedback.returncode == 0:
         families["Q10"] = {"feedback_index": json.loads(feedback.stdout)}
+    experiments = subprocess.run([sys.executable, TESTS / "query_experiments.py"], cwd=ROOT, stdout=subprocess.PIPE, text=True)
+    if experiments.returncode == 0:
+        families.setdefault("Q10", {})["experiments"] = json.loads(experiments.stdout)
+    monitor = subprocess.run([sys.executable, TESTS / "query_monitor.py"], cwd=ROOT, stdout=subprocess.PIPE, text=True)
+    if monitor.returncode == 0:
+        families["Q15"] = json.loads(monitor.stdout)
     tree = subprocess.run([sys.executable, TESTS / "query_tree.py"], cwd=ROOT, stdout=subprocess.PIPE, text=True)
     if tree.returncode == 0:
         families["Q02"] = json.loads(tree.stdout)
@@ -351,7 +380,7 @@ def main():
     if before != candidate(config):
         raise RuntimeError("candidate changed during index qualification")
     print(json.dumps({"candidate": before, "trials": results, "query_families": families, **engine, "index_requirements": requirements}, sort_keys=True))
-    return int(bool(run.returncode or feedback.returncode or tree.returncode or adjacency.returncode or links.returncode or lookup.returncode or bindings.returncode or ordered.returncode or witnesses.returncode or threads.returncode or activity.returncode or stats.returncode or not all(engine.values()))
+    return int(bool(experiments.returncode or monitor.returncode or requirements["I16"]["status"] != "partial" or run.returncode or feedback.returncode or tree.returncode or adjacency.returncode or links.returncode or lookup.returncode or bindings.returncode or ordered.returncode or witnesses.returncode or threads.returncode or activity.returncode or stats.returncode or not all(engine.values()))
                or any(v["verdict"] != "passed" for v in results.values())
                or any(requirements[index]["status"] != "trial passed" for index in
                       ("I01", "I04", "I05", "I07", "I08", "I09", "I10", "I11", "I13", "I14", "I15", "I17", "I19")))
