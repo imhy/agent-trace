@@ -132,8 +132,10 @@ fn order_trace(rows: &mut [Value]) -> Result<()> {
     while let Some((_, group)) = ready.pop_first() {
         for node in &groups[group] {
             let row = &mut rows[node.index()];
-            let prefix = trajectory_trace::ordering::component(field(row, "trace_id")?);
-            row["replay_key"] = json!(format!("{prefix}{rank:016x}"));
+            row["replay_key"] = json!(trajectory_trace::ordering::replay_key(
+                field(row, "trace_id")?,
+                rank
+            ));
             rank += 1;
         }
         for &child in &children[group] {

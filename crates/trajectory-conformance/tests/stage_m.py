@@ -14,14 +14,16 @@ import sys
 import tempfile
 import time
 import uuid
+from urllib.parse import urlsplit, urlunsplit
 from lance_index_trials import record as index_trial_record
-from stage_b import BIN, ROOT, free_address
+from stage_b import BIN, ROOT, free_address, sql_admin
 from stage_e import write_json
+from stage_l import hardware_renderer
 from stage_f_ordered import PROFILE as ORDERED_PROFILE
 from blueprint_bench import CHECKS as BLUEPRINT_CHECKS, PROFILE as BLUEPRINT_PROFILE
 
 TESTS = Path(__file__).resolve().parent
-REPORT = ROOT / "doc/benchmarks/mvp-v0.5-local-qualification.json"
+REPORT = Path(os.environ.get("MVP_REPORT", ROOT / "doc/benchmarks/mvp-v0.5-local-qualification.json")).resolve()
 G_REPORT = REPORT.with_name("stage-g-v0.5-qualification.json")
 WASM = ROOT / "viewer/wasm/target/wasm32-unknown-unknown/release/trajectory_viewer.wasm"
 BUILD = [
@@ -101,7 +103,21 @@ def command(*args):
     return subprocess.check_output(args, cwd=ROOT, text=True).strip()
 
 
-def identity():
+def lance_source():
+    metadata = json.loads(command("cargo", "metadata", "--locked", "--offline", "--format-version", "1"))
+    writer = next(p for p in metadata["packages"] if p["name"] == "trajectory-writer")
+    node = next(n for n in metadata["resolve"]["nodes"] if n["id"] == writer["id"])
+    engine = next(d["pkg"] for d in node["deps"] if d["name"] == "lance")
+    package = next(p for p in metadata["packages"] if p["id"] == engine)
+    result = {"version": package["version"], "source": package["source"]}
+    if package["source"] is None:
+        folder = Path(package["manifest_path"]).parent
+        result["commit"] = command("git", "-C", str(folder), "rev-parse", "HEAD")
+        result["dirty"] = bool(command("git", "-C", str(folder), "status", "--porcelain"))
+    return result
+
+
+def identity(capture):
     files = [
         BIN / name
         for name in (
@@ -140,23 +156,24 @@ def identity():
         TESTS / "stage_f_ordered.py",
         TESTS / "stage_g.py",
         TESTS / "stage_h.py",
+        TESTS / "stage_l.py",
+        TESTS / "browser.mjs",
         TESTS / "step39_control.py",
-        ROOT / "target/capture-aya/probes.o",
-        ROOT / "target/capture-aya/debug/trajectory-aya",
-        ROOT / "target/capture-aya/debug/rustls-fixture",
-        *[
-            ROOT / ("target/capture-aya/" + name + "-fixture")
-            for name in ("openssl", "boringssl", "go")
-        ],
         *[TESTS / f"step{step}.py" for step in range(32, 41)],
         ROOT / "viewer/app.js",
         ROOT / "viewer/gpu.js",
         ROOT / "viewer/wasm/Cargo.lock",
     ]
-    # Hash the runnable image configuration and platform layers independently of build attestations.
-    image = json.loads(
-        command("docker", "image", "inspect", "agent-trace-capture:local")
-    )[0]
+    image_hash = None
+    if capture:
+        files += [
+            ROOT / "target/capture-aya/probes.o",
+            ROOT / "target/capture-aya/debug/trajectory-aya",
+            ROOT / "target/capture-aya/debug/rustls-fixture",
+            *[ROOT / "target/capture-aya" / (name + "-fixture") for name in ("openssl", "boringssl", "go")],
+        ]
+        image = json.loads(command("docker", "image", "inspect", "agent-trace-capture:local"))[0]
+        image_hash = oracle_digest([image["Architecture"], image["Os"], image["Config"], image["RootFS"]])
     files += list((ROOT / "dev/capture").glob("*")) + list(
         (ROOT / "tools/capture").glob("*.bt")
     )
@@ -176,10 +193,12 @@ def identity():
             "viewer",
             "compose.yaml",
         ),
-        "sha256": {str(p.relative_to(ROOT)): sha(p) for p in sorted(set(files))},
-        "collector_image": oracle_digest(
-            [image["Architecture"], image["Os"], image["Config"], image["RootFS"]]
-        ),
+        "sha256": {
+            str(Path("target/debug") / p.name if p.parent == BIN else p.relative_to(ROOT)): sha(p)
+            for p in sorted(set(files))
+        },
+        "lance": lance_source(),
+        "collector_image": image_hash,
         "kernel": platform.release(),
         "rust": command("rustc", "--version"),
     }
@@ -209,7 +228,6 @@ class Run:
             "MALLOC_ARENA_MAX": "4",
             "MVP_STAGE_G_REPORT": str(self.out / "stage-g-benchmark.json"),
             "STAGE_E_DIR": str(self.out),
-            "STAGE_E_MINIO_VERSION": "RELEASE.2025-10-15T17-29-55Z",
         }
         self.save()
 
@@ -246,6 +264,29 @@ class Run:
 
     @contextmanager
     def infra(self):
+        services = self.env.get("MVP_SERVICES", "compose")
+        if services == "existing":
+            # Stage E counts all commits in its database. Give this run its own
+            # database on the supplied server and use only the generated name for cleanup.
+            admin = self.env["DATABASE_URL"]
+            parts = urlsplit(admin)
+            endpoint = urlsplit(self.env["AWS_ENDPOINT_URL"])
+            if endpoint.scheme != "http" or endpoint.hostname != "127.0.0.1" or not endpoint.port:
+                raise ValueError("existing services require the local qualification MinIO endpoint")
+            name = "trajectory_mvp_" + uuid.uuid4().hex
+            sql_admin(admin, "CREATE DATABASE " + name)
+            try:
+                self.env.update(DATABASE_URL=urlunsplit(parts._replace(path="/" + name)),
+                                MINIO_PORT=str(endpoint.port))
+                self.data["services"] = {"mode": services, "database": name}
+                self.step("bucket", [sys.executable, "dev/check_minio.py"])
+                yield
+            finally:
+                sql_admin(admin, "DROP DATABASE " + name)
+            return
+        if services != "compose":
+            raise ValueError("MVP_SERVICES must be compose or existing")
+        self.env["STAGE_E_MINIO_VERSION"] = "RELEASE.2025-10-15T17-29-55Z"
         pg, store = (free_address().rsplit(":", 1)[1] for _ in range(2))
         while pg == store:
             store = free_address().rsplit(":", 1)[1]
@@ -300,6 +341,10 @@ class Run:
         ]
         failures = []
         for check, stage, env in settings:
+            if check == "E18" and self.data["candidate"]["collector_image"] is None:
+                self.data["operations"][check] = {"verdict": "unavailable", "reason": "capture image unavailable"}
+                failures.append(f"{check} requires the Linux capture runner")
+                continue
             try:
                 result = self.step(
                     check,
@@ -402,7 +447,7 @@ class Run:
             },
         )
         self.data["stage_g"] = {
-            "path": str(G_REPORT.relative_to(ROOT)),
+            "path": os.path.relpath(G_REPORT, ROOT),
             "sha256": sha(G_REPORT),
         }
         self.step("probe", ["make", "test-stage-d"])
@@ -472,6 +517,10 @@ class Run:
         results = {}
         for number in range(32, 41):
             check = f"E{number - 11}"
+            if check == "E28" and self.data["candidate"]["collector_image"] is None:
+                results[check] = {"verdict": "unavailable", "reason": "four-stack capture image unavailable"}
+                failures.append(f"{check} requires the Linux capture runner")
+                continue
             try:
                 result = self.step(
                     check,
@@ -503,7 +552,7 @@ class Run:
             except RuntimeError as exc:
                 failures.append(str(exc))
         self.step("build-normal", BUILD)
-        assert identity() == self.data["candidate"], (
+        assert identity(self.data["candidate"]["collector_image"] is not None) == self.data["candidate"], (
             "normal candidate changed after fault testing"
         )
         ordered = self.out / "stage-f-ordered.json"
@@ -542,7 +591,7 @@ class Run:
             )
             write_json(G_REPORT, g)
             self.data["stage_g"] = {
-                "path": str(G_REPORT.relative_to(ROOT)),
+                "path": os.path.relpath(G_REPORT, ROOT),
                 "sha256": sha(G_REPORT),
                 "segment": g["checks"]["E14"]["segment"],
             }
@@ -580,11 +629,7 @@ class Run:
             if arm["variant"] == "canvas":
                 continue
             data = arm["measurements"]
-            device = data.get("renderer", {}).get("device", "").lower()
-            if not device or any(
-                word in device
-                for word in ("swiftshader", "software", "llvmpipe", "lavapipe")
-            ):
+            if not hardware_renderer(arm["variant"], data.get("renderer", {})):
                 gates.append(f"E29 {arm['variant']} hardware GPU")
             if data.get("frame_time_ms", {}).get("p95", float("inf")) > 16.8:
                 gates.append(f"E29 {arm['variant']} 60 FPS frame budget")
@@ -602,9 +647,12 @@ def main():
     ).resolve()
     base.mkdir(parents=True, exist_ok=True)
     subprocess.run([*BUILD], cwd=ROOT, check=True)
-    subprocess.run(["make", "viewer-wasm", "capture-image"], cwd=ROOT, check=True)
-    subprocess.run(["bash", "tools/capture/fixtures/build.sh"], cwd=ROOT, check=True)
-    candidate = identity()
+    subprocess.run(["make", "viewer-wasm"], cwd=ROOT, check=True)
+    capture = shutil.which("docker") is not None
+    if capture:
+        subprocess.run(["make", "capture-image"], cwd=ROOT, check=True)
+        subprocess.run(["bash", "tools/capture/fixtures/build.sh"], cwd=ROOT, check=True)
+    candidate = identity(capture)
     previous = json.loads(REPORT.read_bytes()) if REPORT.is_file() else {}
     report = (
         previous if previous.get("candidate") == candidate else {"candidate": candidate}
@@ -636,7 +684,7 @@ def main():
                 failures = run.smoke() if phase == "smoke" else run.bench()
                 if failures:
                     raise RuntimeError(" | ".join(failures))
-                assert candidate == identity(), "candidate artifacts changed"
+                assert candidate == identity(capture), "candidate artifacts changed"
             if run.data.get("open_gates"):
                 run.data["verdict"] = "qualification open"
                 report["verdict"] = (

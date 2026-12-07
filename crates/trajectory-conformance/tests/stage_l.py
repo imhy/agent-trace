@@ -10,6 +10,17 @@ import time
 from scoped_stack import SCOPES, TOKEN, batch, event, scoped_stack
 
 
+def hardware_renderer(backend, metrics):
+    """Use the adapter that drew the frame, even on hosts with several devices."""
+    device = metrics.get("device", "").lower()
+    if not device or any(name in device for name in ("swiftshader", "software", "llvmpipe", "lavapipe")):
+        return False
+    if backend == "webgpu":
+        adapter = metrics.get("adapter", {})
+        return adapter.get("fallback") is False and bool(adapter.get("vendor") or adapter.get("description"))
+    return backend == "webgl2" and device not in {"webkit webgl", "webgl2"}
+
+
 class Browser:
     def __init__(self):
         self.proc = subprocess.Popen(

@@ -600,7 +600,7 @@ def telemetry(p):
     return smoke(repeats=p["tls_pairs"], control=True)
 
 
-def viewer(p):
+def viewer(p, gpu_profile=None):
     from stage_l import trial
 
     variants = []
@@ -609,6 +609,7 @@ def viewer(p):
             patch.dict(
                 os.environ,
                 TRAJECTORY_TEST_RENDERER="" if backend == "canvas" else backend,
+                TRAJECTORY_BROWSER_GPU=gpu_profile or os.environ.get("TRAJECTORY_BROWSER_GPU", "headless"),
             ),
             scoped_stack() as s,
         ):
@@ -659,7 +660,10 @@ if __name__ == "__main__":
                 tls_pairs=1,
                 viewer_spans=256,
             )
-        result = RUNNERS[args.check](profile)
+        if args.check == "E29" and not args.smoke_driver:
+            result = viewer(profile, gpu_profile="hardware")
+        else:
+            result = RUNNERS[args.check](profile)
         print(
             json.dumps(
                 {

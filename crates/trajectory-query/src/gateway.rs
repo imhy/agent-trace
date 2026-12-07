@@ -365,18 +365,20 @@ impl Gateway {
         let ranked =
             use_ranked && (release.id < 0 || release.tables.contains_key(trajectory_model::REPLAY));
         let mut nodes = if ranked {
-            let prefix = ordering::component(&req.trace_id);
-            let upper = format!("{prefix}~");
-            let low = after.as_ref().unwrap_or(&prefix);
-            let skip = if after.is_some() { 0 } else { offset };
-            let sql = format!("SELECT source_ns,trace_id,run_id,kind,id,parent_id,retry_of,status,start_time,end_time,
+            // Ranked cursors count every emitted node, including when the byte limit
+            // ends a page early. The next rank is exact at the cursor's pinned cut.
+            let rank = u64::try_from(offset)?;
+            let lower = ordering::replay_key(&req.trace_id, rank);
+            let upper =
+                ordering::replay_key(&req.trace_id, rank.saturating_add(req.page_size as u64));
+            let sql = "SELECT source_ns,trace_id,run_id,kind,id,parent_id,retry_of,status,start_time,end_time,
                 failed_attempts,revision,replay_issue,replay_key FROM trace_replay
-                WHERE replay_key > $1 AND replay_key < $2 ORDER BY replay_key LIMIT {} OFFSET {skip}",req.page_size+1);
+                WHERE replay_key BETWEEN $1 AND $2 ORDER BY replay_key";
             let batches = ctx
-                .sql(&sql)
+                .sql(sql)
                 .await?
                 .with_param_values(vec![
-                    ScalarValue::Utf8(Some(low.to_owned())),
+                    ScalarValue::Utf8(Some(lower)),
                     ScalarValue::Utf8(Some(upper)),
                 ])?
                 .collect()
