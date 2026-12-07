@@ -91,15 +91,15 @@ Compose starts one project, `default/trajectory`. In a multi-project deployment,
 
 ## Implemented blueprints
 
-All nine pass their v0.5 smoke checks. The table shows which paths run in the default configuration and where to enable the alternatives. Set service variables in the corresponding process environment or Compose service definition. [Compose services](compose.yaml) · [Blueprint design and exit checks](doc/Agent_Trajectory_MVP_Implementation_Plan_v0.5.md#stage-m--engineering-blueprint-implementation)
+All nine blueprints passed smoke on Agent Trace `c2020f8` with Lance `cca04891d`. Set the following variables in the corresponding service environment. [Compose services](compose.yaml) · [Blueprint design and exit checks](doc/Agent_Trajectory_MVP_Implementation_Plan_v0.5.md#stage-m--engineering-blueprint-implementation)
 
 | Blueprint | What it does | Default and selection |
 | --- | --- | --- |
 | E21 · Replicated write-ahead log | Requires durable writes on two of three replicas before acknowledging a batch. | The segment journal is the default. For quorum mode, set `TRAJECTORY_JOURNAL=nvme` and configure the three replicas as described below. |
-| E22 · Cuckoo/Ribbon identity filters | Skip exact lookups when verified filters prove a batch token is new. | Ingest uses exact lookups by default. Set `TRAJECTORY_IDENTITY=tiered` on ingest. |
+| E22 · Cuckoo/Ribbon identity filters | Lance filters normalized event identities within indexed fragments. Ingest registers receipt tokens and digests atomically in the catalog. | Set `TRAJECTORY_IDENTITY=tiered` on the writer. Positive or uncovered identities use exact lookup. |
 | E23 · Live Arrow arena | Lets readers share existing Arrow buffers for an active trace. An update builds replacement batches while earlier readers keep their view. | Reads use sealed releases by default. Set `TRAJECTORY_HOT_ARENA=on` on query and request `LIVE` from the Flight client. |
 | E24 · SIMD JSON scan | Searches authorized JSON values, including escaped text. | The query service uses SIMD by default. Set `"exhaustive": true` on a search request for the scalar comparison. |
-| E25 · Binary JSON search index | Uses path and term dictionaries to narrow the bytes read before checking matches against the source. | Set `TRAJECTORY_LEXICAL_SIDECAR=on` on both writer and query to publish and use the `TRJSIDX1` index. |
+| E25 · Decoded JSON search | Lance indexes decoded paths and leaf values in the pinned runs dataset. The query checks authorized candidates and scans uncovered fragments. | Set `TRAJECTORY_LEXICAL_SIDECAR=on` on the writer and query service to publish and use the Lance `TrigramJson` index. |
 | E26 · DataFusion query operators | Resolve visible rows, select ordered results, and find evidence for scoped conditions. | Opt in with `TRAJECTORY_PHYSICAL_OPERATORS=on` on query or `"physical": true` on a list or witness request. |
 | E27 · HNSW failure grouping | Retrieves similar failures from a Lance vector index and combines them with trace structure. | Grouping uses exact comparisons by default. Set `TRAJECTORY_GROUP_INDEX_DIR` on query and send `"index": "hnsw"` to the groups endpoint. |
 | E28 · Aya process and TLS capture | Observes subprocesses and times TLS reads for OpenSSL, BoringSSL, rustls, and Go TLS on supported builds. | Capture is opt-in. Run `tools/capture/collect.py` with `--engine aya --tls-profile PROFILE` on a probe-capable Linux worker. Add `--sse-stdout` to time the first complete content delta when the client emits an SSE stream on stdout. |
@@ -111,8 +111,8 @@ Quorum mode needs three additional `trajectory-wal-replica` processes. Give each
 
 | Run | Result |
 | --- | --- |
-| **v0.5 integrated smoke** · 6 December 2026 · `34a3d12` | All nine blueprint checks passed. The segment test verified 4,000 events. The two-tenant rehearsal reconciled 9,600 distinct events with zero failed batches while a writer restarted. |
-| **v0.5 scored benchmarks** · Stage N | Pending. All nine benchmark drivers ran with reduced inputs in unscored mode. Quorum smoke used three processes on one SATA SSD. WebGL2 and WebGPU smoke used Chrome with SwiftShader. Independent NVMe loss and physical-GPU frame rate remain unmeasured. |
+| **v0.5 integrated smoke** · 7 December 2026 · `c2020f8` | All 13 enabled query families and nine blueprints passed. The two-tenant rehearsal reconciled 9,600 distinct events with zero failed batches across a writer restart. Capture ran on Linux and the renderer used an RTX 3060. |
+| **v0.5 scored benchmarks** · Stage N | The `c2020f8` benchmark is in progress. Its ordered first-page cold P95 bytes grew 5.171× at 10× history against a 2× limit. Independent NVMe loss still requires three disposable replica devices in separate failure domains. |
 | **Production capacity** · Stage O | Pending. The planned trial targets 100,000 logical events/s for 24 hours with 1 PB already retained. |
 
 The E29 frame trial runs on an active display. `TRAJECTORY_BROWSER_GPU=hardware` selects physical-adapter smoke testing. On Linux, `TRAJECTORY_BROWSER_ANGLE=vulkan` selects ANGLE’s Vulkan backend, including on a dedicated X display. The report identifies the renderer that drew each variant.
