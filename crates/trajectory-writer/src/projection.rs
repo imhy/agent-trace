@@ -305,6 +305,11 @@ pub fn fold(scope: &Scope, incoming: Vec<Fact>, prior: &[Value]) -> Result<[Vec<
         let oldest_key =
             trajectory_trace::ordering::RunOrder::Oldest.key(scope, start_ns, &id, &source, &trace);
         let is_root = run.root.parent.is_none();
+        let latency_window = run
+            .root
+            .start
+            .and(run.root.end)
+            .map(|t| trajectory_model::five_minute_window(t.timestamp()));
         let status_key = format!(
             "{}{order_key}",
             trajectory_trace::ordering::component(run.root.status())
@@ -314,7 +319,7 @@ pub fn fold(scope: &Scope, incoming: Vec<Fact>, prior: &[Value]) -> Result<[Vec<
             "tenant_id":scope.tenant,"start_order_key":order_key,"status_order_key":status_key,
             "oldest_order_key":oldest_key, "root_newest_key":is_root.then_some(&order_key),
             "root_oldest_key":is_root.then_some(&oldest_key),
-            "parent_run_id":run.root.parent,"status":run.root.status(),"start_time":run.root.start,
+            "stream_window_epoch_s":latency_window,"parent_run_id":run.root.parent,"status":run.root.status(),"start_time":run.root.start,
             "end_time":run.root.end,"failed_attempts":failed,"fact_digest":hex::encode(run.digest.finalize())}),
         );
         run_rows
@@ -339,6 +344,10 @@ pub fn fold(scope: &Scope, incoming: Vec<Fact>, prior: &[Value]) -> Result<[Vec<
             let mut child = edge("attempt_of", &attempt, &id);
             child["start_time"] = json!(node.start);
             child["end_time"] = json!(node.end);
+            child[trajectory_model::STREAM_WINDOW] = json!(
+                node.end
+                    .map(|t| trajectory_model::five_minute_window(t.timestamp()))
+            );
             child["status"] = json!(node.status());
             child["retry_of"] = json!(node.retry_of);
             edges.push(child);

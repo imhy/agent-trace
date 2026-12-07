@@ -149,6 +149,7 @@ def identity(capture):
         TESTS / "query_activity.py",
         TESTS / "query_views.py",
         TESTS / "query_monitor.py",
+        TESTS / "query_stream_dependencies.py",
         TESTS / "query_profiles.py",
         TESTS / "query_threads.py",
         TESTS / "query_tree.py",
@@ -479,6 +480,8 @@ class Run:
             "cross-trace-links", [sys.executable, TESTS / "query_links.py"], True)
         self.data["query_families"]["Q10"]["feedback_index"] = self.step(
             "typed-feedback", [sys.executable, TESTS / "query_feedback.py"], True)
+        self.data["query_families"]["Q15"]["stream_repair"] = self.step(
+            "stream-repair-dependencies", [sys.executable, TESTS / "query_stream_dependencies.py"], True)
         self.data["query_families"]["Q03"]["cross_project"] = self.data["stage_g_fixtures"]["E10"]
         documents = self.step("document-predicates", [sys.executable, TESTS / "query_documents.py"], True)
         self.data["query_families"].update({family: documents[family] for family in ("Q05", "Q06", "Q07")})

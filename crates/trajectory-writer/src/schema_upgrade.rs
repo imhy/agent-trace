@@ -32,6 +32,7 @@ fn upgrade_run_batch(scope: &Scope, batch: RecordBatch) -> Result<RecordBatch> {
     let mut columns = Vec::with_capacity(target.fields.len());
     for field in &target.fields {
         let column = match field.name().as_str() {
+            trajectory_model::STREAM_WINDOW => stream_windows(&batch, "runs")?,
             "tenant_id" => Arc::new(StringArray::from_iter_values(std::iter::repeat_n(
                 scope.tenant.as_str(),
                 batch.num_rows(),
@@ -115,12 +116,45 @@ fn upgrade_event_batch(scope: &Scope, batch: RecordBatch) -> Result<RecordBatch>
     Ok(RecordBatch::try_new(target, columns)?)
 }
 
+fn stream_windows(batch: &RecordBatch, name: &str) -> Result<arrow_array::ArrayRef> {
+    let ends = batch
+        .column_by_name("end_time")
+        .and_then(|a| a.as_any().downcast_ref::<TimestampNanosecondArray>())
+        .context("missing completion time")?;
+    let eligible = if name == "runs" {
+        let starts = batch
+            .column_by_name("start_time")
+            .context("missing run start")?;
+        (0..batch.num_rows())
+            .map(|i| starts.is_valid(i))
+            .collect::<Vec<_>>()
+    } else {
+        let kinds = batch
+            .column_by_name("kind")
+            .and_then(|a| a.as_any().downcast_ref::<StringArray>())
+            .context("missing edge kind")?;
+        kinds
+            .iter()
+            .map(|kind| kind == Some("attempt_of"))
+            .collect()
+    };
+    Ok(Arc::new(arrow_array::Int64Array::from_iter(
+        ends.iter().zip(eligible).map(|(end, eligible)| {
+            end.filter(|_| eligible)
+                .map(|ns| trajectory_model::five_minute_window(ns.div_euclid(1_000_000_000)))
+        }),
+    )))
+}
+
 fn extend_projection(name: &str, batch: RecordBatch) -> Result<RecordBatch> {
     let target = schema(name);
     let mut columns = Vec::with_capacity(target.fields.len());
     for field in &target.fields {
         let column = match batch.column_by_name(field.name()) {
             Some(column) => column.clone(),
+            None if field.name() == trajectory_model::STREAM_WINDOW => {
+                stream_windows(&batch, name)?
+            }
             None if field.is_nullable() => new_null_array(field.data_type(), batch.num_rows()),
             None => anyhow::bail!("missing required projection column {}", field.name()),
         };
@@ -205,6 +239,7 @@ mod tests {
                             | "oldest_order_key"
                             | "root_newest_key"
                             | "root_oldest_key"
+                            | trajectory_model::STREAM_WINDOW
                     )
                 })
                 .cloned()
@@ -212,7 +247,7 @@ mod tests {
         ));
         let mut decoder = arrow_json::ReaderBuilder::new(legacy.clone()).build_decoder()?;
         decoder.serialize(&[json!({"project_id":"ops","source_ns":"native","trace_id":"b","run_id":"tie",
-            "status":"error","failed_attempts":0,"revision":7,"fact_digest":"abc","start_time":"1969-12-31T23:59:59.999999999Z"})])?;
+            "status":"error","failed_attempts":0,"revision":7,"fact_digest":"abc","start_time":"1969-12-31T23:59:59.999999999Z","end_time":"1969-12-31T23:59:59.999999999Z"})])?;
         let batch = decoder.flush()?.unwrap();
         let uri = path("legacy.lance");
         let old = Dataset::write(
@@ -232,6 +267,7 @@ mod tests {
         assert_eq!(rows.len(), 1);
         assert_eq!(rows[0]["tenant_id"], "acme");
         assert_eq!(rows[0]["revision"], 7);
+        assert_eq!(rows[0][trajectory_model::STREAM_WINDOW], -300);
         assert_eq!(
             rows[0]["start_order_key"],
             RunOrder::Newest.key(&scope, Some(-1), "tie", "native", "b")
@@ -433,6 +469,7 @@ mod tests {
         let rows = crate::read_rows(&storage, &next, &columns, None).await?;
         assert_eq!(rows[0]["identity_key"], "74!70!6e6174697665!6121!ceb2!");
         assert_eq!(rows[0]["revision"], 7);
+        assert_eq!(rows[0][trajectory_model::STREAM_WINDOW], -300);
         assert_eq!(rows[0]["batch_seq"], 8);
         assert!(
             open(&storage, &old)
