@@ -119,6 +119,7 @@ def identity():
         ROOT / "Cargo.lock",
         ROOT / "tools/capture/aya/Cargo.lock",
         TESTS / "blueprint_bench.py",
+        TESTS / "fact_identity_bench.py",
         TESTS / "nvme_trial.py",
         TESTS / "stage_m.py",
         TESTS / "stage_f.py",

@@ -24,6 +24,7 @@ PROFILE = {
     "journal_body_bytes": 4096,
     "duplicate_fraction": 0.5,
     "identity_segment_sizes": [16, 128],
+    "identity_cold_pairs": 32,
     "spans_per_trace": 200,
     "search_rows": 4096,
     "grants": [65536, 1048576, 16777216],
@@ -248,73 +249,9 @@ def journal(p):
 
 
 def identity(p):
-    rng = random.Random(p["seed"])
-    n = p["batches"]
-    stream = [batch(str(i), [event("row" + str(i))]) for i in range(n)]
-    stream += [
-        stream[int(n * rng.random() ** 3)]
-        for _ in range(int(n * p["duplicate_fraction"] / (1 - p["duplicate_fraction"])))
-    ]
-    rng.shuffle(stream)
-    results = []
-    for mode, cap in [("exact", 0)] + [
-        ("tiered", c) for c in p["identity_segment_sizes"]
-    ]:
-        with (
-            patch.dict(
-                os.environ,
-                TRAJECTORY_IDENTITY=mode,
-                TRAJECTORY_IDENTITY_SEGMENT=str(cap),
-                TRAJECTORY_IDENTITY_TRACE="1",
-            ),
-            scoped_stack() as s,
-        ):
-            ledger = {}
-            delays = []
-            before = usage(s.ingests[0])
-            start = time.perf_counter()
-            for req in stream:
-                receipt, delay = elapsed(s.send, 0, req)
-                delays.append(delay)
-                assert ledger.setdefault(req["batch_token"], receipt) == receipt
-            assert len(ledger) == n and sql_admin(
-                s.env[0]["DATABASE_URL"], "SELECT count(*) FROM receipt_batch"
-            ) == str(n)
-            duration = time.perf_counter() - start
-            cpu, rss = usage(s.ingests[0])
-            log = (s.path / "trajectory-ingest").read_text()
-            probes = log.count("identity_exact hit=")
-            negatives = log.count("identity_filter negative=true")
-            false_positive = log.count("identity_exact hit=false")
-            ingest = s.ingests[0]
-            ingest.terminate()
-            ingest.wait(timeout=10)
-            restored = s.processes.enter_context(
-                service("trajectory-ingest", s.env[0], s.path)
-            )
-            ready(restored, s.env[0]["TRAJECTORY_INGEST_ADDR"])
-            recovered, rebuild = elapsed(s.send, 0, stream[0])
-            assert recovered == ledger[stream[0]["batch_token"]]
-            fpr = false_positive / max(1, false_positive + negatives) if cap else None
-            results.append(
-                {
-                    "cold_restart_first_ack_ms": rebuild,
-                    "extrapolated_false_positive_probes_per_s_at_100k_new_tokens": 100000
-                    * fpr
-                    if cap
-                    else None,
-                    "variant": mode,
-                    "segment_capacity": cap,
-                    "ack": distribution(delays),
-                    "peak_service_kib": rss,
-                    "cpu_s": cpu - before[0],
-                    "verified_negatives": negatives,
-                    "exact_probes": probes,
-                    "exact_probes_per_s": probes / duration,
-                    "false_positive_fraction": fpr,
-                }
-            )
-    return {"variants": results, "source_cold_probes_per_s": 110, "seed": p["seed"]}
+    from fact_identity_bench import compare
+
+    return compare(p, distribution, usage)
 
 
 def send_rows(s, rows):
@@ -667,6 +604,7 @@ if __name__ == "__main__":
                 batches=8,
                 cases=1,
                 identity_segment_sizes=[2],
+                identity_cold_pairs=2,
                 spans_per_trace=8,
                 search_rows=16,
                 grants=[65536, 1048576],
