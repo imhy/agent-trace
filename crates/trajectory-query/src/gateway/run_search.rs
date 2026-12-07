@@ -2,10 +2,16 @@ use anyhow::Result;
 use datafusion::{
     common::ScalarValue,
     dataframe::DataFrame,
+    physical_plan::{
+        SendableRecordBatchStream, display::DisplayableExecutionPlan, execute_stream,
+        stream::RecordBatchStreamAdapter,
+    },
     prelude::{col, lit},
 };
+use futures::{StreamExt, stream};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeSet;
+use std::{sync::Arc, task::Poll};
 use trajectory_trace::ordering;
 
 #[derive(Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -14,6 +20,32 @@ pub(super) struct RunFilter {
     pub(super) status: Option<String>,
     pub(super) start: Option<chrono::DateTime<chrono::Utc>>,
     pub(super) end: Option<chrono::DateTime<chrono::Utc>>,
+}
+
+/// Report metrics for the actual completed request to the local qualification runner.
+pub(super) async fn execute(
+    df: DataFrame,
+    release: i64,
+    operation: &'static str,
+) -> Result<SendableRecordBatchStream> {
+    if std::env::var("TRAJECTORY_MEASURE_RUN_SCAN").as_deref() != Ok("1") {
+        return Ok(df.execute_stream().await?);
+    }
+    let plan = df.create_physical_plan().await?;
+    let batches = execute_stream(plan.clone(), Arc::new(df.task_ctx()))?;
+    let schema = batches.schema();
+    let finished = stream::poll_fn(move |_| {
+        let display = DisplayableExecutionPlan::with_metrics(plan.as_ref());
+        let report = serde_json::json!({
+            "release": release, "operation": operation, "plan": display.indent(false).to_string()
+        });
+        eprintln!("run_scan_metrics {report}");
+        Poll::Ready(None)
+    });
+    Ok(Box::pin(RecordBatchStreamAdapter::new(
+        schema,
+        batches.chain(finished),
+    )))
 }
 
 pub(super) fn ordered_frame(

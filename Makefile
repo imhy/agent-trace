@@ -104,6 +104,12 @@ bench-stage-f: STAGE_E_ARGS = --concurrent-reads
 bench-stage-f: bench-stage-e
 	python3 crates/trajectory-conformance/tests/stage_f_scale.py --output "$(STAGE_E_DIR)/measurement"
 
+.PHONY: bench-stage-f-ordered
+bench-stage-f-ordered:
+	@test -d "$(STAGE_E_DIR)" || { echo "Set STAGE_E_DIR to the benchmark directory"; exit 1; }
+	$(MVP_BUILD)
+	python3 crates/trajectory-conformance/tests/stage_f_ordered.py --output "$(STAGE_E_DIR)/stage-f-ordered.json"
+
 .PHONY: smoke-mvp bench-mvp-local
 
 smoke-mvp:

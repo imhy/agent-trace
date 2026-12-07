@@ -38,12 +38,20 @@ enum Command {
         file: PathBuf,
     },
     /// Execute a read-only Flight SQL statement.
-    Sql { statement: String },
+    Sql {
+        statement: String,
+        /// Measure from the execute request through the final Flight batch on a connected channel.
+        #[arg(long)]
+        timing: bool,
+    },
     /// Run the latest 20 failed runs query in a half-open UTC window (default 24 hours).
     Failed {
         /// Include the full scoped identity for checking ordering ties.
         #[arg(long)]
         identities: bool,
+        /// Measure from the prepare request through the final Flight batch on a connected channel.
+        #[arg(long)]
+        timing: bool,
         #[arg(long)]
         release: Option<String>,
         #[arg(long)]
@@ -78,7 +86,11 @@ enum Format {
     OtlpProto,
 }
 
-async fn results(client: &mut FlightSqlServiceClient<Channel>, info: FlightInfo) -> Result<Value> {
+async fn results(
+    client: &mut FlightSqlServiceClient<Channel>,
+    info: FlightInfo,
+    started: Option<std::time::Instant>,
+) -> Result<Value> {
     let release = std::str::from_utf8(&info.app_metadata)?;
     let mut values = Vec::new();
     for endpoint in info.endpoint {
@@ -88,7 +100,12 @@ async fn results(client: &mut FlightSqlServiceClient<Channel>, info: FlightInfo)
             values.extend(rows(&[batch])?);
         }
     }
-    Ok(json!({"release":release,"rows":values}))
+    let elapsed = started.map(|s| s.elapsed().as_secs_f64() * 1000.0);
+    let mut result = json!({"release":release,"rows":values});
+    if let Some(ms) = elapsed {
+        result["request_ms"] = json!(ms);
+    }
+    Ok(result)
 }
 
 #[tokio::main]
@@ -139,12 +156,14 @@ async fn main() -> Result<()> {
     client.set_token(token);
     let output = match cli.command {
         Command::Send { .. } => unreachable!(),
-        Command::Sql { statement } => {
+        Command::Sql { statement, timing } => {
+            let started = timing.then(std::time::Instant::now);
             let info = client.execute(statement, None).await?;
-            results(&mut client, info).await?
+            results(&mut client, info, started).await?
         }
         Command::Failed {
             identities,
+            timing,
             release,
             start,
             end,
@@ -164,7 +183,6 @@ async fn main() -> Result<()> {
                 ),
                 None => query.into(),
             };
-            let mut prepared = client.prepare(sql, None).await?;
             let params = RecordBatch::try_from_iter([
                 (
                     "project",
@@ -183,10 +201,13 @@ async fn main() -> Result<()> {
                     ),
                 ),
             ])?;
+            let started = timing.then(std::time::Instant::now);
+            let mut prepared = client.prepare(sql, None).await?;
             prepared.set_parameters(params)?;
             let info = prepared.execute().await?;
+            let page = results(&mut client, info, started).await?;
             prepared.close().await?;
-            results(&mut client, info).await?
+            page
         }
         Command::Run {
             trace_id,

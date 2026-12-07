@@ -12,7 +12,7 @@ use datafusion::{
         collect, displayable, empty::EmptyExec, stream::RecordBatchStreamAdapter,
     },
 };
-use futures::{FutureExt, future::BoxFuture};
+use futures::{FutureExt, TryStreamExt, future::BoxFuture};
 use serde_json::{Value, json};
 use std::{collections::BTreeMap, fmt, sync::Arc};
 use trajectory_trace::ordering;
@@ -240,7 +240,10 @@ pub(super) async fn ordered(
         "start_time",
         "status",
     ];
-    let batches = df.select_columns(&public)?.collect().await?;
+    let batches = super::super::run_search::execute(df.select_columns(&public)?, id, "http_list")
+        .await?
+        .try_collect::<Vec<_>>()
+        .await?;
     let rows = crate::rows(&batches)?;
     Ok(ordering::list_entries(&g.catalog.1, &rows)?
         .into_iter()

@@ -468,13 +468,15 @@ impl FlightSqlService for Gateway {
         let handle = std::str::from_utf8(&ticket.statement_handle).map_err(invalid)?;
         let stmt = handles::open(&self.secret, "ticket", handle).map_err(invalid)?;
         let access = FlightAccess::from_request(&req)?;
-        let (_, df) = self.plan(&stmt, &access).await.map_err(invalid)?;
+        let (release, df) = self.plan(&stmt, &access).await.map_err(invalid)?;
         let schema = Arc::new(df.schema().as_arrow().clone());
-        let batches = df
-            .execute_stream()
-            .await
-            .map_err(invalid)?
-            .map_err(|e| FlightError::ExternalError(Box::new(e)));
+        let batches = if stmt.sql == FAILED_RUNS {
+            run_search::execute(df, release, "flight_failed").await
+        } else {
+            df.execute_stream().await.map_err(Into::into)
+        }
+        .map_err(invalid)?
+        .map_err(|e| FlightError::ExternalError(Box::new(e)));
         let stream = FlightDataEncoderBuilder::new()
             .with_schema(schema)
             .build(batches)

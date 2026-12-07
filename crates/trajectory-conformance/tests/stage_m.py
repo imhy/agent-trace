@@ -16,6 +16,7 @@ import time
 import uuid
 from stage_b import BIN, ROOT, free_address
 from stage_e import write_json
+from stage_f_ordered import PROFILE as ORDERED_PROFILE
 from blueprint_bench import CHECKS as BLUEPRINT_CHECKS, PROFILE as BLUEPRINT_PROFILE
 
 TESTS = Path(__file__).resolve().parent
@@ -38,6 +39,7 @@ BUILD = [
 ]
 MANIFEST = {
     "seed": 42,
+    "Q03": ORDERED_PROFILE,
     "blueprints": BLUEPRINT_PROFILE,
     "E14": {
         "seconds": 1800,
@@ -119,6 +121,8 @@ def identity():
         TESTS / "blueprint_bench.py",
         TESTS / "nvme_trial.py",
         TESTS / "stage_m.py",
+        TESTS / "stage_f.py",
+        TESTS / "stage_f_ordered.py",
         TESTS / "step39_control.py",
         ROOT / "target/capture-aya/probes.o",
         ROOT / "target/capture-aya/debug/trajectory-aya",
@@ -383,6 +387,7 @@ class Run:
             "sha256": sha(G_REPORT),
         }
         self.step("probe", ["make", "test-stage-d"])
+        self.step("indexed-investigation", [sys.executable, TESTS / "stage_f.py"])
         self.recovery()
         self.step(
             "distributed",
@@ -451,6 +456,18 @@ class Run:
         assert identity() == self.data["candidate"], (
             "normal candidate changed after fault testing"
         )
+        ordered = self.out / "stage-f-ordered.json"
+        try:
+            self.step("ordered-first-page", [sys.executable, TESTS / "stage_f_ordered.py", "--output", ordered])
+        except RuntimeError as exc:
+            failures.append(str(exc))
+        if ordered.exists():
+            data = json.loads(ordered.read_bytes())
+            self.data["ordered_first_page"] = {
+                "sha256": sha(ordered), "path": str(ordered),
+                "within_read_budget": data.get("within_read_budget", False),
+                "cold_p95_byte_ratio": data.get("primary_cold_p95_byte_ratio"),
+            }
         try:
             self.step(
                 "stage-g",
