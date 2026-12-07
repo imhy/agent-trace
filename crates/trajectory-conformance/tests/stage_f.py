@@ -1,10 +1,12 @@
 """Exercise incremental publication and read indexes through the normal CLI."""
 
+import argparse
 import base64
 import hashlib
 import hmac
 import json
 from contextlib import ExitStack
+from pathlib import Path
 
 from stage_b import isolated_stack
 from stage_c import Trial, batch
@@ -232,11 +234,22 @@ def rank_twenty():
         s.write_policy()
         rejects(s.api, "list", {"cursor":first["next_cursor"]})
         assert [row["run_id"] for row in json.loads(subprocess.check_output(args, env=reader))["rows"]] == ids
-        print("Q03 passed the rank-20 collision across correction, compaction and revocation.")
+        return {"family": "Q03", "fixture": "stage_f.py:rank_twenty", "caller": "fixture-reader",
+                "scope": scope, "first_request": query, "window": window, "first_release": 1,
+                "expected_page_one": [*expected, ("a", "tie")], "actual_page_one": identity(first["rows"]),
+                "sql_page_one": identity(reference), "expected_continuation": [("b", "tie")],
+                "actual_continuation": identity(last["rows"]), "continuation_cuts": last["cuts"],
+                "fresh_compacted_page": identity(fresh["rows"]), "revoked_cursor": "denied"}
 
 
 if __name__ == "__main__":
     if not __debug__:
         raise SystemExit("Stage F requires Python assertions for conformance checks")
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--query-report", type=Path)
+    args = parser.parse_args()
     check()
-    rank_twenty()
+    evidence = rank_twenty()
+    if args.query_report:
+        args.query_report.write_text(json.dumps(evidence, indent=2) + "\n")
+    print("Q03 passed the rank-20 collision across correction, compaction and revocation.")

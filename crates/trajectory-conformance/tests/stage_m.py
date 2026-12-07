@@ -128,6 +128,8 @@ def identity():
         TESTS / "stage_e_meter.py",
         TESTS / "stage_f.py",
         TESTS / "stage_f_ordered.py",
+        TESTS / "stage_g.py",
+        TESTS / "stage_h.py",
         TESTS / "step39_control.py",
         ROOT / "target/capture-aya/probes.o",
         ROOT / "target/capture-aya/debug/trajectory-aya",
@@ -305,6 +307,8 @@ class Run:
                         f"viewer frame time P95 {result['frame_time_ms']['p95']} ms"
                     )
                 self.data["operations"][check]["verdict"] = "passed"
+                if check == "E16" and not scaled:
+                    self.data["query_families"]["Q04"] = result["Q04"]
                 if check == "E19":
                     self.data["operations"][check]["sub_ms_comparison"] = {
                         cls: v["p95"] < 1
@@ -392,12 +396,15 @@ class Run:
             "sha256": sha(G_REPORT),
         }
         self.step("probe", ["make", "test-stage-d"])
-        self.step("indexed-investigation", [sys.executable, TESTS / "stage_f.py"])
+        ordered_report = self.out / "query-ordered.json"
+        self.step("indexed-investigation", [sys.executable, TESTS / "stage_f.py", "--query-report", ordered_report])
         self.data["query_families"] = {
             "Q01": self.step("point-and-batch-lookup", [sys.executable, TESTS / "query_lookup.py"], True),
             "Q02": self.step("causal-replay-tree", [sys.executable, TESTS / "query_tree.py"], True),
+            "Q03": json.loads(ordered_report.read_bytes()),
             "Q10": self.step("experiment-comparison", [sys.executable, TESTS / "query_experiments.py"], True)
         }
+        self.data["query_families"]["Q03"]["cross_project"] = self.data["stage_g_fixtures"]["E10"]
         documents = self.step("document-predicates", [sys.executable, TESTS / "query_documents.py"], True)
         self.data["query_families"].update({family: documents[family] for family in ("Q05", "Q06", "Q07")})
         self.recovery()
