@@ -143,6 +143,7 @@ def identity(capture):
         TESTS / "query_experiments.py",
         TESTS / "query_feedback.py",
         TESTS / "query_lookup.py",
+        TESTS / "query_payload_bindings.py",
         TESTS / "query_documents.py",
         TESTS / "query_stats.py",
         TESTS / "query_activity.py",
@@ -470,6 +471,8 @@ class Run:
             "Q12": self.step("user-activity", [sys.executable, TESTS / "query_activity.py"], True),
             "Q10": self.step("experiment-comparison", [sys.executable, TESTS / "query_experiments.py"], True)
         }
+        self.data["query_families"]["Q01"]["payload_bindings"] = self.step(
+            "pinned-payload-bindings", [sys.executable, TESTS / "query_payload_bindings.py"], True)
         self.data["query_families"]["Q02"]["adjacency"] = self.step(
             "typed-edge-traversal", [sys.executable, TESTS / "query_adjacency.py"], True)
         self.data["query_families"]["Q02"]["links"] = self.step(
