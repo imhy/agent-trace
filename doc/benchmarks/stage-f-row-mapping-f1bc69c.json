@@ -1,0 +1,747 @@
+{
+  "Q03": {
+    "actual_continuation": [
+      [
+        "b",
+        "tie"
+      ]
+    ],
+    "actual_page_one": [
+      [
+        "r01",
+        "r01"
+      ],
+      [
+        "r02",
+        "r02"
+      ],
+      [
+        "r03",
+        "r03"
+      ],
+      [
+        "r04",
+        "r04"
+      ],
+      [
+        "r05",
+        "r05"
+      ],
+      [
+        "r06",
+        "r06"
+      ],
+      [
+        "r07",
+        "r07"
+      ],
+      [
+        "r08",
+        "r08"
+      ],
+      [
+        "r09",
+        "r09"
+      ],
+      [
+        "r10",
+        "r10"
+      ],
+      [
+        "r11",
+        "r11"
+      ],
+      [
+        "r12",
+        "r12"
+      ],
+      [
+        "r13",
+        "r13"
+      ],
+      [
+        "r14",
+        "r14"
+      ],
+      [
+        "r15",
+        "r15"
+      ],
+      [
+        "r16",
+        "r16"
+      ],
+      [
+        "r17",
+        "r17"
+      ],
+      [
+        "r18",
+        "r18"
+      ],
+      [
+        "r19",
+        "r19"
+      ],
+      [
+        "a",
+        "tie"
+      ]
+    ],
+    "caller": "fixture-reader",
+    "continuation_cuts": {
+      "acme/red": 1
+    },
+    "expected_continuation": [
+      [
+        "b",
+        "tie"
+      ]
+    ],
+    "expected_page_one": [
+      [
+        "r01",
+        "r01"
+      ],
+      [
+        "r02",
+        "r02"
+      ],
+      [
+        "r03",
+        "r03"
+      ],
+      [
+        "r04",
+        "r04"
+      ],
+      [
+        "r05",
+        "r05"
+      ],
+      [
+        "r06",
+        "r06"
+      ],
+      [
+        "r07",
+        "r07"
+      ],
+      [
+        "r08",
+        "r08"
+      ],
+      [
+        "r09",
+        "r09"
+      ],
+      [
+        "r10",
+        "r10"
+      ],
+      [
+        "r11",
+        "r11"
+      ],
+      [
+        "r12",
+        "r12"
+      ],
+      [
+        "r13",
+        "r13"
+      ],
+      [
+        "r14",
+        "r14"
+      ],
+      [
+        "r15",
+        "r15"
+      ],
+      [
+        "r16",
+        "r16"
+      ],
+      [
+        "r17",
+        "r17"
+      ],
+      [
+        "r18",
+        "r18"
+      ],
+      [
+        "r19",
+        "r19"
+      ],
+      [
+        "a",
+        "tie"
+      ]
+    ],
+    "family": "Q03",
+    "first_release": 1,
+    "first_request": {
+      "cuts": {
+        "acme/red": 1
+      },
+      "filter": {
+        "end": "2026-01-02T00:00:00Z",
+        "start": "2026-01-01T00:00:00Z",
+        "status": "error"
+      },
+      "size": 20
+    },
+    "fixture": "stage_f.py:rank_twenty",
+    "fragment_bound_actual": [
+      [
+        "r01",
+        "r01"
+      ],
+      [
+        "r02",
+        "r02"
+      ],
+      [
+        "r03",
+        "r03"
+      ],
+      [
+        "r04",
+        "r04"
+      ],
+      [
+        "r05",
+        "r05"
+      ],
+      [
+        "r06",
+        "r06"
+      ],
+      [
+        "x23",
+        "x23"
+      ],
+      [
+        "r07",
+        "r07"
+      ],
+      [
+        "x22",
+        "x22"
+      ],
+      [
+        "r08",
+        "r08"
+      ],
+      [
+        "x21",
+        "x21"
+      ],
+      [
+        "r09",
+        "r09"
+      ],
+      [
+        "x20",
+        "x20"
+      ],
+      [
+        "r10",
+        "r10"
+      ],
+      [
+        "x19",
+        "x19"
+      ],
+      [
+        "r11",
+        "r11"
+      ],
+      [
+        "x18",
+        "x18"
+      ],
+      [
+        "r12",
+        "r12"
+      ],
+      [
+        "x17",
+        "x17"
+      ],
+      [
+        "r13",
+        "r13"
+      ]
+    ],
+    "fragment_bound_expected": [
+      [
+        "r01",
+        "r01"
+      ],
+      [
+        "r02",
+        "r02"
+      ],
+      [
+        "r03",
+        "r03"
+      ],
+      [
+        "r04",
+        "r04"
+      ],
+      [
+        "r05",
+        "r05"
+      ],
+      [
+        "r06",
+        "r06"
+      ],
+      [
+        "x23",
+        "x23"
+      ],
+      [
+        "r07",
+        "r07"
+      ],
+      [
+        "x22",
+        "x22"
+      ],
+      [
+        "r08",
+        "r08"
+      ],
+      [
+        "x21",
+        "x21"
+      ],
+      [
+        "r09",
+        "r09"
+      ],
+      [
+        "x20",
+        "x20"
+      ],
+      [
+        "r10",
+        "r10"
+      ],
+      [
+        "x19",
+        "x19"
+      ],
+      [
+        "r11",
+        "r11"
+      ],
+      [
+        "x18",
+        "x18"
+      ],
+      [
+        "r12",
+        "r12"
+      ],
+      [
+        "x17",
+        "x17"
+      ],
+      [
+        "r13",
+        "r13"
+      ]
+    ],
+    "fresh_compacted_page": [
+      [
+        "r01",
+        "r01"
+      ],
+      [
+        "r02",
+        "r02"
+      ],
+      [
+        "r03",
+        "r03"
+      ],
+      [
+        "r04",
+        "r04"
+      ],
+      [
+        "r05",
+        "r05"
+      ],
+      [
+        "r06",
+        "r06"
+      ],
+      [
+        "r07",
+        "r07"
+      ],
+      [
+        "r08",
+        "r08"
+      ],
+      [
+        "r09",
+        "r09"
+      ],
+      [
+        "r10",
+        "r10"
+      ],
+      [
+        "r11",
+        "r11"
+      ],
+      [
+        "r12",
+        "r12"
+      ],
+      [
+        "r13",
+        "r13"
+      ],
+      [
+        "r14",
+        "r14"
+      ],
+      [
+        "r15",
+        "r15"
+      ],
+      [
+        "r16",
+        "r16"
+      ],
+      [
+        "r17",
+        "r17"
+      ],
+      [
+        "r18",
+        "r18"
+      ],
+      [
+        "r19",
+        "r19"
+      ],
+      [
+        "b",
+        "tie"
+      ]
+    ],
+    "revoked_cursor": "denied",
+    "row_remap": {
+      "addresses": [
+        {
+          "a": 0,
+          "b": 1
+        },
+        {
+          "a": 4294967296,
+          "b": 1
+        },
+        {
+          "a": 4294967296,
+          "b": 8589934592
+        }
+      ],
+      "index": "I19",
+      "points": [
+        {
+          "actual": "error",
+          "expected": "error",
+          "release": 1,
+          "revision": 1,
+          "run": "tie",
+          "trace": "a"
+        },
+        {
+          "actual": "error",
+          "expected": "error",
+          "release": 1,
+          "revision": 1,
+          "run": "tie",
+          "trace": "b"
+        },
+        {
+          "actual": "error",
+          "expected": "error",
+          "release": 2,
+          "revision": 1,
+          "run": "tie",
+          "trace": "b"
+        },
+        {
+          "actual": "ok",
+          "expected": "ok",
+          "release": 2,
+          "revision": 2,
+          "run": "tie",
+          "trace": "a"
+        },
+        {
+          "actual": "ok",
+          "expected": "ok",
+          "release": 3,
+          "revision": 2,
+          "run": "tie",
+          "trace": "a"
+        },
+        {
+          "actual": "error",
+          "expected": "error",
+          "release": 3,
+          "revision": 1,
+          "run": "tie",
+          "trace": "b"
+        }
+      ],
+      "probe_sha256": "067e31be393cf80d0e80fe9a397f0e91b1fdda7a7d1594f967b1214bf5f21d17",
+      "snapshots": [
+        {
+          "fragments": [
+            {
+              "deletion_file": false,
+              "id": 0
+            }
+          ],
+          "pin": {
+            "uri": "s3://trajectory/scopes/acme/red/releases/37c24f7b-b6d1-4aa7-8b1c-10ed723e1840/runs.lance",
+            "version": 17323364431217239241
+          },
+          "rows": [
+            {
+              "_rowaddr": 0,
+              "revision": 1,
+              "run_id": "tie",
+              "source_ns": "native",
+              "status": "error",
+              "trace_id": "a"
+            },
+            {
+              "_rowaddr": 1,
+              "revision": 1,
+              "run_id": "tie",
+              "source_ns": "native",
+              "status": "error",
+              "trace_id": "b"
+            }
+          ]
+        },
+        {
+          "fragments": [
+            {
+              "deletion_file": true,
+              "id": 0
+            },
+            {
+              "deletion_file": false,
+              "id": 1
+            }
+          ],
+          "pin": {
+            "uri": "s3://trajectory/scopes/acme/red/releases/37c24f7b-b6d1-4aa7-8b1c-10ed723e1840/runs.lance",
+            "version": 16846845281961345628
+          },
+          "rows": [
+            {
+              "_rowaddr": 1,
+              "revision": 1,
+              "run_id": "tie",
+              "source_ns": "native",
+              "status": "error",
+              "trace_id": "b"
+            },
+            {
+              "_rowaddr": 4294967296,
+              "revision": 2,
+              "run_id": "tie",
+              "source_ns": "native",
+              "status": "ok",
+              "trace_id": "a"
+            }
+          ]
+        },
+        {
+          "fragments": [
+            {
+              "deletion_file": false,
+              "id": 1
+            },
+            {
+              "deletion_file": false,
+              "id": 2
+            }
+          ],
+          "pin": {
+            "uri": "s3://trajectory/scopes/acme/red/releases/37c24f7b-b6d1-4aa7-8b1c-10ed723e1840/runs.lance",
+            "version": 4
+          },
+          "rows": [
+            {
+              "_rowaddr": 4294967296,
+              "revision": 2,
+              "run_id": "tie",
+              "source_ns": "native",
+              "status": "ok",
+              "trace_id": "a"
+            },
+            {
+              "_rowaddr": 8589934592,
+              "revision": 1,
+              "run_id": "tie",
+              "source_ns": "native",
+              "status": "error",
+              "trace_id": "b"
+            }
+          ]
+        }
+      ]
+    },
+    "scope": "acme/red",
+    "sql_page_one": [
+      [
+        "r01",
+        "r01"
+      ],
+      [
+        "r02",
+        "r02"
+      ],
+      [
+        "r03",
+        "r03"
+      ],
+      [
+        "r04",
+        "r04"
+      ],
+      [
+        "r05",
+        "r05"
+      ],
+      [
+        "r06",
+        "r06"
+      ],
+      [
+        "r07",
+        "r07"
+      ],
+      [
+        "r08",
+        "r08"
+      ],
+      [
+        "r09",
+        "r09"
+      ],
+      [
+        "r10",
+        "r10"
+      ],
+      [
+        "r11",
+        "r11"
+      ],
+      [
+        "r12",
+        "r12"
+      ],
+      [
+        "r13",
+        "r13"
+      ],
+      [
+        "r14",
+        "r14"
+      ],
+      [
+        "r15",
+        "r15"
+      ],
+      [
+        "r16",
+        "r16"
+      ],
+      [
+        "r17",
+        "r17"
+      ],
+      [
+        "r18",
+        "r18"
+      ],
+      [
+        "r19",
+        "r19"
+      ],
+      [
+        "a",
+        "tie"
+      ]
+    ],
+    "window": {
+      "end": "2026-01-02T00:00:00Z",
+      "start": "2026-01-01T00:00:00Z"
+    }
+  },
+  "candidate": {
+    "agent_trace": "f1bc69c26659966c23d022fb1b37766a017e23d0",
+    "fixtures_sha256": {
+      "query_adjacency.py": "fe742618fececffda4c627478417c78e35bf5ae65484f3ad2ccf75e217e14307",
+      "query_documents.py": "56e0a408f932e13c982811aabef908e889b51d2aa64b72857682c346f20eb3a0",
+      "query_feedback.py": "0ae758a0bf55c40f13c436e22080c52b7eb5f6a23482438480bdfc8c2812c4bc",
+      "query_links.py": "092682ff6f0ab267ec69f8270bf37ae1b99125dc4aba73e6a86a8c16fe092f44",
+      "query_threads.py": "3d9ab1e90662f7e17fd04b8cca9871e986c6c6ec7c90169ee73c546bac1957c9",
+      "query_tree.py": "b833be7921279217f3fc2ac1905236b9aa4c8a5622cb8b58b293a6fbb618d37b",
+      "stage_f.py": "41cc64c4026f43394c0bbbc3a641a504881ab1bf0416ab38f2a68ae049e9bb83",
+      "stage_h.py": "d22a456c5461876045534c1b9910a068e8e1d20b53ac66334f58022155d0d547",
+      "step33.py": "1ec4e2a587cb7a43fa3a6a43b00ecb4c6e0b6eab9e6a62ffff0b8e25bfa3e053",
+      "step36.py": "dd92abaf82ceba63e359e07cc75186c0c87ae0dc7787181ed987ea7be93f568b",
+      "step38.py": "09177ca437f81780d73f33d31aac49c3fdcd651884b094a7d162da32eda66c5d"
+    },
+    "lance": {
+      "commit": "ea8f8b54cbe4306dea389532cb212a64b00971bf",
+      "dirty": false,
+      "source": null,
+      "version": "14.0.3"
+    },
+    "lock_sha256": "95455f8c9a01ff3e2c87101112db0c3697de5f66de9d5c1da3238d685a6145d6",
+    "sha256": {
+      "trajectory": "4fb224a690b5aa128c6c426dff1656be2be7ba1b5b7f3590ae1a46b68fe1f8e8",
+      "trajectory-ingest": "3e43ffad5f1156362cd8e4e178842f4897b42b5cd858e527a6e346ec0a4106a0",
+      "trajectory-query": "52e53e652eb4ac20c6db63dfa9cdeaae2d428e66b09b39ca875952a840edc609",
+      "trajectory-wal-replica": "d70173b713835e3dc97c83ee501491de6ef735392034c0281e86240a27159ad2",
+      "trajectory-writer": "1e2e2b229418a9a2df267cae66a85995835fc0f22de021be8bfa2e8e52503c95"
+    }
+  },
+  "index_requirement": {
+    "mechanism": "Lance deletion files, physical row-address remap and versioned indexes",
+    "memwal": "disabled by Stage D",
+    "point_reads": 6,
+    "reference": "producer identities and pinned ordinal-20 cursor",
+    "status": "trial passed",
+    "tier": "sealed",
+    "trials": [
+      "Q01",
+      "Q03"
+    ]
+  },
+  "joint_trials": {
+    "E22": "passed",
+    "E25": "passed",
+    "E27": "passed"
+  }
+}
