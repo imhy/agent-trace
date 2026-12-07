@@ -273,7 +273,12 @@ impl Gateway {
             self.context(release).await
         }
     }
-    async fn plan(&self, stmt: &Statement, access: &FlightAccess) -> Result<(i64, DataFrame)> {
+    async fn plan(
+        &self,
+        stmt: &Statement,
+        access: &FlightAccess,
+        execute: bool,
+    ) -> Result<(i64, DataFrame)> {
         access.authorize(stmt)?;
         let release = self.pin(stmt.release).await?;
         let mut values = Vec::new();
@@ -295,17 +300,14 @@ impl Gateway {
             else {
                 anyhow::bail!("failed-run query requires a project and two timestamps")
             };
-            use datafusion::prelude::{col, lit};
-            let runs = ctx
-                .table("runs")
-                .await?
-                .filter(col("project_id").eq(lit(project.clone())))?;
             let filter = run_search::RunFilter {
                 status: Some("error".into()),
                 start: Some(chrono::DateTime::from_timestamp_nanos(*start)),
                 end: Some(chrono::DateTime::from_timestamp_nanos(*end)),
             };
-            let df = run_search::ordered_frame(runs, &filter, &access.hidden, "", 20, false)?;
+            let eligible = run_search::eligible_runs(project, &access.hidden);
+            let df =
+                run_search::ordered_frame(&ctx, &filter, eligible, "", 20, false, execute).await?;
             let schema = failed_schema(stmt.sql == FAILED_IDENTITIES);
             let cols: Vec<_> = schema.fields.iter().map(|f| f.name().as_str()).collect();
             return Ok((release.id, df.select_columns(&cols)?));
@@ -326,7 +328,7 @@ impl Gateway {
         descriptor: FlightDescriptor,
         access: &FlightAccess,
     ) -> Result<FlightInfo> {
-        let (id, df) = self.plan(&stmt, access).await?;
+        let (id, df) = self.plan(&stmt, access, false).await?;
         stmt.release = Some(id);
         let handle = handles::sign(&self.secret, "ticket", &stmt)?;
         let ticket = sql::TicketStatementQuery {
@@ -564,7 +566,7 @@ impl FlightSqlService for Gateway {
         let handle = std::str::from_utf8(&ticket.statement_handle).map_err(invalid)?;
         let stmt = handles::open(&self.secret, "ticket", handle).map_err(invalid)?;
         let access = FlightAccess::from_request(&req)?;
-        let (release, df) = self.plan(&stmt, &access).await.map_err(invalid)?;
+        let (release, df) = self.plan(&stmt, &access, true).await.map_err(invalid)?;
         let schema = Arc::new(df.schema().as_arrow().clone());
         let batches = if stmt.sql == FAILED_RUNS {
             run_search::execute(df, release, "flight_failed").await
@@ -607,7 +609,7 @@ impl FlightSqlService for Gateway {
                 parameter_schema: ipc_schema(&params).map_err(invalid)?,
             });
         }
-        let (_, df) = self.plan(&stmt, &access).await.map_err(invalid)?;
+        let (_, df) = self.plan(&stmt, &access, false).await.map_err(invalid)?;
         let types = df.logical_plan().get_parameter_fields().map_err(invalid)?;
         let fields = (1..=types.len())
             .map(|i| {

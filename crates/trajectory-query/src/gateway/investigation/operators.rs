@@ -240,13 +240,15 @@ async fn ordered_query(
     let ctx = g.context(&cut).await?;
     let grant = r.grants.get(&g.catalog.1.name()).context("access denied")?;
     let df = super::super::run_search::ordered_frame(
-        ctx.table("runs").await?,
+        &ctx,
         filter,
-        &grant.hidden_runs,
+        super::super::run_search::eligible_runs(&g.catalog.1.project, &grant.hidden_runs),
         low,
         limit,
         exhaustive,
-    )?;
+        true,
+    )
+    .await?;
     let public = [
         "tenant_id",
         "project_id",
