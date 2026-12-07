@@ -1,45 +1,107 @@
 {
   "candidate": {
-    "commit": "34a3d125c4474fbe0d91c3165ee2a519624e2246",
+    "commit": "c2020f80490b28a2eea21c266fc47b5baeda4f47",
     "sha256": {
-      "Cargo.lock": "04e80d20b023b2a992f7fd4587e21b1c7ecb45b2b3328e9fe2505750878d95e8",
-      "crates/trajectory-conformance/tests/blueprint_bench.py": "bae342b063c2b3390edd0ad44e840c9b9f40e14fa3736d3a53a0f84a6b719975",
+      "Cargo.lock": "95455f8c9a01ff3e2c87101112db0c3697de5f66de9d5c1da3238d685a6145d6",
+      "crates/trajectory-conformance/tests/blueprint_bench.py": "2b3281eca102498b67185a85507b788919eebc47441d0c3dff6816037ac112a4",
+      "crates/trajectory-conformance/tests/browser.mjs": "bbda2155b4ada280af0158b68f5b61d2892a7614b15e20091d678587d9960e3a",
+      "crates/trajectory-conformance/tests/fact_identity_bench.py": "bac021cd3e20ebf18c410baf16629789597956a31a7fa79c2acea2a629f0e68a",
+      "crates/trajectory-conformance/tests/lance_index_trials.py": "98a2e3f17a2c0fcbc79a2a90f62ca584502a23292e4c5b9f67bc6b9bd4baeb98",
       "crates/trajectory-conformance/tests/nvme_trial.py": "c43312705931e892292dace9d9a60fa5e93cdb346b8ff4e1ae6c2642022e2314",
-      "crates/trajectory-conformance/tests/stage_m.py": "0dd17adc97ed2f9e6bfd17043f382d3639a7eda12f767a1d6a46fe516675e738",
-      "crates/trajectory-conformance/tests/step32.py": "60dd6caea1cda86c6591cd413284e88f7ca17e1c345ad6add7184ff3850ea347",
-      "crates/trajectory-conformance/tests/step33.py": "85af709946681f779401e7ac559b2cee644fa0ff5a4325b752a51162198210e5",
-      "crates/trajectory-conformance/tests/step34.py": "207c9d12bc73a37eb6061e1b508d738f7cf55c2a54de560fe94658d1ab7d35ea",
+      "crates/trajectory-conformance/tests/query_activity.py": "8fc3e31e543510a80e5885b073e72515af5f218b75fe673f2978a6d506b4f78e",
+      "crates/trajectory-conformance/tests/query_adjacency.py": "fe742618fececffda4c627478417c78e35bf5ae65484f3ad2ccf75e217e14307",
+      "crates/trajectory-conformance/tests/query_documents.py": "56e0a408f932e13c982811aabef908e889b51d2aa64b72857682c346f20eb3a0",
+      "crates/trajectory-conformance/tests/query_experiments.py": "e5bda2493eac05b79a2dfc971c9fe7024c1d001ba460514c772b8ad8d09417d3",
+      "crates/trajectory-conformance/tests/query_feedback.py": "0ae758a0bf55c40f13c436e22080c52b7eb5f6a23482438480bdfc8c2812c4bc",
+      "crates/trajectory-conformance/tests/query_links.py": "092682ff6f0ab267ec69f8270bf37ae1b99125dc4aba73e6a86a8c16fe092f44",
+      "crates/trajectory-conformance/tests/query_lookup.py": "c29f21871bf2693fc2ef486f9dd93190774d985d4df0bb337581032f29e30b0b",
+      "crates/trajectory-conformance/tests/query_monitor.py": "34e5955915c000bac0edb353746faa3343c72879e01a7045eb5f7942a45f0206",
+      "crates/trajectory-conformance/tests/query_payload_bindings.py": "1b035458c5a1197fd9fbc31bc64bb4df92e6e3e7030c8c9e0bfdacb9726f98ff",
+      "crates/trajectory-conformance/tests/query_profiles.py": "2d9cda77b8fbbda24fbdd6359c103d0e727de373bb6fba078554ced2f4e1c136",
+      "crates/trajectory-conformance/tests/query_stats.py": "fb2238035fba63f57f281476edb59d505c0520ad4577c8b94a5958d76a8bfe9b",
+      "crates/trajectory-conformance/tests/query_stream_dependencies.py": "5a819fae285153b276cf326e552d2d6341911aa8b0a82da0672f5d0ef8aa1a71",
+      "crates/trajectory-conformance/tests/query_threads.py": "fedaea2cbe2b5ee2dd449a79acf7a6dcc012dec5209e215357eab04a6bb7a1c5",
+      "crates/trajectory-conformance/tests/query_tree.py": "b833be7921279217f3fc2ac1905236b9aa4c8a5622cb8b58b293a6fbb618d37b",
+      "crates/trajectory-conformance/tests/query_views.py": "7389ac746641ae2f6201427b88db8aaf57a35460c80d779a1e7ab617d9d8c974",
+      "crates/trajectory-conformance/tests/stage_e_meter.py": "911563ec2b6f7c3bd28c20b70372b87d0b931c46b4e64b383f6baba5b4d9f7fa",
+      "crates/trajectory-conformance/tests/stage_f.py": "2b61426540bd7c2beca51acfa36a86aed872433167e75674ef88a2e4949bd208",
+      "crates/trajectory-conformance/tests/stage_f_ordered.py": "e02a3b5aa511653caa3ece5ccb8021516305f8890369d765f3ba3f8c27fc142b",
+      "crates/trajectory-conformance/tests/stage_f_point.py": "0bc37e4edd614cbf96860bdb3ad139fdf5127bd648728d2e1542da38a09f54eb",
+      "crates/trajectory-conformance/tests/stage_g.py": "67d1016f11069ff4db728c50d611e4eb5a4ba734b85b33e815f2b5ea2fbb761b",
+      "crates/trajectory-conformance/tests/stage_h.py": "d22a456c5461876045534c1b9910a068e8e1d20b53ac66334f58022155d0d547",
+      "crates/trajectory-conformance/tests/stage_l.py": "d867ed0a4cf38195514a4093793796195e5d723d8b27ae38b7c657d33659ddc5",
+      "crates/trajectory-conformance/tests/stage_m.py": "caa2fe9b0ff6d1da33906efdcdef8f0a95e0a4ab2b6010f8340cfa9dfa585256",
+      "crates/trajectory-conformance/tests/stage_n_capture.py": "97e51c65b6ad123ee082abc9be4cb0c9b70feccb9b5702a6bdb4e07af6474c29",
+      "crates/trajectory-conformance/tests/step32.py": "455949660e7d5348824dcfad598b005d9729e81853a40214684ca014e8969eb9",
+      "crates/trajectory-conformance/tests/step33.py": "1ec4e2a587cb7a43fa3a6a43b00ecb4c6e0b6eab9e6a62ffff0b8e25bfa3e053",
+      "crates/trajectory-conformance/tests/step34.py": "0309c8ed6c66dcf18d224b8ce626be94e5d890706dbe066dd62da0c8d01206dd",
       "crates/trajectory-conformance/tests/step35.py": "c8b0a51cc1bbff5adf98eb06a0ceda011494e9ebe98a787183de6129c3b7c837",
-      "crates/trajectory-conformance/tests/step36.py": "c663d3dcfead56e8e87647a8dfcf09034df10939343c9082c5cc80e579a869e7",
-      "crates/trajectory-conformance/tests/step37.py": "71e7d8604e3d8d5d742dc6106d88e747194ce278b7d216419ac35ce1100050db",
-      "crates/trajectory-conformance/tests/step38.py": "40f8cae8429b2cccf7befe6d537eabed252028233360c4a3c47707258cf6c64c",
+      "crates/trajectory-conformance/tests/step36.py": "dd92abaf82ceba63e359e07cc75186c0c87ae0dc7787181ed987ea7be93f568b",
+      "crates/trajectory-conformance/tests/step37.py": "de12b796d9e28cbb0f03b16b214ecaec59bf0ace0f736f97657f4f853022dac7",
+      "crates/trajectory-conformance/tests/step38.py": "09177ca437f81780d73f33d31aac49c3fdcd651884b094a7d162da32eda66c5d",
       "crates/trajectory-conformance/tests/step39.py": "d1977cacde1862a54ff1654c6d491271786fabc045f6008f27932cc2dc8f5eed",
       "crates/trajectory-conformance/tests/step39_control.py": "800bffd7dc523b76225369410c6851feafe97764f610476ed3dff8da41bc0b07",
-      "crates/trajectory-conformance/tests/step40.py": "00123b8ffa4edb1d44104cdcd349f954db16c5b9bcbb0774e834ded8fe5cea41",
+      "crates/trajectory-conformance/tests/step40.py": "d42e115755d97a804eccc480959dc268ac834a9f5a8293217f268c33d1db265e",
+      "crates/trajectory-writer/examples/pruning_trial.rs": "ac492916f2903618f9a7a8b7b774985fbe38ec676c0ebb9fb5dd2cac98a7de0c",
+      "crates/trajectory-writer/examples/row_mapping_trial.rs": "090c22204d21dc974f246840494203224be5b126468b26c164a9311f04d87785",
+      "crates/trajectory-writer/examples/scalar_range_trial.rs": "32dcbe4b48ed73dcf7141f7901e4aacd7a1eebce463211eb4836479f1fff52ad",
       "dev/capture/Dockerfile": "5f92a26da90fc08e05cb5a39e9a220ce49899baf17c42a8ea583aa36bd77fd7e",
-      "target/capture-aya/boringssl-fixture": "b7142e888ba560ef2a2d3b25e876bd612381db3914c59a0272337186b60eecef",
-      "target/capture-aya/debug/rustls-fixture": "376b3a17ddd256fc6dc59ea5c9ca7ac74cad2015e16b3265b9d75cc7eec3386a",
-      "target/capture-aya/debug/trajectory-aya": "e771c573c974a0b75eca0edd19d82b07285f19f12dffd15fadb722ac958cefcc",
-      "target/capture-aya/go-fixture": "d733611e044ecdf70b030c979e2bd8f7a1b89c125f1dc7056665e01f45f07e1d",
-      "target/capture-aya/openssl-fixture": "0f6c4fa47b7800798ad381665797272f8b40c653c036e65c4dd5c1c59efee7af",
-      "target/capture-aya/probes.o": "ae94d018f7a20db19e9937ca119da94c6ba2b946319875a22b7720ebfa05bec3",
-      "target/debug/trajectory": "1f1a175a2bb0a482064e4ce8a0487b18fd2fabce4519828803480bc7af5b3604",
-      "target/debug/trajectory-ingest": "a4ca752bd1847f474fb4f1139b33f271f95ae398059754a86fff411411f6158a",
-      "target/debug/trajectory-native-search-bench": "f4389f686486feddeee2331653a2ec885402a0b4f88bca17e58ec137a9a8306e",
-      "target/debug/trajectory-query": "ac7ff55a93e6803cdbb788711671b5c2c33a0f48a7da49db57cb4d208591c0d8",
-      "target/debug/trajectory-wal-archive": "552760b350db201ad124c38f6603940b948c329fbeb3b33f9c56bd2907b86284",
-      "target/debug/trajectory-wal-replica": "acaaa900d2dbc17bc4d5e38b1dd487d7f950ed950edfcce607f5a9e795d341be",
-      "target/debug/trajectory-writer": "a396868f38ad068fef153eb48172d1cae9ae13649a00d89231b8617140f49737",
       "tools/capture/aya/Cargo.lock": "ab1c94a5a5c80a70282752a41532bbdf82656561d047f7ce3c15beaac44755f8",
       "tools/capture/collect.py": "7b35066ae65a7cbfaaad47ed94a7e6ba26759e1f6ac50b2dfdbb74fc24b3d692",
       "tools/capture/process.bt": "66a84546d491d3a0ea4c215e619fdd7869b133431ba4b33cf82c77b36f61b080",
       "viewer/app.js": "f793947bd8ec1dd928b558e2885539bbe6619fc4b2930e21ace76352e3683d5a",
-      "viewer/gpu.js": "5eaafa9d2dc461d16867ab9095c832fd06be14ff30d619f1c2d0290f02ae6a79",
+      "viewer/gpu.js": "980bec3e82a0fab18055570db5d862614c58a779ab739170c02ddb4e980c2c9e",
       "viewer/wasm/Cargo.lock": "e2d61abce73b11bfa9fa906a9ccd6e9a8b9cbae377d50f11c04cb069488b2892",
-      "viewer/wasm/target/wasm32-unknown-unknown/release/trajectory_viewer.wasm": "62fa6d3c661b4fceb65f7f6014f15e73477d9cb598726396bc44b391924ac138"
+      "viewer/wasm/target/wasm32-unknown-unknown/release/trajectory_viewer.wasm": "62fa6d3c661b4fceb65f7f6014f15e73477d9cb598726396bc44b391924ac138",
+      "target/debug/trajectory": "0578718dfe7c3d2f0f5e6f2ff9f341e83081d997d9725de44e7142bab7306c4d",
+      "target/debug/trajectory-ingest": "feb3de506721004a4471c893a2c3642413050d84f2059bf5704a1d0e1b103c2f",
+      "target/debug/trajectory-native-search-bench": "401581af494f1d517da0eaa503829160fd6ec4e160e5768abec3a5f034c03f17",
+      "target/debug/trajectory-query": "8ea0e4e9dfd3a4d2bcdb380b00855ad4e6609be25de757a3b0a5983ce462990d",
+      "target/debug/trajectory-wal-archive": "ec8da120829bd486ac5f9040f0bdc5264947131405214e45d4a4500ab1a4e774",
+      "target/debug/trajectory-wal-replica": "cfdb2695e17600ca948cebd1af25b32f16b07cb2fe70f6a2985b2716f3822c3b",
+      "target/debug/trajectory-writer": "cd68e41f57d0d38ff212bbb8530ddde7f9c5400c8410f2a926948f8c7501e907"
     },
-    "collector_image": "2094ef1e6c660dffe88d9cabc4c4cc54abca0bb9852188f53f405caa8b77a85e",
-    "kernel": "7.0.0-43-generic",
+    "lance": {
+      "version": "14.0.3",
+      "source": null,
+      "commit": "cca04891d8c5ad33a4420c53a4be16a7190b9659",
+      "dirty": false
+    },
+    "collector_image": "sha256:209010fd92fe2b782ad47a4661681e1fef08a48daeb304bbf9269c87d6415d01",
+    "capture_worker": {
+      "architecture": "x86_64",
+      "capture_sha256": {
+        "boringssl-fixture": "23d885d6679d3ed772e550850861e9f93bb8856854434308723bf8d3bbcfd798",
+        "go-fixture": "035343687de14900158771e3db09dc58629328fd27b18afe0432aad61c3518bc",
+        "libssl.so.0": "380ec16cf796593c3c955c29a4c158639656c3b553b2b87ccdb6fe9c76debed1",
+        "libssl.so.3": "4d1e02ad7927d724df5b3d59d6ec4f5a04e871fb74daf01c18d0714e2fafed2f",
+        "openssl-fixture": "0f6c4fa47b7800798ad381665797272f8b40c653c036e65c4dd5c1c59efee7af",
+        "probes.o": "51352406bab00e7b5b481462ccaed92f6bd9eabea0e80b8e5efc652996ed9fb2",
+        "rustls-fixture": "376b3a17ddd256fc6dc59ea5c9ca7ac74cad2015e16b3265b9d75cc7eec3386a",
+        "trajectory-aya": "e771c573c974a0b75eca0edd19d82b07285f19f12dffd15fadb722ac958cefcc"
+      },
+      "image": "sha256:209010fd92fe2b782ad47a4661681e1fef08a48daeb304bbf9269c87d6415d01",
+      "kernel": "6.8.0-147-generic",
+      "shared_inputs": {
+        "crates/trajectory-conformance/tests/blueprint_bench.py": "2b3281eca102498b67185a85507b788919eebc47441d0c3dff6816037ac112a4",
+        "crates/trajectory-conformance/tests/capture_workload.py": "6cdc8aae184eca9a69ce05afed3904e37c664c6fb3e94a4da2fdc7b62f5e6b1b",
+        "crates/trajectory-conformance/tests/scoped_stack.py": "d1849664ad2a8aa98c18a94dbb1004bb7a0901eacb7ddcf85eebe92207240613",
+        "crates/trajectory-conformance/tests/stage_b.py": "47faaee80048dd2415a4831cffd8a71d8f67df59fc0091afbd6267d502a8a3c9",
+        "crates/trajectory-conformance/tests/stage_j.py": "2ae5d745b2fb5f2a44486eb7b24e563827df57cd427b7fd095813ab1960d7bf9",
+        "crates/trajectory-conformance/tests/stage_n_capture.py": "97e51c65b6ad123ee082abc9be4cb0c9b70feccb9b5702a6bdb4e07af6474c29",
+        "crates/trajectory-conformance/tests/step39.py": "d1977cacde1862a54ff1654c6d491271786fabc045f6008f27932cc2dc8f5eed",
+        "crates/trajectory-conformance/tests/step39_control.py": "800bffd7dc523b76225369410c6851feafe97764f610476ed3dff8da41bc0b07",
+        "crates/trajectory-conformance/tools/expected.py": "25cb38b0d396a541fbd93ca0118140afc0285b8c1c3170f6041897df4dc1a30d",
+        "dev/capture/Dockerfile": "5f92a26da90fc08e05cb5a39e9a220ce49899baf17c42a8ea583aa36bd77fd7e",
+        "target/debug/trajectory": "0578718dfe7c3d2f0f5e6f2ff9f341e83081d997d9725de44e7142bab7306c4d",
+        "target/debug/trajectory-ingest": "feb3de506721004a4471c893a2c3642413050d84f2059bf5704a1d0e1b103c2f",
+        "target/debug/trajectory-query": "8ea0e4e9dfd3a4d2bcdb380b00855ad4e6609be25de757a3b0a5983ce462990d",
+        "target/debug/trajectory-writer": "cd68e41f57d0d38ff212bbb8530ddde7f9c5400c8410f2a926948f8c7501e907",
+        "tools/capture/collect.py": "7b35066ae65a7cbfaaad47ed94a7e6ba26759e1f6ac50b2dfdbb74fc24b3d692",
+        "tools/capture/process.bt": "66a84546d491d3a0ea4c215e619fdd7869b133431ba4b33cf82c77b36f61b080"
+      }
+    },
+    "kernel": "7.0.0-44-generic",
     "rust": "rustc 1.96.0 (ac68faa20 2026-05-25)"
   },
   "smoke_verdict": "passed",
@@ -66,12 +128,18 @@
           "trace_id": "trace"
         }
       ],
+      "index_coverage": null,
+      "index_plan": null,
       "release": 1,
       "sidecar_io": {
         "charged_bytes": 0,
+        "fallback_segments": 0,
         "gap_bytes": 0,
         "gets": 0,
-        "index_bytes": 0
+        "index_bytes": 0,
+        "scalar_postings": 0,
+        "segments_used": 0,
+        "typed_segments": 0
       },
       "sidecar_used": false
     },
@@ -169,7 +237,7 @@
     "E13": {
       "subjects": {
         "fastcdc-erase": {
-          "reference": "e7e3afaafdb857edb03d06f5bf636980d5effc2db15ec847e2c9eb4c20db9a0a",
+          "reference": "8bd9e4a02a82b4c42c9bb477b59743d48d2d000560122481b94d68524de3a2c5",
           "io": {
             "bytes": 64295,
             "gets": 7
@@ -177,7 +245,7 @@
           "release": 4
         },
         "fastcdc-held": {
-          "reference": "b3330fe72b1774e2630cf59d10c0ce494c9ca8674b5f873ad1a8588589d9fa89",
+          "reference": "a1e4d5fbc61c7421ccc6fd72c1ee448306123a2e8025734a5d644ffcedbd9483",
           "io": {
             "bytes": 64295,
             "gets": 7
@@ -185,7 +253,7 @@
           "release": 4
         },
         "whole-erase": {
-          "reference": "011d3365f2573bd128bc594f85d85969d8775ed3277dfa5ad8ba1f393dbf606b",
+          "reference": "42b787afd7ae600405d1b7d46ffb71af66bda03ae3c6477cab40fc3c171a03f2",
           "io": {
             "bytes": 64071,
             "gets": 1
@@ -193,7 +261,7 @@
           "release": 4
         },
         "whole-held": {
-          "reference": "d77468de9715b2180750f22eaf249e1e4a611b62efb61605a92d91f92a6f0688",
+          "reference": "11211d9ea04c296066366aa76ae6ed785f69a412b24e87ae49b35d77ec92398a",
           "io": {
             "bytes": 64071,
             "gets": 1
