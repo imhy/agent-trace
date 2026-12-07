@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 import subprocess
 import sys
+import tempfile
 
 from stage_b import BIN, ROOT
 
@@ -143,6 +144,24 @@ def record(results, families, pruning=None, scalar_ranges=None):
                           "tier": "sealed", "trial": "scalar_range_trial",
                           "mechanism": "typed Lance B-trees on IDs, timestamps, durations and scaled decimals",
                           "reference": "exhaustive scans and row ledger across promotion correction, missing coverage and rebuild"}
+    ordered = families.get("Q03", {})
+    remap = ordered.get("row_remap", {})
+    if remap:
+        before, corrected, compacted = remap["addresses"]
+        snapshots = remap["snapshots"]
+        points = remap["points"]
+        verified = (before["a"] != corrected["a"] and before["b"] == corrected["b"] != compacted["b"]
+                    and any(f["deletion_file"] for f in snapshots[1]["fragments"])
+                    and {(p["release"],p["trace"]) for p in points} == {(r,t) for r in (1,2,3) for t in ("a","b")}
+                    and all(p["actual"] == p["expected"] for p in points)
+                    and ordered["actual_page_one"] == ordered["sql_page_one"] == ordered["expected_page_one"]
+                    and ordered["actual_continuation"] == ordered["expected_continuation"]
+                    and ordered["actual_continuation"] == [["b","tie"]]
+                    and ordered["fresh_compacted_page"][-1] == ["b","tie"])
+        entries["I19"] = {"status":"trial passed" if verified else "pending", "tier":"sealed",
+                          "trials":["Q01","Q03"], "reference":"producer identities and pinned ordinal-20 cursor",
+                          "mechanism":"Lance deletion files, physical row-address remap and versioned indexes",
+                          "point_reads":len(points), "memwal":"disabled by Stage D"}
     for index, mechanism, fallback in (
         ("I06", "optional bitmap and label-list", "scalar status predicates and exact decoded facet membership"),
         ("I12", "optional Bloom-filter skipping", "exact B-tree and residual scan"),
@@ -171,7 +190,7 @@ def candidate(configuration):
     return {"agent_trace": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),
             "lance": source, "lock_sha256": sha(ROOT / "Cargo.lock"),
             "sha256": {name: sha(BIN / name) for name in BINARIES},
-            "fixtures_sha256": {name: sha(TESTS / name) for name in (*TRIALS.values(), "query_documents.py", "query_feedback.py", "query_adjacency.py", "query_threads.py", "query_tree.py", "query_links.py", "stage_h.py")}}
+            "fixtures_sha256": {name: sha(TESTS / name) for name in (*TRIALS.values(), "query_documents.py", "query_feedback.py", "query_adjacency.py", "query_threads.py", "query_tree.py", "query_links.py", "stage_h.py", "stage_f.py")}}
 
 
 def main():
@@ -180,6 +199,8 @@ def main():
     args = parser.parse_args()
     config = ["--config", args.cargo_config] if args.cargo_config else []
     subprocess.run(["cargo", *config, "build", "--workspace", "--bins", "--locked"], cwd=ROOT, check=True)
+    subprocess.run(["cargo", *config, "build", "--locked", "-p", "trajectory-writer",
+                    "--example", "row_mapping_trial"], cwd=ROOT, check=True)
     before = candidate(config)
     results = {}
     for check, script in TRIALS.items():
@@ -216,6 +237,12 @@ def main():
                              stdout=subprocess.PIPE, text=True)
     if threads.returncode == 0:
         families["Q08"] = json.loads(threads.stdout)
+    with tempfile.TemporaryDirectory() as out:
+        report = Path(out) / "ordered.json"
+        ordered = subprocess.run([sys.executable, TESTS / "stage_f.py", "--verify-row-remap", "--query-report", report],
+                                 cwd=ROOT, stdout=sys.stderr)
+        if ordered.returncode == 0:
+            families["Q03"] = json.loads(report.read_bytes())
     engine = {}
     for key, example in (("fragment_pruning", "pruning_trial"), ("scalar_ranges", "scalar_range_trial")):
         trial = subprocess.run(["cargo", *config, "run", "--quiet", "--locked", "-p", "trajectory-writer",
@@ -225,10 +252,10 @@ def main():
     if before != candidate(config):
         raise RuntimeError("candidate changed during index qualification")
     print(json.dumps({"candidate": before, "trials": results, "query_families": families, **engine, "index_requirements": requirements}, sort_keys=True))
-    return int(bool(run.returncode or feedback.returncode or tree.returncode or adjacency.returncode or links.returncode or witnesses.returncode or threads.returncode or not all(engine.values()))
+    return int(bool(run.returncode or feedback.returncode or tree.returncode or adjacency.returncode or links.returncode or ordered.returncode or witnesses.returncode or threads.returncode or not all(engine.values()))
                or any(v["verdict"] != "passed" for v in results.values())
                or any(requirements[index]["status"] != "trial passed" for index in
-                      ("I01", "I04", "I05", "I07", "I08", "I09", "I10", "I11", "I13", "I17")))
+                      ("I01", "I04", "I05", "I07", "I08", "I09", "I10", "I11", "I13", "I17", "I19")))
 
 
 if __name__ == "__main__":
