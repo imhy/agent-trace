@@ -5,6 +5,7 @@ import math
 import os
 from pathlib import Path
 import select
+import signal
 import subprocess
 import time
 from scoped_stack import SCOPES, TOKEN, batch, event, scoped_stack
@@ -26,6 +27,7 @@ class Browser:
         self.proc = subprocess.Popen(
             ["node", Path(__file__).with_name("browser.mjs")],
             text=True,
+            start_new_session=True,
             stdin=subprocess.PIPE,
             stdout=subprocess.PIPE,
         )
@@ -108,7 +110,17 @@ class Browser:
 
     def close(self):
         self.proc.stdin.close()
-        self.proc.wait(timeout=15)
+        try:
+            self.proc.wait(timeout=15)
+        except subprocess.TimeoutExpired:
+            # Chrome may still be awaiting a frame on a suspended display.
+            # Terminate only the controller and children in this fixture's session.
+            os.killpg(self.proc.pid, signal.SIGTERM)
+            try:
+                self.proc.wait(timeout=5)
+            except subprocess.TimeoutExpired:
+                os.killpg(self.proc.pid, signal.SIGKILL)
+                self.proc.wait()
 
 
 def trial(s, large=0):
@@ -193,6 +205,12 @@ def trial(s, large=0):
         if gpu_mode:
             result["renderer"]=metrics
         if large:
+            cadence = b.js("""(async()=>{
+                const frames = (async()=>{for(let i=0;i<6;i++) await new Promise(requestAnimationFrame); return true;})();
+                return Promise.race([frames,new Promise(r=>setTimeout(()=>r(false),2500))]);
+            })()""")
+            if not cadence:
+                raise RuntimeError("Browser display is suspended; the frame trial needs an active compositor")
             trace = "large"
             for off in range(0, large, 500):
                 rows = [

@@ -12,6 +12,9 @@ const hardware = gpuProfile === "hardware";
 const chromeFlags = hardware
   ? ["--enable-gpu", ...(process.platform === "linux" ? ["--enable-features=Vulkan"] : [])]
   : ["--headless", ...(process.env.TRAJECTORY_TEST_RENDERER ? ["--enable-unsafe-swiftshader"] : [])];
+if (hardware && process.env.TRAJECTORY_BROWSER_ANGLE) {
+  chromeFlags.push("--use-gl=angle", "--use-angle=" + process.env.TRAJECTORY_BROWSER_ANGLE);
+}
 if (process.env.TRAJECTORY_TEST_RENDERER) chromeFlags.push("--enable-unsafe-webgpu");
 const dir = await mkdtemp(join(tmpdir(), "trajectory-chrome-"));
 const proc = spawn(
