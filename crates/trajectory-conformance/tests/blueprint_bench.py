@@ -28,6 +28,7 @@ PROFILE = {
     "spans_per_trace": 200,
     "search_rows": 4096,
     "grants": [65536, 1048576, 16777216],
+    "range_gaps": [0, 65536, 1048576],
     "history_sizes": [200, 2000],
     "embedding_sizes": [64, 256],
     "neighbors": 8,
@@ -350,8 +351,9 @@ def search(p, index):
             settings = (
                 [("scalar", {"exhaustive": True}), ("simd", {})]
                 if not index
-                else [("residual", {"byte_grant": 0})]
-                + [("sidecar", {"byte_grant": grant}) for grant in p["grants"]]
+                else [("residual", {"index": "residual"})]
+                + [("sidecar", {"byte_grant": grant, "range_gap": gap})
+                   for grant in p["grants"] for gap in p["range_gaps"]]
             )
             for mode, opts in settings:
                 q = {
@@ -363,6 +365,23 @@ def search(p, index):
                 req = lambda: s.api("search", q)
                 row = measure(s, req, oracle, p["cases"], mode)
                 actual = req()
+                if index:
+                    from stage_e_meter import query_meter
+                    endpoint = s.env[0].get("AWS_ENDPOINT_URL", "http://127.0.0.1:9000")
+                    with query_meter(endpoint) as (proxy, snapshot), patch.dict(s.env[0], AWS_ENDPOINT_URL=proxy):
+                        s.restart_query()
+                        wire = {}
+                        for cache in ("cold", "warm"):
+                            before = snapshot()
+                            measured = req()
+                            oracle(measured)
+                            after = snapshot()
+                            wire[cache] = {k: after[k] - before[k] for k in ("gets", "heads", "bytes")}
+                        row["object_store"] = wire
+                    s.restart_query()
+                    diagnostic = s.api("search", {**q, "explain": True})
+                    oracle(diagnostic)
+                    row.update(plan=diagnostic["index_plan"], coverage=diagnostic["index_coverage"])
                 row.update(
                     literal=literal,
                     selectivity=len(expected) / n,
@@ -377,6 +396,14 @@ def search(p, index):
                     total_bytes * (1 + p["cases"]) / max(row["server_cpu_s"], 1e-9)
                 )
                 variants.append(row)
+        rebuild = None
+        if index:
+            # One additional receipt gives compaction two physical fragments.
+            s.send(0, batch("rebuild", [event("unrelated", document='{"output":"other"}')]))
+            s.project()
+            _, rebuild = elapsed(s.project, compact=True)
+            oracle(s.api("search", {**q, "explain": True}))
+        compact_reads = [r["physical_io"]["gets"] for r in variants if r["sidecar_used"]]
         with tempfile.TemporaryDirectory() as tmp:
             corpus = Path(tmp) / "corpus.json"
             corpus.write_text(
@@ -389,6 +416,9 @@ def search(p, index):
         return {
             "variants": variants,
             "release_build_ms": build,
+            "compacted_release_build_ms": rebuild,
+            "indexed_searches_with_one_or_two_ranges_fraction": (
+                sum(1 <= n <= 2 for n in compact_reads) / len(compact_reads) if compact_reads else None),
             "rows": n,
             ("native_lance_comparator" if index else "kernel_comparison"): native,
             "reference": "pinned Lance residual scan",
@@ -618,6 +648,7 @@ if __name__ == "__main__":
                 spans_per_trace=8,
                 search_rows=16,
                 grants=[65536, 1048576],
+                range_gaps=[0, 65536],
                 history_sizes=[8, 80],
                 embedding_sizes=[8, 16],
                 tls_pairs=1,
