@@ -328,6 +328,9 @@ mod tests {
         decoder.serialize(&[
             json!({"project_id":"red","source_ns":"native","trace_id":"T","run_id":"child",
             "kind":"parent","from_id":"child","to_id":"parent"}),
+            json!({"project_id":"red","source_ns":"native","trace_id":"T","run_id":"child",
+            "kind":"attempt_of","from_id":"attempt","to_id":"child",
+            "status":"error","end_time":"1969-12-31T23:59:59.999999999Z"}),
         ])?;
         let uri = path("old.lance");
         let ds = Dataset::write(
@@ -355,9 +358,19 @@ mod tests {
                 .field("to_key")
                 .is_none()
         );
-        let row = &crate::read_rows(&storage, &new, &["to_key", "to_id"], None).await?[0];
-        assert!(row["to_key"].is_null());
-        assert_eq!(row["to_id"], "parent");
+        let columns = [
+            "from_id",
+            "to_key",
+            "to_id",
+            trajectory_model::STREAM_WINDOW,
+        ];
+        let rows = crate::read_rows(&storage, &new, &columns, None).await?;
+        let parent = rows.iter().find(|row| row["from_id"] == "child").unwrap();
+        assert!(parent["to_key"].is_null());
+        assert_eq!(parent["to_id"], "parent");
+        assert!(parent[trajectory_model::STREAM_WINDOW].is_null());
+        let attempt = rows.iter().find(|row| row["from_id"] == "attempt").unwrap();
+        assert_eq!(attempt[trajectory_model::STREAM_WINDOW], -300);
         assert!(
             upgrade("trace_edges", &scope, &storage, path("unused.lance"), &new)
                 .await?
@@ -469,8 +482,9 @@ mod tests {
         let rows = crate::read_rows(&storage, &next, &columns, None).await?;
         assert_eq!(rows[0]["identity_key"], "74!70!6e6174697665!6121!ceb2!");
         assert_eq!(rows[0]["revision"], 7);
-        assert_eq!(rows[0][trajectory_model::STREAM_WINDOW], -300);
+        assert_eq!(rows[0]["partition"], 1);
         assert_eq!(rows[0]["batch_seq"], 8);
+        assert_eq!(rows[0]["ordinal"], 2);
         assert!(
             open(&storage, &old)
                 .await?
