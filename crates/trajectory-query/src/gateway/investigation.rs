@@ -157,6 +157,8 @@ impl Server {
                 projects.insert(
                     name,
                     Gateway {
+                        session: Default::default(),
+                        point_contexts: Default::default(),
                         arena: Default::default(),
                         secret: catalog.signing_key().await?,
                         catalog,
