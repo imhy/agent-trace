@@ -104,6 +104,20 @@ fn upgrade_event_batch(scope: &Scope, batch: RecordBatch) -> Result<RecordBatch>
     Ok(RecordBatch::try_new(target, columns)?)
 }
 
+fn upgrade_observations(_: &Scope, batch: RecordBatch) -> Result<RecordBatch> {
+    let target = schema(trajectory_model::experiment::TABLE);
+    let mut columns = Vec::with_capacity(target.fields.len());
+    for field in &target.fields {
+        let column = match batch.column_by_name(field.name()) {
+            Some(column) => column.clone(),
+            None if field.is_nullable() => new_null_array(field.data_type(), batch.num_rows()),
+            None => anyhow::bail!("missing required observation column {}", field.name()),
+        };
+        columns.push(column);
+    }
+    Ok(RecordBatch::try_new(target, columns)?)
+}
+
 /// Upgrade a projection once from its pinned rows. Historical cuts keep
 /// their original manifest and no journal bytes are needed for this migration.
 pub(crate) async fn upgrade(
@@ -117,6 +131,7 @@ pub(crate) async fn upgrade(
     let (marker, convert): (&str, fn(&Scope, RecordBatch) -> Result<RecordBatch>) = match name {
         "runs" => ("start_order_key", upgrade_run_batch),
         "events" => ("identity_key", upgrade_event_batch),
+        trajectory_model::experiment::TABLE => ("value_text", upgrade_observations),
         _ => anyhow::bail!("unknown projection upgrade {name}"),
     };
     if pinned.schema().field(marker).is_some()
@@ -214,6 +229,61 @@ mod tests {
         assert!(
             upgrade("runs", &scope, &storage, path("unused.lance"), &upgraded)
                 .await?
+                .is_none()
+        );
+        Ok(())
+    }
+
+    #[tokio::test]
+    async fn upgrades_feedback_observations_without_rewriting_the_old_cut() -> Result<()> {
+        let dir = tempfile::tempdir()?;
+        let storage = Storage::from_env();
+        let name = trajectory_model::experiment::TABLE;
+        let fields = schema(name)
+            .fields
+            .iter()
+            .filter(|f| !f.name().starts_with("value_"))
+            .cloned()
+            .collect::<Vec<_>>();
+        let legacy = Arc::new(Schema::new(fields));
+        let mut decoder = arrow_json::ReaderBuilder::new(legacy.clone()).build_decoder()?;
+        decoder.serialize(
+            &[json!({"project_id":"red","dataset_id":"D","example_id":"x",
+            "kind":"feedback","identity_key":"old","batch_token":"token","incarnation":"uuid",
+            "evidence_ref":"blob","revision":2,"partition":0,"batch_seq":1,"ordinal":3,
+            "score":0.5,"removed":false})],
+        )?;
+        let old_uri = dir
+            .path()
+            .join("legacy.lance")
+            .to_string_lossy()
+            .into_owned();
+        let batches = RecordBatchIterator::new([Ok(decoder.flush()?.unwrap())].into_iter(), legacy);
+        let old = Dataset::write(batches, old_uri.as_str(), None).await?;
+        let pin = TableVersion {
+            uri: old_uri,
+            version: old.version_id(),
+        };
+        let uri = dir.path().join("next.lance").to_string_lossy().into_owned();
+        let next = upgrade(name, &Scope::parse("acme/red")?, &storage, uri, &pin)
+            .await?
+            .unwrap();
+        let rows = crate::read_rows(&storage, &next, &[], None).await?;
+        assert_eq!(rows[0]["score"], 0.5);
+        assert_eq!(rows[0]["revision"], 2);
+        assert!(rows[0]["value_bool"].is_null());
+        assert!(
+            open(&storage, &next)
+                .await?
+                .schema()
+                .field("value_text")
+                .is_some()
+        );
+        assert!(
+            open(&storage, &pin)
+                .await?
+                .schema()
+                .field("value_text")
                 .is_none()
         );
         Ok(())
