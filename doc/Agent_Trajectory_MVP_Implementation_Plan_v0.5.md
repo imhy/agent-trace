@@ -374,6 +374,8 @@ List each Q01–Q16 family with its profile and status. For each advertised oper
 
 Complete the I01–I19 qualification matrix for the candidate. Record the Lance mechanism and storage tier, predicate and coverage, build/rebuild/remap evidence, exact fallback and execution plan or measurement. Identify selective indexes left disabled, deferred I18 paths and I19 internal maintenance checks. Keep production enablement separate from the required E22/E25/E27 comparisons. [Lance requirements and per-index checks](Agent_Trajectory_Framework_v0.13.md#index-qualification-decisions)
 
+The I05 sealed-fragment trial uses the same 1,026 rows in sorted and shuffled layouts. It deliberately withholds zone-map coverage from the fragment containing the twentieth eligible run and a null start. Both indexed queries agree with an exhaustive scan at the original cut, the uncovered cut, and after a fragment rewrite and index rebuild. The fixture disables file-level statistics to force evaluation where the zone map has no bounds. Stage N records the candidate’s executed plans and fragment coverage. [Fragment pruning trial](../crates/trajectory-writer/examples/pruning_trial.rs)
+
 ## Stage N · Integrated smoke tests and benchmarks
 
 **Entry.** Freeze the candidate after the Stage F migration, the joint E22/E25/E27 checks and the public query coverage review. Record both repository revisions and artifact hashes. If later query work changed the build, repeat the three index checks on the final artifacts.

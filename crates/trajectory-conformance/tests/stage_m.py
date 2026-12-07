@@ -137,6 +137,7 @@ def identity(capture):
         TESTS / "blueprint_bench.py",
         TESTS / "nvme_trial.py",
         TESTS / "stage_m.py",
+        ROOT / "crates/trajectory-writer/examples/pruning_trial.rs",
         TESTS / "query_experiments.py",
         TESTS / "query_feedback.py",
         TESTS / "query_lookup.py",
@@ -466,6 +467,9 @@ class Run:
         self.data["query_families"]["Q03"]["cross_project"] = self.data["stage_g_fixtures"]["E10"]
         documents = self.step("document-predicates", [sys.executable, TESTS / "query_documents.py"], True)
         self.data["query_families"].update({family: documents[family] for family in ("Q05", "Q06", "Q07")})
+        self.data["fragment_pruning"] = self.step(
+            "fragment-pruning", ["cargo", "run", "--quiet", "--locked", "-p", "trajectory-writer",
+                                 "--example", "pruning_trial"], True)
         self.recovery()
         self.step(
             "distributed",
