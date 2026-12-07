@@ -14,7 +14,7 @@ TRIALS = {"E22": "step33.py", "E25": "step36.py", "E27": "step38.py"}
 BINARIES = ("trajectory", "trajectory-ingest", "trajectory-writer", "trajectory-query", "trajectory-wal-replica")
 
 
-def record(results, families, pruning=None):
+def record(results, families, pruning=None, scalar_ranges=None):
     """Keep plan evidence attached to the actual trial and distinguish partial coverage."""
     entries = {f"I{n:02}": {"status": "pending"} for n in range(1, 20)}
     entries["I18"] = {"status": "deferred", "scope": "experimental list, spatial and similarity indexes"}
@@ -92,6 +92,20 @@ def record(results, families, pruning=None):
                           "tier": "sealed", "trial": "pruning_trial",
                           "mechanism": "Lance zone-map range and null filtering plus uncovered-row evaluation",
                           "reference": "exhaustive ordered scan and independent rank-20 ledger across rewrite"}
+    if scalar_ranges and scalar_ranges.get("index") == "I07":
+        cases = {"id_equal", "id_in", "utc_nanosecond", "latency_nanosecond", "price_cents", "negative_cent", "numeric_null"}
+        cuts = [scalar_ranges[key] for key in ("original", "uncovered", "pinned_after_rewrite", "rebuilt")]
+        verified = all({q["name"] for q in cut["cases"]} == cases
+                       and {f["name"] for f in cut["fields"]} == {"external_id", "at", "latency_ns", "price"}
+                       and all({arm["indexed"] for arm in q["paths"]} == {False, True}
+                               and all(arm["ids"] == q["expected"] for arm in q["paths"])
+                               for q in cut["cases"])
+                       and all(len(f["uncovered"]) == (i in (1, 2)) for f in cut["fields"])
+                       for i, cut in enumerate(cuts))
+        entries["I07"] = {"status": "trial passed" if verified else "pending",
+                          "tier": "sealed", "trial": "scalar_range_trial",
+                          "mechanism": "typed Lance B-trees on IDs, timestamps, durations and scaled decimals",
+                          "reference": "exhaustive scans and row ledger across promotion correction, missing coverage and rebuild"}
     for index, mechanism, fallback in (
         ("I06", "optional bitmap and label-list", "scalar status predicates and exact decoded facet membership"),
         ("I12", "optional Bloom-filter skipping", "exact B-tree and residual scan"),
@@ -151,17 +165,19 @@ def main():
                                stdout=subprocess.PIPE, text=True)
     if adjacency.returncode == 0:
         families["Q02"] = {"adjacency": json.loads(adjacency.stdout)}
-    engine_trial = subprocess.run(["cargo", *config, "run", "--quiet", "--locked", "-p", "trajectory-writer",
-                                   "--example", "pruning_trial"], cwd=ROOT, stdout=subprocess.PIPE, text=True)
-    pruning = None if engine_trial.returncode else json.loads(engine_trial.stdout)
-    requirements = record(results, families, pruning)
+    engine = {}
+    for key, example in (("fragment_pruning", "pruning_trial"), ("scalar_ranges", "scalar_range_trial")):
+        trial = subprocess.run(["cargo", *config, "run", "--quiet", "--locked", "-p", "trajectory-writer",
+                                "--example", example], cwd=ROOT, stdout=subprocess.PIPE, text=True)
+        engine[key] = None if trial.returncode else json.loads(trial.stdout)
+    requirements = record(results, families, engine["fragment_pruning"], engine["scalar_ranges"])
     if before != candidate(config):
         raise RuntimeError("candidate changed during index qualification")
-    print(json.dumps({"candidate": before, "trials": results, "query_families": families, "fragment_pruning": pruning, "index_requirements": requirements}, sort_keys=True))
-    return int(bool(run.returncode or feedback.returncode or adjacency.returncode or engine_trial.returncode)
+    print(json.dumps({"candidate": before, "trials": results, "query_families": families, **engine, "index_requirements": requirements}, sort_keys=True))
+    return int(bool(run.returncode or feedback.returncode or adjacency.returncode or not all(engine.values()))
                or any(v["verdict"] != "passed" for v in results.values())
                or any(requirements[index]["status"] != "trial passed" for index in
-                      ("I01", "I05", "I08", "I09", "I10", "I11", "I13", "I17")))
+                      ("I01", "I05", "I07", "I08", "I09", "I10", "I11", "I13", "I17")))
 
 
 if __name__ == "__main__":

@@ -141,6 +141,7 @@ def identity(capture):
         TESTS / "stage_m.py",
         TESTS / "lance_index_trials.py",
         ROOT / "crates/trajectory-writer/examples/pruning_trial.rs",
+        ROOT / "crates/trajectory-writer/examples/scalar_range_trial.rs",
         TESTS / "query_experiments.py",
         TESTS / "query_feedback.py",
         TESTS / "query_lookup.py",
@@ -477,6 +478,9 @@ class Run:
         self.data["fragment_pruning"] = self.step(
             "fragment-pruning", ["cargo", "run", "--quiet", "--locked", "-p", "trajectory-writer",
                                  "--example", "pruning_trial"], True)
+        self.data["scalar_ranges"] = self.step(
+            "typed-scalar-ranges", ["cargo", "run", "--quiet", "--locked", "-p", "trajectory-writer",
+                                    "--example", "scalar_range_trial"], True)
         self.recovery()
         self.step(
             "distributed",
@@ -542,7 +546,8 @@ class Run:
                 results[check] = {"verdict": "failed", "error": str(error)}
                 failures.append(str(error))
         self.data["index_requirements"] = index_trial_record(
-            results, self.data.get("query_families", {}), self.data.get("fragment_pruning"))
+            results, self.data.get("query_families", {}), self.data.get("fragment_pruning"),
+            self.data.get("scalar_ranges"))
         self.data["blueprints"] = results
         self.save()
         return failures
