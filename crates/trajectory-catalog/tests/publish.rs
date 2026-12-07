@@ -84,6 +84,32 @@ async fn only_current_writer_can_advance_the_release() -> Result<()> {
         .await?;
     assert_eq!(catalog.publish(&owner, &tables).await?, 4);
     assert_eq!(catalog.release(Some(4)).await?.tables["runs"].version, 1);
+    // An erasure during staging invalidates the old work even when its
+    // receipt cut and writer generation still match.
+    let stale_filter = catalog
+        .claim_with_identity_epoch(false, true)
+        .await?
+        .unwrap();
+    assert!(stale_filter.refresh_event_index);
+    sqlx::query("UPDATE identity_epoch SET value=value+1")
+        .execute(&catalog.0)
+        .await?;
+    let error = catalog.publish(&stale_filter, &tables).await.unwrap_err();
+    assert!(error.is::<trajectory_catalog::IdentityEpochChanged>());
+    assert_eq!(catalog.release(None).await?.id, 4);
+    let fresh = catalog
+        .claim_with_identity_epoch(false, true)
+        .await?
+        .unwrap();
+    assert!(fresh.refresh_event_index);
+    assert_eq!(fresh.cut, stale_filter.cut);
+    assert_eq!(catalog.publish(&fresh, &tables).await?, 5);
+    assert!(
+        catalog
+            .claim_with_identity_epoch(false, true)
+            .await?
+            .is_none()
+    );
     catalog.0.close().await;
     sqlx::query(&format!("DROP SCHEMA {schema} CASCADE"))
         .execute(&admin)

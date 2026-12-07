@@ -358,7 +358,27 @@ pub async fn project_once(
     state: &mut WriterState,
 ) -> Result<Option<i64>> {
     let compact = std::mem::take(&mut state.compact);
-    let Some(claim) = catalog.claim_for_publish(compact).await? else {
+    loop {
+        match stage(catalog, journal, storage, state, compact).await {
+            Err(err) if err.is::<trajectory_catalog::IdentityEpochChanged>() => {
+                state.at = None;
+            }
+            result => return result,
+        }
+    }
+}
+
+async fn stage(
+    catalog: &Catalog,
+    journal: &dyn Journal,
+    storage: &Storage,
+    state: &mut WriterState,
+    compact: bool,
+) -> Result<Option<i64>> {
+    let Some(claim) = catalog
+        .claim_with_identity_epoch(compact, indexes::tiered()?)
+        .await?
+    else {
         return Ok(None);
     };
     let mut previous = if claim.predecessor > 0 {
@@ -379,6 +399,12 @@ pub async fn project_once(
                 r.tables.insert(name.into(), upgraded);
             }
         }
+    }
+    if claim.refresh_event_index
+        && let Some(events) = previous.as_mut().and_then(|r| r.tables.get_mut("events"))
+    {
+        let ds = indexes::seal_identities(open(storage, events).await?, true).await?;
+        events.version = ds.version_id();
     }
     let tables = previous.as_ref().map(|r| &r.tables);
     // A complete projection and its journal cut suffice to resume, including

@@ -1,4 +1,4 @@
-use crate::open;
+use crate::{indexes, open};
 use anyhow::Result;
 use futures::future::try_join_all;
 use lance::dataset::optimize::{CompactionOptions, compact_files, plan_compaction};
@@ -16,16 +16,17 @@ pub(crate) async fn compact_tables(
     let versions = try_join_all(tables.iter().map(|(name, table)| async move {
         let mut pinned = open(storage, table).await?;
         let options = CompactionOptions::default();
-        if plan_compaction(&pinned, &options).await?.num_tasks() == 0 {
-            return Ok::<_, anyhow::Error>((name.clone(), table.clone()));
+        if plan_compaction(&pinned, &options).await?.num_tasks() != 0 {
+            // Lance reserves fragment IDs on the mainline.
+            if pinned.latest_version_id().await? != table.version {
+                pinned.restore().await?;
+            }
+            compact_files(&mut pinned, options, None).await?;
         }
-        // Lance 14 reserves fragment IDs on the mainline. Restore the
-        // release's exact snapshot there before the index-aware rewrite.
-        if pinned.latest_version_id().await? != table.version {
-            pinned.restore().await?;
+        if name == "events" {
+            pinned = indexes::seal_identities(pinned, false).await?;
         }
-        compact_files(&mut pinned, options, None).await?;
-        Ok((
+        Ok::<_, anyhow::Error>((
             name.clone(),
             TableVersion {
                 uri: table.uri.clone(),

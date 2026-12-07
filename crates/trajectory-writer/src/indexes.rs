@@ -1,4 +1,4 @@
-use anyhow::Result;
+use anyhow::{Context, Result, ensure};
 use lance::{
     Dataset,
     dataset::{
@@ -8,46 +8,101 @@ use lance::{
     index::DatasetIndexExt,
 };
 use lance_index::{IndexType, scalar::ScalarIndexParams};
+use serde_json::{Value, json};
 use std::sync::Arc;
 
-/// Stage new B-tree segments only for fragments outside the pinned index's
-/// coverage. The dataset version published by the catalog includes the index
-/// manifest. Other writers may stage different successors of the same version.
-pub(crate) async fn index_columns(mut dataset: Dataset, columns: &[&str]) -> Result<Dataset> {
+const EVENT_INDEX: &str = "identity_key_btree";
+
+pub(crate) fn tiered() -> Result<bool> {
+    match trajectory_model::setting("TRAJECTORY_IDENTITY", "exact").as_str() {
+        "exact" => Ok(false),
+        "tiered" => Ok(true),
+        mode => anyhow::bail!("unknown TRAJECTORY_IDENTITY setting {mode}"),
+    }
+}
+
+async fn coverage(ds: &Dataset) -> Result<Value> {
+    Ok(serde_json::from_str(
+        &ds.index_statistics(EVENT_INDEX).await?,
+    )?)
+}
+
+fn matches_filter(stats: &Value, sealed: bool) -> bool {
+    stats["segments"].as_array().is_some_and(|segments| {
+        !segments.is_empty()
+            && segments.iter().all(|s| {
+                s["membership_filter"] == "ribbon"
+                    || (!sealed && s["membership_filter"] == "cuckoo")
+            })
+    })
+}
+
+/// A compacted event population uses sealed Ribbon filters. Its exact rows and
+/// all historic cuts remain pinned even when no fragment needed a physical rewrite.
+pub(crate) async fn seal_identities(ds: Dataset, force: bool) -> Result<Dataset> {
+    if !tiered()? {
+        return Ok(ds);
+    }
+    build(ds, &["identity_key"], true, force).await
+}
+
+pub(crate) async fn index_columns(ds: Dataset, columns: &[&str]) -> Result<Dataset> {
+    build(ds, columns, false, false).await
+}
+
+/// Commit indexes and their fragment coverage in the same detached table
+/// version. The release catalog publishes only that version and its journal cut.
+async fn build(
+    mut dataset: Dataset,
+    columns: &[&str],
+    sealed: bool,
+    force: bool,
+) -> Result<Dataset> {
     let current = dataset.load_indices().await?;
     let mut additions = Vec::new();
     let mut removals = Vec::new();
+    let mut built_filter = false;
     for &column in columns {
         let name = format!("{column}_btree");
-        let prior: Vec<_> = current.iter().filter(|index| index.name == name).collect();
-        let unknown = prior.iter().any(|index| index.fragment_bitmap.is_none());
-        let mut uncovered = Vec::new();
+        let filtered = column == "identity_key" && tiered()?;
+        let prior: Vec<_> = current.iter().filter(|idx| idx.name == name).collect();
+        let mut rebuild = force || prior.iter().any(|idx| idx.fragment_bitmap.is_none());
+        if filtered && !prior.is_empty() {
+            rebuild |= !matches_filter(&coverage(&dataset).await?, sealed);
+        }
+        let mut fragments = Vec::new();
         for fragment in dataset.fragments().iter() {
             let id = u32::try_from(fragment.id)?;
-            if unknown
-                || !prior.iter().any(|index| {
-                    index
-                        .fragment_bitmap
+            if rebuild
+                || !prior.iter().any(|idx| {
+                    idx.fragment_bitmap
                         .as_ref()
                         .is_some_and(|ids| ids.contains(id))
                 })
             {
-                uncovered.push(id);
+                fragments.push(id);
             }
         }
-        if uncovered.is_empty() {
+        if fragments.is_empty() {
             continue;
         }
-        let params = ScalarIndexParams::default();
-        let segment = dataset
-            .create_index_builder(&[column], IndexType::BTree, &params)
-            .name(name)
-            .replace(true)
-            .fragments(uncovered)
-            .execute_uncommitted()
-            .await?;
-        additions.push(segment);
-        if unknown {
+        let mut params = ScalarIndexParams::default();
+        if filtered {
+            params = params.with_params(
+                &json!({"membership_filter": if sealed { "ribbon" } else { "cuckoo" }}),
+            );
+            built_filter = true;
+        }
+        additions.push(
+            dataset
+                .create_index_builder(&[column], IndexType::BTree, &params)
+                .name(name)
+                .replace(true)
+                .fragments(fragments)
+                .execute_uncommitted()
+                .await?,
+        );
+        if rebuild {
             removals.extend(prior.into_iter().cloned());
         }
     }
@@ -62,8 +117,27 @@ pub(crate) async fn index_columns(mut dataset: Dataset, columns: &[&str]) -> Res
         },
         None,
     );
-    Ok(CommitBuilder::new(Arc::new(dataset))
+    dataset = CommitBuilder::new(Arc::new(dataset))
         .with_detached(true)
         .execute(txn)
-        .await?)
+        .await?;
+    if built_filter {
+        let stats = coverage(&dataset).await?;
+        ensure!(
+            matches_filter(&stats, sealed),
+            "Lance did not build the requested event membership filters"
+        );
+        if std::env::var_os("TRAJECTORY_IDENTITY_TRACE").is_some() {
+            let segments = stats["segments"]
+                .as_array()
+                .context("missing Lance segment statistics")?;
+            eprintln!(
+                "fact_index {}",
+                json!({"version":dataset.version_id(),
+                "unindexed_fragments":stats["num_unindexed_fragments"],
+                "segments":segments.iter().map(|s| &s["membership_filter"]).collect::<Vec<_>>() })
+            );
+        }
+    }
+    Ok(dataset)
 }
