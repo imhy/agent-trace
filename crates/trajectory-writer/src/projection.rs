@@ -274,9 +274,13 @@ pub fn fold(scope: &Scope, incoming: Vec<Fact>, prior: &[Value]) -> Result<[Vec<
             .transpose()?;
         let order_key =
             trajectory_trace::ordering::order_key(scope, start_ns, &id, &source, &trace);
+        let status_key = format!(
+            "{}{order_key}",
+            trajectory_trace::ordering::component(run.root.status())
+        );
         run_rows.push(
             json!({"project_id":project,"source_ns":source,"trace_id":trace,"run_id":id,
-            "tenant_id":scope.tenant,"start_order_key":order_key,
+            "tenant_id":scope.tenant,"start_order_key":order_key,"status_order_key":status_key,
             "parent_run_id":run.root.parent,"status":run.root.status(),"start_time":run.root.start,
             "end_time":run.root.end,"failed_attempts":failed,"fact_digest":hex::encode(run.digest.finalize())}),
         );

@@ -155,7 +155,7 @@ def measure(stack, cut, name, case, pairs):
                    (stack.path / "trajectory-query").read_text().splitlines() if line.startswith("run_scan_metrics ")]
         assert len(records) == 1 and records[0]["release"] == cut, records
         plan = records[0]["plan"]
-        assert "start_order_key_btree" in plan and "ScalarIndexQuery" in plan and "fragments_scanned=" in plan, plan
+        assert "status_order_key_btree" in plan and "ScalarIndexQuery" in plan and "fragments_scanned=" in plan, plan
     finally:
         del env["TRAJECTORY_MEASURE_RUN_SCAN"]
     raw, summary = {}, {}
