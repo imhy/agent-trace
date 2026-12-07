@@ -110,7 +110,12 @@ pub(crate) async fn upgrade(
         "events" => ("identity_key", upgrade_event_batch),
         _ => anyhow::bail!("unknown projection upgrade {name}"),
     };
-    if pinned.schema().field(marker).is_some() {
+    if pinned.schema().field(marker).is_some()
+        && schema(name)
+            .fields
+            .iter()
+            .all(|f| pinned.schema().field(f.name()).is_some())
+    {
         return Ok(None);
     }
     let scope = scope.clone();

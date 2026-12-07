@@ -7,6 +7,7 @@ mod grouping;
 mod lookup;
 mod operators;
 mod replay;
+mod stats;
 mod viewer;
 mod witness;
 use super::{Gateway, run_search::RunFilter};
@@ -466,6 +467,9 @@ async fn dispatch(
             "witness" => witness::query(&s, &r, &v).await,
             "compare-experiments" | "export-experiments" => {
                 experiments::query(&s, &r, v, op == "export-experiments").await
+            }
+            "group-stats" | "stats-drilldown" => {
+                stats::query(&s, &r, v, op == "stats-drilldown").await
             }
             "filter-documents" => documents::query(&s, &r, v).await,
             "search" => s.search(&r, &v).await,

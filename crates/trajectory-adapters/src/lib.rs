@@ -57,6 +57,22 @@ pub fn native(bytes: &[u8]) -> Result<NativeBatch> {
             "empty event identity"
         );
         let a = &e.attributes;
+        for id in [&a.turn_id, &a.user_id].into_iter().flatten() {
+            ensure!(!id.is_empty(), "empty observability identity");
+        }
+        if let Some(messages) = &a.messages {
+            let mut ids = std::collections::BTreeSet::new();
+            for msg in messages {
+                ensure!(
+                    !msg.id.is_empty() && !msg.role.is_empty() && ids.insert(&msg.id),
+                    "invalid or repeated run message"
+                );
+                ensure!(
+                    msg.content_path.as_ref().is_none_or(|p| !p.is_empty()),
+                    "empty message content path"
+                );
+            }
+        }
         if let Some(raw) = &a.document {
             validate_document(raw)?;
         }

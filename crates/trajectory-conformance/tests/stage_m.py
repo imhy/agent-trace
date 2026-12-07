@@ -124,6 +124,7 @@ def identity():
         TESTS / "query_experiments.py",
         TESTS / "query_lookup.py",
         TESTS / "query_documents.py",
+        TESTS / "query_stats.py",
         TESTS / "query_tree.py",
         TESTS / "stage_e_meter.py",
         TESTS / "stage_f.py",
@@ -402,6 +403,7 @@ class Run:
             "Q01": self.step("point-and-batch-lookup", [sys.executable, TESTS / "query_lookup.py"], True),
             "Q02": self.step("causal-replay-tree", [sys.executable, TESTS / "query_tree.py"], True),
             "Q03": json.loads(ordered_report.read_bytes()),
+            "Q09": self.step("grouped-statistics", [sys.executable, TESTS / "query_stats.py"], True),
             "Q10": self.step("experiment-comparison", [sys.executable, TESTS / "query_experiments.py"], True)
         }
         self.data["query_families"]["Q03"]["cross_project"] = self.data["stage_g_fixtures"]["E10"]
