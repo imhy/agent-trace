@@ -1,4 +1,5 @@
 //! Authorized literal search over individual JSON string leaves.
+pub mod document;
 use serde::{
     Deserialize, Deserializer, Serialize,
     de::{MapAccess, Visitor},

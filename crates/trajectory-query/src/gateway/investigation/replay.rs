@@ -95,7 +95,9 @@ pub(super) async fn response(s: &Server, r: &Reader, v: &Value) -> Result<Value>
     let found=pinned_rows(g,&release,"SELECT document,payload_ref FROM events WHERE source_ns=$1 AND trace_id=$2 AND run_id=$3 AND attempt_id=$4 AND kind='tool.finished' AND payload_ref IS NOT NULL",params).await?;
     let mut matched = None;
     for row in &found {
-        let doc: Value = serde_json::from_str(row["document"].as_str().unwrap_or("null"))?;
+        let doc = crate::search::document::object_fields(row["document"].as_str(), |key| {
+            key == "recorded_call"
+        });
         if doc["recorded_call"]["id"] == call && doc["recorded_call"]["argument_digest"] == digest {
             ensure!(matched.is_none(), "ambiguous recorded call");
             matched = row["payload_ref"].as_str();

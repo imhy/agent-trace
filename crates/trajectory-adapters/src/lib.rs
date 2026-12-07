@@ -9,6 +9,31 @@ pub const NATIVE: &str = "native";
 pub const OTLP_JSON: &str = "otlp-json";
 pub const OTLP_PROTO: &str = "otlp-proto";
 
+// RawValue preserves oversized number lexemes. Keep the previous serde_json
+// nesting bound for the recursive consumers of admitted documents.
+fn validate_document(raw: &str) -> Result<()> {
+    serde_json::from_str::<&serde_json::value::RawValue>(raw)
+        .context("invalid searchable JSON document")?;
+    let mut depth = 0;
+    let mut quoted = false;
+    let mut bytes = raw.bytes();
+    while let Some(byte) = bytes.next() {
+        match byte {
+            b'\\' if quoted => {
+                bytes.next();
+            }
+            b'"' => quoted = !quoted,
+            b'{' | b'[' if !quoted => {
+                depth += 1;
+                ensure!(depth < 128, "searchable JSON nesting limit exceeded");
+            }
+            b'}' | b']' if !quoted => depth -= 1,
+            _ => (),
+        }
+    }
+    Ok(())
+}
+
 pub fn native(bytes: &[u8]) -> Result<NativeBatch> {
     let batch: NativeBatch = serde_json::from_slice(bytes)?;
     ensure!(
@@ -33,8 +58,7 @@ pub fn native(bytes: &[u8]) -> Result<NativeBatch> {
         );
         let a = &e.attributes;
         if let Some(raw) = &a.document {
-            serde_json::from_str::<serde_json::Value>(raw)
-                .context("invalid searchable JSON document")?;
+            validate_document(raw)?;
         }
         match (&a.cost_units, &a.cost_currency, a.cost_scale) {
             (None, None, None) => (),

@@ -11,6 +11,8 @@ lance-index = { version = "=14.0.3", default-features = false }
 lance-linalg = { version = "=14.0.3", default-features = false }
 tempfile = "3"
 memchr = "2"
+bigdecimal = "0.4"
+regex = "1"
 simd-json = "0.19"
 sqlx.workspace = true
 trajectory-writer = { path = "../trajectory-writer" }
