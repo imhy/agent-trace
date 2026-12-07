@@ -180,6 +180,28 @@ def record(results, families, pruning=None, scalar_ranges=None):
                           "trials":["Q01","Q03"], "reference":"producer identities and pinned ordinal-20 cursor",
                           "mechanism":"Lance deletion files, physical row-address remap and versioned indexes",
                           "point_reads":len(points), "memwal":"disabled by Stage D"}
+    usage = families.get("Q12", {}).get("bucket_trial", {})
+    if usage:
+        cases = usage["cases"]
+        fields = {field for field, plan in usage["plans"].items()
+                  if any(field + "_btree" in row["plan"] and "ScalarIndexQuery" in row["plan"] for row in plan)}
+        if (fields == {"user_id", "window_epoch_s"}
+                and {case["population"]["input"] for case in cases} == {"completed_root_usage_5m", "run_contributions"}
+                and {case["request"]["release"] for case in cases} >= {1, 3, 4}
+                and all(case["actual"] == case["expected"] and case["population"]["grain"] == "completed_root"
+                        and case["population"]["policy"] for case in cases)):
+            entries["I14"] = {"status": "partial", "trial": "Q12", "tier": "sealed",
+                              "mechanism": "versioned completed-root usage buckets and exact run contributions",
+                              "reference": "independent corrected root membership, usage and exact quantiles",
+                              "bucket_cases": len(cases), "physical_fields": sorted(fields),
+                              "remaining": "qualify trace and thread summaries at their declared grain"}
+    if (entries["I19"]["status"] == "trial passed" and ordered.get("fragment_bound_expected")
+            and ordered["fragment_bound_expected"] == ordered.get("fragment_bound_actual")):
+        entries["I03"] = {"status": "partial", "trial": "Q03", "tier": "sealed",
+                          "mechanism": "Lance ordered status and start-key ranges with scoped tie-breaks",
+                          "reference": "exhaustive rank-20 page and pinned continuation after correction and compaction",
+                          "verified_orders": ["newest runs"],
+                          "remaining": "qualify root and oldest listings and the tenfold-history first-page workload"}
     for index, mechanism, fallback in (
         ("I06", "optional bitmap and label-list", "scalar status predicates and exact decoded facet membership"),
         ("I12", "optional Bloom-filter skipping", "exact B-tree and residual scan"),
@@ -208,7 +230,7 @@ def candidate(configuration):
     return {"agent_trace": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),
             "lance": source, "lock_sha256": sha(ROOT / "Cargo.lock"),
             "sha256": {name: sha(BIN / name) for name in BINARIES},
-            "fixtures_sha256": {name: sha(TESTS / name) for name in (*TRIALS.values(), "query_documents.py", "query_feedback.py", "query_adjacency.py", "query_threads.py", "query_tree.py", "query_links.py", "stage_h.py", "stage_f.py", "query_lookup.py", "query_payload_bindings.py")}}
+            "fixtures_sha256": {name: sha(TESTS / name) for name in (*TRIALS.values(), "query_documents.py", "query_feedback.py", "query_adjacency.py", "query_threads.py", "query_tree.py", "query_links.py", "stage_h.py", "stage_f.py", "query_lookup.py", "query_payload_bindings.py", "query_activity.py")}}
 
 
 def main():
@@ -267,6 +289,9 @@ def main():
     bindings = subprocess.run([sys.executable, TESTS / "query_payload_bindings.py"], cwd=ROOT, stdout=subprocess.PIPE, text=True)
     if bindings.returncode == 0:
         families.setdefault("Q01", {})["payload_bindings"] = json.loads(bindings.stdout)
+    activity = subprocess.run([sys.executable, TESTS / "query_activity.py"], cwd=ROOT, stdout=subprocess.PIPE, text=True)
+    if activity.returncode == 0:
+        families["Q12"] = json.loads(activity.stdout)
     engine = {}
     for key, example in (("fragment_pruning", "pruning_trial"), ("scalar_ranges", "scalar_range_trial")):
         trial = subprocess.run(["cargo", *config, "run", "--quiet", "--locked", "-p", "trajectory-writer",
@@ -276,7 +301,8 @@ def main():
     if before != candidate(config):
         raise RuntimeError("candidate changed during index qualification")
     print(json.dumps({"candidate": before, "trials": results, "query_families": families, **engine, "index_requirements": requirements}, sort_keys=True))
-    return int(bool(run.returncode or feedback.returncode or tree.returncode or adjacency.returncode or links.returncode or lookup.returncode or bindings.returncode or ordered.returncode or witnesses.returncode or threads.returncode or not all(engine.values()))
+    return int(bool(run.returncode or feedback.returncode or tree.returncode or adjacency.returncode or links.returncode or lookup.returncode or bindings.returncode or ordered.returncode or witnesses.returncode or threads.returncode or activity.returncode or not all(engine.values()))
+               or requirements["I14"]["status"] not in ("partial", "trial passed")
                or any(v["verdict"] != "passed" for v in results.values())
                or any(requirements[index]["status"] != "trial passed" for index in
                       ("I01", "I04", "I05", "I07", "I08", "I09", "I10", "I11", "I13", "I15", "I17", "I19")))
