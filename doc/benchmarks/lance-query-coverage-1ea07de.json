@@ -1,0 +1,5443 @@
+{
+  "candidate": {
+    "agent_trace": "1ea07deaa54a8e48150d0ea0a26da5b18dc9904d",
+    "fixtures_sha256": {
+      "query_documents.py": "87cbb7d52a7925007996c4ed419f85ea146f010868a8484c24cdbf020f505dc9",
+      "step33.py": "1ec4e2a587cb7a43fa3a6a43b00ecb4c6e0b6eab9e6a62ffff0b8e25bfa3e053",
+      "step36.py": "dd92abaf82ceba63e359e07cc75186c0c87ae0dc7787181ed987ea7be93f568b",
+      "step38.py": "09177ca437f81780d73f33d31aac49c3fdcd651884b094a7d162da32eda66c5d"
+    },
+    "lance": {
+      "commit": "c752e722a131b2c27cbf9734263bcac83ff95677",
+      "dirty": false,
+      "source": null,
+      "version": "14.0.3"
+    },
+    "lock_sha256": "95455f8c9a01ff3e2c87101112db0c3697de5f66de9d5c1da3238d685a6145d6",
+    "sha256": {
+      "trajectory": "63cb87b2a49cf402fde6bc4d689b88e2562deba1e32c780b5aef425ea1297216",
+      "trajectory-ingest": "3df6e40e5229b9cea8ebbe29452f7d7150c9262b0566ed54caed543352283f76",
+      "trajectory-query": "5e238f4a9ea9d39ca4e879c488a46124ac2596532e05f37a915df97d0b1ef774",
+      "trajectory-wal-replica": "da131b58f3d8ccfe00f987ef7656b354abd4f24a20d21be11d0f75a50045e839",
+      "trajectory-writer": "991c99998ae3d612704ad67938da9c37b99052c333e58c7adfcc28fab207f228"
+    }
+  },
+  "index_requirements": {
+    "I01": {
+      "mechanism": "exact event B-tree with active Cuckoo and sealed Ribbon filters",
+      "reference": "producer receipts and exact revision fold",
+      "status": "trial passed",
+      "trial": "E22"
+    },
+    "I02": {
+      "exercised_query_families": [
+        "Q01",
+        "Q02"
+      ],
+      "mechanism": "Lance B-tree on trace_id/run_id plus scoped identity comparison",
+      "remaining": "Measure full-key lookup I/O at 10× history on these binaries.",
+      "status": "partial"
+    },
+    "I03": {
+      "exercised_query_families": [
+        "Q03"
+      ],
+      "mechanism": "Lance B-tree on start_order_key and an authorized top-K sort",
+      "remaining": "Measure bounded work and ordered-page latency on the final candidate.",
+      "status": "partial"
+    },
+    "I04": {
+      "exercised_query_families": [
+        "Q02",
+        "Q04",
+        "Q08"
+      ],
+      "mechanism": "Lance replay and run contribution tables with trace and thread lookups",
+      "remaining": "Verify both traversal directions and record physical plans after relinking.",
+      "status": "partial"
+    },
+    "I05": {
+      "exercised_query_families": [
+        "Q03"
+      ],
+      "mechanism": "Lance manifest and fragment pruning",
+      "remaining": "Run a fragment with deliberately missing bounds on the twentieth winner across rewrite.",
+      "status": "partial"
+    },
+    "I06": {
+      "mechanism": "optional bitmap and label-list",
+      "public_cases": [
+        "Q03",
+        "Q13"
+      ],
+      "reference": "scalar status predicate and exact decoded facet values",
+      "status": "disabled"
+    },
+    "I07": {
+      "exercised_query_families": [
+        "Q01",
+        "Q06"
+      ],
+      "mechanism": "Lance B-trees on typed scalar columns",
+      "remaining": "Record range-end and coverage evidence for each enabled promoted field.",
+      "status": "partial"
+    },
+    "I08": {
+      "exercised_query_families": [
+        "Q06"
+      ],
+      "mechanism": "Lance path-presence candidates with strict typed residual",
+      "remaining": "Implement and qualify typed ranges or a governed type-preserving promotion.",
+      "status": "partial"
+    },
+    "I09": {
+      "mechanism": "Lance path dictionary and row-ordinal presence postings",
+      "public_cases": {
+        "analyzed": 1,
+        "cases": 7,
+        "family": "Q05",
+        "indexed_and_exact_agree": true
+      },
+      "reference": "literal dotted key, nested component, null, empty object and pinned complement",
+      "status": "trial passed",
+      "trial": "Q05"
+    },
+    "I10": {
+      "mechanism": "TRJSIDX1 decoded leaf positions",
+      "public_cases": {
+        "analyzed": 2,
+        "cases": 11,
+        "family": "Q06",
+        "indexed_and_exact_agree": true
+      },
+      "reference": "decoded literal at one authorized path",
+      "status": "trial passed",
+      "trial": "E25"
+    },
+    "I11": {
+      "mechanism": "TRJSIDX1 substring candidates and residual",
+      "public_cases": {
+        "analyzed": 2,
+        "cases": 14,
+        "family": "Q07",
+        "indexed_and_exact_agree": true
+      },
+      "reference": "decoded substring with the only permitted match in the uncovered tail",
+      "status": "trial passed",
+      "trial": "E25"
+    },
+    "I12": {
+      "mechanism": "optional Bloom filter",
+      "public_cases": [
+        "Q01"
+      ],
+      "reference": "Lance scalar key lookup and scoped equality",
+      "status": "disabled"
+    },
+    "I13": {
+      "exercised_query_families": [
+        "Q09",
+        "Q10",
+        "Q15"
+      ],
+      "mechanism": "Lance experiment observations and monitor evaluation results",
+      "remaining": "Qualify subject, feedback ID, revision and typed score/value access.",
+      "status": "partial"
+    },
+    "I14": {
+      "exercised_query_families": [
+        "Q08",
+        "Q09",
+        "Q12"
+      ],
+      "mechanism": "Versioned Lance run_contributions, keyed by trace, thread, user and bucket",
+      "remaining": "Capture the enabled keyed access plans and partial-coverage behavior.",
+      "status": "partial"
+    },
+    "I15": {
+      "exercised_query_families": [
+        "Q01"
+      ],
+      "mechanism": "Scoped payload and attachment locators with current policy checks",
+      "remaining": "Record dependency lookup and erasure/hold behavior on the final build.",
+      "status": "partial"
+    },
+    "I16": {
+      "exercised_query_families": [
+        "Q10",
+        "Q15"
+      ],
+      "mechanism": "Lance experiment membership and pinned monitor outputs with catalog outbox",
+      "remaining": "Qualify the repair dependency lookup and record physical plans across compaction.",
+      "status": "partial"
+    },
+    "I17": {
+      "mechanism": "IVF_HNSW_SQ over pinned visible prototypes",
+      "reference": "exact neighbors, held-out causes and exact grouping",
+      "status": "trial passed",
+      "trial": "E27"
+    },
+    "I18": {
+      "scope": "experimental list, spatial and similarity indexes",
+      "status": "deferred"
+    },
+    "I19": {
+      "exercised_query_families": [
+        "Q01",
+        "Q02",
+        "Q03"
+      ],
+      "mechanism": "Lance deletion and fragment remap on pinned datasets",
+      "remaining": "Complete the remap and deletion audit on the final candidate.",
+      "status": "partial"
+    }
+  },
+  "public_fixture_sha256": {
+    "query_activity.py": "eb022a421122876fe54ca66df7d2dc60158e01f934e5f0c523939a339da1ede1",
+    "query_documents.py": "87cbb7d52a7925007996c4ed419f85ea146f010868a8484c24cdbf020f505dc9",
+    "query_experiments.py": "e475a836821ea28c12c9ed6b9392e7bd0a3133b08e998f1267720ac10ca20890",
+    "query_lookup.py": "c29f21871bf2693fc2ef486f9dd93190774d985d4df0bb337581032f29e30b0b",
+    "query_monitor.py": "9875e879fb7efa84107c31ac77f0d70a4743fadc0265ecf310a01cfceedd2d8f",
+    "query_profiles.py": "2d9cda77b8fbbda24fbdd6359c103d0e727de373bb6fba078554ced2f4e1c136",
+    "query_stats.py": "2f5ac07ffff82e1222fc02bdb2f12a98b7283a88e936152ce9de29d3b797ca8d",
+    "query_threads.py": "8bd15406703f5a564cd2eb3fe547d8741c9318f3f71d4420658bb4f213f64947",
+    "query_tree.py": "f4a23e03da7c944d90520f5d2a369480f7abf29c143cfb2b6d0b35182e2c8338",
+    "query_views.py": "7389ac746641ae2f6201427b88db8aaf57a35460c80d779a1e7ab617d9d8c974",
+    "stage_f.py": "bdedd4e954acfeb2b382526b793c196bb7d64d73b2959de24148f9947043cead",
+    "stage_g.py": "67d1016f11069ff4db728c50d611e4eb5a4ba734b85b33e815f2b5ea2fbb761b",
+    "stage_h.py": "d22a456c5461876045534c1b9910a068e8e1d20b53ac66334f58022155d0d547"
+  },
+  "query_families": {
+    "Q01": {
+      "actual_ids": [
+        "a",
+        "b"
+      ],
+      "attachment_sha256": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
+      "batch_request": {
+        "keys": [
+          {
+            "run_id": "b",
+            "source_ns": "native",
+            "trace_id": "trace"
+          },
+          {
+            "run_id": "hidden",
+            "source_ns": "native",
+            "trace_id": "trace"
+          },
+          {
+            "run_id": "a",
+            "source_ns": "native",
+            "trace_id": "trace"
+          },
+          {
+            "run_id": "b",
+            "source_ns": "native",
+            "trace_id": "trace"
+          }
+        ],
+        "release": 1,
+        "scope": "acme/red"
+      },
+      "caller": "fixture-reader",
+      "erased_attachment": "denied",
+      "expected_ids": [
+        "a",
+        "b"
+      ],
+      "family": "Q01",
+      "fetch_body_bytes": 39,
+      "fixture": "query_lookup.py",
+      "metadata_body_bytes": 0,
+      "metadata_body_gets": 0,
+      "point_request": {
+        "release": 1,
+        "run_id": "a",
+        "scope": "acme/red",
+        "source_ns": "native",
+        "trace_id": "trace"
+      },
+      "profile": "CORE and OBSERVABILITY",
+      "release": 1,
+      "revoked_attachment": "denied",
+      "scope": "acme/red",
+      "status": "MVP scenario passed"
+    },
+    "Q02": {
+      "actual_pinned_pages": [
+        [
+          "p"
+        ],
+        [
+          "c"
+        ]
+      ],
+      "after_compaction": 3,
+      "caller": "fixture-reader and fixture-sql-operator",
+      "expected_pinned_pages": [
+        [
+          "p"
+        ],
+        [
+          "c"
+        ]
+      ],
+      "family": "Q02",
+      "fixture": "query_tree.py",
+      "member_ids": [
+        "c",
+        "p"
+      ],
+      "old_release": 1,
+      "profile": "CORE and OBSERVABILITY",
+      "request": {
+        "release": 1,
+        "scope": "acme/red",
+        "source_ns": "native",
+        "trace_id": "T"
+      },
+      "root_ids": [
+        "p"
+      ],
+      "scope": "acme/red",
+      "status": "MVP scenario passed"
+    },
+    "Q03": {
+      "actual_continuation": [
+        [
+          "b",
+          "tie"
+        ]
+      ],
+      "actual_page_one": [
+        [
+          "r01",
+          "r01"
+        ],
+        [
+          "r02",
+          "r02"
+        ],
+        [
+          "r03",
+          "r03"
+        ],
+        [
+          "r04",
+          "r04"
+        ],
+        [
+          "r05",
+          "r05"
+        ],
+        [
+          "r06",
+          "r06"
+        ],
+        [
+          "r07",
+          "r07"
+        ],
+        [
+          "r08",
+          "r08"
+        ],
+        [
+          "r09",
+          "r09"
+        ],
+        [
+          "r10",
+          "r10"
+        ],
+        [
+          "r11",
+          "r11"
+        ],
+        [
+          "r12",
+          "r12"
+        ],
+        [
+          "r13",
+          "r13"
+        ],
+        [
+          "r14",
+          "r14"
+        ],
+        [
+          "r15",
+          "r15"
+        ],
+        [
+          "r16",
+          "r16"
+        ],
+        [
+          "r17",
+          "r17"
+        ],
+        [
+          "r18",
+          "r18"
+        ],
+        [
+          "r19",
+          "r19"
+        ],
+        [
+          "a",
+          "tie"
+        ]
+      ],
+      "caller": "fixture-reader",
+      "continuation_cuts": {
+        "acme/red": 1
+      },
+      "cross_project": {
+        "cuts": {
+          "acme/blue": 1,
+          "acme/red": 1
+        },
+        "rows": [
+          [
+            "absent",
+            "acme/red"
+          ],
+          [
+            "boundary",
+            "acme/red"
+          ],
+          [
+            "long",
+            "acme/red"
+          ],
+          [
+            "moved",
+            "acme/red"
+          ],
+          [
+            "one",
+            "acme/red"
+          ],
+          [
+            "split",
+            "acme/red"
+          ],
+          [
+            "tie",
+            "acme/blue"
+          ],
+          [
+            "tie",
+            "acme/red"
+          ],
+          [
+            "wrong",
+            "acme/red"
+          ],
+          [
+            "zero",
+            "acme/red"
+          ]
+        ]
+      },
+      "expected_continuation": [
+        [
+          "b",
+          "tie"
+        ]
+      ],
+      "expected_page_one": [
+        [
+          "r01",
+          "r01"
+        ],
+        [
+          "r02",
+          "r02"
+        ],
+        [
+          "r03",
+          "r03"
+        ],
+        [
+          "r04",
+          "r04"
+        ],
+        [
+          "r05",
+          "r05"
+        ],
+        [
+          "r06",
+          "r06"
+        ],
+        [
+          "r07",
+          "r07"
+        ],
+        [
+          "r08",
+          "r08"
+        ],
+        [
+          "r09",
+          "r09"
+        ],
+        [
+          "r10",
+          "r10"
+        ],
+        [
+          "r11",
+          "r11"
+        ],
+        [
+          "r12",
+          "r12"
+        ],
+        [
+          "r13",
+          "r13"
+        ],
+        [
+          "r14",
+          "r14"
+        ],
+        [
+          "r15",
+          "r15"
+        ],
+        [
+          "r16",
+          "r16"
+        ],
+        [
+          "r17",
+          "r17"
+        ],
+        [
+          "r18",
+          "r18"
+        ],
+        [
+          "r19",
+          "r19"
+        ],
+        [
+          "a",
+          "tie"
+        ]
+      ],
+      "family": "Q03",
+      "first_release": 1,
+      "first_request": {
+        "cuts": {
+          "acme/red": 1
+        },
+        "filter": {
+          "end": "2026-01-02T00:00:00Z",
+          "start": "2026-01-01T00:00:00Z",
+          "status": "error"
+        },
+        "size": 20
+      },
+      "fixture": "stage_f.py:rank_twenty",
+      "fresh_compacted_page": [
+        [
+          "r01",
+          "r01"
+        ],
+        [
+          "r02",
+          "r02"
+        ],
+        [
+          "r03",
+          "r03"
+        ],
+        [
+          "r04",
+          "r04"
+        ],
+        [
+          "r05",
+          "r05"
+        ],
+        [
+          "r06",
+          "r06"
+        ],
+        [
+          "r07",
+          "r07"
+        ],
+        [
+          "r08",
+          "r08"
+        ],
+        [
+          "r09",
+          "r09"
+        ],
+        [
+          "r10",
+          "r10"
+        ],
+        [
+          "r11",
+          "r11"
+        ],
+        [
+          "r12",
+          "r12"
+        ],
+        [
+          "r13",
+          "r13"
+        ],
+        [
+          "r14",
+          "r14"
+        ],
+        [
+          "r15",
+          "r15"
+        ],
+        [
+          "r16",
+          "r16"
+        ],
+        [
+          "r17",
+          "r17"
+        ],
+        [
+          "r18",
+          "r18"
+        ],
+        [
+          "r19",
+          "r19"
+        ],
+        [
+          "b",
+          "tie"
+        ]
+      ],
+      "profile": "CORE and OBSERVABILITY",
+      "revoked_cursor": "denied",
+      "scope": "acme/red",
+      "sql_page_one": [
+        [
+          "r01",
+          "r01"
+        ],
+        [
+          "r02",
+          "r02"
+        ],
+        [
+          "r03",
+          "r03"
+        ],
+        [
+          "r04",
+          "r04"
+        ],
+        [
+          "r05",
+          "r05"
+        ],
+        [
+          "r06",
+          "r06"
+        ],
+        [
+          "r07",
+          "r07"
+        ],
+        [
+          "r08",
+          "r08"
+        ],
+        [
+          "r09",
+          "r09"
+        ],
+        [
+          "r10",
+          "r10"
+        ],
+        [
+          "r11",
+          "r11"
+        ],
+        [
+          "r12",
+          "r12"
+        ],
+        [
+          "r13",
+          "r13"
+        ],
+        [
+          "r14",
+          "r14"
+        ],
+        [
+          "r15",
+          "r15"
+        ],
+        [
+          "r16",
+          "r16"
+        ],
+        [
+          "r17",
+          "r17"
+        ],
+        [
+          "r18",
+          "r18"
+        ],
+        [
+          "r19",
+          "r19"
+        ],
+        [
+          "a",
+          "tie"
+        ]
+      ],
+      "status": "MVP scenario passed",
+      "window": {
+        "end": "2026-01-02T00:00:00Z",
+        "start": "2026-01-01T00:00:00Z"
+      }
+    },
+    "Q04": {
+      "caller": "fixture-reader",
+      "cases": [
+        {
+          "actual": [],
+          "expected": [],
+          "plan": "ScopedExistsSemiJoinExec, metrics=[]\n  VisibleRunScanExec, metrics=[]\n    ProjectionExec: expr=[document@5 as document, parent_run_id@3 as parent_run_id, run_id@2 as run_id, source_ns@0 as source_ns, status@4 as status, trace_id@1 as trace_id], metrics=[output_rows=3, elapsed_compute=27.76µs, output_bytes=1101.0 B, output_batches=1, expr_0_eval_time=2.96µs, expr_1_eval_time=441ns, expr_2_eval_time=280ns, expr_3_eval_time=341ns, expr_4_eval_time=281ns, expr_5_eval_time=290ns]\n      LanceRead: uri=scopes/acme/blue/releases/7ae7c2b3-ec85-416c-97ab-fd374a9b85c0/runs.lance/data, projection=[source_ns, trace_id, run_id, parent_run_id, status, document], num_fragments=1, range_before=None, range_after=None, row_id=false, row_addr=false, full_filter=run_id != Utf8(\"hidden\"), refine_filter=--, metrics=[output_rows=3, elapsed_compute=4.08ms, output_bytes=0.0 B, output_batches=0, fragments_scanned=1, ranges_scanned=2, rows_scanned=3, bytes_read=7.48 K, iops=2, requests=2, task_wait_time=4.08ms]\n        CooperativeExec, metrics=[]\n          ScalarIndexQuery: query=NOT([run_id = hidden]@run_id_btree(BTree)), metrics=[output_rows=2, elapsed_compute=4.00ms, output_bytes=5.2 KB, output_batches=2, index_cache_hits=0, index_cache_misses=1, index_comparisons=4, indices_loaded=1, membership_pages_checked=0, membership_pages_skipped=0, parts_loaded=1, bytes_read=0, iops=0, requests=0, index_cpu_queue_wait_time=1ns, index_distance_topk_time=1ns, index_open_time=1ns, index_partition_load_time=1ns, index_partition_prepare_time=1ns, index_prefilter_wait_time=1ns, index_query_prepare_time=1ns, index_result_materialize_time=1ns, index_search_time=1ns, search_time=8.38ms, serialization_time=53.57µs]\n",
+          "request": {
+            "clauses": [
+              {
+                "predicates": [
+                  {
+                    "eq": "error",
+                    "field": "status"
+                  },
+                  {
+                    "eq": "X",
+                    "field": "document.service"
+                  }
+                ],
+                "scope": "trace"
+              }
+            ],
+            "entity": "trace",
+            "release": 1,
+            "scope": "acme/blue"
+          }
+        },
+        {
+          "actual": [
+            {
+              "id": [
+                "native",
+                "T"
+              ],
+              "witnesses": [
+                {
+                  "run_id": "f",
+                  "source_ns": "native",
+                  "trace_id": "T"
+                },
+                {
+                  "run_id": "x",
+                  "source_ns": "native",
+                  "trace_id": "T"
+                }
+              ]
+            }
+          ],
+          "expected": [
+            {
+              "id": [
+                "native",
+                "T"
+              ],
+              "witnesses": [
+                {
+                  "run_id": "f",
+                  "source_ns": "native",
+                  "trace_id": "T"
+                },
+                {
+                  "run_id": "x",
+                  "source_ns": "native",
+                  "trace_id": "T"
+                }
+              ]
+            }
+          ],
+          "plan": "ScopedExistsSemiJoinExec, metrics=[]\n  VisibleRunScanExec, metrics=[]\n    ProjectionExec: expr=[document@5 as document, parent_run_id@3 as parent_run_id, run_id@2 as run_id, source_ns@0 as source_ns, status@4 as status, trace_id@1 as trace_id], metrics=[output_rows=3, elapsed_compute=22.43µs, output_bytes=1101.0 B, output_batches=1, expr_0_eval_time=2.28µs, expr_1_eval_time=220ns, expr_2_eval_time=151ns, expr_3_eval_time=150ns, expr_4_eval_time=130ns, expr_5_eval_time=160ns]\n      LanceRead: uri=scopes/acme/blue/releases/7ae7c2b3-ec85-416c-97ab-fd374a9b85c0/runs.lance/data, projection=[source_ns, trace_id, run_id, parent_run_id, status, document], num_fragments=1, range_before=None, range_after=None, row_id=false, row_addr=false, full_filter=run_id != Utf8(\"hidden\"), refine_filter=--, metrics=[output_rows=3, elapsed_compute=2.50ms, output_bytes=0.0 B, output_batches=0, fragments_scanned=1, ranges_scanned=2, rows_scanned=3, bytes_read=1.37 K, iops=1, requests=1, task_wait_time=2.50ms]\n        CooperativeExec, metrics=[]\n          ScalarIndexQuery: query=NOT([run_id = hidden]@run_id_btree(BTree)), metrics=[output_rows=2, elapsed_compute=548.16µs, output_bytes=5.2 KB, output_batches=2, index_cache_hits=1, index_cache_misses=0, index_comparisons=4, indices_loaded=0, membership_pages_checked=0, membership_pages_skipped=0, parts_loaded=0, bytes_read=0, iops=0, requests=0, index_cpu_queue_wait_time=1ns, index_distance_topk_time=1ns, index_open_time=1ns, index_partition_load_time=1ns, index_partition_prepare_time=1ns, index_prefilter_wait_time=1ns, index_query_prepare_time=1ns, index_result_materialize_time=1ns, index_search_time=1ns, search_time=434.35µs, serialization_time=42.27µs]\n",
+          "request": {
+            "clauses": [
+              {
+                "predicates": [
+                  {
+                    "eq": "error",
+                    "field": "status"
+                  }
+                ],
+                "scope": "trace"
+              },
+              {
+                "predicates": [
+                  {
+                    "eq": "X",
+                    "field": "document.service"
+                  }
+                ],
+                "scope": "trace"
+              }
+            ],
+            "entity": "trace",
+            "release": 1,
+            "scope": "acme/blue"
+          }
+        },
+        {
+          "actual": [
+            {
+              "id": [
+                "native",
+                "T"
+              ],
+              "witnesses": [
+                {
+                  "run_id": "g",
+                  "source_ns": "native",
+                  "trace_id": "T"
+                }
+              ]
+            }
+          ],
+          "expected": [
+            {
+              "id": [
+                "native",
+                "T"
+              ],
+              "witnesses": [
+                {
+                  "run_id": "g",
+                  "source_ns": "native",
+                  "trace_id": "T"
+                }
+              ]
+            }
+          ],
+          "plan": "ScopedExistsSemiJoinExec, metrics=[]\n  VisibleRunScanExec, metrics=[]\n    ProjectionExec: expr=[document@5 as document, parent_run_id@3 as parent_run_id, run_id@2 as run_id, source_ns@0 as source_ns, status@4 as status, trace_id@1 as trace_id], metrics=[output_rows=4, elapsed_compute=28.55µs, output_bytes=1326.0 B, output_batches=2, expr_0_eval_time=3.02µs, expr_1_eval_time=351ns, expr_2_eval_time=421ns, expr_3_eval_time=351ns, expr_4_eval_time=260ns, expr_5_eval_time=300ns]\n      LanceRead: uri=scopes/acme/blue/releases/7ae7c2b3-ec85-416c-97ab-fd374a9b85c0/runs.lance/data, projection=[source_ns, trace_id, run_id, parent_run_id, status, document], num_fragments=2, range_before=None, range_after=None, row_id=false, row_addr=false, full_filter=run_id != Utf8(\"hidden\"), refine_filter=--, metrics=[output_rows=4, elapsed_compute=3.20ms, output_bytes=0.0 B, output_batches=0, fragments_scanned=2, ranges_scanned=3, rows_scanned=4, bytes_read=12.49 K, iops=3, requests=3, task_wait_time=3.20ms]\n        CooperativeExec, metrics=[]\n          ScalarIndexQuery: query=NOT([run_id = hidden]@run_id_btree(BTree)), metrics=[output_rows=2, elapsed_compute=3.56ms, output_bytes=5.2 KB, output_batches=2, index_cache_hits=0, index_cache_misses=1, index_comparisons=4, indices_loaded=2, membership_pages_checked=0, membership_pages_skipped=0, parts_loaded=1, bytes_read=0, iops=0, requests=0, index_cpu_queue_wait_time=1ns, index_distance_topk_time=1ns, index_open_time=1ns, index_partition_load_time=1ns, index_partition_prepare_time=1ns, index_prefilter_wait_time=1ns, index_query_prepare_time=1ns, index_result_materialize_time=1ns, index_search_time=1ns, search_time=6.58ms, serialization_time=36.59µs]\n",
+          "request": {
+            "clauses": [
+              {
+                "predicates": [
+                  {
+                    "eq": "error",
+                    "field": "status"
+                  },
+                  {
+                    "eq": "X",
+                    "field": "document.service"
+                  }
+                ],
+                "scope": "trace"
+              }
+            ],
+            "entity": "trace",
+            "release": 2,
+            "scope": "acme/blue"
+          }
+        },
+        {
+          "actual": [
+            {
+              "id": [
+                "native",
+                "T"
+              ],
+              "witnesses": [
+                {
+                  "run_id": "f",
+                  "source_ns": "native",
+                  "trace_id": "T"
+                },
+                {
+                  "run_id": "x",
+                  "source_ns": "native",
+                  "trace_id": "T"
+                }
+              ]
+            }
+          ],
+          "expected": [
+            {
+              "id": [
+                "native",
+                "T"
+              ],
+              "witnesses": [
+                {
+                  "run_id": "f",
+                  "source_ns": "native",
+                  "trace_id": "T"
+                },
+                {
+                  "run_id": "x",
+                  "source_ns": "native",
+                  "trace_id": "T"
+                }
+              ]
+            }
+          ],
+          "plan": "ScopedExistsSemiJoinExec, metrics=[]\n  VisibleRunScanExec, metrics=[]\n    ProjectionExec: expr=[document@5 as document, parent_run_id@3 as parent_run_id, run_id@2 as run_id, source_ns@0 as source_ns, status@4 as status, trace_id@1 as trace_id], metrics=[output_rows=3, elapsed_compute=36.70µs, output_bytes=1101.0 B, output_batches=1, expr_0_eval_time=3.43µs, expr_1_eval_time=341ns, expr_2_eval_time=330ns, expr_3_eval_time=200ns, expr_4_eval_time=270ns, expr_5_eval_time=221ns]\n      LanceRead: uri=scopes/acme/blue/releases/7ae7c2b3-ec85-416c-97ab-fd374a9b85c0/runs.lance/data, projection=[source_ns, trace_id, run_id, parent_run_id, status, document], num_fragments=1, range_before=None, range_after=None, row_id=false, row_addr=false, full_filter=run_id != Utf8(\"hidden\"), refine_filter=--, metrics=[output_rows=3, elapsed_compute=3.81ms, output_bytes=0.0 B, output_batches=0, fragments_scanned=1, ranges_scanned=2, rows_scanned=3, bytes_read=7.48 K, iops=2, requests=2, task_wait_time=3.81ms]\n        CooperativeExec, metrics=[]\n          ScalarIndexQuery: query=NOT([run_id = hidden]@run_id_btree(BTree)), metrics=[output_rows=2, elapsed_compute=3.32ms, output_bytes=5.2 KB, output_batches=2, index_cache_hits=0, index_cache_misses=1, index_comparisons=4, indices_loaded=1, membership_pages_checked=0, membership_pages_skipped=0, parts_loaded=1, bytes_read=0, iops=0, requests=0, index_cpu_queue_wait_time=1ns, index_distance_topk_time=1ns, index_open_time=1ns, index_partition_load_time=1ns, index_partition_prepare_time=1ns, index_prefilter_wait_time=1ns, index_query_prepare_time=1ns, index_result_materialize_time=1ns, index_search_time=1ns, search_time=6.26ms, serialization_time=53.63µs]\n",
+          "request": {
+            "clauses": [
+              {
+                "predicates": [
+                  {
+                    "eq": "error",
+                    "field": "status"
+                  }
+                ],
+                "scope": "trace"
+              },
+              {
+                "predicates": [
+                  {
+                    "eq": "X",
+                    "field": "document.service"
+                  }
+                ],
+                "scope": "trace"
+              }
+            ],
+            "entity": "trace",
+            "release": 1,
+            "scope": "acme/blue"
+          }
+        },
+        {
+          "actual": [
+            {
+              "id": [
+                "native",
+                "T"
+              ],
+              "witnesses": [
+                {
+                  "run_id": "g",
+                  "source_ns": "native",
+                  "trace_id": "T"
+                }
+              ]
+            }
+          ],
+          "expected": [
+            {
+              "id": [
+                "native",
+                "T"
+              ],
+              "witnesses": [
+                {
+                  "run_id": "g",
+                  "source_ns": "native",
+                  "trace_id": "T"
+                }
+              ]
+            }
+          ],
+          "plan": "ScopedExistsSemiJoinExec, metrics=[]\n  VisibleRunScanExec, metrics=[]\n    ProjectionExec: expr=[document@5 as document, parent_run_id@3 as parent_run_id, run_id@2 as run_id, source_ns@0 as source_ns, status@4 as status, trace_id@1 as trace_id], metrics=[output_rows=4, elapsed_compute=58.69µs, output_bytes=1326.0 B, output_batches=2, expr_0_eval_time=16.42µs, expr_1_eval_time=892ns, expr_2_eval_time=771ns, expr_3_eval_time=752ns, expr_4_eval_time=732ns, expr_5_eval_time=842ns]\n      LanceRead: uri=scopes/acme/blue/releases/7ae7c2b3-ec85-416c-97ab-fd374a9b85c0/runs.lance/data, projection=[source_ns, trace_id, run_id, parent_run_id, status, document], num_fragments=2, range_before=None, range_after=None, row_id=false, row_addr=false, full_filter=run_id != Utf8(\"hidden\"), refine_filter=--, metrics=[output_rows=4, elapsed_compute=3.40ms, output_bytes=0.0 B, output_batches=0, fragments_scanned=2, ranges_scanned=3, rows_scanned=4, bytes_read=12.49 K, iops=3, requests=3, task_wait_time=3.40ms]\n        CooperativeExec, metrics=[]\n          ScalarIndexQuery: query=NOT([run_id = hidden]@run_id_btree(BTree)), metrics=[output_rows=2, elapsed_compute=4.13ms, output_bytes=5.2 KB, output_batches=2, index_cache_hits=0, index_cache_misses=1, index_comparisons=4, indices_loaded=2, membership_pages_checked=0, membership_pages_skipped=0, parts_loaded=1, bytes_read=0, iops=0, requests=0, index_cpu_queue_wait_time=1ns, index_distance_topk_time=1ns, index_open_time=1ns, index_partition_load_time=1ns, index_partition_prepare_time=1ns, index_prefilter_wait_time=1ns, index_query_prepare_time=1ns, index_result_materialize_time=1ns, index_search_time=1ns, search_time=7.05ms, serialization_time=42.70µs]\n",
+          "request": {
+            "clauses": [
+              {
+                "predicates": [
+                  {
+                    "eq": "error",
+                    "field": "status"
+                  },
+                  {
+                    "eq": "X",
+                    "field": "document.service"
+                  }
+                ],
+                "scope": "trace"
+              }
+            ],
+            "entity": "trace",
+            "release": 3,
+            "scope": "acme/blue"
+          }
+        },
+        {
+          "actual": [],
+          "expected": [],
+          "plan": "ScopedExistsSemiJoinExec, metrics=[]\n  VisibleRunScanExec, metrics=[]\n    ProjectionExec: expr=[document@5 as document, parent_run_id@3 as parent_run_id, run_id@2 as run_id, source_ns@0 as source_ns, status@4 as status, trace_id@1 as trace_id], metrics=[output_rows=3, elapsed_compute=21.86µs, output_bytes=1101.0 B, output_batches=1, expr_0_eval_time=2.38µs, expr_1_eval_time=301ns, expr_2_eval_time=201ns, expr_3_eval_time=180ns, expr_4_eval_time=281ns, expr_5_eval_time=170ns]\n      LanceRead: uri=scopes/acme/blue/releases/7ae7c2b3-ec85-416c-97ab-fd374a9b85c0/runs.lance/data, projection=[source_ns, trace_id, run_id, parent_run_id, status, document], num_fragments=2, range_before=None, range_after=None, row_id=false, row_addr=false, full_filter=run_id != Utf8(\"g\") AND run_id != Utf8(\"hidden\"), refine_filter=--, metrics=[output_rows=3, elapsed_compute=3.71ms, output_bytes=0.0 B, output_batches=0, fragments_scanned=1, ranges_scanned=2, rows_scanned=3, bytes_read=7.48 K, iops=2, requests=2, task_wait_time=3.71ms]\n        CooperativeExec, metrics=[]\n          ScalarIndexQuery: query=AND(NOT([run_id = g]@run_id_btree(BTree)),NOT([run_id = hidden]@run_id_btree(BTree))), metrics=[output_rows=2, elapsed_compute=6.71ms, output_bytes=5.3 KB, output_batches=2, index_cache_hits=1, index_cache_misses=2, index_comparisons=9, indices_loaded=2, membership_pages_checked=0, membership_pages_skipped=0, parts_loaded=2, bytes_read=0, iops=0, requests=0, index_cpu_queue_wait_time=1ns, index_distance_topk_time=1ns, index_open_time=1ns, index_partition_load_time=1ns, index_partition_prepare_time=1ns, index_prefilter_wait_time=1ns, index_query_prepare_time=1ns, index_result_materialize_time=1ns, index_search_time=1ns, search_time=10.14ms, serialization_time=36.99µs]\n",
+          "request": {
+            "clauses": [
+              {
+                "predicates": [
+                  {
+                    "eq": "error",
+                    "field": "status"
+                  },
+                  {
+                    "eq": "X",
+                    "field": "document.service"
+                  }
+                ],
+                "scope": "trace"
+              }
+            ],
+            "entity": "trace",
+            "release": 2,
+            "scope": "acme/blue"
+          }
+        }
+      ],
+      "family": "Q04",
+      "fixture": "stage_h.py",
+      "profile": "OBSERVABILITY",
+      "scope": "acme/blue",
+      "status": "MVP scenario passed"
+    },
+    "Q05": {
+      "caller": "fixture-reader",
+      "cases": [
+        {
+          "actual_ids": [
+            "a"
+          ],
+          "coverage": {
+            "index_type": "N/A",
+            "indices": [
+              {
+                "generation": "cf5f47c4-a441-46ca-8caf-1f520290f599",
+                "layout": "TRJSIDX1"
+              }
+            ],
+            "name": "document_trigram_json",
+            "num_indexed_fragments": 1,
+            "num_indexed_rows": 3,
+            "num_indexed_rows_per_delta": [
+              3
+            ],
+            "num_indices": 1,
+            "num_segments": 1,
+            "num_unindexed_fragments": 1,
+            "num_unindexed_rows": 1,
+            "segments": [
+              {
+                "generation": "cf5f47c4-a441-46ca-8caf-1f520290f599",
+                "layout": "TRJSIDX1"
+              }
+            ],
+            "updated_at_timestamp_ms": 1796673019369
+          },
+          "exact": "exact",
+          "execution": "lance_index_and_residual",
+          "expected_ids": [
+            "a"
+          ],
+          "index_io": {
+            "charged_bytes": 196732,
+            "fallback_segments": 0,
+            "gap_bytes": 130646,
+            "gets": 3,
+            "index_bytes": 327680,
+            "segments_used": 1
+          },
+          "plan": "SortExec: expr=[run_id@2 ASC NULLS LAST, source_ns@0 ASC NULLS LAST, trace_id@1 ASC NULLS LAST], preserve_partitioning=[false], metrics=[output_rows=3, elapsed_compute=138.97µs, output_bytes=0.0 B, output_batches=0, spill_count=0, spilled_bytes=0.0 B, spilled_rows=0]\n  LanceRead: uri=scopes/acme/red/releases/8481640d-3eb7-4f1c-93c2-a169cd81fa96/runs.lance/data, projection=[source_ns, trace_id, run_id, document], num_fragments=2, range_before=None, range_after=None, row_id=false, row_addr=false, full_filter=json_leaf_candidate(document), refine_filter=--, metrics=[output_rows=3, elapsed_compute=3.54ms, output_bytes=0.0 B, output_batches=0, fragments_scanned=2, ranges_scanned=2, rows_scanned=3, bytes_read=22.62 K, iops=3, requests=3, task_wait_time=3.54ms]\n    CooperativeExec, metrics=[]\n      ScalarIndexQuery: query=[json_leaf_candidate(document, [\"metadata\", \"a.b\"], None)]@document_trigram_json(TrigramJson), metrics=[output_rows=2, elapsed_compute=3.60ms, output_bytes=5.2 KB, output_batches=2, index_cache_hits=0, index_cache_misses=0, index_comparisons=0, indices_loaded=1, membership_pages_checked=0, membership_pages_skipped=0, parts_loaded=3, bytes_read=0, iops=0, requests=0, index_cpu_queue_wait_time=1ns, index_distance_topk_time=1ns, index_open_time=1ns, index_partition_load_time=1ns, index_partition_prepare_time=1ns, index_prefilter_wait_time=1ns, index_query_prepare_time=1ns, index_result_materialize_time=1ns, index_search_time=1ns, search_time=7.11ms, serialization_time=90.65µs]\n",
+          "request": {
+            "explain": true,
+            "negate": false,
+            "predicate": {
+              "op": "at",
+              "path": [
+                "metadata",
+                "a.b"
+              ],
+              "test": {
+                "kind": "exists"
+              }
+            },
+            "release": 2,
+            "scope": "acme/red"
+          }
+        },
+        {
+          "actual_ids": [
+            "b"
+          ],
+          "exact": "exact",
+          "execution": "lance_index_and_residual",
+          "expected_ids": [
+            "b"
+          ],
+          "request": {
+            "explain": false,
+            "negate": false,
+            "predicate": {
+              "op": "at",
+              "path": [
+                "metadata",
+                "a",
+                "b"
+              ],
+              "test": {
+                "kind": "exists"
+              }
+            },
+            "release": 2,
+            "scope": "acme/red"
+          }
+        },
+        {
+          "actual_ids": [
+            "a",
+            "c"
+          ],
+          "exact": "exact",
+          "execution": "exact",
+          "expected_ids": [
+            "a",
+            "c"
+          ],
+          "request": {
+            "explain": false,
+            "negate": true,
+            "predicate": {
+              "op": "at",
+              "path": [
+                "metadata",
+                "a",
+                "b"
+              ],
+              "test": {
+                "kind": "exists"
+              }
+            },
+            "release": 2,
+            "scope": "acme/red"
+          }
+        },
+        {
+          "actual_ids": [
+            "a",
+            "b",
+            "c"
+          ],
+          "exact": "exact",
+          "execution": "lance_index_and_residual",
+          "expected_ids": [
+            "a",
+            "b",
+            "c"
+          ],
+          "request": {
+            "explain": false,
+            "negate": false,
+            "predicate": {
+              "op": "at",
+              "path": [
+                "metadata"
+              ],
+              "test": {
+                "kind": "exists"
+              }
+            },
+            "release": 2,
+            "scope": "acme/red"
+          }
+        },
+        {
+          "actual_ids": [
+            "c"
+          ],
+          "exact": "exact",
+          "execution": "lance_index_and_residual",
+          "expected_ids": [
+            "c"
+          ],
+          "request": {
+            "explain": false,
+            "negate": false,
+            "predicate": {
+              "op": "at",
+              "path": [
+                "output",
+                "n"
+              ],
+              "test": {
+                "kind": "is_null"
+              }
+            },
+            "release": 2,
+            "scope": "acme/red"
+          }
+        },
+        {
+          "actual_ids": [
+            "b"
+          ],
+          "exact": "exact",
+          "execution": "lance_index_and_residual",
+          "expected_ids": [
+            "b"
+          ],
+          "request": {
+            "explain": false,
+            "negate": false,
+            "predicate": {
+              "op": "path_prefix",
+              "path": [
+                "metadata",
+                "a"
+              ]
+            },
+            "release": 2,
+            "scope": "acme/red"
+          }
+        },
+        {
+          "actual_ids": [
+            "b"
+          ],
+          "exact": "exact",
+          "execution": "lance_index_and_residual",
+          "expected_ids": [
+            "b"
+          ],
+          "request": {
+            "explain": false,
+            "negate": false,
+            "predicate": {
+              "op": "at",
+              "path": [
+                "items",
+                1,
+                "y"
+              ],
+              "test": {
+                "kind": "exists"
+              }
+            },
+            "release": 2,
+            "scope": "acme/red"
+          }
+        }
+      ],
+      "family": "Q05",
+      "fixture": "query_documents.py",
+      "profile": "OBSERVABILITY",
+      "status": "MVP scenario passed"
+    },
+    "Q06": {
+      "caller": "fixture-reader",
+      "cases": [
+        {
+          "actual_ids": [
+            "a"
+          ],
+          "coverage": {
+            "index_type": "N/A",
+            "indices": [
+              {
+                "generation": "cf5f47c4-a441-46ca-8caf-1f520290f599",
+                "layout": "TRJSIDX1"
+              }
+            ],
+            "name": "document_trigram_json",
+            "num_indexed_fragments": 1,
+            "num_indexed_rows": 3,
+            "num_indexed_rows_per_delta": [
+              3
+            ],
+            "num_indices": 1,
+            "num_segments": 1,
+            "num_unindexed_fragments": 1,
+            "num_unindexed_rows": 1,
+            "segments": [
+              {
+                "generation": "cf5f47c4-a441-46ca-8caf-1f520290f599",
+                "layout": "TRJSIDX1"
+              }
+            ],
+            "updated_at_timestamp_ms": 1796673019369
+          },
+          "exact": "exact",
+          "execution": "lance_index_and_residual",
+          "expected_ids": [
+            "a"
+          ],
+          "index_io": {
+            "charged_bytes": 196732,
+            "fallback_segments": 0,
+            "gap_bytes": 130646,
+            "gets": 3,
+            "index_bytes": 327680,
+            "segments_used": 1
+          },
+          "plan": "SortExec: expr=[run_id@2 ASC NULLS LAST, source_ns@0 ASC NULLS LAST, trace_id@1 ASC NULLS LAST], preserve_partitioning=[false], metrics=[output_rows=3, elapsed_compute=148.45µs, output_bytes=0.0 B, output_batches=0, spill_count=0, spilled_bytes=0.0 B, spilled_rows=0]\n  LanceRead: uri=scopes/acme/red/releases/8481640d-3eb7-4f1c-93c2-a169cd81fa96/runs.lance/data, projection=[source_ns, trace_id, run_id, document], num_fragments=2, range_before=None, range_after=None, row_id=false, row_addr=false, full_filter=json_leaf_candidate(document), refine_filter=--, metrics=[output_rows=3, elapsed_compute=3.22ms, output_bytes=0.0 B, output_batches=0, fragments_scanned=2, ranges_scanned=2, rows_scanned=3, bytes_read=1.21 K, iops=1, requests=1, task_wait_time=3.21ms]\n    CooperativeExec, metrics=[]\n      ScalarIndexQuery: query=[json_leaf_candidate(document, [\"output\", \"n\"], None)]@document_trigram_json(TrigramJson), metrics=[output_rows=2, elapsed_compute=3.22ms, output_bytes=5.2 KB, output_batches=2, index_cache_hits=0, index_cache_misses=0, index_comparisons=0, indices_loaded=0, membership_pages_checked=0, membership_pages_skipped=0, parts_loaded=3, bytes_read=0, iops=0, requests=0, index_cpu_queue_wait_time=1ns, index_distance_topk_time=1ns, index_open_time=1ns, index_partition_load_time=1ns, index_partition_prepare_time=1ns, index_prefilter_wait_time=1ns, index_query_prepare_time=1ns, index_result_materialize_time=1ns, index_search_time=1ns, search_time=6.46ms, serialization_time=91.83µs]\n",
+          "request": {
+            "explain": true,
+            "negate": false,
+            "predicate": {
+              "op": "at",
+              "path": [
+                "output",
+                "n"
+              ],
+              "test": {
+                "gte": "10",
+                "kind": "range"
+              }
+            },
+            "release": 2,
+            "scope": "acme/red"
+          }
+        },
+        {
+          "actual_ids": [
+            "b"
+          ],
+          "exact": "exact",
+          "execution": "lance_index_and_residual",
+          "expected_ids": [
+            "b"
+          ],
+          "request": {
+            "explain": false,
+            "negate": false,
+            "predicate": {
+              "op": "at",
+              "path": [
+                "output",
+                "n"
+              ],
+              "test": {
+                "kind": "string_equals",
+                "value": "10"
+              }
+            },
+            "release": 2,
+            "scope": "acme/red"
+          }
+        },
+        {
+          "actual_ids": [
+            "a"
+          ],
+          "coverage": {
+            "index_type": "N/A",
+            "indices": [
+              {
+                "generation": "cf5f47c4-a441-46ca-8caf-1f520290f599",
+                "layout": "TRJSIDX1"
+              }
+            ],
+            "name": "document_trigram_json",
+            "num_indexed_fragments": 1,
+            "num_indexed_rows": 3,
+            "num_indexed_rows_per_delta": [
+              3
+            ],
+            "num_indices": 1,
+            "num_segments": 1,
+            "num_unindexed_fragments": 1,
+            "num_unindexed_rows": 1,
+            "segments": [
+              {
+                "generation": "cf5f47c4-a441-46ca-8caf-1f520290f599",
+                "layout": "TRJSIDX1"
+              }
+            ],
+            "updated_at_timestamp_ms": 1796673019369
+          },
+          "exact": "exact",
+          "execution": "lance_index_and_residual",
+          "expected_ids": [
+            "a"
+          ],
+          "index_io": {
+            "charged_bytes": 197236,
+            "fallback_segments": 0,
+            "gap_bytes": 130848,
+            "gets": 3,
+            "index_bytes": 327680,
+            "segments_used": 1
+          },
+          "plan": "SortExec: expr=[run_id@2 ASC NULLS LAST, source_ns@0 ASC NULLS LAST, trace_id@1 ASC NULLS LAST], preserve_partitioning=[false], metrics=[output_rows=4, elapsed_compute=149.91µs, output_bytes=0.0 B, output_batches=0, spill_count=0, spilled_bytes=0.0 B, spilled_rows=0]\n  LanceRead: uri=scopes/acme/red/releases/8481640d-3eb7-4f1c-93c2-a169cd81fa96/runs.lance/data, projection=[source_ns, trace_id, run_id, document], num_fragments=2, range_before=None, range_after=None, row_id=false, row_addr=false, full_filter=json_leaf_candidate(document), refine_filter=--, metrics=[output_rows=4, elapsed_compute=3.05ms, output_bytes=0.0 B, output_batches=0, fragments_scanned=2, ranges_scanned=2, rows_scanned=4, bytes_read=1.21 K, iops=1, requests=1, task_wait_time=3.05ms]\n    CooperativeExec, metrics=[]\n      ScalarIndexQuery: query=[json_leaf_candidate(document, [\"output\", \"msg\"], Some(\"exceeded\"))]@document_trigram_json(TrigramJson), metrics=[output_rows=2, elapsed_compute=3.19ms, output_bytes=5.2 KB, output_batches=2, index_cache_hits=0, index_cache_misses=0, index_comparisons=0, indices_loaded=0, membership_pages_checked=0, membership_pages_skipped=0, parts_loaded=3, bytes_read=0, iops=0, requests=0, index_cpu_queue_wait_time=1ns, index_distance_topk_time=1ns, index_open_time=1ns, index_partition_load_time=1ns, index_partition_prepare_time=1ns, index_prefilter_wait_time=1ns, index_query_prepare_time=1ns, index_result_materialize_time=1ns, index_search_time=1ns, search_time=6.45ms, serialization_time=79.86µs]\n",
+          "request": {
+            "explain": true,
+            "negate": false,
+            "predicate": {
+              "op": "at",
+              "path": [
+                "output",
+                "msg"
+              ],
+              "test": {
+                "kind": "text",
+                "mode": "phrase",
+                "query": "quota exceeded"
+              }
+            },
+            "release": 2,
+            "scope": "acme/red"
+          }
+        },
+        {
+          "actual_ids": [],
+          "exact": "exact",
+          "execution": "lance_index_and_residual",
+          "expected_ids": [],
+          "request": {
+            "explain": false,
+            "negate": false,
+            "predicate": {
+              "op": "at",
+              "path": [
+                "output",
+                "msg"
+              ],
+              "test": {
+                "kind": "text",
+                "mode": "phrase",
+                "query": "quota exceeded"
+              }
+            },
+            "release": 1,
+            "scope": "acme/red"
+          }
+        },
+        {
+          "actual_ids": [
+            "b"
+          ],
+          "exact": "exact",
+          "execution": "exact",
+          "expected_ids": [
+            "b"
+          ],
+          "request": {
+            "explain": false,
+            "negate": true,
+            "predicate": {
+              "op": "at",
+              "path": [
+                "large"
+              ],
+              "test": {
+                "gt": "9",
+                "kind": "range"
+              }
+            },
+            "release": 2,
+            "scope": "acme/red"
+          }
+        },
+        {
+          "actual_ids": [
+            "a"
+          ],
+          "exact": "exact",
+          "execution": "lance_index_and_residual",
+          "expected_ids": [
+            "a"
+          ],
+          "request": {
+            "explain": false,
+            "negate": false,
+            "predicate": {
+              "op": "at",
+              "path": [
+                "precise"
+              ],
+              "test": {
+                "decimal": "9007199254740993",
+                "kind": "number_equals"
+              }
+            },
+            "release": 2,
+            "scope": "acme/red"
+          }
+        },
+        {
+          "actual_ids": [
+            "a"
+          ],
+          "exact": "exact",
+          "execution": "lance_index_and_residual",
+          "expected_ids": [
+            "a"
+          ],
+          "request": {
+            "explain": false,
+            "negate": false,
+            "predicate": {
+              "all": [
+                {
+                  "path": [
+                    "x"
+                  ],
+                  "test": {
+                    "decimal": "1",
+                    "kind": "number_equals"
+                  }
+                },
+                {
+                  "path": [
+                    "y"
+                  ],
+                  "test": {
+                    "kind": "boolean_equals",
+                    "value": true
+                  }
+                }
+              ],
+              "op": "same_element",
+              "path": [
+                "items"
+              ]
+            },
+            "release": 2,
+            "scope": "acme/red"
+          }
+        },
+        {
+          "actual_ids": [],
+          "exact": "exact",
+          "execution": "lance_index_and_residual",
+          "expected_ids": [],
+          "request": {
+            "explain": false,
+            "negate": false,
+            "predicate": {
+              "op": "at",
+              "path": [
+                "output",
+                "n"
+              ],
+              "test": {
+                "gte": "10",
+                "kind": "range"
+              }
+            },
+            "release": 3,
+            "scope": "acme/red"
+          }
+        },
+        {
+          "actual_ids": [
+            "b",
+            "c"
+          ],
+          "exact": "exact",
+          "execution": "exact",
+          "expected_ids": [
+            "b",
+            "c"
+          ],
+          "request": {
+            "explain": false,
+            "negate": true,
+            "predicate": {
+              "op": "at",
+              "path": [
+                "output",
+                "n"
+              ],
+              "test": {
+                "gte": "10",
+                "kind": "range"
+              }
+            },
+            "release": 3,
+            "scope": "acme/red"
+          }
+        },
+        {
+          "actual_ids": [],
+          "exact": "exact",
+          "execution": "lance_index_and_residual",
+          "expected_ids": [],
+          "request": {
+            "explain": false,
+            "negate": false,
+            "predicate": {
+              "op": "at",
+              "path": [
+                "output",
+                "msg"
+              ],
+              "test": {
+                "kind": "text",
+                "mode": "phrase",
+                "query": "quota exceeded"
+              }
+            },
+            "release": 4,
+            "scope": "acme/red"
+          }
+        },
+        {
+          "actual_ids": [
+            "a"
+          ],
+          "exact": "exact",
+          "execution": "lance_index_and_residual",
+          "expected_ids": [
+            "a"
+          ],
+          "request": {
+            "explain": false,
+            "negate": false,
+            "predicate": {
+              "op": "at",
+              "path": [
+                "output",
+                "msg"
+              ],
+              "test": {
+                "kind": "text",
+                "mode": "phrase",
+                "query": "quota exceeded"
+              }
+            },
+            "release": 2,
+            "scope": "acme/red"
+          }
+        }
+      ],
+      "family": "Q06",
+      "fixture": "query_documents.py",
+      "profile": "OBSERVABILITY",
+      "status": "MVP scenario passed"
+    },
+    "Q07": {
+      "caller": "fixture-reader",
+      "cases": [
+        {
+          "actual_ids": [
+            "a"
+          ],
+          "exact": "exact",
+          "execution": "lance_index_and_residual",
+          "expected_ids": [
+            "a"
+          ],
+          "request": {
+            "explain": false,
+            "negate": false,
+            "predicate": {
+              "op": "at",
+              "path": [
+                "tail"
+              ],
+              "test": {
+                "kind": "text",
+                "mode": "tokens",
+                "query": "token-2001"
+              }
+            },
+            "release": 2,
+            "scope": "acme/red"
+          }
+        },
+        {
+          "actual_ids": [
+            "a"
+          ],
+          "exact": "exact",
+          "execution": "lance_index_and_residual",
+          "expected_ids": [
+            "a"
+          ],
+          "request": {
+            "explain": false,
+            "negate": false,
+            "predicate": {
+              "op": "at",
+              "path": [
+                "level",
+                "level",
+                "level",
+                "level",
+                "level",
+                "level",
+                "level",
+                "level",
+                "level",
+                "level",
+                "level",
+                "level",
+                "level",
+                "level",
+                "level",
+                "level",
+                "level",
+                "level",
+                "level",
+                "level",
+                "level",
+                "level",
+                "level",
+                "level",
+                "level",
+                "level",
+                "level",
+                "level",
+                "level",
+                "level",
+                "level"
+              ],
+              "test": {
+                "kind": "text",
+                "mode": "substring",
+                "query": "глуб"
+              }
+            },
+            "release": 2,
+            "scope": "acme/red"
+          }
+        },
+        {
+          "actual_ids": [
+            "a"
+          ],
+          "exact": "exact",
+          "execution": "lance_index_and_residual",
+          "expected_ids": [
+            "a"
+          ],
+          "request": {
+            "explain": false,
+            "negate": false,
+            "predicate": {
+              "op": "at",
+              "path": [
+                "char"
+              ],
+              "test": {
+                "kind": "text",
+                "mode": "substring",
+                "query": "я"
+              }
+            },
+            "release": 2,
+            "scope": "acme/red"
+          }
+        },
+        {
+          "actual_ids": [
+            "a"
+          ],
+          "exact": "exact",
+          "execution": "lance_index_and_residual",
+          "expected_ids": [
+            "a"
+          ],
+          "request": {
+            "explain": false,
+            "negate": false,
+            "predicate": {
+              "op": "at",
+              "path": [
+                "url"
+              ],
+              "test": {
+                "kind": "text",
+                "mode": "substring",
+                "query": "/a?q=те"
+              }
+            },
+            "release": 2,
+            "scope": "acme/red"
+          }
+        },
+        {
+          "actual_ids": [
+            "a"
+          ],
+          "coverage": {
+            "index_type": "N/A",
+            "indices": [
+              {
+                "generation": "e45b01c2-42eb-40cb-be66-2b2cdbf1be7b",
+                "layout": "TRJSIDX1"
+              }
+            ],
+            "name": "document_trigram_json",
+            "num_indexed_fragments": 1,
+            "num_indexed_rows": 3,
+            "num_indexed_rows_per_delta": [
+              3
+            ],
+            "num_indices": 1,
+            "num_segments": 1,
+            "num_unindexed_fragments": 1,
+            "num_unindexed_rows": 1,
+            "segments": [
+              {
+                "generation": "e45b01c2-42eb-40cb-be66-2b2cdbf1be7b",
+                "layout": "TRJSIDX1"
+              }
+            ],
+            "updated_at_timestamp_ms": 1796673023208
+          },
+          "exact": "exact",
+          "execution": "lance_index_and_residual",
+          "expected_ids": [
+            "a"
+          ],
+          "index_io": {
+            "charged_bytes": 197348,
+            "fallback_segments": 0,
+            "gap_bytes": 130975,
+            "gets": 3,
+            "index_bytes": 327680,
+            "segments_used": 1
+          },
+          "plan": "SortExec: expr=[run_id@2 ASC NULLS LAST, source_ns@0 ASC NULLS LAST, trace_id@1 ASC NULLS LAST], preserve_partitioning=[false], metrics=[output_rows=3, elapsed_compute=93.50µs, output_bytes=0.0 B, output_batches=0, spill_count=0, spilled_bytes=0.0 B, spilled_rows=0]\n  LanceRead: uri=scopes/acme/blue/releases/727564c5-ea53-47c5-97db-08ade0864cd1/runs.lance/data, projection=[source_ns, trace_id, run_id, document], num_fragments=2, range_before=None, range_after=None, row_id=false, row_addr=false, full_filter=json_leaf_candidate(document), refine_filter=--, metrics=[output_rows=3, elapsed_compute=3.75ms, output_bytes=0.0 B, output_batches=0, fragments_scanned=2, ranges_scanned=3, rows_scanned=3, bytes_read=13.34 K, iops=5, requests=5, task_wait_time=3.75ms]\n    CooperativeExec, metrics=[]\n      ScalarIndexQuery: query=[json_leaf_candidate(document, [\"output\"], Some(\"timeout\"))]@document_trigram_json(TrigramJson), metrics=[output_rows=2, elapsed_compute=2.46ms, output_bytes=5.2 KB, output_batches=2, index_cache_hits=0, index_cache_misses=0, index_comparisons=0, indices_loaded=1, membership_pages_checked=0, membership_pages_skipped=0, parts_loaded=3, bytes_read=0, iops=0, requests=0, index_cpu_queue_wait_time=1ns, index_distance_topk_time=1ns, index_open_time=1ns, index_partition_load_time=1ns, index_partition_prepare_time=1ns, index_prefilter_wait_time=1ns, index_query_prepare_time=1ns, index_result_materialize_time=1ns, index_search_time=1ns, search_time=5.67ms, serialization_time=77.36µs]\n",
+          "request": {
+            "explain": true,
+            "negate": false,
+            "predicate": {
+              "mode": "phrase",
+              "op": "text",
+              "paths": [
+                [
+                  "output"
+                ]
+              ],
+              "query": "tool timeout"
+            },
+            "release": 2,
+            "scope": "acme/blue"
+          }
+        },
+        {
+          "actual_ids": [
+            "a",
+            "b"
+          ],
+          "exact": "exact",
+          "execution": "lance_index_and_residual",
+          "expected_ids": [
+            "a",
+            "b"
+          ],
+          "request": {
+            "explain": false,
+            "negate": false,
+            "predicate": {
+              "mode": "tokens",
+              "op": "text",
+              "paths": [
+                [
+                  "output"
+                ]
+              ],
+              "query": "tool timeout"
+            },
+            "release": 2,
+            "scope": "acme/blue"
+          }
+        },
+        {
+          "actual_ids": [
+            "a",
+            "b"
+          ],
+          "exact": "exact",
+          "execution": "lance_index_and_residual",
+          "expected_ids": [
+            "a",
+            "b"
+          ],
+          "request": {
+            "explain": false,
+            "negate": false,
+            "predicate": {
+              "mode": "token_prefix",
+              "op": "text",
+              "query": "time"
+            },
+            "release": 2,
+            "scope": "acme/blue"
+          }
+        },
+        {
+          "actual_ids": [
+            "a",
+            "b"
+          ],
+          "exact": "exact",
+          "execution": "lance_index_and_residual",
+          "expected_ids": [
+            "a",
+            "b"
+          ],
+          "request": {
+            "explain": false,
+            "negate": false,
+            "predicate": {
+              "mode": "substring",
+              "op": "text",
+              "query": "imeou"
+            },
+            "release": 2,
+            "scope": "acme/blue"
+          }
+        },
+        {
+          "actual_ids": [],
+          "exact": "exact",
+          "execution": "lance_index_and_residual",
+          "expected_ids": [],
+          "request": {
+            "explain": false,
+            "negate": false,
+            "predicate": {
+              "mode": "token_prefix",
+              "op": "text",
+              "query": "imeou"
+            },
+            "release": 2,
+            "scope": "acme/blue"
+          }
+        },
+        {
+          "actual_ids": [
+            "b"
+          ],
+          "exact": "exact",
+          "execution": "lance_index_and_residual",
+          "expected_ids": [
+            "b"
+          ],
+          "request": {
+            "explain": false,
+            "negate": false,
+            "predicate": {
+              "mode": "wildcard",
+              "op": "text",
+              "paths": [
+                [
+                  "output"
+                ]
+              ],
+              "query": "*transient*"
+            },
+            "release": 2,
+            "scope": "acme/blue"
+          }
+        },
+        {
+          "actual_ids": [
+            "b",
+            "c"
+          ],
+          "exact": "exact",
+          "execution": "exact",
+          "expected_ids": [
+            "b",
+            "c"
+          ],
+          "request": {
+            "explain": false,
+            "negate": true,
+            "predicate": {
+              "mode": "phrase",
+              "op": "text",
+              "paths": [
+                [
+                  "output"
+                ]
+              ],
+              "query": "tool timeout"
+            },
+            "release": 2,
+            "scope": "acme/blue"
+          }
+        },
+        {
+          "actual_ids": [
+            "a"
+          ],
+          "exact": "exact",
+          "execution": "lance_index_and_residual",
+          "expected_ids": [
+            "a"
+          ],
+          "request": {
+            "explain": false,
+            "negate": false,
+            "predicate": {
+              "mode": "phrase",
+              "op": "text",
+              "query": "tool timeout"
+            },
+            "release": 2,
+            "scope": "acme/blue"
+          }
+        },
+        {
+          "actual_ids": [
+            "a"
+          ],
+          "coverage": {
+            "index_type": "N/A",
+            "indices": [
+              {
+                "generation": "e45b01c2-42eb-40cb-be66-2b2cdbf1be7b",
+                "layout": "TRJSIDX1"
+              },
+              {
+                "generation": "a4e41f55-ea1f-4f9a-bac6-243d71665208",
+                "layout": "TRJSIDX1"
+              }
+            ],
+            "name": "document_trigram_json",
+            "num_indexed_fragments": 2,
+            "num_indexed_rows": 4,
+            "num_indexed_rows_per_delta": [
+              3,
+              1
+            ],
+            "num_indices": 2,
+            "num_segments": 2,
+            "num_unindexed_fragments": 0,
+            "num_unindexed_rows": 0,
+            "segments": [
+              {
+                "generation": "e45b01c2-42eb-40cb-be66-2b2cdbf1be7b",
+                "layout": "TRJSIDX1"
+              },
+              {
+                "generation": "a4e41f55-ea1f-4f9a-bac6-243d71665208",
+                "layout": "TRJSIDX1"
+              }
+            ],
+            "updated_at_timestamp_ms": 1796673027368
+          },
+          "exact": "exact",
+          "execution": "lance_index_and_residual",
+          "expected_ids": [
+            "a"
+          ],
+          "index_io": {
+            "charged_bytes": 394311,
+            "fallback_segments": 0,
+            "gap_bytes": 261905,
+            "gets": 6,
+            "index_bytes": 655360,
+            "segments_used": 2
+          },
+          "plan": "SortExec: expr=[run_id@2 ASC NULLS LAST, source_ns@0 ASC NULLS LAST, trace_id@1 ASC NULLS LAST], preserve_partitioning=[false], metrics=[output_rows=3, elapsed_compute=84.34µs, output_bytes=0.0 B, output_batches=0, spill_count=0, spilled_bytes=0.0 B, spilled_rows=0]\n  LanceRead: uri=scopes/acme/blue/releases/727564c5-ea53-47c5-97db-08ade0864cd1/runs.lance/data, projection=[source_ns, trace_id, run_id, document], num_fragments=2, range_before=None, range_after=None, row_id=false, row_addr=false, full_filter=json_leaf_candidate(document), refine_filter=--, metrics=[output_rows=3, elapsed_compute=4.05ms, output_bytes=0.0 B, output_batches=0, fragments_scanned=2, ranges_scanned=3, rows_scanned=3, bytes_read=13.34 K, iops=5, requests=5, task_wait_time=4.05ms]\n    CooperativeExec, metrics=[]\n      ScalarIndexQuery: query=[json_leaf_candidate(document, [\"output\"], Some(\"timeout\"))]@document_trigram_json(TrigramJson), metrics=[output_rows=2, elapsed_compute=4.64ms, output_bytes=5.3 KB, output_batches=2, index_cache_hits=0, index_cache_misses=0, index_comparisons=0, indices_loaded=2, membership_pages_checked=0, membership_pages_skipped=0, parts_loaded=6, bytes_read=0, iops=0, requests=0, index_cpu_queue_wait_time=1ns, index_distance_topk_time=1ns, index_open_time=1ns, index_partition_load_time=1ns, index_partition_prepare_time=1ns, index_prefilter_wait_time=1ns, index_query_prepare_time=1ns, index_result_materialize_time=1ns, index_search_time=1ns, search_time=10.29ms, serialization_time=85.69µs]\n",
+          "request": {
+            "explain": true,
+            "negate": false,
+            "predicate": {
+              "mode": "phrase",
+              "op": "text",
+              "paths": [
+                [
+                  "output"
+                ]
+              ],
+              "query": "tool timeout"
+            },
+            "release": 3,
+            "scope": "acme/blue"
+          }
+        },
+        {
+          "actual_ids": [],
+          "exact": "exact",
+          "execution": "lance_index_and_residual",
+          "expected_ids": [],
+          "request": {
+            "explain": false,
+            "negate": false,
+            "predicate": {
+              "mode": "phrase",
+              "op": "text",
+              "paths": [
+                [
+                  "output"
+                ]
+              ],
+              "query": "tool timeout"
+            },
+            "release": 2,
+            "scope": "acme/blue"
+          }
+        }
+      ],
+      "family": "Q07",
+      "fixture": "query_documents.py",
+      "profile": "OBSERVABILITY",
+      "status": "MVP scenario passed"
+    },
+    "Q08": {
+      "caller": "fixture-reader",
+      "cases": [
+        {
+          "actual": [
+            {
+              "lifetime": {
+                "cost": {},
+                "cost_samples": 0,
+                "count": 2,
+                "error_rate": {
+                  "denominator": 2,
+                  "numerator": 1
+                },
+                "errors": 1,
+                "feedback_samples": 0,
+                "first_turn": {
+                  "source_ns": "native",
+                  "start_time": "2026-01-01T09:00:00Z",
+                  "turn_id": "T1"
+                },
+                "last_turn": {
+                  "source_ns": "native",
+                  "start_time": "2026-01-01T10:00:00Z",
+                  "turn_id": "T2"
+                },
+                "latency_samples": 2,
+                "mean_feedback": null,
+                "p50_ns": 0,
+                "p95_ns": 0,
+                "p99_ns": 0,
+                "runs": 2,
+                "token_samples": 0,
+                "total_tokens": null,
+                "turn_error_rate": {
+                  "denominator": 2,
+                  "numerator": 1
+                },
+                "turns": 2,
+                "turns_with_errors": 1
+              },
+              "thread_id": "H",
+              "window": {
+                "cost": {},
+                "cost_samples": 0,
+                "count": 2,
+                "error_rate": {
+                  "denominator": 2,
+                  "numerator": 1
+                },
+                "errors": 1,
+                "feedback_samples": 0,
+                "first_turn": {
+                  "source_ns": "native",
+                  "start_time": "2026-01-01T09:00:00Z",
+                  "turn_id": "T1"
+                },
+                "last_turn": {
+                  "source_ns": "native",
+                  "start_time": "2026-01-01T10:00:00Z",
+                  "turn_id": "T2"
+                },
+                "latency_samples": 2,
+                "mean_feedback": null,
+                "p50_ns": 0,
+                "p95_ns": 0,
+                "p99_ns": 0,
+                "runs": 2,
+                "token_samples": 0,
+                "total_tokens": null,
+                "turn_error_rate": {
+                  "denominator": 2,
+                  "numerator": 1
+                },
+                "turns": 2,
+                "turns_with_errors": 1
+              }
+            }
+          ],
+          "operation": "query-threads",
+          "request": {
+            "member_status": "error",
+            "min_errors": 1,
+            "release": 1,
+            "root_status": "ok",
+            "scope": "acme/red"
+          }
+        },
+        {
+          "actual": [
+            {
+              "lifetime": {
+                "cost": {},
+                "cost_samples": 0,
+                "count": 2,
+                "error_rate": {
+                  "denominator": 2,
+                  "numerator": 1
+                },
+                "errors": 1,
+                "feedback_samples": 0,
+                "first_turn": {
+                  "source_ns": "native",
+                  "start_time": "2026-01-01T09:00:00Z",
+                  "turn_id": "T1"
+                },
+                "last_turn": {
+                  "source_ns": "native",
+                  "start_time": "2026-01-01T10:00:00Z",
+                  "turn_id": "T2"
+                },
+                "latency_samples": 2,
+                "mean_feedback": null,
+                "p50_ns": 0,
+                "p95_ns": 0,
+                "p99_ns": 0,
+                "runs": 2,
+                "token_samples": 0,
+                "total_tokens": null,
+                "turn_error_rate": {
+                  "denominator": 2,
+                  "numerator": 1
+                },
+                "turns": 2,
+                "turns_with_errors": 1
+              },
+              "thread_id": "H",
+              "window": {
+                "cost": {},
+                "cost_samples": 0,
+                "count": 1,
+                "error_rate": {
+                  "denominator": 1,
+                  "numerator": 0
+                },
+                "errors": 0,
+                "feedback_samples": 0,
+                "first_turn": {
+                  "source_ns": "native",
+                  "start_time": "2026-01-01T09:00:00Z",
+                  "turn_id": "T1"
+                },
+                "last_turn": {
+                  "source_ns": "native",
+                  "start_time": "2026-01-01T09:00:00Z",
+                  "turn_id": "T1"
+                },
+                "latency_samples": 1,
+                "mean_feedback": null,
+                "p50_ns": 0,
+                "p95_ns": 0,
+                "p99_ns": 0,
+                "runs": 1,
+                "token_samples": 0,
+                "total_tokens": null,
+                "turn_error_rate": {
+                  "denominator": 1,
+                  "numerator": 0
+                },
+                "turns": 1,
+                "turns_with_errors": 0
+              }
+            }
+          ],
+          "operation": "thread-stats",
+          "request": {
+            "end": "2026-01-01T09:30:00Z",
+            "release": 1,
+            "scope": "acme/red",
+            "start": "2026-01-01T08:00:00Z",
+            "thread_id": "H"
+          }
+        },
+        {
+          "actual": [
+            {
+              "runs": [
+                {
+                  "run_id": "r1",
+                  "source_ns": "native",
+                  "trace_id": "trace-1"
+                }
+              ],
+              "source_ns": "native",
+              "start_time": "2026-01-01T09:00:00Z",
+              "stats": {
+                "cost": {},
+                "cost_samples": 0,
+                "count": 1,
+                "error_rate": {
+                  "denominator": 1,
+                  "numerator": 0
+                },
+                "errors": 0,
+                "feedback_samples": 0,
+                "latency_samples": 1,
+                "mean_feedback": null,
+                "p50_ns": 0,
+                "p95_ns": 0,
+                "p99_ns": 0,
+                "token_samples": 0,
+                "total_tokens": null
+              },
+              "thread_id": "H",
+              "traces": [
+                "trace-1"
+              ],
+              "turn_id": "T1"
+            },
+            {
+              "runs": [
+                {
+                  "run_id": "r2",
+                  "source_ns": "native",
+                  "trace_id": "trace-2"
+                }
+              ],
+              "source_ns": "native",
+              "start_time": "2026-01-01T10:00:00Z",
+              "stats": {
+                "cost": {},
+                "cost_samples": 0,
+                "count": 1,
+                "error_rate": {
+                  "denominator": 1,
+                  "numerator": 1
+                },
+                "errors": 1,
+                "feedback_samples": 0,
+                "latency_samples": 1,
+                "mean_feedback": null,
+                "p50_ns": 0,
+                "p95_ns": 0,
+                "p99_ns": 0,
+                "token_samples": 0,
+                "total_tokens": null
+              },
+              "thread_id": "H",
+              "traces": [
+                "trace-2"
+              ],
+              "turn_id": "T2"
+            }
+          ],
+          "operation": "thread-turns",
+          "request": {
+            "release": 1,
+            "scope": "acme/red",
+            "thread_id": "H"
+          }
+        },
+        {
+          "actual": [
+            {
+              "content": "reply 1",
+              "id": "m1",
+              "ordinal": 0,
+              "role": "assistant",
+              "run": {
+                "run_id": "r1",
+                "source_ns": "native",
+                "trace_id": "trace-1"
+              },
+              "source_ns": "native",
+              "thread_id": "H",
+              "turn_id": "T1"
+            },
+            {
+              "content": "reply 2",
+              "id": "m2",
+              "ordinal": 0,
+              "role": "assistant",
+              "run": {
+                "run_id": "r2",
+                "source_ns": "native",
+                "trace_id": "trace-2"
+              },
+              "source_ns": "native",
+              "thread_id": "H",
+              "turn_id": "T2"
+            }
+          ],
+          "operation": "thread-messages",
+          "request": {
+            "content": true,
+            "release": 1,
+            "scope": "acme/red",
+            "thread_id": "H"
+          }
+        },
+        {
+          "actual": [
+            {
+              "id": "m1",
+              "ordinal": 0,
+              "role": "assistant",
+              "run": {
+                "run_id": "r1",
+                "source_ns": "native",
+                "trace_id": "trace-1"
+              },
+              "source_ns": "native",
+              "thread_id": "H",
+              "turn_id": "T1"
+            }
+          ],
+          "operation": "thread-messages",
+          "request": {
+            "release": 1,
+            "scope": "acme/red",
+            "size": 1,
+            "thread_id": "H"
+          }
+        },
+        {
+          "actual": [
+            {
+              "id": "m2",
+              "ordinal": 0,
+              "role": "assistant",
+              "run": {
+                "run_id": "r2",
+                "source_ns": "native",
+                "trace_id": "trace-2"
+              },
+              "source_ns": "native",
+              "thread_id": "H",
+              "turn_id": "T2"
+            }
+          ],
+          "operation": "thread-messages",
+          "request": {
+            "release": 3,
+            "scope": "acme/red",
+            "thread_id": "H"
+          }
+        },
+        {
+          "actual": [
+            {
+              "id": "m1",
+              "ordinal": 0,
+              "role": "assistant",
+              "run": {
+                "run_id": "r1",
+                "source_ns": "native",
+                "trace_id": "trace-1"
+              },
+              "source_ns": "native",
+              "thread_id": "J",
+              "turn_id": "T1"
+            }
+          ],
+          "operation": "thread-messages",
+          "request": {
+            "release": 3,
+            "scope": "acme/red",
+            "thread_id": "J"
+          }
+        },
+        {
+          "actual": [
+            {
+              "runs": [
+                {
+                  "run_id": "same-time",
+                  "source_ns": "native",
+                  "trace_id": "third-trace"
+                }
+              ],
+              "source_ns": "native",
+              "start_time": "2026-01-01T10:00:00Z",
+              "stats": {
+                "cost": {},
+                "cost_samples": 0,
+                "count": 1,
+                "error_rate": {
+                  "denominator": 1,
+                  "numerator": 0
+                },
+                "errors": 0,
+                "feedback_samples": 0,
+                "latency_samples": 0,
+                "mean_feedback": null,
+                "p50_ns": null,
+                "p95_ns": null,
+                "p99_ns": null,
+                "token_samples": 0,
+                "total_tokens": null
+              },
+              "thread_id": "H",
+              "traces": [
+                "third-trace"
+              ],
+              "turn_id": "T0"
+            },
+            {
+              "runs": [
+                {
+                  "run_id": "part",
+                  "source_ns": "native",
+                  "trace_id": "another-trace"
+                },
+                {
+                  "run_id": "r2",
+                  "source_ns": "native",
+                  "trace_id": "trace-2"
+                }
+              ],
+              "source_ns": "native",
+              "start_time": "2026-01-01T10:00:00Z",
+              "stats": {
+                "cost": {},
+                "cost_samples": 0,
+                "count": 1,
+                "error_rate": {
+                  "denominator": 1,
+                  "numerator": 1
+                },
+                "errors": 1,
+                "feedback_samples": 0,
+                "latency_samples": 1,
+                "mean_feedback": null,
+                "p50_ns": 1800000000000,
+                "p95_ns": 1800000000000,
+                "p99_ns": 1800000000000,
+                "token_samples": 0,
+                "total_tokens": null
+              },
+              "thread_id": "H",
+              "traces": [
+                "another-trace",
+                "trace-2"
+              ],
+              "turn_id": "T2"
+            }
+          ],
+          "operation": "thread-turns",
+          "request": {
+            "release": 4,
+            "scope": "acme/red",
+            "thread_id": "H"
+          }
+        },
+        {
+          "actual": [
+            {
+              "id": "m1",
+              "ordinal": 0,
+              "role": "assistant",
+              "run": {
+                "run_id": "r1",
+                "source_ns": "native",
+                "trace_id": "trace-1"
+              },
+              "source_ns": "native",
+              "thread_id": "H",
+              "turn_id": "T1"
+            },
+            {
+              "id": "m2",
+              "ordinal": 0,
+              "role": "assistant",
+              "run": {
+                "run_id": "r2",
+                "source_ns": "native",
+                "trace_id": "trace-2"
+              },
+              "source_ns": "native",
+              "thread_id": "H",
+              "turn_id": "T2"
+            }
+          ],
+          "operation": "thread-messages",
+          "request": {
+            "content": true,
+            "release": 1,
+            "scope": "acme/red",
+            "thread_id": "H"
+          }
+        },
+        {
+          "actual": [],
+          "operation": "query-threads",
+          "request": {
+            "min_errors": 1,
+            "release": 1,
+            "scope": "acme/red"
+          }
+        }
+      ],
+      "expected": {
+        "lifetime": [
+          2,
+          1
+        ],
+        "messages": [
+          "m1",
+          "m2"
+        ],
+        "threads": [
+          "H"
+        ],
+        "turns": [
+          "T1",
+          "T2"
+        ],
+        "window": [
+          1,
+          0
+        ]
+      },
+      "family": "Q08",
+      "fixture": "query_threads.py",
+      "profile": "OBSERVABILITY",
+      "scope": "acme/red",
+      "status": "MVP scenario passed"
+    },
+    "Q09": {
+      "caller": "fixture-reader",
+      "cases": [
+        {
+          "actual": {
+            "buckets": [
+              {
+                "bucket_start": "2026-01-01T09:00:00Z",
+                "group": null,
+                "stats": {
+                  "cost": {
+                    "USD": "5"
+                  },
+                  "cost_samples": 2,
+                  "count": 2,
+                  "error_rate": {
+                    "denominator": 2,
+                    "numerator": 1
+                  },
+                  "errors": 1,
+                  "feedback_samples": 1,
+                  "latency_samples": 2,
+                  "mean_feedback": 1.0,
+                  "p50_ns": 10000000,
+                  "p95_ns": 30000000,
+                  "p99_ns": 30000000,
+                  "token_samples": 2,
+                  "total_tokens": "11"
+                }
+              },
+              {
+                "bucket_start": "2026-01-01T09:05:00Z",
+                "group": null,
+                "stats": {
+                  "cost": {},
+                  "cost_samples": 0,
+                  "count": 0,
+                  "error_rate": {
+                    "denominator": 0,
+                    "numerator": 0
+                  },
+                  "errors": 0,
+                  "feedback_samples": 0,
+                  "latency_samples": 0,
+                  "mean_feedback": null,
+                  "p50_ns": null,
+                  "p95_ns": null,
+                  "p99_ns": null,
+                  "token_samples": 0,
+                  "total_tokens": null
+                }
+              }
+            ],
+            "grain": "run",
+            "quantile": "exact_nearest_rank",
+            "release": 1,
+            "scope": "acme/red"
+          },
+          "operation": "group-stats",
+          "request": {
+            "bucket_seconds": 300,
+            "end": "2026-01-01T09:10:00Z",
+            "feedback_key": "quality",
+            "release": 1,
+            "scope": "acme/red",
+            "start": "2026-01-01T09:00:00Z"
+          }
+        },
+        {
+          "actual": {
+            "grain": "run",
+            "ids": [
+              {
+                "id": [
+                  "native",
+                  "trace",
+                  "a"
+                ],
+                "runs": [
+                  {
+                    "run_id": "a",
+                    "source_ns": "native",
+                    "trace_id": "trace"
+                  }
+                ]
+              }
+            ],
+            "quantile": "exact_nearest_rank",
+            "release": 1,
+            "scope": "acme/red"
+          },
+          "operation": "stats-drilldown",
+          "request": {
+            "bucket_seconds": 300,
+            "drill": {
+              "bucket_start": "2026-01-01T09:00:00Z",
+              "metric": "errors"
+            },
+            "end": "2026-01-01T09:10:00Z",
+            "feedback_key": "quality",
+            "release": 1,
+            "scope": "acme/red",
+            "start": "2026-01-01T09:00:00Z"
+          }
+        },
+        {
+          "actual": {
+            "buckets": [
+              {
+                "bucket_start": "2026-01-01T09:00:00Z",
+                "group": null,
+                "stats": {
+                  "cost": {
+                    "USD": "5"
+                  },
+                  "cost_samples": 2,
+                  "count": 1,
+                  "error_rate": {
+                    "denominator": 1,
+                    "numerator": 1
+                  },
+                  "errors": 1,
+                  "feedback_samples": 1,
+                  "latency_samples": 1,
+                  "mean_feedback": 1.0,
+                  "p50_ns": 30000000,
+                  "p95_ns": 30000000,
+                  "p99_ns": 30000000,
+                  "token_samples": 2,
+                  "total_tokens": "11"
+                }
+              },
+              {
+                "bucket_start": "2026-01-01T09:05:00Z",
+                "group": null,
+                "stats": {
+                  "cost": {},
+                  "cost_samples": 0,
+                  "count": 0,
+                  "error_rate": {
+                    "denominator": 0,
+                    "numerator": 0
+                  },
+                  "errors": 0,
+                  "feedback_samples": 0,
+                  "latency_samples": 0,
+                  "mean_feedback": null,
+                  "p50_ns": null,
+                  "p95_ns": null,
+                  "p99_ns": null,
+                  "token_samples": 0,
+                  "total_tokens": null
+                }
+              }
+            ],
+            "grain": "trace",
+            "quantile": "exact_nearest_rank",
+            "release": 1,
+            "scope": "acme/red"
+          },
+          "operation": "group-stats",
+          "request": {
+            "bucket_seconds": 300,
+            "end": "2026-01-01T09:10:00Z",
+            "feedback_key": "quality",
+            "grain": "trace",
+            "release": 1,
+            "scope": "acme/red",
+            "start": "2026-01-01T09:00:00Z"
+          }
+        },
+        {
+          "actual": {
+            "grain": "trace",
+            "ids": [
+              {
+                "id": [
+                  "native",
+                  "trace"
+                ],
+                "runs": [
+                  {
+                    "run_id": "a",
+                    "source_ns": "native",
+                    "trace_id": "trace"
+                  },
+                  {
+                    "run_id": "b",
+                    "source_ns": "native",
+                    "trace_id": "trace"
+                  }
+                ]
+              }
+            ],
+            "quantile": "exact_nearest_rank",
+            "release": 1,
+            "scope": "acme/red"
+          },
+          "operation": "stats-drilldown",
+          "request": {
+            "bucket_seconds": 300,
+            "drill": {
+              "bucket_start": "2026-01-01T09:00:00Z",
+              "metric": "count"
+            },
+            "end": "2026-01-01T09:10:00Z",
+            "feedback_key": "quality",
+            "grain": "trace",
+            "release": 1,
+            "scope": "acme/red",
+            "start": "2026-01-01T09:00:00Z"
+          }
+        },
+        {
+          "actual": {
+            "buckets": [
+              {
+                "bucket_start": "2026-01-01T09:00:00Z",
+                "group": null,
+                "stats": {
+                  "cost": {
+                    "USD": "5"
+                  },
+                  "cost_samples": 2,
+                  "count": 1,
+                  "error_rate": {
+                    "denominator": 1,
+                    "numerator": 1
+                  },
+                  "errors": 1,
+                  "feedback_samples": 1,
+                  "latency_samples": 1,
+                  "mean_feedback": 1.0,
+                  "p50_ns": 30000000,
+                  "p95_ns": 30000000,
+                  "p99_ns": 30000000,
+                  "token_samples": 2,
+                  "total_tokens": "11"
+                }
+              },
+              {
+                "bucket_start": "2026-01-01T09:05:00Z",
+                "group": null,
+                "stats": {
+                  "cost": {},
+                  "cost_samples": 0,
+                  "count": 0,
+                  "error_rate": {
+                    "denominator": 0,
+                    "numerator": 0
+                  },
+                  "errors": 0,
+                  "feedback_samples": 0,
+                  "latency_samples": 0,
+                  "mean_feedback": null,
+                  "p50_ns": null,
+                  "p95_ns": null,
+                  "p99_ns": null,
+                  "token_samples": 0,
+                  "total_tokens": null
+                }
+              }
+            ],
+            "grain": "turn",
+            "quantile": "exact_nearest_rank",
+            "release": 1,
+            "scope": "acme/red"
+          },
+          "operation": "group-stats",
+          "request": {
+            "bucket_seconds": 300,
+            "end": "2026-01-01T09:10:00Z",
+            "feedback_key": "quality",
+            "grain": "turn",
+            "release": 1,
+            "scope": "acme/red",
+            "start": "2026-01-01T09:00:00Z"
+          }
+        },
+        {
+          "actual": {
+            "grain": "turn",
+            "ids": [
+              {
+                "id": [
+                  "H",
+                  "native",
+                  "T"
+                ],
+                "runs": [
+                  {
+                    "run_id": "a",
+                    "source_ns": "native",
+                    "trace_id": "trace"
+                  },
+                  {
+                    "run_id": "b",
+                    "source_ns": "native",
+                    "trace_id": "trace"
+                  }
+                ]
+              }
+            ],
+            "quantile": "exact_nearest_rank",
+            "release": 1,
+            "scope": "acme/red"
+          },
+          "operation": "stats-drilldown",
+          "request": {
+            "bucket_seconds": 300,
+            "drill": {
+              "bucket_start": "2026-01-01T09:00:00Z",
+              "metric": "count"
+            },
+            "end": "2026-01-01T09:10:00Z",
+            "feedback_key": "quality",
+            "grain": "turn",
+            "release": 1,
+            "scope": "acme/red",
+            "start": "2026-01-01T09:00:00Z"
+          }
+        },
+        {
+          "actual": {
+            "buckets": [
+              {
+                "bucket_start": "2026-01-01T09:00:00Z",
+                "group": "error",
+                "stats": {
+                  "cost": {
+                    "USD": "2"
+                  },
+                  "cost_samples": 1,
+                  "count": 1,
+                  "error_rate": {
+                    "denominator": 1,
+                    "numerator": 1
+                  },
+                  "errors": 1,
+                  "feedback_samples": 1,
+                  "latency_samples": 1,
+                  "mean_feedback": 1.0,
+                  "p50_ns": 10000000,
+                  "p95_ns": 10000000,
+                  "p99_ns": 10000000,
+                  "token_samples": 1,
+                  "total_tokens": "4"
+                }
+              }
+            ],
+            "grain": "run",
+            "quantile": "exact_nearest_rank",
+            "release": 1,
+            "scope": "acme/red"
+          },
+          "operation": "group-stats",
+          "request": {
+            "bucket_seconds": 300,
+            "dimension": "status",
+            "end": "2026-01-01T09:10:00Z",
+            "feedback_key": "quality",
+            "filter": {
+              "status": "error"
+            },
+            "release": 1,
+            "scope": "acme/red",
+            "start": "2026-01-01T09:00:00Z"
+          }
+        },
+        {
+          "actual": {
+            "buckets": [
+              {
+                "bucket_start": "2026-01-01T09:00:00Z",
+                "group": null,
+                "stats": {
+                  "cost": {
+                    "USD": "4"
+                  },
+                  "cost_samples": 2,
+                  "count": 2,
+                  "error_rate": {
+                    "denominator": 2,
+                    "numerator": 1
+                  },
+                  "errors": 1,
+                  "feedback_samples": 1,
+                  "latency_samples": 2,
+                  "mean_feedback": 1.0,
+                  "p50_ns": 10000000,
+                  "p95_ns": 30000000,
+                  "p99_ns": 30000000,
+                  "token_samples": 2,
+                  "total_tokens": "11"
+                }
+              },
+              {
+                "bucket_start": "2026-01-01T09:05:00Z",
+                "group": null,
+                "stats": {
+                  "cost": {},
+                  "cost_samples": 0,
+                  "count": 0,
+                  "error_rate": {
+                    "denominator": 0,
+                    "numerator": 0
+                  },
+                  "errors": 0,
+                  "feedback_samples": 0,
+                  "latency_samples": 0,
+                  "mean_feedback": null,
+                  "p50_ns": null,
+                  "p95_ns": null,
+                  "p99_ns": null,
+                  "token_samples": 0,
+                  "total_tokens": null
+                }
+              }
+            ],
+            "grain": "run",
+            "quantile": "exact_nearest_rank",
+            "release": 2,
+            "scope": "acme/red"
+          },
+          "operation": "group-stats",
+          "request": {
+            "bucket_seconds": 300,
+            "end": "2026-01-01T09:10:00Z",
+            "feedback_key": "quality",
+            "release": 2,
+            "scope": "acme/red",
+            "start": "2026-01-01T09:00:00Z"
+          }
+        },
+        {
+          "actual": {
+            "grain": "run",
+            "ids": [
+              {
+                "id": [
+                  "native",
+                  "trace",
+                  "a"
+                ],
+                "runs": [
+                  {
+                    "run_id": "a",
+                    "source_ns": "native",
+                    "trace_id": "trace"
+                  }
+                ]
+              }
+            ],
+            "quantile": "exact_nearest_rank",
+            "release": 2,
+            "scope": "acme/red"
+          },
+          "operation": "stats-drilldown",
+          "request": {
+            "bucket_seconds": 300,
+            "drill": {
+              "bucket_start": "2026-01-01T09:00:00Z",
+              "metric": "errors"
+            },
+            "end": "2026-01-01T09:10:00Z",
+            "feedback_key": "quality",
+            "release": 2,
+            "scope": "acme/red",
+            "start": "2026-01-01T09:00:00Z"
+          }
+        },
+        {
+          "actual": {
+            "buckets": [
+              {
+                "bucket_start": "2026-01-01T09:00:00Z",
+                "group": null,
+                "stats": {
+                  "cost": {
+                    "USD": "5"
+                  },
+                  "cost_samples": 2,
+                  "count": 2,
+                  "error_rate": {
+                    "denominator": 2,
+                    "numerator": 1
+                  },
+                  "errors": 1,
+                  "feedback_samples": 1,
+                  "latency_samples": 2,
+                  "mean_feedback": 1.0,
+                  "p50_ns": 10000000,
+                  "p95_ns": 30000000,
+                  "p99_ns": 30000000,
+                  "token_samples": 2,
+                  "total_tokens": "11"
+                }
+              },
+              {
+                "bucket_start": "2026-01-01T09:05:00Z",
+                "group": null,
+                "stats": {
+                  "cost": {},
+                  "cost_samples": 0,
+                  "count": 0,
+                  "error_rate": {
+                    "denominator": 0,
+                    "numerator": 0
+                  },
+                  "errors": 0,
+                  "feedback_samples": 0,
+                  "latency_samples": 0,
+                  "mean_feedback": null,
+                  "p50_ns": null,
+                  "p95_ns": null,
+                  "p99_ns": null,
+                  "token_samples": 0,
+                  "total_tokens": null
+                }
+              }
+            ],
+            "grain": "run",
+            "quantile": "exact_nearest_rank",
+            "release": 1,
+            "scope": "acme/red"
+          },
+          "operation": "group-stats",
+          "request": {
+            "bucket_seconds": 300,
+            "end": "2026-01-01T09:10:00Z",
+            "feedback_key": "quality",
+            "release": 1,
+            "scope": "acme/red",
+            "start": "2026-01-01T09:00:00Z"
+          }
+        },
+        {
+          "actual": {
+            "grain": "run",
+            "ids": [
+              {
+                "id": [
+                  "native",
+                  "trace",
+                  "a"
+                ],
+                "runs": [
+                  {
+                    "run_id": "a",
+                    "source_ns": "native",
+                    "trace_id": "trace"
+                  }
+                ]
+              }
+            ],
+            "quantile": "exact_nearest_rank",
+            "release": 1,
+            "scope": "acme/red"
+          },
+          "operation": "stats-drilldown",
+          "request": {
+            "bucket_seconds": 300,
+            "drill": {
+              "bucket_start": "2026-01-01T09:00:00Z",
+              "metric": "errors"
+            },
+            "end": "2026-01-01T09:10:00Z",
+            "feedback_key": "quality",
+            "release": 1,
+            "scope": "acme/red",
+            "start": "2026-01-01T09:00:00Z"
+          }
+        },
+        {
+          "actual": {
+            "buckets": [
+              {
+                "bucket_start": "2026-01-01T09:00:00Z",
+                "group": null,
+                "stats": {
+                  "cost": {
+                    "USD": "4"
+                  },
+                  "cost_samples": 2,
+                  "count": 2,
+                  "error_rate": {
+                    "denominator": 2,
+                    "numerator": 1
+                  },
+                  "errors": 1,
+                  "feedback_samples": 1,
+                  "latency_samples": 2,
+                  "mean_feedback": 1.0,
+                  "p50_ns": 10000000,
+                  "p95_ns": 30000000,
+                  "p99_ns": 30000000,
+                  "token_samples": 2,
+                  "total_tokens": "11"
+                }
+              },
+              {
+                "bucket_start": "2026-01-01T09:05:00Z",
+                "group": null,
+                "stats": {
+                  "cost": {},
+                  "cost_samples": 0,
+                  "count": 0,
+                  "error_rate": {
+                    "denominator": 0,
+                    "numerator": 0
+                  },
+                  "errors": 0,
+                  "feedback_samples": 0,
+                  "latency_samples": 0,
+                  "mean_feedback": null,
+                  "p50_ns": null,
+                  "p95_ns": null,
+                  "p99_ns": null,
+                  "token_samples": 0,
+                  "total_tokens": null
+                }
+              }
+            ],
+            "grain": "run",
+            "quantile": "exact_nearest_rank",
+            "release": 3,
+            "scope": "acme/red"
+          },
+          "operation": "group-stats",
+          "request": {
+            "bucket_seconds": 300,
+            "end": "2026-01-01T09:10:00Z",
+            "feedback_key": "quality",
+            "release": 3,
+            "scope": "acme/red",
+            "start": "2026-01-01T09:00:00Z"
+          }
+        },
+        {
+          "actual": {
+            "grain": "run",
+            "ids": [
+              {
+                "id": [
+                  "native",
+                  "trace",
+                  "a"
+                ],
+                "runs": [
+                  {
+                    "run_id": "a",
+                    "source_ns": "native",
+                    "trace_id": "trace"
+                  }
+                ]
+              }
+            ],
+            "quantile": "exact_nearest_rank",
+            "release": 3,
+            "scope": "acme/red"
+          },
+          "operation": "stats-drilldown",
+          "request": {
+            "bucket_seconds": 300,
+            "drill": {
+              "bucket_start": "2026-01-01T09:00:00Z",
+              "metric": "errors"
+            },
+            "end": "2026-01-01T09:10:00Z",
+            "feedback_key": "quality",
+            "release": 3,
+            "scope": "acme/red",
+            "start": "2026-01-01T09:00:00Z"
+          }
+        },
+        {
+          "actual": {
+            "buckets": [
+              {
+                "bucket_start": "2026-01-01T09:00:00Z",
+                "group": null,
+                "stats": {
+                  "cost": {
+                    "USD": "5"
+                  },
+                  "cost_samples": 2,
+                  "count": 2,
+                  "error_rate": {
+                    "denominator": 2,
+                    "numerator": 1
+                  },
+                  "errors": 1,
+                  "feedback_samples": 0,
+                  "latency_samples": 2,
+                  "mean_feedback": null,
+                  "p50_ns": 10000000,
+                  "p95_ns": 30000000,
+                  "p99_ns": 30000000,
+                  "token_samples": 2,
+                  "total_tokens": "11"
+                }
+              },
+              {
+                "bucket_start": "2026-01-01T09:05:00Z",
+                "group": null,
+                "stats": {
+                  "cost": {},
+                  "cost_samples": 0,
+                  "count": 0,
+                  "error_rate": {
+                    "denominator": 0,
+                    "numerator": 0
+                  },
+                  "errors": 0,
+                  "feedback_samples": 0,
+                  "latency_samples": 0,
+                  "mean_feedback": null,
+                  "p50_ns": null,
+                  "p95_ns": null,
+                  "p99_ns": null,
+                  "token_samples": 0,
+                  "total_tokens": null
+                }
+              }
+            ],
+            "grain": "run",
+            "quantile": "exact_nearest_rank",
+            "release": 1,
+            "scope": "acme/red"
+          },
+          "operation": "group-stats",
+          "request": {
+            "bucket_seconds": 300,
+            "end": "2026-01-01T09:10:00Z",
+            "feedback_key": "quality",
+            "release": 1,
+            "scope": "acme/red",
+            "start": "2026-01-01T09:00:00Z"
+          }
+        },
+        {
+          "actual": {
+            "buckets": [
+              {
+                "bucket_start": "2026-01-01T09:00:00Z",
+                "group": null,
+                "stats": {
+                  "cost": {
+                    "USD": "3"
+                  },
+                  "cost_samples": 1,
+                  "count": 1,
+                  "error_rate": {
+                    "denominator": 1,
+                    "numerator": 0
+                  },
+                  "errors": 0,
+                  "feedback_samples": 0,
+                  "latency_samples": 1,
+                  "mean_feedback": null,
+                  "p50_ns": 30000000,
+                  "p95_ns": 30000000,
+                  "p99_ns": 30000000,
+                  "token_samples": 1,
+                  "total_tokens": "7"
+                }
+              },
+              {
+                "bucket_start": "2026-01-01T09:05:00Z",
+                "group": null,
+                "stats": {
+                  "cost": {},
+                  "cost_samples": 0,
+                  "count": 0,
+                  "error_rate": {
+                    "denominator": 0,
+                    "numerator": 0
+                  },
+                  "errors": 0,
+                  "feedback_samples": 0,
+                  "latency_samples": 0,
+                  "mean_feedback": null,
+                  "p50_ns": null,
+                  "p95_ns": null,
+                  "p99_ns": null,
+                  "token_samples": 0,
+                  "total_tokens": null
+                }
+              }
+            ],
+            "grain": "run",
+            "quantile": "exact_nearest_rank",
+            "release": 1,
+            "scope": "acme/red"
+          },
+          "operation": "group-stats",
+          "request": {
+            "bucket_seconds": 300,
+            "end": "2026-01-01T09:10:00Z",
+            "feedback_key": "quality",
+            "release": 1,
+            "scope": "acme/red",
+            "start": "2026-01-01T09:00:00Z"
+          }
+        }
+      ],
+      "expected": {
+        "R1": {
+          "cost_usd": "5",
+          "error_ids": [
+            "a"
+          ],
+          "errors": 1,
+          "n": 2,
+          "p95_ns": 30000000
+        },
+        "R2": {
+          "cost_usd": "4",
+          "error_ids": [
+            "a"
+          ],
+          "errors": 1,
+          "n": 2,
+          "p95_ns": 30000000
+        }
+      },
+      "family": "Q09",
+      "fixture": "query_stats.py",
+      "profile": "OBSERVABILITY",
+      "scope": "acme/red",
+      "status": "MVP scenario passed"
+    },
+    "Q10": {
+      "after_revocation": [
+        [
+          [
+            "x",
+            [
+              [
+                [
+                  "a2",
+                  2
+                ],
+                [
+                  "a1",
+                  1
+                ]
+              ],
+              [
+                [
+                  "b1",
+                  2
+                ]
+              ]
+            ]
+          ],
+          [
+            "y",
+            [
+              [],
+              [
+                [
+                  "b2",
+                  0
+                ]
+              ]
+            ]
+          ]
+        ],
+        [
+          [
+            "x",
+            [
+              [
+                [
+                  "a1",
+                  2
+                ],
+                [
+                  "a2",
+                  2
+                ]
+              ],
+              [
+                [
+                  "b1",
+                  2
+                ]
+              ]
+            ]
+          ],
+          [
+            "y",
+            [
+              [],
+              [
+                [
+                  "b2",
+                  0
+                ]
+              ]
+            ]
+          ]
+        ]
+      ],
+      "before_revocation": [
+        [
+          [
+            "x",
+            [
+              [
+                [
+                  "a2",
+                  2
+                ],
+                [
+                  "a1",
+                  1
+                ]
+              ],
+              [
+                [
+                  "b1",
+                  2
+                ]
+              ]
+            ]
+          ],
+          [
+            "y",
+            [
+              [],
+              [
+                [
+                  "b2",
+                  0
+                ]
+              ]
+            ]
+          ],
+          [
+            "z",
+            [
+              [
+                [
+                  "az",
+                  3
+                ]
+              ],
+              []
+            ]
+          ]
+        ],
+        [
+          [
+            "x",
+            [
+              [
+                [
+                  "a1",
+                  2
+                ],
+                [
+                  "a2",
+                  2
+                ]
+              ],
+              [
+                [
+                  "b1",
+                  2
+                ]
+              ]
+            ]
+          ],
+          [
+            "y",
+            [
+              [],
+              [
+                [
+                  "b2",
+                  0
+                ]
+              ]
+            ]
+          ],
+          [
+            "z",
+            [
+              [
+                [
+                  "az",
+                  3
+                ]
+              ],
+              []
+            ]
+          ]
+        ]
+      ],
+      "caller": "fixture-reader",
+      "comparisons": [
+        {
+          "actual": [
+            [
+              "x",
+              [
+                [
+                  [
+                    "a2",
+                    2.0
+                  ],
+                  [
+                    "a1",
+                    1.0
+                  ]
+                ],
+                [
+                  [
+                    "b1",
+                    2.0
+                  ]
+                ]
+              ]
+            ],
+            [
+              "y",
+              [
+                [],
+                [
+                  [
+                    "b2",
+                    0.0
+                  ]
+                ]
+              ]
+            ],
+            [
+              "z",
+              [
+                [
+                  [
+                    "az",
+                    3.0
+                  ]
+                ],
+                []
+              ]
+            ]
+          ],
+          "expected": [
+            [
+              "x",
+              [
+                [
+                  [
+                    "a2",
+                    2
+                  ],
+                  [
+                    "a1",
+                    1
+                  ]
+                ],
+                [
+                  [
+                    "b1",
+                    2
+                  ]
+                ]
+              ]
+            ],
+            [
+              "y",
+              [
+                [],
+                [
+                  [
+                    "b2",
+                    0
+                  ]
+                ]
+              ]
+            ],
+            [
+              "z",
+              [
+                [
+                  [
+                    "az",
+                    3
+                  ]
+                ],
+                []
+              ]
+            ]
+          ],
+          "operation": "compare-experiments",
+          "release": 1
+        },
+        {
+          "actual": [
+            [
+              "x",
+              [
+                [
+                  [
+                    "a2",
+                    2.0
+                  ],
+                  [
+                    "a1",
+                    1.0
+                  ]
+                ],
+                [
+                  [
+                    "b1",
+                    2.0
+                  ]
+                ]
+              ]
+            ],
+            [
+              "y",
+              [
+                [],
+                [
+                  [
+                    "b2",
+                    0.0
+                  ]
+                ]
+              ]
+            ],
+            [
+              "z",
+              [
+                [
+                  [
+                    "az",
+                    3.0
+                  ]
+                ],
+                []
+              ]
+            ]
+          ],
+          "expected": [
+            [
+              "x",
+              [
+                [
+                  [
+                    "a2",
+                    2
+                  ],
+                  [
+                    "a1",
+                    1
+                  ]
+                ],
+                [
+                  [
+                    "b1",
+                    2
+                  ]
+                ]
+              ]
+            ],
+            [
+              "y",
+              [
+                [],
+                [
+                  [
+                    "b2",
+                    0
+                  ]
+                ]
+              ]
+            ],
+            [
+              "z",
+              [
+                [
+                  [
+                    "az",
+                    3
+                  ]
+                ],
+                []
+              ]
+            ]
+          ],
+          "operation": "export-experiments",
+          "release": 1
+        },
+        {
+          "actual": [
+            [
+              "x",
+              [
+                [
+                  [
+                    "a1",
+                    2.0
+                  ],
+                  [
+                    "a2",
+                    2.0
+                  ]
+                ],
+                [
+                  [
+                    "b1",
+                    2.0
+                  ]
+                ]
+              ]
+            ],
+            [
+              "y",
+              [
+                [],
+                [
+                  [
+                    "b2",
+                    0.0
+                  ]
+                ]
+              ]
+            ],
+            [
+              "z",
+              [
+                [
+                  [
+                    "az",
+                    3.0
+                  ]
+                ],
+                []
+              ]
+            ]
+          ],
+          "expected": [
+            [
+              "x",
+              [
+                [
+                  [
+                    "a1",
+                    2
+                  ],
+                  [
+                    "a2",
+                    2
+                  ]
+                ],
+                [
+                  [
+                    "b1",
+                    2
+                  ]
+                ]
+              ]
+            ],
+            [
+              "y",
+              [
+                [],
+                [
+                  [
+                    "b2",
+                    0
+                  ]
+                ]
+              ]
+            ],
+            [
+              "z",
+              [
+                [
+                  [
+                    "az",
+                    3
+                  ]
+                ],
+                []
+              ]
+            ]
+          ],
+          "operation": "compare-experiments",
+          "release": 2
+        },
+        {
+          "actual": [
+            [
+              "x",
+              [
+                [
+                  [
+                    "a1",
+                    2.0
+                  ],
+                  [
+                    "a2",
+                    2.0
+                  ]
+                ],
+                [
+                  [
+                    "b1",
+                    2.0
+                  ]
+                ]
+              ]
+            ],
+            [
+              "y",
+              [
+                [],
+                [
+                  [
+                    "b2",
+                    0.0
+                  ]
+                ]
+              ]
+            ],
+            [
+              "z",
+              [
+                [
+                  [
+                    "az",
+                    3.0
+                  ]
+                ],
+                []
+              ]
+            ]
+          ],
+          "expected": [
+            [
+              "x",
+              [
+                [
+                  [
+                    "a1",
+                    2
+                  ],
+                  [
+                    "a2",
+                    2
+                  ]
+                ],
+                [
+                  [
+                    "b1",
+                    2
+                  ]
+                ]
+              ]
+            ],
+            [
+              "y",
+              [
+                [],
+                [
+                  [
+                    "b2",
+                    0
+                  ]
+                ]
+              ]
+            ],
+            [
+              "z",
+              [
+                [
+                  [
+                    "az",
+                    3
+                  ]
+                ],
+                []
+              ]
+            ]
+          ],
+          "operation": "export-experiments",
+          "release": 2
+        },
+        {
+          "actual": [
+            [
+              "x",
+              [
+                [
+                  [
+                    "a2",
+                    2.0
+                  ],
+                  [
+                    "a1",
+                    1.0
+                  ]
+                ],
+                [
+                  [
+                    "b1",
+                    2.0
+                  ]
+                ]
+              ]
+            ],
+            [
+              "y",
+              [
+                [],
+                [
+                  [
+                    "b2",
+                    0.0
+                  ]
+                ]
+              ]
+            ],
+            [
+              "z",
+              [
+                [
+                  [
+                    "az",
+                    3.0
+                  ]
+                ],
+                []
+              ]
+            ]
+          ],
+          "expected": [
+            [
+              "x",
+              [
+                [
+                  [
+                    "a2",
+                    2
+                  ],
+                  [
+                    "a1",
+                    1
+                  ]
+                ],
+                [
+                  [
+                    "b1",
+                    2
+                  ]
+                ]
+              ]
+            ],
+            [
+              "y",
+              [
+                [],
+                [
+                  [
+                    "b2",
+                    0
+                  ]
+                ]
+              ]
+            ],
+            [
+              "z",
+              [
+                [
+                  [
+                    "az",
+                    3
+                  ]
+                ],
+                []
+              ]
+            ]
+          ],
+          "operation": "compare-experiments",
+          "release": 1
+        },
+        {
+          "actual": [
+            [
+              "x",
+              [
+                [
+                  [
+                    "a2",
+                    2.0
+                  ],
+                  [
+                    "a1",
+                    1.0
+                  ]
+                ],
+                [
+                  [
+                    "b1",
+                    2.0
+                  ]
+                ]
+              ]
+            ],
+            [
+              "y",
+              [
+                [],
+                [
+                  [
+                    "b2",
+                    0.0
+                  ]
+                ]
+              ]
+            ],
+            [
+              "z",
+              [
+                [
+                  [
+                    "az",
+                    3.0
+                  ]
+                ],
+                []
+              ]
+            ]
+          ],
+          "expected": [
+            [
+              "x",
+              [
+                [
+                  [
+                    "a2",
+                    2
+                  ],
+                  [
+                    "a1",
+                    1
+                  ]
+                ],
+                [
+                  [
+                    "b1",
+                    2
+                  ]
+                ]
+              ]
+            ],
+            [
+              "y",
+              [
+                [],
+                [
+                  [
+                    "b2",
+                    0
+                  ]
+                ]
+              ]
+            ],
+            [
+              "z",
+              [
+                [
+                  [
+                    "az",
+                    3
+                  ]
+                ],
+                []
+              ]
+            ]
+          ],
+          "operation": "export-experiments",
+          "release": 1
+        },
+        {
+          "actual": [
+            [
+              "x",
+              [
+                [
+                  [
+                    "a1",
+                    2.0
+                  ],
+                  [
+                    "a2",
+                    2.0
+                  ]
+                ],
+                [
+                  [
+                    "b1",
+                    2.0
+                  ]
+                ]
+              ]
+            ],
+            [
+              "y",
+              [
+                [],
+                [
+                  [
+                    "b2",
+                    0.0
+                  ]
+                ]
+              ]
+            ],
+            [
+              "z",
+              [
+                [
+                  [
+                    "az",
+                    3.0
+                  ]
+                ],
+                []
+              ]
+            ]
+          ],
+          "expected": [
+            [
+              "x",
+              [
+                [
+                  [
+                    "a1",
+                    2
+                  ],
+                  [
+                    "a2",
+                    2
+                  ]
+                ],
+                [
+                  [
+                    "b1",
+                    2
+                  ]
+                ]
+              ]
+            ],
+            [
+              "y",
+              [
+                [],
+                [
+                  [
+                    "b2",
+                    0
+                  ]
+                ]
+              ]
+            ],
+            [
+              "z",
+              [
+                [
+                  [
+                    "az",
+                    3
+                  ]
+                ],
+                []
+              ]
+            ]
+          ],
+          "operation": "compare-experiments",
+          "release": 2
+        },
+        {
+          "actual": [
+            [
+              "x",
+              [
+                [
+                  [
+                    "a1",
+                    2.0
+                  ],
+                  [
+                    "a2",
+                    2.0
+                  ]
+                ],
+                [
+                  [
+                    "b1",
+                    2.0
+                  ]
+                ]
+              ]
+            ],
+            [
+              "y",
+              [
+                [],
+                [
+                  [
+                    "b2",
+                    0.0
+                  ]
+                ]
+              ]
+            ],
+            [
+              "z",
+              [
+                [
+                  [
+                    "az",
+                    3.0
+                  ]
+                ],
+                []
+              ]
+            ]
+          ],
+          "expected": [
+            [
+              "x",
+              [
+                [
+                  [
+                    "a1",
+                    2
+                  ],
+                  [
+                    "a2",
+                    2
+                  ]
+                ],
+                [
+                  [
+                    "b1",
+                    2
+                  ]
+                ]
+              ]
+            ],
+            [
+              "y",
+              [
+                [],
+                [
+                  [
+                    "b2",
+                    0
+                  ]
+                ]
+              ]
+            ],
+            [
+              "z",
+              [
+                [
+                  [
+                    "az",
+                    3
+                  ]
+                ],
+                []
+              ]
+            ]
+          ],
+          "operation": "export-experiments",
+          "release": 2
+        },
+        {
+          "actual": [
+            [
+              "x",
+              [
+                [
+                  [
+                    "a1",
+                    2.0
+                  ],
+                  [
+                    "a2",
+                    2.0
+                  ]
+                ],
+                [
+                  [
+                    "b1",
+                    2.0
+                  ]
+                ]
+              ]
+            ],
+            [
+              "y",
+              [
+                [],
+                [
+                  [
+                    "b2",
+                    0.0
+                  ]
+                ]
+              ]
+            ],
+            [
+              "z",
+              [
+                [
+                  [
+                    "az",
+                    3.0
+                  ]
+                ],
+                []
+              ]
+            ]
+          ],
+          "expected": [
+            [
+              "x",
+              [
+                [
+                  [
+                    "a1",
+                    2
+                  ],
+                  [
+                    "a2",
+                    2
+                  ]
+                ],
+                [
+                  [
+                    "b1",
+                    2
+                  ]
+                ]
+              ]
+            ],
+            [
+              "y",
+              [
+                [],
+                [
+                  [
+                    "b2",
+                    0
+                  ]
+                ]
+              ]
+            ],
+            [
+              "z",
+              [
+                [
+                  [
+                    "az",
+                    3
+                  ]
+                ],
+                []
+              ]
+            ]
+          ],
+          "operation": "compare-experiments",
+          "release": 3
+        },
+        {
+          "actual": [
+            [
+              "x",
+              [
+                [
+                  [
+                    "a1",
+                    2.0
+                  ],
+                  [
+                    "a2",
+                    2.0
+                  ]
+                ],
+                [
+                  [
+                    "b1",
+                    2.0
+                  ]
+                ]
+              ]
+            ],
+            [
+              "y",
+              [
+                [],
+                [
+                  [
+                    "b2",
+                    0.0
+                  ]
+                ]
+              ]
+            ],
+            [
+              "z",
+              [
+                [
+                  [
+                    "az",
+                    3.0
+                  ]
+                ],
+                []
+              ]
+            ]
+          ],
+          "expected": [
+            [
+              "x",
+              [
+                [
+                  [
+                    "a1",
+                    2
+                  ],
+                  [
+                    "a2",
+                    2
+                  ]
+                ],
+                [
+                  [
+                    "b1",
+                    2
+                  ]
+                ]
+              ]
+            ],
+            [
+              "y",
+              [
+                [],
+                [
+                  [
+                    "b2",
+                    0
+                  ]
+                ]
+              ]
+            ],
+            [
+              "z",
+              [
+                [
+                  [
+                    "az",
+                    3
+                  ]
+                ],
+                []
+              ]
+            ]
+          ],
+          "operation": "export-experiments",
+          "release": 3
+        },
+        {
+          "actual": [
+            [
+              "x",
+              [
+                [
+                  [
+                    "a2",
+                    2.0
+                  ],
+                  [
+                    "a1",
+                    1.0
+                  ]
+                ],
+                [
+                  [
+                    "b1",
+                    2.0
+                  ]
+                ]
+              ]
+            ],
+            [
+              "y",
+              [
+                [],
+                [
+                  [
+                    "b2",
+                    0.0
+                  ]
+                ]
+              ]
+            ]
+          ],
+          "expected": [
+            [
+              "x",
+              [
+                [
+                  [
+                    "a2",
+                    2
+                  ],
+                  [
+                    "a1",
+                    1
+                  ]
+                ],
+                [
+                  [
+                    "b1",
+                    2
+                  ]
+                ]
+              ]
+            ],
+            [
+              "y",
+              [
+                [],
+                [
+                  [
+                    "b2",
+                    0
+                  ]
+                ]
+              ]
+            ]
+          ],
+          "operation": "compare-experiments",
+          "release": 1
+        },
+        {
+          "actual": [
+            [
+              "x",
+              [
+                [
+                  [
+                    "a2",
+                    2.0
+                  ],
+                  [
+                    "a1",
+                    1.0
+                  ]
+                ],
+                [
+                  [
+                    "b1",
+                    2.0
+                  ]
+                ]
+              ]
+            ],
+            [
+              "y",
+              [
+                [],
+                [
+                  [
+                    "b2",
+                    0.0
+                  ]
+                ]
+              ]
+            ]
+          ],
+          "expected": [
+            [
+              "x",
+              [
+                [
+                  [
+                    "a2",
+                    2
+                  ],
+                  [
+                    "a1",
+                    1
+                  ]
+                ],
+                [
+                  [
+                    "b1",
+                    2
+                  ]
+                ]
+              ]
+            ],
+            [
+              "y",
+              [
+                [],
+                [
+                  [
+                    "b2",
+                    0
+                  ]
+                ]
+              ]
+            ]
+          ],
+          "operation": "export-experiments",
+          "release": 1
+        },
+        {
+          "actual": [
+            [
+              "x",
+              [
+                [
+                  [
+                    "a1",
+                    2.0
+                  ],
+                  [
+                    "a2",
+                    2.0
+                  ]
+                ],
+                [
+                  [
+                    "b1",
+                    2.0
+                  ]
+                ]
+              ]
+            ],
+            [
+              "y",
+              [
+                [],
+                [
+                  [
+                    "b2",
+                    0.0
+                  ]
+                ]
+              ]
+            ]
+          ],
+          "expected": [
+            [
+              "x",
+              [
+                [
+                  [
+                    "a1",
+                    2
+                  ],
+                  [
+                    "a2",
+                    2
+                  ]
+                ],
+                [
+                  [
+                    "b1",
+                    2
+                  ]
+                ]
+              ]
+            ],
+            [
+              "y",
+              [
+                [],
+                [
+                  [
+                    "b2",
+                    0
+                  ]
+                ]
+              ]
+            ]
+          ],
+          "operation": "compare-experiments",
+          "release": 2
+        },
+        {
+          "actual": [
+            [
+              "x",
+              [
+                [
+                  [
+                    "a1",
+                    2.0
+                  ],
+                  [
+                    "a2",
+                    2.0
+                  ]
+                ],
+                [
+                  [
+                    "b1",
+                    2.0
+                  ]
+                ]
+              ]
+            ],
+            [
+              "y",
+              [
+                [],
+                [
+                  [
+                    "b2",
+                    0.0
+                  ]
+                ]
+              ]
+            ]
+          ],
+          "expected": [
+            [
+              "x",
+              [
+                [
+                  [
+                    "a1",
+                    2
+                  ],
+                  [
+                    "a2",
+                    2
+                  ]
+                ],
+                [
+                  [
+                    "b1",
+                    2
+                  ]
+                ]
+              ]
+            ],
+            [
+              "y",
+              [
+                [],
+                [
+                  [
+                    "b2",
+                    0
+                  ]
+                ]
+              ]
+            ]
+          ],
+          "operation": "export-experiments",
+          "release": 2
+        }
+      ],
+      "dataset_lookup_plan": [
+        {
+          "plan": "LanceRead: uri=scopes/acme/red/releases/7035f2ea-a4a7-4c9d-9645-d0b6ada52bea/experiment_observations.lance/data, projection=[identity_key], num_fragments=2, range_before=None, range_after=None, row_id=false, row_addr=false, full_filter=dataset_id = Utf8(\"D\"), refine_filter=--, metrics=[output_rows=14, elapsed_compute=2.82ms, output_bytes=0.0 B, output_batches=0, fragments_scanned=2, ranges_scanned=2, rows_scanned=14, bytes_read=648, iops=1, requests=1, task_wait_time=2.81ms]\n  CooperativeExec, metrics=[]\n    ScalarIndexQuery: query=[dataset_id = D]@dataset_id_btree(BTree), metrics=[output_rows=2, elapsed_compute=1.17ms, output_bytes=5.3 KB, output_batches=2, index_cache_hits=2, index_cache_misses=0, index_comparisons=14, indices_loaded=0, membership_pages_checked=0, membership_pages_skipped=0, parts_loaded=0, bytes_read=0, iops=0, requests=0, index_cpu_queue_wait_time=1ns, index_distance_topk_time=1ns, index_open_time=1ns, index_partition_load_time=1ns, index_partition_prepare_time=1ns, index_prefilter_wait_time=1ns, index_query_prepare_time=1ns, index_result_materialize_time=1ns, index_search_time=1ns, search_time=943.40µs, serialization_time=87.08µs]\n",
+          "plan_type": "Plan with Metrics"
+        }
+      ],
+      "export_digests": [
+        "5df0f18c7d55c6bb24ae1292ecc4f0c1445778ec48b8d0d142d9f3fc3bae0c06",
+        "56c242884d9eefad1fd7e39100895120fac5c7ae88dc68d02f25800f008b1601"
+      ],
+      "family": "Q10",
+      "fixture": "query_experiments.py",
+      "old_cursor_after_revocation": "denied",
+      "operations": [
+        "compare-experiments",
+        "export-experiments"
+      ],
+      "profile": "OBSERVABILITY",
+      "releases": [
+        1,
+        2,
+        3
+      ],
+      "request": {
+        "dataset_id": "D",
+        "experiments": [
+          "A",
+          "B"
+        ],
+        "feedback_key": "quality",
+        "scope": "acme/red"
+      },
+      "scope": "acme/red",
+      "status": "MVP scenario passed"
+    },
+    "Q11": {
+      "actual": false,
+      "expected": false,
+      "fixture": "query_profiles.py",
+      "profile": "external_sharing",
+      "scope": "acme/red",
+      "status": "disabled"
+    },
+    "Q12": {
+      "caller": "fixture-reader",
+      "family": "Q12",
+      "fixture": "query_activity.py",
+      "pages": [
+        {
+          "actual": [
+            [
+              "B",
+              1,
+              6,
+              "2"
+            ]
+          ],
+          "expected": [
+            [
+              "B",
+              1,
+              6,
+              "2"
+            ]
+          ],
+          "release": 1
+        },
+        {
+          "actual": [
+            [
+              "A",
+              1,
+              4,
+              "1"
+            ]
+          ],
+          "expected": [
+            [
+              "A",
+              1,
+              4,
+              "1"
+            ]
+          ],
+          "release": 1
+        },
+        {
+          "actual": [
+            [
+              "A",
+              2,
+              7,
+              "2"
+            ],
+            [
+              "B",
+              1,
+              6,
+              "2"
+            ]
+          ],
+          "expected": [
+            [
+              "A",
+              2,
+              7,
+              "2"
+            ],
+            [
+              "B",
+              1,
+              6,
+              "2"
+            ]
+          ],
+          "release": 2
+        },
+        {
+          "actual": [
+            [
+              "A",
+              2,
+              7,
+              "2"
+            ]
+          ],
+          "expected": [
+            [
+              "A",
+              2,
+              7,
+              "2"
+            ]
+          ],
+          "release": 3
+        },
+        {
+          "actual": [
+            [
+              "B",
+              1,
+              6,
+              "2"
+            ]
+          ],
+          "expected": [
+            [
+              "B",
+              1,
+              6,
+              "2"
+            ]
+          ],
+          "release": 2
+        },
+        {
+          "actual": [],
+          "expected": [],
+          "release": 1
+        }
+      ],
+      "profile": "OBSERVABILITY",
+      "scope": "acme/red",
+      "selection": {
+        "end": "2026-01-01T12:00:00Z",
+        "scope": "acme/red",
+        "start": "2026-01-01T09:00:00Z"
+      },
+      "status": "MVP scenario passed",
+      "suppressed_user": "A"
+    },
+    "Q13": {
+      "caller": "fixture-reader",
+      "cases": [
+        {
+          "actual": [
+            "a",
+            "b"
+          ],
+          "expected": [
+            "a",
+            "b"
+          ],
+          "operation": "open-view",
+          "query": {
+            "name": "failures",
+            "scope": "acme/red",
+            "version": 1
+          }
+        },
+        {
+          "actual": [
+            [
+              "io",
+              1
+            ],
+            [
+              "net",
+              1
+            ]
+          ],
+          "expected": [
+            [
+              "io",
+              1
+            ],
+            [
+              "net",
+              1
+            ]
+          ],
+          "operation": "facet-counts",
+          "query": {
+            "name": "failures",
+            "scope": "acme/red",
+            "version": 1
+          }
+        },
+        {
+          "actual": [
+            [
+              "net",
+              1
+            ]
+          ],
+          "expected": [
+            [
+              "net",
+              1
+            ]
+          ],
+          "operation": "facet-suggestions",
+          "query": {
+            "name": "failures",
+            "prefix": "n",
+            "scope": "acme/red",
+            "version": 1
+          }
+        },
+        {
+          "actual": [
+            "a"
+          ],
+          "expected": [
+            "a"
+          ],
+          "operation": "facet-drilldown",
+          "query": {
+            "name": "failures",
+            "scope": "acme/red",
+            "value": "net",
+            "version": 1
+          }
+        },
+        {
+          "actual": [
+            "b"
+          ],
+          "expected": [
+            "b"
+          ],
+          "operation": "open-view",
+          "query": {
+            "name": "failures",
+            "scope": "acme/red",
+            "version": 2
+          }
+        },
+        {
+          "actual": [
+            "a",
+            "b"
+          ],
+          "expected": [
+            "a",
+            "b"
+          ],
+          "operation": "open-view",
+          "query": {
+            "name": "failures",
+            "scope": "acme/red",
+            "version": 1
+          }
+        },
+        {
+          "actual": [
+            [
+              "io",
+              1
+            ]
+          ],
+          "expected": [
+            [
+              "io",
+              1
+            ]
+          ],
+          "operation": "facet-counts",
+          "query": {
+            "name": "failures",
+            "scope": "acme/red",
+            "version": 1
+          }
+        }
+      ],
+      "family": "Q13",
+      "fixture": "query_views.py",
+      "profile": "OBSERVABILITY",
+      "saved_release": [
+        1,
+        2
+      ],
+      "scope": "acme/red",
+      "status": "MVP scenario passed",
+      "versions": [
+        1,
+        2
+      ]
+    },
+    "Q14": {
+      "actual": false,
+      "expected": false,
+      "fixture": "query_profiles.py",
+      "profile": "ai_search",
+      "scope": "acme/red",
+      "status": "disabled"
+    },
+    "Q15": {
+      "caller": "fixture-reader",
+      "deferred": {
+        "evaluation_key": "c23d4ec02500e9173c7aa0642fe569d6097c17c5abb31078c39e79589511b8c7",
+        "feedback_key": "quality",
+        "outcome": "scored",
+        "run_id": "a",
+        "score": 0.75,
+        "source_ns": "native",
+        "trace_id": "trace"
+      },
+      "delivery": {
+        "action_key": "ee0151ce38ca0aa8ac2eaff31d1982f043a2cde9ffa40260887e119df308a659",
+        "attempts": 2,
+        "delivered": true
+      },
+      "evaluation": {
+        "evaluation_key": "8f672cfbbffbb16cfc6cfbc8834429e44f6a5baf3bfcaba3f90f03f29f6a2bbb",
+        "feedback_key": "quality",
+        "outcome": "scored",
+        "run_id": "a",
+        "score": 1.0,
+        "source_ns": "native",
+        "trace_id": "trace"
+      },
+      "execution": "7df8762369e1f4132f0e5025fe31d7a9aa3ca24ef478c78c25939c85bc82ff1c",
+      "failed": {
+        "error": "status has no evaluator mapping",
+        "evaluation_key": "66c4efd7b975c7ae683199eff41ad2b777833e239801d8896a81acc297d13a61",
+        "feedback_key": "quality",
+        "outcome": "failed",
+        "run_id": "a",
+        "source_ns": "native",
+        "trace_id": "trace"
+      },
+      "family": "Q15",
+      "firing": "ee0151ce38ca0aa8ac2eaff31d1982f043a2cde9ffa40260887e119df308a659",
+      "fixture": "query_monitor.py",
+      "pinned_export": {
+        "execution_key": "7df8762369e1f4132f0e5025fe31d7a9aa3ca24ef478c78c25939c85bc82ff1c",
+        "matched": 1,
+        "name": "errors",
+        "previous_execution": null,
+        "release": 1,
+        "rows": [
+          {
+            "run_id": "a",
+            "source_ns": "native",
+            "trace_id": "trace"
+          }
+        ],
+        "scope": "acme/red",
+        "sha256": "3d2d072415c95be782f9fb1cc18e192fda315e87eded72745b27f9ed0cddd4c6",
+        "transition": "firing",
+        "version": 1
+      },
+      "profile": "OBSERVABILITY",
+      "recovery": {
+        "actions": [
+          {
+            "action": "notify",
+            "action_key": "e4c8ff131db3d1d082f4b72b48b9029c649096307d400add442b82f378bc0610",
+            "attempts": 0,
+            "delivered": false,
+            "evaluation": null,
+            "last_error": null,
+            "subject": null
+          }
+        ],
+        "evaluations": [],
+        "execution_key": "ffdc977e30b8bb9ad2d96a44ff5c081852818df1a75c5ab24b47e34a8821ab89",
+        "matched": 0,
+        "name": "errors",
+        "previous_execution": "7df8762369e1f4132f0e5025fe31d7a9aa3ca24ef478c78c25939c85bc82ff1c",
+        "release": 2,
+        "scope": "acme/red",
+        "transition": "recovery",
+        "version": 1
+      },
+      "redeliveries": 3,
+      "review": "0cf9ff1f0bb1b034305cf4b5d6477e4a2400fc5273aa806c958908da6174368a",
+      "revoked": {
+        "actions": [],
+        "evaluations": [],
+        "execution_key": "7df8762369e1f4132f0e5025fe31d7a9aa3ca24ef478c78c25939c85bc82ff1c",
+        "matched": 0,
+        "name": "errors",
+        "previous_execution": null,
+        "release": 1,
+        "scope": "acme/red",
+        "transition": "suppressed",
+        "version": 1
+      },
+      "rule": {
+        "name": "errors",
+        "release": 1,
+        "scope": "acme/red",
+        "version": 1
+      },
+      "scope": "acme/red",
+      "specification": {
+        "count_above": 0,
+        "evaluator": {
+          "kind": "status",
+          "scores": {
+            "error": 1
+          }
+        },
+        "feedback_key": "quality",
+        "filter": {
+          "run": {
+            "status": "error"
+          }
+        },
+        "notify": true,
+        "queue": true
+      },
+      "status": "MVP scenario passed"
+    },
+    "Q16": {
+      "actual": false,
+      "available_replay_tools": [
+        "mcp_spawn_replay_sandbox",
+        "replay_tool_call"
+      ],
+      "expected": false,
+      "fixture": "query_profiles.py",
+      "profile": "mcp_investigation",
+      "scope": "acme/red",
+      "status": "disabled"
+    }
+  },
+  "scope": "Development build. The public scenarios and named index trials ran on the identified artifacts. Stage N integrated smoke and scored benchmarks remain open.",
+  "trials": {
+    "E22": {
+      "result": {
+        "active": {
+          "segments": [
+            "cuckoo"
+          ],
+          "unindexed_fragments": 0,
+          "version": 9865782360533027691
+        },
+        "active_plan": "LanceRead: uri=scopes/acme/red/releases/6d62c6a6-ab0d-4ccb-92ea-376f80dc1e99/events.lance/data, projection=[event_id], num_fragments=1, range_before=None, range_after=None, row_id=false, row_addr=false, full_filter=identity_key = Utf8(\"61636d65!726564!6e6174697665!7472616365!7230332f616273656e742d30!\"), refine_filter=--, metrics=[output_rows=0, elapsed_compute=14.52µs, output_bytes=0.0 B, output_batches=0, fragments_scanned=0, ranges_scanned=0, rows_scanned=0, bytes_read=0, iops=0, requests=0, task_wait_time=14.29µs]\n  CooperativeExec, metrics=[]\n    ScalarIndexQuery: query=[identity_key = 61636d65!726564!6e6174697665!7472616365!7230332f616273656e742d30!]@identity_key_btree(BTree), metrics=[output_rows=2, elapsed_compute=423.40µs, output_bytes=5.2 KB, output_batches=2, index_cache_hits=0, index_cache_misses=0, index_comparisons=0, indices_loaded=0, membership_pages_checked=1, membership_pages_skipped=1, parts_loaded=0, bytes_read=0, iops=0, requests=0, index_cpu_queue_wait_time=1ns, index_distance_topk_time=1ns, index_open_time=1ns, index_partition_load_time=1ns, index_partition_prepare_time=1ns, index_prefilter_wait_time=1ns, index_query_prepare_time=1ns, index_result_materialize_time=1ns, index_search_time=1ns, search_time=320.10µs, serialization_time=47.29µs]\n",
+        "check": "E22",
+        "identities": 19,
+        "journal": "nvme",
+        "racing_requests": 76,
+        "rebuilt": true,
+        "sealed": {
+          "segments": [
+            "ribbon"
+          ],
+          "unindexed_fragments": 0,
+          "version": 14316085647536869527
+        },
+        "sealed_plan": "LanceRead: uri=scopes/acme/red/releases/6d62c6a6-ab0d-4ccb-92ea-376f80dc1e99/events.lance/data, projection=[event_id], num_fragments=3, range_before=None, range_after=None, row_id=false, row_addr=false, full_filter=identity_key = Utf8(\"61636d65!726564!6e6174697665!7472616365!7230332f616273656e742d30!\"), refine_filter=--, metrics=[output_rows=0, elapsed_compute=19.31µs, output_bytes=0.0 B, output_batches=0, fragments_scanned=0, ranges_scanned=0, rows_scanned=0, bytes_read=0, iops=0, requests=0, task_wait_time=18.92µs]\n  CooperativeExec, metrics=[]\n    ScalarIndexQuery: query=[identity_key = 61636d65!726564!6e6174697665!7472616365!7230332f616273656e742d30!]@identity_key_btree(BTree), metrics=[output_rows=2, elapsed_compute=707.72µs, output_bytes=5.2 KB, output_batches=2, index_cache_hits=0, index_cache_misses=0, index_comparisons=0, indices_loaded=0, membership_pages_checked=1, membership_pages_skipped=1, parts_loaded=0, bytes_read=0, iops=0, requests=0, index_cpu_queue_wait_time=1ns, index_distance_topk_time=1ns, index_open_time=1ns, index_partition_load_time=1ns, index_partition_prepare_time=1ns, index_prefilter_wait_time=1ns, index_query_prepare_time=1ns, index_result_materialize_time=1ns, index_search_time=1ns, search_time=527.92µs, serialization_time=64.49µs]\n",
+        "shared_revision": {
+          "pinned_releases": [
+            2,
+            4
+          ],
+          "receipts": 2,
+          "winning_facts": 1
+        }
+      },
+      "verdict": "passed"
+    },
+    "E25": {
+      "result": {
+        "check": "E25",
+        "grant_fallback": true,
+        "io": {
+          "charged_bytes": 197149,
+          "fallback_segments": 0,
+          "gap_bytes": 130934,
+          "gets": 3,
+          "index_bytes": 327680,
+          "segments_used": 1
+        },
+        "plans": {
+          "compacted": "AnalyzeExec verbose=true, elapsed=15.086098ms, metrics=[]\n  TracedExec, elapsed=15.086098ms, metrics=[]\n    LanceRead: elapsed=15.086098ms, uri=scopes/acme/red/releases/e33dde08-ce4f-4054-89c6-1710a7ab6d55/runs.lance/data, projection=[source_ns, trace_id, run_id, document], num_fragments=2, range_before=None, range_after=None, row_id=false, row_addr=false, full_filter=json_leaf_candidate(document), refine_filter=--, metrics=[output_rows=3, elapsed_compute=3.79ms, output_bytes=0.0 B, output_batches=0, fragments_scanned=2, ranges_scanned=2, rows_scanned=5, bytes_read=10.15 K, iops=2, requests=2, task_wait_time=3.79ms]\n      ScalarIndexQuery: elapsed=9.105421ms, query=[json_leaf_candidate(document, [\"output\"], Some(\"tailword\"))]@document_trigram_json(TrigramJson), metrics=[output_rows=2, elapsed_compute=4.23ms, output_bytes=5.2 KB, output_batches=2, index_cache_hits=0, index_cache_misses=0, index_comparisons=0, indices_loaded=0, membership_pages_checked=0, membership_pages_skipped=0, parts_loaded=4, bytes_read=0, iops=0, requests=0, index_cpu_queue_wait_time=1ns, index_distance_topk_time=1ns, index_open_time=1ns, index_partition_load_time=1ns, index_partition_prepare_time=1ns, index_prefilter_wait_time=1ns, index_query_prepare_time=1ns, index_result_materialize_time=1ns, index_search_time=1ns, search_time=8.77ms, serialization_time=78.59µs]\n",
+          "partial": "AnalyzeExec verbose=true, elapsed=12.631898ms, metrics=[]\n  TracedExec, elapsed=12.631898ms, metrics=[]\n    LanceRead: elapsed=12.631898ms, uri=scopes/acme/red/releases/e33dde08-ce4f-4054-89c6-1710a7ab6d55/runs.lance/data, projection=[source_ns, trace_id, run_id, document], num_fragments=2, range_before=None, range_after=None, row_id=false, row_addr=false, full_filter=json_leaf_candidate(document), refine_filter=--, metrics=[output_rows=3, elapsed_compute=3.70ms, output_bytes=0.0 B, output_batches=0, fragments_scanned=2, ranges_scanned=2, rows_scanned=4, bytes_read=10.31 K, iops=2, requests=2, task_wait_time=3.70ms]\n      ScalarIndexQuery: elapsed=6.801065ms, query=[json_leaf_candidate(document, [\"output\"], Some(\"tailword\"))]@document_trigram_json(TrigramJson), metrics=[output_rows=2, elapsed_compute=3.12ms, output_bytes=5.2 KB, output_batches=2, index_cache_hits=0, index_cache_misses=0, index_comparisons=0, indices_loaded=0, membership_pages_checked=0, membership_pages_skipped=0, parts_loaded=3, bytes_read=0, iops=0, requests=0, index_cpu_queue_wait_time=1ns, index_distance_topk_time=1ns, index_open_time=1ns, index_partition_load_time=1ns, index_partition_prepare_time=1ns, index_prefilter_wait_time=1ns, index_query_prepare_time=1ns, index_result_materialize_time=1ns, index_search_time=1ns, search_time=6.51ms, serialization_time=72.38µs]\n",
+          "sealed": "AnalyzeExec verbose=true, elapsed=11.926198ms, metrics=[]\n  TracedExec, elapsed=11.926198ms, metrics=[]\n    LanceRead: elapsed=11.926198ms, uri=scopes/acme/red/releases/e33dde08-ce4f-4054-89c6-1710a7ab6d55/runs.lance/data, projection=[source_ns, trace_id, run_id, document], num_fragments=1, range_before=None, range_after=None, row_id=false, row_addr=false, full_filter=json_leaf_candidate(document), refine_filter=--, metrics=[output_rows=3, elapsed_compute=3.27ms, output_bytes=0.0 B, output_batches=0, fragments_scanned=1, ranges_scanned=2, rows_scanned=3, bytes_read=9.48 K, iops=1, requests=1, task_wait_time=3.27ms]\n      ScalarIndexQuery: elapsed=6.804933ms, query=[json_leaf_candidate(document, [\"output\"], Some(\"needle\"))]@document_trigram_json(TrigramJson), metrics=[output_rows=2, elapsed_compute=3.32ms, output_bytes=5.2 KB, output_batches=2, index_cache_hits=0, index_cache_misses=0, index_comparisons=0, indices_loaded=0, membership_pages_checked=0, membership_pages_skipped=0, parts_loaded=3, bytes_read=0, iops=0, requests=0, index_cpu_queue_wait_time=1ns, index_distance_topk_time=1ns, index_open_time=1ns, index_partition_load_time=1ns, index_partition_prepare_time=1ns, index_prefilter_wait_time=1ns, index_query_prepare_time=1ns, index_result_materialize_time=1ns, index_search_time=1ns, search_time=6.49ms, serialization_time=80.32µs]\n"
+        },
+        "releases": [
+          1,
+          2,
+          3
+        ],
+        "uncovered_fragments": 1
+      },
+      "verdict": "passed"
+    },
+    "E27": {
+      "result": {
+        "check": "E27",
+        "covered": 16,
+        "labels": 4,
+        "plan": "AnalyzeExec verbose=true, elapsed=8.457891ms, metrics=[]\n  TracedExec, elapsed=8.457891ms, metrics=[]\n    SortPreservingMergeExec: elapsed=8.457891ms, [_distance@1 ASC NULLS LAST], metrics=[output_rows=24, elapsed_compute=45.69µs, output_bytes=192.0 B, output_batches=1]\n      ProjectionExec: elapsed=8.368331ms, expr=[id@3 as id, _distance@2 as _distance], metrics=[output_rows=24, elapsed_compute=12.11µs, output_bytes=32.1 KB, output_batches=1, expr_0_eval_time=1.24µs, expr_1_eval_time=173ns]\n        LanceRead: elapsed=8.349946ms, uri=tmp/tmpn2wflbre/01ad263f085eade58df1f6ba9abe71f2f04ff67227a0c010387054e88e575b32/data, projection=[id], source=stream(_rowid), metrics=[output_rows=24, elapsed_compute=61.02µs, output_bytes=132.1 KB, output_batches=1, fragments_scanned=2, ranges_scanned=2, rows_scanned=24, bytes_read=120, iops=4, requests=4]\n          FilterExec: elapsed=7.453433ms, _distance@2 IS NOT NULL, metrics=[output_rows=24, elapsed_compute=21.24µs, output_bytes=132.0 KB, output_batches=1, selectivity=100% (24/24)]\n            RepartitionExec: elapsed=7.422475ms, partitioning=RoundRobinBatch(14), input_partitions=1, maintains_sort_order=true, metrics=[output_rows=24, elapsed_compute=19.83µs, output_bytes=132.0 KB, output_batches=1, spill_count=0, spilled_bytes=0.0 B, spilled_rows=0, fetch_time=5.49ms, repartition_time=1ns, send_time=9.59µs]\n              SortExec: elapsed=6.620192ms, TopK(fetch=24), expr=[_distance@2 ASC NULLS LAST, _rowid@0 ASC NULLS LAST], preserve_partitioning=[false], filter=[_distance@2 < 1.9999999 OR _distance@2 = 1.9999999 AND _rowid@0 < 7], metrics=[output_rows=24, elapsed_compute=174.49µs, output_bytes=36.3 KB, output_batches=1, row_replacements=24]\n                KNNVectorDistance: elapsed=6.620192ms, metric=l2, metrics=[output_rows=24, elapsed_compute=284.95µs, output_bytes=164.1 KB, output_batches=2]\n                  CoalescePartitionsExec, elapsed=6.448946ms, metrics=[output_rows=24, elapsed_compute=37.00µs, output_bytes=228.0 KB, output_batches=2]\n                    UnionExec, elapsed=6.410363ms, metrics=[output_rows=24, elapsed_compute=396.03µs, output_bytes=228.0 KB, output_batches=2]\n                      ProjectionExec: elapsed=2.094628ms, expr=[_rowid@1 as _rowid, vector@0 as vector, _distance@2 as _distance], metrics=[output_rows=8, elapsed_compute=12.29µs, output_bytes=108.0 KB, output_batches=1, expr_0_eval_time=1.01µs, expr_1_eval_time=190ns, expr_2_eval_time=140ns]\n                        FilterExec: elapsed=2.094628ms, _distance@2 IS NOT NULL, metrics=[output_rows=8, elapsed_compute=33.56µs, output_bytes=108.0 KB, output_batches=1, selectivity=100% (8/8)]\n                          SortExec: elapsed=1.891111ms, TopK(fetch=24), expr=[_distance@2 ASC NULLS LAST, _rowid@1 ASC NULLS LAST], preserve_partitioning=[false], metrics=[output_rows=8, elapsed_compute=171.83µs, output_bytes=12.1 KB, output_batches=1, row_replacements=8]\n                            KNNVectorDistance: elapsed=1.891111ms, metric=l2, metrics=[output_rows=8, elapsed_compute=192.16µs, output_bytes=12.1 KB, output_batches=1]\n                              LanceScan: elapsed=1.513695ms, uri=tmp/tmpn2wflbre/01ad263f085eade58df1f6ba9abe71f2f04ff67227a0c010387054e88e575b32/data, projection=[vector], row_id=true, row_addr=false, ordered=false, range=None, metrics=[output_rows=8, elapsed_compute=313.06µs, output_bytes=12.1 KB, output_batches=1, bytes_read=16.38 K, iops=2, requests=2]\n                      FilterExec: elapsed=6.40343ms, _distance@2 IS NOT NULL, metrics=[output_rows=16, elapsed_compute=22.92µs, output_bytes=120.0 KB, output_batches=1, selectivity=100% (16/16)]\n                        RepartitionExec: elapsed=6.363413ms, partitioning=RoundRobinBatch(14), input_partitions=1, maintains_sort_order=true, metrics=[output_rows=16, elapsed_compute=16.70µs, output_bytes=120.0 KB, output_batches=1, spill_count=0, spilled_bytes=0.0 B, spilled_rows=0, fetch_time=5.64ms, repartition_time=1ns, send_time=19.82µs]\n                          SortExec: elapsed=6.00865ms, TopK(fetch=24), expr=[_distance@2 ASC NULLS LAST, _rowid@0 ASC NULLS LAST], preserve_partitioning=[false], metrics=[output_rows=16, elapsed_compute=122.45µs, output_bytes=24.2 KB, output_batches=1, row_replacements=16]\n                            KNNVectorDistance: elapsed=6.00865ms, metric=l2, metrics=[output_rows=16, elapsed_compute=175.16µs, output_bytes=24.2 KB, output_batches=1]\n                              LanceRead: elapsed=5.747784ms, uri=tmp/tmpn2wflbre/01ad263f085eade58df1f6ba9abe71f2f04ff67227a0c010387054e88e575b32/data, projection=[vector], source=stream(_rowid), metrics=[output_rows=16, elapsed_compute=225.84µs, output_bytes=24.2 KB, output_batches=1, fragments_scanned=1, ranges_scanned=1, rows_scanned=16, bytes_read=28.67 K, iops=2, requests=2]\n                                SortExec: elapsed=4.161081ms, TopK(fetch=48), expr=[_distance@0 ASC NULLS LAST, _rowid@1 ASC NULLS LAST], preserve_partitioning=[false], metrics=[output_rows=16, elapsed_compute=81.67µs, output_bytes=192.0 B, output_batches=1, row_replacements=16]\n                                  ANNSubIndex: elapsed=4.161081ms, name=failure_hnsw, k=48, deltas=1, metric=L2, metrics=[output_rows=16, elapsed_compute=4.13ms, output_bytes=0.0 B, output_batches=0, index_cache_hits=0, index_cache_misses=1, index_comparisons=0, indices_loaded=0, membership_pages_checked=0, membership_pages_skipped=0, partitions_searched=1, parts_loaded=1, bytes_read=7.90 K, iops=4, requests=4, index_cpu_queue_wait_time=25.56µs, index_distance_topk_time=1ns, index_open_time=164.65µs, index_partition_load_time=1.75ms, index_partition_prepare_time=1.78ms, index_prefilter_wait_time=21.98µs, index_query_prepare_time=1ns, index_result_materialize_time=1ns, index_search_time=159.62µs]\n                                    ANNIvfPartition: elapsed=1.971363ms, uuid=0fdf4cd3-f3a8-4785-b48c-40805b4d9dbc, minimum_nprobes=8, maximum_nprobes=Some(8), deltas=1, metrics=[output_rows=1, elapsed_compute=1.99ms, output_bytes=0.0 B, output_batches=0, deltas_searched=1, index_cache_hits=0, index_cache_misses=0, index_comparisons=0, indices_loaded=0, membership_pages_checked=0, membership_pages_skipped=0, partitions_ranked=1, parts_loaded=0, bytes_read=0, iops=0, requests=0, find_partitions_elapsed=196.08µs, index_cpu_queue_wait_time=1ns, index_distance_topk_time=1ns, index_open_time=671.32µs, index_partition_load_time=1ns, index_partition_prepare_time=1ns, index_prefilter_wait_time=1ns, index_query_prepare_time=1ns, index_result_materialize_time=1ns, index_search_time=1ns]\n",
+        "recall_hits": 576,
+        "recall_total": 576,
+        "releases": [
+          1,
+          2,
+          3
+        ],
+        "unindexed": 8,
+        "unindexed_top1_hits": 4,
+        "verified_paired_diagnosis_ms": 1393.6822079995181
+      },
+      "verdict": "passed"
+    }
+  }
+}
