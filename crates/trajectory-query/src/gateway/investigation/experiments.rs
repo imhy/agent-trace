@@ -37,13 +37,13 @@ struct Page {
 const COMPARE: &str = "WITH ranked AS (
  SELECT *, ROW_NUMBER() OVER (PARTITION BY identity_key
  ORDER BY revision DESC, partition, batch_seq, ordinal) AS position
- FROM experiment_observations WHERE dataset_id = $1 AND example_id > $3
+ FROM experiment_observations WHERE dataset_id = $1 AND example_id > $3 AND kind IN ('example','repetition')
 ), members AS (
  SELECT * FROM ranked WHERE position = 1 AND NOT removed
 ), scores AS (
  SELECT *, ROW_NUMBER() OVER (PARTITION BY example_id, experiment_id, source_ns, trace_id, run_id
  ORDER BY feedback_id) AS choice, COUNT(*) OVER (PARTITION BY example_id, experiment_id, source_ns, trace_id, run_id) AS feedback_count
- FROM members WHERE kind = 'feedback' AND feedback_key = $2 AND ($4 = '' OR feedback_id = $4)
+ FROM feedback_current WHERE dataset_id=$1 AND example_id>$3 AND NOT removed AND feedback_key = $2 AND ($4 = '' OR feedback_id = $4)
 ), reps AS (
  SELECT m.example_id, m.experiment_id, m.source_ns, m.trace_id, m.run_id, s.score, s.feedback_count, r.status
  FROM members m JOIN runs r ON r.source_ns=m.source_ns AND r.trace_id=m.trace_id AND r.run_id=m.run_id

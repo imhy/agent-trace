@@ -6,6 +6,7 @@ mod definitions;
 mod documents;
 mod experiments;
 mod failure_index;
+mod feedback;
 mod grouping;
 mod lookup;
 mod monitor;
@@ -486,6 +487,7 @@ async fn dispatch(
             "status" => core::status(&s, &r, &v).await,
             "groups" => grouping::query(&s, &r, &v).await,
             "witness" => witness::query(&s, &r, &v).await,
+            "query-feedback" => feedback::query(&s, &r, v).await,
             "compare-experiments" | "export-experiments" => {
                 experiments::query(&s, &r, v, op == "export-experiments").await
             }

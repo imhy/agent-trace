@@ -223,13 +223,13 @@ pub(super) async fn feedback(
         return Ok(());
     }
     let sql = "WITH ranked AS (SELECT *, ROW_NUMBER() OVER (PARTITION BY identity_key
-        ORDER BY revision DESC, partition, batch_seq, ordinal) AS pos FROM experiment_observations),
+        ORDER BY revision DESC, partition, batch_seq, ordinal) AS pos FROM experiment_observations WHERE kind IN ('example','repetition')),
         active AS (SELECT * FROM ranked WHERE pos=1 AND NOT removed)
-        SELECT f.dataset_id, f.example_id, f.source_ns, f.trace_id, f.run_id, f.score FROM active f
+        SELECT f.dataset_id, f.example_id, f.source_ns, f.trace_id, f.run_id, f.score FROM feedback_current f
         JOIN active e ON e.kind='example' AND e.dataset_id=f.dataset_id AND e.example_id=f.example_id
         JOIN active r ON r.kind='repetition' AND r.dataset_id=f.dataset_id AND r.example_id=f.example_id
         AND r.experiment_id=f.experiment_id AND r.source_ns=f.source_ns AND r.trace_id=f.trace_id AND r.run_id=f.run_id
-        WHERE f.kind='feedback' AND f.feedback_key=$1 ORDER BY f.identity_key";
+        WHERE NOT f.removed AND f.feedback_key=$1 ORDER BY f.identity_key";
     let scores = pinned_rows(g, release, sql, vec![ScalarValue::Utf8(Some(key.into()))]).await?;
     let mut by_id: BTreeMap<_, _> = members.iter_mut().map(|m| (m.id.clone(), m)).collect();
     for row in scores {

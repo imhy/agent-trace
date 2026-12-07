@@ -229,6 +229,31 @@ impl Gateway {
             .tables
             .contains_key(trajectory_model::experiment::TABLE)
         {
+            let raw = ctx.table(trajectory_model::experiment::TABLE).await?;
+            let mut exact = ctx
+                .sql(
+                    "SELECT * FROM (SELECT *, ROW_NUMBER() OVER (PARTITION BY identity_key
+                ORDER BY revision DESC, partition, batch_seq, ordinal) AS feedback_position
+                FROM experiment_observations WHERE kind='feedback') WHERE feedback_position=1",
+                )
+                .await?;
+            for (name, null) in [
+                ("value_text", ScalarValue::Utf8(None)),
+                ("value_bool", ScalarValue::Boolean(None)),
+                ("value_number", ScalarValue::Float64(None)),
+            ] {
+                if raw.schema().as_arrow().field_with_name(name).is_err() {
+                    exact = exact.with_column(name, datafusion::prelude::lit(null))?;
+                }
+            }
+            let exact = exact.into_view();
+            ctx.register_table("feedback_history_winners", exact.clone())?;
+            if !release
+                .tables
+                .contains_key(trajectory_model::experiment::CURRENT_FEEDBACK)
+            {
+                ctx.register_table(trajectory_model::experiment::CURRENT_FEEDBACK, exact)?;
+            }
             let receipts = ctx
                 .sql(
                     "SELECT * FROM trace_receipts UNION ALL BY NAME

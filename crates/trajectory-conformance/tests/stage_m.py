@@ -122,6 +122,7 @@ def identity():
         TESTS / "nvme_trial.py",
         TESTS / "stage_m.py",
         TESTS / "query_experiments.py",
+        TESTS / "query_feedback.py",
         TESTS / "query_lookup.py",
         TESTS / "query_documents.py",
         TESTS / "query_stats.py",
@@ -415,6 +416,8 @@ class Run:
             "Q12": self.step("user-activity", [sys.executable, TESTS / "query_activity.py"], True),
             "Q10": self.step("experiment-comparison", [sys.executable, TESTS / "query_experiments.py"], True)
         }
+        self.data["query_families"]["Q10"]["feedback_index"] = self.step(
+            "typed-feedback", [sys.executable, TESTS / "query_feedback.py"], True)
         self.data["query_families"]["Q03"]["cross_project"] = self.data["stage_g_fixtures"]["E10"]
         documents = self.step("document-predicates", [sys.executable, TESTS / "query_documents.py"], True)
         self.data["query_families"].update({family: documents[family] for family in ("Q05", "Q06", "Q07")})

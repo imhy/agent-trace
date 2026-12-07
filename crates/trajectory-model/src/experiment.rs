@@ -3,6 +3,20 @@ use anyhow::{Result, ensure};
 use serde::{Deserialize, Serialize};
 
 pub const TABLE: &str = "experiment_observations";
+pub const CURRENT_FEEDBACK: &str = "feedback_current";
+
+pub fn subject_key(source: &str, trace: &str, run: &str) -> Result<String> {
+    Ok(serde_json::to_string(&(source, trace, run))?)
+}
+
+#[derive(Deserialize, Serialize)]
+#[serde(untagged)]
+pub enum FeedbackValue {
+    Boolean(bool),
+    Number(f64),
+    Text(String),
+}
+
 pub const PROTOCOL: &str = "experiment-v1";
 
 #[derive(Deserialize)]
@@ -43,6 +57,8 @@ pub enum Relation {
         feedback_key: String,
         feedback_id: String,
         score: Option<f64>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        value: Option<FeedbackValue>,
     },
 }
 

@@ -2,6 +2,7 @@
 mod compaction;
 pub mod contributions;
 mod experiments;
+mod feedback;
 mod indexes;
 pub mod latency;
 pub mod monitor;
@@ -41,8 +42,11 @@ pub fn schema(name: &str) -> Arc<Schema> {
     if name == trajectory_model::REPLAY {
         return replay::schema();
     }
-    if name == trajectory_model::experiment::TABLE {
-        return experiments::schema();
+    if matches!(
+        name,
+        trajectory_model::experiment::TABLE | trajectory_model::experiment::CURRENT_FEEDBACK
+    ) {
+        return experiments::schema(name == trajectory_model::experiment::CURRENT_FEEDBACK);
     }
     if name == LATENCY {
         return latency::schema();
@@ -157,6 +161,17 @@ fn indexed_columns(name: &str) -> &'static [&'static str] {
         monitor::TABLE => &["evaluation_key", "run_id"],
         trajectory_model::CONTRIBUTIONS => &["trace_id", "thread_id", "user_id", "window_epoch_s"],
         trajectory_model::REPLAY => &["trace_id", "replay_key"],
+        trajectory_model::experiment::CURRENT_FEEDBACK => &[
+            "identity_key",
+            "subject_key",
+            "feedback_key",
+            "feedback_id",
+            "revision",
+            "score",
+            "value_number",
+            "value_text",
+            "value_bool",
+        ],
         trajectory_model::experiment::TABLE => &["dataset_id", "identity_key", "feedback_key"],
         "runs" => &["trace_id", "run_id", "start_order_key", "status_order_key"],
         "trace_edges" => &["trace_id"],
@@ -414,11 +429,13 @@ pub async fn project_once(
     if let Some(r) = previous.as_mut()
         && TABLES.iter().all(|name| r.tables.contains_key(*name))
     {
-        for name in ["runs", "events"] {
+        for name in ["runs", "events", trajectory_model::experiment::TABLE] {
+            let Some(table) = r.tables.get(name) else {
+                continue;
+            };
             let destination = format!("s3://{}/{root}/{name}.lance", storage.bucket);
             if let Some(upgraded) =
-                schema_upgrade::upgrade(name, &catalog.1, storage, destination, &r.tables[name])
-                    .await?
+                schema_upgrade::upgrade(name, &catalog.1, storage, destination, table).await?
             {
                 r.tables.insert(name.into(), upgraded);
             }
@@ -437,6 +454,7 @@ pub async fn project_once(
         if !manifest.contains_key(trajectory_model::REPLAY) {
             replay::publish(storage, &root, &mut manifest, None, None).await?;
         }
+        feedback::bootstrap(storage, &root, &mut manifest).await?;
         stage_lexical(catalog, storage, &manifest["runs"]).await?;
         trajectory_model::crash_checkpoint("after-staging");
         let id = catalog.publish(&claim, &manifest).await?;
@@ -613,6 +631,15 @@ pub async fn project_once(
     output.extend(contributions);
     let experiment_table = trajectory_model::experiment::TABLE;
     if !observations.is_empty() || table(experiment_table).is_some() {
+        let current = trajectory_model::experiment::CURRENT_FEEDBACK;
+        let (remove, winners) = feedback::delta(
+            storage,
+            table(current),
+            table(experiment_table),
+            &observations,
+        )
+        .await?;
+        output.push((current, remove, winners));
         output.push((experiment_table, None, observations));
     }
     let datasets = futures::future::try_join_all(output.into_iter().map(|(name, remove, rows)| {
