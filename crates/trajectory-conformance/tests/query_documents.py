@@ -52,6 +52,11 @@ def smoke():
                                                  "fixture": "query_documents.py", "cases": []})
             evidence = dict(request=request, expected_ids=expected, actual_ids=actual,
                             execution=reply["execution"], exact=reference["execution"])
+            if explain and os.getenv("TRAJECTORY_REQUIRE_DOCUMENT_INDEX") == "1":
+                assert reply["execution"] == "lance_index_and_residual" and reference["execution"] == "exact", reply
+                assert reply["index_io"]["segments_used"] > 0 and "ScalarIndex" in reply["plan"], reply
+                uncovered = reply["coverage"]["num_unindexed_fragments"]
+                assert uncovered > 0 if release == 2 else uncovered == 0, reply["coverage"]
             for key in ("plan", "index_io", "coverage"):
                 if key in reply:
                     evidence[key] = reply[key]
@@ -85,7 +90,7 @@ def smoke():
         check("Q06", at(number, "range", gte="10"), ["a"], explain=True)
         check("Q06", at(number, "string_equals", value="10"), ["b"])
         phrase = at(msg, "text", mode="phrase", query="quota exceeded")
-        check("Q06", phrase, ["a"])
+        check("Q06", phrase, ["a"], explain=True)
         check("Q06", phrase, [], release=1)
         check("Q06", at(["large"], "range", gt="9"), ["b"], negate=True)
         check("Q06", at(["precise"], "number_equals", decimal="9007199254740993"), ["a"])
@@ -121,7 +126,7 @@ def smoke():
         assert s.project(1, compact=True).strip() == "Published R3"
         check("Q06", phrase, [], release=4)
         check("Q06", phrase, ["a"], release=2)
-        check("Q07", search, ["a"], project=1, release=3)
+        check("Q07", search, ["a"], project=1, release=3, explain=True)
         s.grants[other]["hidden_runs"].append("a")
         grants["paths"].remove(number)
         s.write_policy()

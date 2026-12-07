@@ -2,6 +2,7 @@
 import argparse
 import hashlib
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -13,7 +14,7 @@ TRIALS = {"E22": "step33.py", "E25": "step36.py", "E27": "step38.py"}
 BINARIES = ("trajectory", "trajectory-ingest", "trajectory-writer", "trajectory-query", "trajectory-wal-replica")
 
 
-def record(results):
+def record(results, families):
     """Keep plan evidence attached to the actual trial and distinguish partial coverage."""
     entries = {f"I{n:02}": {"status": "pending"} for n in range(1, 20)}
     entries["I18"] = {"status": "deferred", "scope": "experimental list, spatial and similarity indexes"}
@@ -26,6 +27,17 @@ def record(results):
     for key, (trial, mechanism, comparison) in checks.items():
         entries[key] = {"status": "trial passed" if results[trial]["verdict"] == "passed" else "trial failed",
                         "trial": trial, "mechanism": mechanism, "reference": comparison}
+    for index, family in (("I09", "Q05"), ("I10", "Q06"), ("I11", "Q07")):
+        cases = families.get(family, {}).get("cases", [])
+        analyzed = [c for c in cases if c["request"]["explain"]]
+        verified = bool(analyzed) and all(c["execution"] == "lance_index_and_residual"
+            and c["index_io"]["segments_used"] > 0 and c["actual_ids"] == c["expected_ids"] for c in analyzed)
+        if index == "I09":
+            entries[index] = {"status": "trial passed" if verified else "pending", "trial": "Q05",
+                              "mechanism": "Lance path dictionary and row-ordinal presence postings",
+                              "reference": "literal dotted key, nested component, null, empty object and pinned complement"}
+        entries[index]["public_cases"] = {"family": family, "cases": len(cases), "analyzed": len(analyzed),
+                                         "indexed_and_exact_agree": verified}
     return entries
 
 
@@ -49,7 +61,7 @@ def candidate(configuration):
     return {"agent_trace": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),
             "lance": source, "lock_sha256": sha(ROOT / "Cargo.lock"),
             "sha256": {name: sha(BIN / name) for name in BINARIES},
-            "fixtures_sha256": {name: sha(TESTS / name) for name in TRIALS.values()}}
+            "fixtures_sha256": {name: sha(TESTS / name) for name in (*TRIALS.values(), "query_documents.py")}}
 
 
 def main():
@@ -69,10 +81,13 @@ def main():
         if trial["check"] != check:
             raise ValueError(f"unexpected trial {trial['check']} for {script}")
         results[check] = {"verdict": "passed", "result": trial}
+    run = subprocess.run([sys.executable, TESTS / "query_documents.py"], cwd=ROOT, stdout=subprocess.PIPE,
+                         text=True, env={**os.environ, "TRAJECTORY_REQUIRE_DOCUMENT_INDEX": "1"})
+    families = {} if run.returncode else json.loads(run.stdout)
     if before != candidate(config):
         raise RuntimeError("candidate changed during index qualification")
-    print(json.dumps({"candidate": before, "trials": results, "index_requirements": record(results)}, sort_keys=True))
-    return int(any(v["verdict"] != "passed" for v in results.values()))
+    print(json.dumps({"candidate": before, "trials": results, "query_families": families, "index_requirements": record(results, families)}, sort_keys=True))
+    return int(run.returncode != 0 or any(v["verdict"] != "passed" for v in results.values()))
 
 
 if __name__ == "__main__":

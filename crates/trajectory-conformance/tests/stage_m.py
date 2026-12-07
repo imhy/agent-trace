@@ -401,7 +401,8 @@ class Run:
             "Q02": self.step("causal-replay-tree", [sys.executable, TESTS / "query_tree.py"], True),
             "Q10": self.step("experiment-comparison", [sys.executable, TESTS / "query_experiments.py"], True)
         }
-        documents = self.step("document-predicates", [sys.executable, TESTS / "query_documents.py"], True)
+        documents = self.step("document-predicates", [sys.executable, TESTS / "query_documents.py"], True,
+                              TRAJECTORY_REQUIRE_DOCUMENT_INDEX="1")
         self.data["query_families"].update({family: documents[family] for family in ("Q05", "Q06", "Q07")})
         self.recovery()
         self.step(
@@ -451,7 +452,7 @@ class Run:
             except (RuntimeError, ValueError, KeyError) as error:
                 results[check] = {"verdict": "failed", "error": str(error)}
                 failures.append(str(error))
-        self.data["index_requirements"] = index_trial_record(results)
+        self.data["index_requirements"] = index_trial_record(results, self.data.get("query_families", {}))
         self.data["blueprints"] = results
         self.save()
         return failures

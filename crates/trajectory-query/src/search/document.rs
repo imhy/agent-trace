@@ -399,6 +399,32 @@ impl Match {
 }
 
 impl Prepared {
+    /// A necessary positive condition at one path in the retained JSON.
+    /// Numeric subscripts are discarded by Lance's existential array traversal.
+    pub(crate) fn candidate(&self) -> Option<(Vec<String>, Option<&str>)> {
+        let (path, test) = match self {
+            Self::Fields(paths, test) if paths.len() == 1 => (&paths[0], Some(test)),
+            Self::Prefix(paths) if paths.len() == 1 => (&paths[0], None),
+            Self::Elements(base, clauses) => {
+                let (relative, _) = clauses.first()?;
+                let mut path = keys(base);
+                path.extend(keys(relative));
+                return Some((path, None));
+            }
+            _ => return None,
+        };
+        let literal = match test {
+            Some(Match::String(s) | Match::TokenPrefix(s) | Match::Substring(s)) => {
+                Some(s.as_str())
+            }
+            Some(Match::Tokens(words) | Match::Phrase(words)) => {
+                words.iter().max_by_key(|s| s.len()).map(String::as_str)
+            }
+            _ => None,
+        };
+        Some((keys(path), literal.filter(|s| s.len() >= 3)))
+    }
+
     pub fn evaluate(&self, document: Option<&str>) -> (Option<bool>, Vec<&Path>) {
         let Some(doc) = document else {
             return (Some(false), vec![]);
