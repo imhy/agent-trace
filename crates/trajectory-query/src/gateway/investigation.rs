@@ -1,4 +1,5 @@
 mod activity;
+mod adjacency;
 mod analytics_page;
 mod causes;
 mod core;
@@ -487,6 +488,7 @@ async fn dispatch(
                     "mcp_investigation":false, "mcp_tool_replay":true}),
                 )
             }
+            "trace-neighbors" => adjacency::query(&s, &r, v).await,
             "trace-members" | "trace-roots" => {
                 lookup::trace_members(&s, &r, &v, op == "trace-roots").await
             }

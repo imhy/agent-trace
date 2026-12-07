@@ -140,6 +140,7 @@ def identity(capture):
         TESTS / "nvme_trial.py",
         TESTS / "stage_m.py",
         TESTS / "lance_index_trials.py",
+        ROOT / "crates/trajectory-writer/examples/pruning_trial.rs",
         TESTS / "query_experiments.py",
         TESTS / "query_feedback.py",
         TESTS / "query_lookup.py",
@@ -151,6 +152,7 @@ def identity(capture):
         TESTS / "query_profiles.py",
         TESTS / "query_threads.py",
         TESTS / "query_tree.py",
+        TESTS / "query_adjacency.py",
         TESTS / "stage_e_meter.py",
         TESTS / "stage_f.py",
         TESTS / "stage_f_ordered.py",
@@ -464,12 +466,17 @@ class Run:
             "Q12": self.step("user-activity", [sys.executable, TESTS / "query_activity.py"], True),
             "Q10": self.step("experiment-comparison", [sys.executable, TESTS / "query_experiments.py"], True)
         }
+        self.data["query_families"]["Q02"]["adjacency"] = self.step(
+            "typed-edge-traversal", [sys.executable, TESTS / "query_adjacency.py"], True)
         self.data["query_families"]["Q10"]["feedback_index"] = self.step(
             "typed-feedback", [sys.executable, TESTS / "query_feedback.py"], True)
         self.data["query_families"]["Q03"]["cross_project"] = self.data["stage_g_fixtures"]["E10"]
         documents = self.step("document-predicates", [sys.executable, TESTS / "query_documents.py"], True,
                               TRAJECTORY_REQUIRE_DOCUMENT_INDEX="1")
         self.data["query_families"].update({family: documents[family] for family in ("Q05", "Q06", "Q07")})
+        self.data["fragment_pruning"] = self.step(
+            "fragment-pruning", ["cargo", "run", "--quiet", "--locked", "-p", "trajectory-writer",
+                                 "--example", "pruning_trial"], True)
         self.recovery()
         self.step(
             "distributed",

@@ -174,7 +174,7 @@ fn indexed_columns(name: &str) -> &'static [&'static str] {
         ],
         trajectory_model::experiment::TABLE => &["dataset_id", "identity_key", "feedback_key"],
         "runs" => &["trace_id", "run_id", "start_order_key", "status_order_key"],
-        "trace_edges" => &["trace_id"],
+        "trace_edges" => &["trace_id", "from_id", "to_id"],
         "events" => &["trace_id", "identity_key"],
         _ => &[],
     }
