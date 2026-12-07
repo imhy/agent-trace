@@ -99,6 +99,22 @@ def record(results, families, pruning=None, scalar_ranges=None):
                         for direction, index in (("thread_to_turns", "thread_id_btree"), ("run_to_thread", "run_id_btree")))):
             entries["I04"].update(thread_trial="Q08", reverse_membership_cases=len(reverse),
                                   remaining="qualify separately scoped cross-trace links")
+    links = tree.get("links", {}).get("cases", [])
+    witnesses = families.get("Q04", {}).get("cases", [])
+    directions = {case["request"]["direction"] for case in links if case["actual"]
+                  and "ScalarIndexQuery" in case["plan"] and
+                  ("to_key_btree" if case["request"]["direction"] == "incoming" else "from_key_btree") in case["plan"]}
+    if (entries["I04"].get("thread_trial") and directions == {"outgoing","incoming"}
+            and tree.get("actual_pinned_pages") == tree.get("expected_pinned_pages") == [["p"], ["c"]]
+            and {case["request"]["kind"] for case in links} == {"link","spawn","join","send_receive","continuation","corrects"}
+            and {state for case in links for _, _, state in case["actual"]} == {"resolved","unresolved"}
+            and {case["principal"] for case in links} >= {"fixture-reader","red-only"}
+            and {case["request"]["release"] for case in witnesses} >= {1,2,3}
+            and all(case["actual"] == case["expected"] for case in links + witnesses)):
+        del entries["I04"]["remaining"]
+        entries["I04"].update(status="trial passed", tier="sealed", cross_trace_cases=len(links),
+                              witness_cases=len(witnesses), trials=["Q02","Q04","Q08"],
+                              reference="scoped endpoint ledger, independent witness sets and pinned thread membership")
     if pruning and pruning.get("index") == "I05":
         layouts = [pruning[order] for order in ("sorted", "shuffled")]
         def valid_layout(layout):
@@ -155,7 +171,7 @@ def candidate(configuration):
     return {"agent_trace": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),
             "lance": source, "lock_sha256": sha(ROOT / "Cargo.lock"),
             "sha256": {name: sha(BIN / name) for name in BINARIES},
-            "fixtures_sha256": {name: sha(TESTS / name) for name in (*TRIALS.values(), "query_documents.py", "query_feedback.py", "query_adjacency.py", "query_threads.py", "query_tree.py")}}
+            "fixtures_sha256": {name: sha(TESTS / name) for name in (*TRIALS.values(), "query_documents.py", "query_feedback.py", "query_adjacency.py", "query_threads.py", "query_tree.py", "query_links.py", "stage_h.py")}}
 
 
 def main():
@@ -189,6 +205,13 @@ def main():
                                stdout=subprocess.PIPE, text=True)
     if adjacency.returncode == 0:
         families.setdefault("Q02", {})["adjacency"] = json.loads(adjacency.stdout)
+    links = subprocess.run([sys.executable, TESTS / "query_links.py"], cwd=ROOT, stdout=subprocess.PIPE, text=True)
+    if links.returncode == 0:
+        families.setdefault("Q02", {})["links"] = json.loads(links.stdout)
+    witnesses = subprocess.run([sys.executable, TESTS / "stage_h.py"], cwd=ROOT, stdout=subprocess.PIPE, text=True,
+                               env={**os.environ,"WITNESS_SCALE":"1"})
+    if witnesses.returncode == 0:
+        families["Q04"] = json.loads(witnesses.stdout)["Q04"]
     threads = subprocess.run([sys.executable, TESTS / "query_threads.py"], cwd=ROOT,
                              stdout=subprocess.PIPE, text=True)
     if threads.returncode == 0:
@@ -202,10 +225,10 @@ def main():
     if before != candidate(config):
         raise RuntimeError("candidate changed during index qualification")
     print(json.dumps({"candidate": before, "trials": results, "query_families": families, **engine, "index_requirements": requirements}, sort_keys=True))
-    return int(bool(run.returncode or feedback.returncode or tree.returncode or adjacency.returncode or threads.returncode or not all(engine.values()))
+    return int(bool(run.returncode or feedback.returncode or tree.returncode or adjacency.returncode or links.returncode or witnesses.returncode or threads.returncode or not all(engine.values()))
                or any(v["verdict"] != "passed" for v in results.values())
                or any(requirements[index]["status"] != "trial passed" for index in
-                      ("I01", "I05", "I07", "I08", "I09", "I10", "I11", "I13", "I17")))
+                      ("I01", "I04", "I05", "I07", "I08", "I09", "I10", "I11", "I13", "I17")))
 
 
 if __name__ == "__main__":
