@@ -17,6 +17,7 @@ import uuid
 from urllib.parse import urlsplit, urlunsplit
 from lance_index_trials import record as index_trial_record, scored_record
 from stage_b import BIN, ROOT, free_address, sql_admin
+import stage_n_capture
 from stage_e import write_json
 from stage_l import hardware_renderer
 from stage_f_ordered import PROFILE as ORDERED_PROFILE
@@ -140,6 +141,7 @@ def identity(capture):
         TESTS / "nvme_trial.py",
         TESTS / "stage_m.py",
         TESTS / "lance_index_trials.py",
+        TESTS / "stage_n_capture.py",
         ROOT / "crates/trajectory-writer/examples/pruning_trial.rs",
         ROOT / "crates/trajectory-writer/examples/row_mapping_trial.rs",
         ROOT / "crates/trajectory-writer/examples/scalar_range_trial.rs",
@@ -172,16 +174,7 @@ def identity(capture):
         ROOT / "viewer/gpu.js",
         ROOT / "viewer/wasm/Cargo.lock",
     ]
-    image_hash = None
-    if capture:
-        files += [
-            ROOT / "target/capture-aya/probes.o",
-            ROOT / "target/capture-aya/debug/trajectory-aya",
-            ROOT / "target/capture-aya/debug/rustls-fixture",
-            *[ROOT / "target/capture-aya" / (name + "-fixture") for name in ("openssl", "boringssl", "go")],
-        ]
-        image = json.loads(command("docker", "image", "inspect", "agent-trace-capture:local"))[0]
-        image_hash = oracle_digest([image["Architecture"], image["Os"], image["Config"], image["RootFS"]])
+    worker = stage_n_capture.identity() if capture else None
     files += list((ROOT / "dev/capture").glob("*")) + list(
         (ROOT / "tools/capture").glob("*.bt")
     )
@@ -206,7 +199,8 @@ def identity(capture):
             for p in sorted(set(files))
         },
         "lance": lance_source(),
-        "collector_image": image_hash,
+        "collector_image": worker["image"] if worker else None,
+        "capture_worker": worker,
         "kernel": platform.release(),
         "rust": command("rustc", "--version"),
     }
@@ -243,6 +237,10 @@ class Run:
         write_json(self.out / "run.json", self.data)
 
     def step(self, name, args, json_output=False, **settings):
+        if name in ("E18", "E28", "bench-E28") and os.environ.get("MVP_CAPTURE_HOST"):
+            args = stage_n_capture.worker_command(
+                Path(args[1]).name, *args[2:], repeats=settings.get("CAPTURE_REPEATS")
+            )
         args = list(map(str, args))
         log = self.out / (name + ".log")
         row = {"command": args, "log": str(log), "utc": utc()}
@@ -687,8 +685,9 @@ def main():
     base.mkdir(parents=True, exist_ok=True)
     subprocess.run([*BUILD], cwd=ROOT, check=True)
     subprocess.run(["make", "viewer-wasm"], cwd=ROOT, check=True)
-    capture = shutil.which("docker") is not None
-    if capture:
+    remote_capture = bool(os.environ.get("MVP_CAPTURE_HOST"))
+    capture = remote_capture or shutil.which("docker") is not None
+    if capture and not remote_capture:
         subprocess.run(["make", "capture-image"], cwd=ROOT, check=True)
         subprocess.run(["bash", "tools/capture/fixtures/build.sh"], cwd=ROOT, check=True)
     candidate = identity(capture)

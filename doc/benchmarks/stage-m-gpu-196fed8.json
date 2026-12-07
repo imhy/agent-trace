@@ -1,0 +1,474 @@
+{
+  "benchmark": {
+    "check": "E29",
+    "profile": {
+      "batches": 512,
+      "cache_states": [
+        "cold query process",
+        "warm repeated request"
+      ],
+      "cases": 24,
+      "duplicate_fraction": 0.5,
+      "embedding_sizes": [
+        64,
+        256
+      ],
+      "extra_pair_rate_max": 0.0,
+      "grants": [
+        65536,
+        1048576,
+        16777216
+      ],
+      "history_sizes": [
+        200,
+        2000
+      ],
+      "identity_cold_pairs": 32,
+      "identity_segment_sizes": [
+        16,
+        128
+      ],
+      "journal_body_bytes": 4096,
+      "missed_pair_rate_max": 0.0,
+      "neighbors": 8,
+      "range_gaps": [
+        0,
+        65536,
+        1048576
+      ],
+      "recall_floor": 0.9,
+      "search_rows": 4096,
+      "seed": 42,
+      "spans_per_trace": 200,
+      "tls_pairs": 5,
+      "viewer_spans": 100000,
+      "workers": 1
+    },
+    "results": {
+      "variants": [
+        {
+          "measurements": {
+            "browser": {
+              "chrome": "Chrome/158.0.8127.36",
+              "chromeFlags": [
+                "--enable-gpu",
+                "--enable-features=Vulkan"
+              ],
+              "gpu": [
+                "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 3060/PCIe/SSE2, OpenGL 4.5.0 NVIDIA 580.178.04)"
+              ],
+              "gpuDevices": [
+                {
+                  "deviceId": 9351,
+                  "deviceString": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 3060/PCIe/SSE2, OpenGL 4.5.0 NVIDIA 580.178.04)",
+                  "driverVendor": "Nvidia",
+                  "driverVersion": "580.178.04",
+                  "vendorId": 4318,
+                  "vendorString": "Google Inc. (NVIDIA Corporation)"
+                }
+              ],
+              "gpuProfile": "hardware",
+              "pid": 664332
+            },
+            "complete_ms": 16960.786427996936,
+            "cut": 1,
+            "dropped_frames": 0,
+            "first_page_ms": 126.33840499984217,
+            "frame_time_ms": {
+              "p50": 16.69999999999709,
+              "p95": 16.700000000000728,
+              "p99": 16.799999999999272
+            },
+            "frames": 180,
+            "idle_frame_p95_ms": 16.700000000000045,
+            "js_heap": 1536450,
+            "measured_fps": 60.00200006666886,
+            "nodes": [
+              [
+                "a-root",
+                null,
+                null
+              ],
+              [
+                "one",
+                "a-root",
+                null
+              ],
+              [
+                "two",
+                "a-root",
+                "one"
+              ],
+              [
+                "c-child",
+                "a-root",
+                null
+              ]
+            ],
+            "pixel_ratio": 1,
+            "revoked_page_denied": true,
+            "sampled_peak_browser_tree_rss_kib": 1358116,
+            "spans": 100000,
+            "target_fps": 60,
+            "viewport": [
+              1280,
+              720
+            ],
+            "wasm_bytes": 33095680
+          },
+          "variant": "canvas"
+        },
+        {
+          "measurements": {
+            "browser": {
+              "chrome": "Chrome/158.0.8127.36",
+              "chromeFlags": [
+                "--enable-gpu",
+                "--enable-features=Vulkan",
+                "--enable-unsafe-webgpu"
+              ],
+              "gpu": [
+                "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 3060/PCIe/SSE2, OpenGL 4.5.0 NVIDIA 580.178.04)"
+              ],
+              "gpuDevices": [
+                {
+                  "deviceId": 9351,
+                  "deviceString": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 3060/PCIe/SSE2, OpenGL 4.5.0 NVIDIA 580.178.04)",
+                  "driverVendor": "Nvidia",
+                  "driverVersion": "580.178.04",
+                  "vendorId": 4318,
+                  "vendorString": "Google Inc. (NVIDIA Corporation)"
+                }
+              ],
+              "gpuProfile": "hardware",
+              "pid": 665485
+            },
+            "complete_ms": 16638.581946997874,
+            "cut": 1,
+            "dropped_frames": 0,
+            "first_page_ms": 152.3143689992139,
+            "frame_time_ms": {
+              "p50": 16.700000000000728,
+              "p95": 16.700000000000728,
+              "p99": 16.80000000000291
+            },
+            "frames": 180,
+            "idle_frame_p95_ms": 16.799999999999955,
+            "js_heap": 2466013,
+            "measured_fps": 60.00200006666886,
+            "nodes": [
+              [
+                "a-root",
+                null,
+                null
+              ],
+              [
+                "one",
+                "a-root",
+                null
+              ],
+              [
+                "two",
+                "a-root",
+                "one"
+              ],
+              [
+                "c-child",
+                "a-root",
+                null
+              ]
+            ],
+            "pixel_ratio": 1,
+            "renderer": {
+              "backend": "webgl2",
+              "device": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 3060/PCIe/SSE2, OpenGL 4.5.0)",
+              "draws": 191,
+              "gpuBytes": 288,
+              "inspections": 0,
+              "ipcRaw": 13829496,
+              "transport": 6638456,
+              "uploaded": 51776,
+              "wasmCopies": 6638456
+            },
+            "revoked_page_denied": true,
+            "sampled_peak_browser_tree_rss_kib": 1396896,
+            "spans": 100000,
+            "target_fps": 60,
+            "viewport": [
+              1280,
+              720
+            ],
+            "wasm_bytes": 34209792
+          },
+          "variant": "webgl2"
+        },
+        {
+          "measurements": {
+            "browser": {
+              "chrome": "Chrome/158.0.8127.36",
+              "chromeFlags": [
+                "--enable-gpu",
+                "--enable-features=Vulkan",
+                "--enable-unsafe-webgpu"
+              ],
+              "gpu": [
+                "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 3060/PCIe/SSE2, OpenGL 4.5.0 NVIDIA 580.178.04)"
+              ],
+              "gpuDevices": [
+                {
+                  "deviceId": 9351,
+                  "deviceString": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 3060/PCIe/SSE2, OpenGL 4.5.0 NVIDIA 580.178.04)",
+                  "driverVendor": "Nvidia",
+                  "driverVersion": "580.178.04",
+                  "vendorId": 4318,
+                  "vendorString": "Google Inc. (NVIDIA Corporation)"
+                }
+              ],
+              "gpuProfile": "hardware",
+              "pid": 666755
+            },
+            "complete_ms": 16324.830044999544,
+            "cut": 1,
+            "dropped_frames": 0,
+            "first_page_ms": 308.67099999886705,
+            "frame_time_ms": {
+              "p50": 16.69999999999709,
+              "p95": 16.799999999999272,
+              "p99": 16.799999999999272
+            },
+            "frames": 180,
+            "idle_frame_p95_ms": 16.80000000000001,
+            "js_heap": 1660478,
+            "measured_fps": 60.000000000000036,
+            "nodes": [
+              [
+                "a-root",
+                null,
+                null
+              ],
+              [
+                "one",
+                "a-root",
+                null
+              ],
+              [
+                "two",
+                "a-root",
+                "one"
+              ],
+              [
+                "c-child",
+                "a-root",
+                null
+              ]
+            ],
+            "pixel_ratio": 1,
+            "renderer": {
+              "adapter": {
+                "architecture": "ampere",
+                "description": "",
+                "device": "",
+                "fallback": false,
+                "vendor": "nvidia"
+              },
+              "backend": "webgpu",
+              "device": "nvidia ampere",
+              "draws": 191,
+              "gpuBytes": 304,
+              "inspections": 0,
+              "ipcRaw": 13829496,
+              "transport": 6638456,
+              "uploaded": 54832,
+              "wasmCopies": 6638456
+            },
+            "revoked_page_denied": true,
+            "sampled_peak_browser_tree_rss_kib": 1443824,
+            "spans": 100000,
+            "target_fps": 60,
+            "viewport": [
+              1280,
+              720
+            ],
+            "wasm_bytes": 34209792
+          },
+          "variant": "webgpu"
+        }
+      ]
+    },
+    "scored": true
+  },
+  "browser": "Google Chrome 158.0.8127.36",
+  "candidate": {
+    "agent_trace": "196fed81ecdb3f8f48ad91bf4635e26f2d4a74bb",
+    "lance": {
+      "commit": "cca04891d8c5ad33a4420c53a4be16a7190b9659",
+      "dirty": false,
+      "source": null,
+      "version": "14.0.3"
+    },
+    "lock_sha256": "95455f8c9a01ff3e2c87101112db0c3697de5f66de9d5c1da3238d685a6145d6",
+    "sha256": {
+      "trajectory": "9115faebafd636028adbf2f02a43071c5e0c06a301734e4bd74e4c5f184386df",
+      "trajectory-ingest": "feb3de506721004a4471c893a2c3642413050d84f2059bf5704a1d0e1b103c2f",
+      "trajectory-query": "117cfabb363c1784b034a9fc455998367d26395fc696bd6add8417e97015744a",
+      "trajectory-wal-replica": "cfdb2695e17600ca948cebd1af25b32f16b07cb2fe70f6a2985b2716f3822c3b",
+      "trajectory-writer": "cd68e41f57d0d38ff212bbb8530ddde7f9c5400c8410f2a926948f8c7501e907"
+    }
+  },
+  "display": {
+    "additional_chrome_flags": [
+      "--ozone-platform=headless",
+      "--disable-vulkan-surface"
+    ],
+    "physical_monitor_scanout_measured": false,
+    "platform": "Chromium Ozone virtual display"
+  },
+  "gpu_driver": "NVIDIA GeForce RTX 3060, 580.178.04",
+  "harness_sha256": {
+    "crates/trajectory-conformance/tests/blueprint_bench.py": "2b3281eca102498b67185a85507b788919eebc47441d0c3dff6816037ac112a4",
+    "crates/trajectory-conformance/tests/browser.mjs": "bbda2155b4ada280af0158b68f5b61d2892a7614b15e20091d678587d9960e3a",
+    "crates/trajectory-conformance/tests/stage_l.py": "d867ed0a4cf38195514a4093793796195e5d723d8b27ae38b7c657d33659ddc5",
+    "crates/trajectory-conformance/tests/step40.py": "d42e115755d97a804eccc480959dc268ac834a9f5a8293217f268c33d1db265e",
+    "viewer/app.js": "f793947bd8ec1dd928b558e2885539bbe6619fc4b2930e21ace76352e3683d5a",
+    "viewer/gpu.js": "980bec3e82a0fab18055570db5d862614c58a779ab739170c02ddb4e980c2c9e",
+    "viewer/wasm/target/wasm32-unknown-unknown/release/trajectory_viewer.wasm": "62fa6d3c661b4fceb65f7f6014f15e73477d9cb598726396bc44b391924ac138"
+  },
+  "smoke": {
+    "backends": {
+      "webgl2": {
+        "browser": "Chrome/158.0.8127.36",
+        "hardware": false,
+        "host": {
+          "chrome": "Chrome/158.0.8127.36",
+          "chromeFlags": [
+            "--headless",
+            "--enable-unsafe-swiftshader",
+            "--enable-unsafe-webgpu"
+          ],
+          "gpu": [
+            "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver-5.0.0)"
+          ],
+          "gpuDevices": [
+            {
+              "deviceId": 65535,
+              "deviceString": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver-5.0.0)",
+              "driverVendor": "SwANGLE",
+              "driverVersion": "5.0.0",
+              "vendorId": 65535,
+              "vendorString": "Google Inc. (Google)"
+            }
+          ],
+          "gpuProfile": "headless",
+          "pid": 663477
+        },
+        "lz4_page_bytes": 9352,
+        "nodes": [
+          [
+            "a-root",
+            null,
+            null
+          ],
+          [
+            "one",
+            "a-root",
+            null
+          ],
+          [
+            "two",
+            "a-root",
+            "one"
+          ],
+          [
+            "c-child",
+            "a-root",
+            null
+          ]
+        ],
+        "renderer": {
+          "backend": "webgl2",
+          "device": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+          "draws": 3,
+          "gpuBytes": 64,
+          "inspections": 4,
+          "ipcRaw": 10008,
+          "transport": 10008,
+          "uploaded": 160,
+          "wasmCopies": 10008
+        },
+        "revoked": true,
+        "uncompressed_page_bytes": 20168
+      },
+      "webgpu": {
+        "browser": "Chrome/158.0.8127.36",
+        "hardware": false,
+        "host": {
+          "chrome": "Chrome/158.0.8127.36",
+          "chromeFlags": [
+            "--headless",
+            "--enable-unsafe-swiftshader",
+            "--enable-unsafe-webgpu"
+          ],
+          "gpu": [
+            "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver-5.0.0)"
+          ],
+          "gpuDevices": [
+            {
+              "deviceId": 65535,
+              "deviceString": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver-5.0.0)",
+              "driverVendor": "SwANGLE",
+              "driverVersion": "5.0.0",
+              "vendorId": 65535,
+              "vendorString": "Google Inc. (Google)"
+            }
+          ],
+          "gpuProfile": "headless",
+          "pid": 663934
+        },
+        "lz4_page_bytes": 9352,
+        "nodes": [
+          [
+            "a-root",
+            null,
+            null
+          ],
+          [
+            "one",
+            "a-root",
+            null
+          ],
+          [
+            "two",
+            "a-root",
+            "one"
+          ],
+          [
+            "c-child",
+            "a-root",
+            null
+          ]
+        ],
+        "renderer": {
+          "adapter": {
+            "architecture": "swiftshader",
+            "description": "",
+            "device": "",
+            "fallback": true,
+            "vendor": "google"
+          },
+          "backend": "webgpu",
+          "device": "google swiftshader",
+          "draws": 3,
+          "gpuBytes": 80,
+          "inspections": 4,
+          "ipcRaw": 10008,
+          "transport": 10008,
+          "uploaded": 208,
+          "wasmCopies": 10008
+        },
+        "revoked": true,
+        "uncompressed_page_bytes": 20168
+      }
+    },
+    "check": "E29"
+  }
+}
