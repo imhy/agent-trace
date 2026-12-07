@@ -1,0 +1,605 @@
+{
+  "release": "R586",
+  "seconds": 1800,
+  "verified_events": 1800000,
+  "seed": 42,
+  "expected_run_ids": [
+    "generated-run-449998",
+    "generated-run-449995",
+    "generated-run-449992",
+    "generated-run-449990",
+    "generated-run-449988",
+    "generated-run-449986",
+    "generated-run-449985",
+    "generated-run-449984",
+    "generated-run-449982",
+    "generated-run-449981",
+    "generated-run-449979",
+    "generated-run-449978",
+    "generated-run-449975",
+    "generated-run-449970",
+    "generated-run-449965",
+    "generated-run-449964",
+    "generated-run-449960",
+    "generated-run-449957",
+    "generated-run-449947",
+    "generated-run-449944"
+  ],
+  "query": "latest 20 failures",
+  "build": {
+    "original": {
+      "agent_trace": "fe80ce1375535cac7eb5c083576e2b832e87820e",
+      "lance": "4757b2a492840287036026159debea5ff422f9bb"
+    },
+    "bounded": {
+      "agent_trace": "c3f103b51982718df368e7f8d8a7c5432f00b9bc",
+      "lance": "ea8f8b54cbe4306dea389532cb212a64b00971bf"
+    }
+  },
+  "cli_sha256": "875215a1b8c8ab69390a5b6476d6d3518dfbdd3a857fb07f23b9a106c105871a",
+  "gateways": {
+    "original": "a02994b586a5a9b96e400c6afa2581f505dc20f1efa39bd421c3e79a484bab71",
+    "bounded": "b7b9be0a4a1aea0ccd90ad091253325574af8ac667e8f5c424ea265b027e9aea"
+  },
+  "protocol": "Fresh gateway per pass. One first call and 20 alternating warm pairs. Direct CLI and connected RPC latency; separate MinIO proxy pass on the same cut.",
+  "arms": {
+    "original": {
+      "direct": {
+        "first": {
+          "cli_ms": 2508.689864,
+          "flight_ms": 2498.196599
+        },
+        "repeated": {
+          "cli_ms": {
+            "n": 20,
+            "p50": 1083.579,
+            "p95": 1144.018,
+            "p99": 1154.823,
+            "max": 1154.823
+          },
+          "flight_ms": {
+            "n": 20,
+            "p50": 1074.943,
+            "p95": 1135.265,
+            "p99": 1146.117,
+            "max": 1146.117
+          }
+        },
+        "samples": [
+          {
+            "cli_ms": 2508.689864,
+            "flight_ms": 2498.196599
+          },
+          {
+            "cli_ms": 1063.10849,
+            "flight_ms": 1055.421742
+          },
+          {
+            "cli_ms": 1052.685393,
+            "flight_ms": 1045.364148
+          },
+          {
+            "cli_ms": 1071.635863,
+            "flight_ms": 1063.951459
+          },
+          {
+            "cli_ms": 1057.000361,
+            "flight_ms": 1047.475444
+          },
+          {
+            "cli_ms": 1084.946673,
+            "flight_ms": 1075.993491
+          },
+          {
+            "cli_ms": 1154.823074,
+            "flight_ms": 1146.11663
+          },
+          {
+            "cli_ms": 1081.088467,
+            "flight_ms": 1072.142419
+          },
+          {
+            "cli_ms": 1092.627351,
+            "flight_ms": 1084.085419
+          },
+          {
+            "cli_ms": 1097.990563,
+            "flight_ms": 1090.4074420000002
+          },
+          {
+            "cli_ms": 1076.981575,
+            "flight_ms": 1068.098406
+          },
+          {
+            "cli_ms": 1144.017993,
+            "flight_ms": 1135.26455
+          },
+          {
+            "cli_ms": 1094.297546,
+            "flight_ms": 1085.594228
+          },
+          {
+            "cli_ms": 1105.898787,
+            "flight_ms": 1097.013182
+          },
+          {
+            "cli_ms": 1079.595441,
+            "flight_ms": 1070.851797
+          },
+          {
+            "cli_ms": 1068.146997,
+            "flight_ms": 1059.932188
+          },
+          {
+            "cli_ms": 1056.419796,
+            "flight_ms": 1047.7579779999999
+          },
+          {
+            "cli_ms": 1097.606104,
+            "flight_ms": 1089.754784
+          },
+          {
+            "cli_ms": 1083.579419,
+            "flight_ms": 1075.283494
+          },
+          {
+            "cli_ms": 1083.745738,
+            "flight_ms": 1074.9431730000001
+          },
+          {
+            "cli_ms": 1084.260889,
+            "flight_ms": 1076.430469
+          }
+        ]
+      },
+      "metered": {
+        "first": {
+          "bytes": 115555482,
+          "gets": 3245,
+          "heads": 9,
+          "errors": 0
+        },
+        "repeated": {
+          "bytes": {
+            "n": 20,
+            "p50": 32983602,
+            "p95": 32983602,
+            "p99": 32983602,
+            "max": 32983602
+          },
+          "gets": {
+            "n": 20,
+            "p50": 1168,
+            "p95": 1168,
+            "p99": 1168,
+            "max": 1168
+          },
+          "heads": {
+            "n": 20,
+            "p50": 0,
+            "p95": 0,
+            "p99": 0,
+            "max": 0
+          },
+          "errors": {
+            "n": 20,
+            "p50": 0,
+            "p95": 0,
+            "p99": 0,
+            "max": 0
+          }
+        },
+        "samples": [
+          {
+            "bytes": 115555482,
+            "gets": 3245,
+            "heads": 9,
+            "errors": 0
+          },
+          {
+            "bytes": 32983602,
+            "gets": 1168,
+            "heads": 0,
+            "errors": 0
+          },
+          {
+            "bytes": 32983602,
+            "gets": 1168,
+            "heads": 0,
+            "errors": 0
+          },
+          {
+            "bytes": 32983602,
+            "gets": 1168,
+            "heads": 0,
+            "errors": 0
+          },
+          {
+            "bytes": 32983602,
+            "gets": 1168,
+            "heads": 0,
+            "errors": 0
+          },
+          {
+            "bytes": 32983602,
+            "gets": 1168,
+            "heads": 0,
+            "errors": 0
+          },
+          {
+            "bytes": 32983602,
+            "gets": 1168,
+            "heads": 0,
+            "errors": 0
+          },
+          {
+            "bytes": 32983602,
+            "gets": 1168,
+            "heads": 0,
+            "errors": 0
+          },
+          {
+            "bytes": 32983602,
+            "gets": 1168,
+            "heads": 0,
+            "errors": 0
+          },
+          {
+            "bytes": 32983602,
+            "gets": 1168,
+            "heads": 0,
+            "errors": 0
+          },
+          {
+            "bytes": 32983602,
+            "gets": 1168,
+            "heads": 0,
+            "errors": 0
+          },
+          {
+            "bytes": 32983602,
+            "gets": 1168,
+            "heads": 0,
+            "errors": 0
+          },
+          {
+            "bytes": 32983602,
+            "gets": 1168,
+            "heads": 0,
+            "errors": 0
+          },
+          {
+            "bytes": 32983602,
+            "gets": 1168,
+            "heads": 0,
+            "errors": 0
+          },
+          {
+            "bytes": 32983602,
+            "gets": 1168,
+            "heads": 0,
+            "errors": 0
+          },
+          {
+            "bytes": 32983602,
+            "gets": 1168,
+            "heads": 0,
+            "errors": 0
+          },
+          {
+            "bytes": 32983602,
+            "gets": 1168,
+            "heads": 0,
+            "errors": 0
+          },
+          {
+            "bytes": 32983602,
+            "gets": 1168,
+            "heads": 0,
+            "errors": 0
+          },
+          {
+            "bytes": 32983602,
+            "gets": 1168,
+            "heads": 0,
+            "errors": 0
+          },
+          {
+            "bytes": 32983602,
+            "gets": 1168,
+            "heads": 0,
+            "errors": 0
+          },
+          {
+            "bytes": 32983602,
+            "gets": 1168,
+            "heads": 0,
+            "errors": 0
+          }
+        ]
+      }
+    },
+    "bounded": {
+      "direct": {
+        "first": {
+          "cli_ms": 467.359804,
+          "flight_ms": 459.327058
+        },
+        "repeated": {
+          "cli_ms": {
+            "n": 20,
+            "p50": 60.377,
+            "p95": 77.509,
+            "p99": 78.456,
+            "max": 78.456
+          },
+          "flight_ms": {
+            "n": 20,
+            "p50": 52.398,
+            "p95": 68.54,
+            "p99": 69.909,
+            "max": 69.909
+          }
+        },
+        "samples": [
+          {
+            "cli_ms": 467.359804,
+            "flight_ms": 459.327058
+          },
+          {
+            "cli_ms": 67.64858,
+            "flight_ms": 57.368199000000004
+          },
+          {
+            "cli_ms": 51.040509,
+            "flight_ms": 42.383439
+          },
+          {
+            "cli_ms": 76.413404,
+            "flight_ms": 67.53236899999999
+          },
+          {
+            "cli_ms": 58.74941,
+            "flight_ms": 51.01975
+          },
+          {
+            "cli_ms": 78.456191,
+            "flight_ms": 69.908818
+          },
+          {
+            "cli_ms": 76.030967,
+            "flight_ms": 67.645793
+          },
+          {
+            "cli_ms": 65.614357,
+            "flight_ms": 57.372876000000005
+          },
+          {
+            "cli_ms": 60.377428,
+            "flight_ms": 52.398104000000004
+          },
+          {
+            "cli_ms": 56.181394,
+            "flight_ms": 46.580213
+          },
+          {
+            "cli_ms": 56.149864,
+            "flight_ms": 48.035875
+          },
+          {
+            "cli_ms": 62.430453,
+            "flight_ms": 52.998322
+          },
+          {
+            "cli_ms": 54.134688,
+            "flight_ms": 44.987388
+          },
+          {
+            "cli_ms": 69.372407,
+            "flight_ms": 61.767184
+          },
+          {
+            "cli_ms": 49.949525,
+            "flight_ms": 42.732808999999996
+          },
+          {
+            "cli_ms": 64.888297,
+            "flight_ms": 55.981432
+          },
+          {
+            "cli_ms": 50.306222,
+            "flight_ms": 42.109476
+          },
+          {
+            "cli_ms": 59.059173,
+            "flight_ms": 50.115921
+          },
+          {
+            "cli_ms": 69.966472,
+            "flight_ms": 60.478406
+          },
+          {
+            "cli_ms": 77.508676,
+            "flight_ms": 68.540256
+          },
+          {
+            "cli_ms": 56.43451,
+            "flight_ms": 46.715025
+          }
+        ]
+      },
+      "metered": {
+        "first": {
+          "bytes": 913914,
+          "gets": 29,
+          "heads": 9,
+          "errors": 0
+        },
+        "repeated": {
+          "bytes": {
+            "n": 20,
+            "p50": 35368,
+            "p95": 35368,
+            "p99": 35368,
+            "max": 35368
+          },
+          "gets": {
+            "n": 20,
+            "p50": 3,
+            "p95": 3,
+            "p99": 3,
+            "max": 3
+          },
+          "heads": {
+            "n": 20,
+            "p50": 0,
+            "p95": 0,
+            "p99": 0,
+            "max": 0
+          },
+          "errors": {
+            "n": 20,
+            "p50": 0,
+            "p95": 0,
+            "p99": 0,
+            "max": 0
+          }
+        },
+        "samples": [
+          {
+            "bytes": 913914,
+            "gets": 29,
+            "heads": 9,
+            "errors": 0
+          },
+          {
+            "bytes": 35368,
+            "gets": 3,
+            "heads": 0,
+            "errors": 0
+          },
+          {
+            "bytes": 35368,
+            "gets": 3,
+            "heads": 0,
+            "errors": 0
+          },
+          {
+            "bytes": 35368,
+            "gets": 3,
+            "heads": 0,
+            "errors": 0
+          },
+          {
+            "bytes": 35368,
+            "gets": 3,
+            "heads": 0,
+            "errors": 0
+          },
+          {
+            "bytes": 35368,
+            "gets": 3,
+            "heads": 0,
+            "errors": 0
+          },
+          {
+            "bytes": 35368,
+            "gets": 3,
+            "heads": 0,
+            "errors": 0
+          },
+          {
+            "bytes": 35368,
+            "gets": 3,
+            "heads": 0,
+            "errors": 0
+          },
+          {
+            "bytes": 35368,
+            "gets": 3,
+            "heads": 0,
+            "errors": 0
+          },
+          {
+            "bytes": 35368,
+            "gets": 3,
+            "heads": 0,
+            "errors": 0
+          },
+          {
+            "bytes": 35368,
+            "gets": 3,
+            "heads": 0,
+            "errors": 0
+          },
+          {
+            "bytes": 35368,
+            "gets": 3,
+            "heads": 0,
+            "errors": 0
+          },
+          {
+            "bytes": 35368,
+            "gets": 3,
+            "heads": 0,
+            "errors": 0
+          },
+          {
+            "bytes": 35368,
+            "gets": 3,
+            "heads": 0,
+            "errors": 0
+          },
+          {
+            "bytes": 35368,
+            "gets": 3,
+            "heads": 0,
+            "errors": 0
+          },
+          {
+            "bytes": 35368,
+            "gets": 3,
+            "heads": 0,
+            "errors": 0
+          },
+          {
+            "bytes": 35368,
+            "gets": 3,
+            "heads": 0,
+            "errors": 0
+          },
+          {
+            "bytes": 35368,
+            "gets": 3,
+            "heads": 0,
+            "errors": 0
+          },
+          {
+            "bytes": 35368,
+            "gets": 3,
+            "heads": 0,
+            "errors": 0
+          },
+          {
+            "bytes": 35368,
+            "gets": 3,
+            "heads": 0,
+            "errors": 0
+          },
+          {
+            "bytes": 35368,
+            "gets": 3,
+            "heads": 0,
+            "errors": 0
+          }
+        ]
+      }
+    }
+  },
+  "scope": {
+    "project": "trajectory",
+    "source_ns": "native",
+    "release": "R586",
+    "output": "run_id and start time; full identities checked separately"
+  }
+}
