@@ -46,6 +46,7 @@ mod investigation;
 mod run_search;
 #[derive(Clone)]
 struct Gateway {
+    session: Arc<lance::session::Session>,
     arena: Arc<tokio::sync::Mutex<arena::Arena>>,
     pinned: Arc<Mutex<Option<(i64, SessionContext)>>>,
     point_contexts: Arc<Mutex<std::collections::BTreeMap<&'static str, (i64, SessionContext)>>>,
@@ -210,6 +211,7 @@ impl Gateway {
         for (name, table) in &release.tables {
             let ds = DatasetBuilder::from_uri(&table.uri)
                 .with_version(table.version)
+                .with_session(self.session.clone())
                 .with_storage_options(self.storage.options())
                 .load()
                 .await?;
@@ -277,14 +279,14 @@ impl Gateway {
         *self.pinned.lock().unwrap() = Some((release.id, ctx.clone()));
         Ok(ctx)
     }
-    async fn trace_context(
+    async fn read_context(
         &self,
         release: &Release,
-        trace: &str,
+        trace: Option<&str>,
         table: Option<&'static str>,
     ) -> Result<SessionContext> {
         if release.id < 0 {
-            return self.live_context(release.id, Some(trace)).await;
+            return self.live_context(release.id, trace).await;
         }
         let Some(name) = table else {
             return self.context(release).await;
@@ -304,6 +306,7 @@ impl Gateway {
         let version = release.tables.get(name).context("missing pinned table")?;
         let ds = DatasetBuilder::from_uri(&version.uri)
             .with_version(version.version)
+            .with_session(self.session.clone())
             .with_storage_options(self.storage.options())
             .load()
             .await?;
@@ -333,7 +336,6 @@ impl Gateway {
                 values.push(ScalarValue::try_from_array(a, 0)?);
             }
         }
-        let ctx = self.context(&release).await?;
         if matches!(stmt.sql.as_str(), FAILED_RUNS | FAILED_IDENTITIES) {
             let [
                 ScalarValue::Utf8(Some(project)),
@@ -348,6 +350,7 @@ impl Gateway {
                 start: Some(chrono::DateTime::from_timestamp_nanos(*start)),
                 end: Some(chrono::DateTime::from_timestamp_nanos(*end)),
             };
+            let ctx = self.read_context(&release, None, Some("runs")).await?;
             let eligible = run_search::eligible_runs(project, &access.hidden);
             let df =
                 run_search::ordered_frame(&ctx, &filter, eligible, "", 20, false, execute).await?;
@@ -359,7 +362,11 @@ impl Gateway {
             .with_allow_ddl(false)
             .with_allow_dml(false)
             .with_allow_statements(false);
-        let mut df = ctx.sql_with_options(&stmt.sql, opts).await?;
+        let mut df = self
+            .context(&release)
+            .await?
+            .sql_with_options(&stmt.sql, opts)
+            .await?;
         if stmt.parameters.is_some() {
             df = df.with_param_values(values)?;
         }
@@ -409,9 +416,9 @@ impl Gateway {
         let ranked =
             use_ranked && (release.id < 0 || release.tables.contains_key(trajectory_model::REPLAY));
         let ctx = self
-            .trace_context(
+            .read_context(
                 &release,
-                &req.trace_id,
+                Some(&req.trace_id),
                 ranked.then_some(trajectory_model::REPLAY),
             )
             .await?;
@@ -571,7 +578,7 @@ impl Gateway {
             "CAST(NULL AS BIGINT) AS revision"
         };
         let ctx = self
-            .trace_context(&release, &req.trace_id, Some("runs"))
+            .read_context(&release, Some(&req.trace_id), Some("runs"))
             .await?;
         let mut thread_fields = "";
         if include_thread {
@@ -825,6 +832,7 @@ pub async fn serve(catalog: Catalog, addr: SocketAddr) -> Result<()> {
     };
     let storage = Storage::from_env();
     let gateway = Gateway {
+        session: Default::default(),
         arena: Default::default(),
         pinned: Default::default(),
         point_contexts: Default::default(),
