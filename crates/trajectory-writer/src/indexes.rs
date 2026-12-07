@@ -87,7 +87,12 @@ pub(crate) async fn index_columns(mut dataset: Dataset, columns: &[&str]) -> Res
                 );
             }
         }
-        let params = ScalarIndexParams::default();
+        let mut params = ScalarIndexParams::default();
+        if column == "replay_key" {
+            // A trace page seeks only a few adjacent ranks. Bound the number
+            // of unrelated ranks fetched with each Lance B-tree leaf.
+            params = params.with_params(&serde_json::json!({"zone_size":512}));
+        }
         let segment = dataset
             .create_index_builder(&[column], IndexType::BTree, &params)
             .name(name)
