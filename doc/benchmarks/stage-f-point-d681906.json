@@ -1,0 +1,2124 @@
+{
+  "releases": {
+    "small": "R72",
+    "large": "R586"
+  },
+  "traces": 21,
+  "plans": {
+    "small": "ProjectionExec: expr=[source_ns@0 as source_ns, trace_id@1 as trace_id, run_id@2 as run_id, run as kind, run_id@2 as id, parent_run_id@8 as parent_id, status@9 as status, start_time@3 as start_time, end_time@4 as end_time, failed_attempts@5 as failed_attempts, revision@6 as revision], metrics=[output_rows=1, elapsed_compute=47.50\u00b5s, output_bytes=317.0 B, output_batches=1, expr_0_eval_time=3.28\u00b5s, expr_10_eval_time=220ns, expr_1_eval_time=321ns, expr_2_eval_time=290ns, expr_3_eval_time=15.38\u00b5s, expr_4_eval_time=481ns, expr_5_eval_time=320ns, expr_6_eval_time=270ns, expr_7_eval_time=320ns, expr_8_eval_time=260ns, expr_9_eval_time=301ns]\n  LanceRead: uri=releases/a03c037a-d2e7-45d6-a82c-5aa4e755962a/runs.lance/data, projection=[parent_run_id, status], source=stream(_rowid), metrics=[output_rows=1, elapsed_compute=69.11\u00b5s, output_bytes=253.0 B, output_batches=1, fragments_scanned=1, ranges_scanned=1, rows_scanned=1, bytes_read=5.25 K, iops=2, requests=2]\n    LanceRead: uri=releases/a03c037a-d2e7-45d6-a82c-5aa4e755962a/runs.lance/data, projection=[source_ns, trace_id, run_id, start_time, end_time, failed_attempts, revision], num_fragments=72, range_before=None, range_after=None, row_id=true, row_addr=false, full_filter=trace_id = Utf8(\"tr7\") AND source_ns = Utf8(\"native\") AND run_id = Utf8(\"p7\"), refine_filter=source_ns = Utf8(\"native\"), metrics=[output_rows=1, elapsed_compute=5.71ms, output_bytes=0.0 B, output_batches=0, fragments_scanned=1, ranges_scanned=1, rows_scanned=1, bytes_read=5.38 K, iops=2, requests=2, task_wait_time=5.71ms]\n      CooperativeExec, metrics=[]\n        ScalarIndexQuery: query=AND([trace_id = tr7]@trace_id_btree(BTree),[run_id = p7]@run_id_btree(BTree)), metrics=[output_rows=2, elapsed_compute=17.77ms, output_bytes=5.2 KB, output_batches=2, index_cache_hits=0, index_cache_misses=2, index_comparisons=4.08 K, indices_loaded=4, parts_loaded=2, bytes_read=0, iops=0, requests=0, index_cpu_queue_wait_time=1ns, index_distance_topk_time=1ns, index_open_time=1ns, index_partition_load_time=1ns, index_partition_prepare_time=1ns, index_prefilter_wait_time=1ns, index_query_prepare_time=1ns, index_result_materialize_time=1ns, index_search_time=1ns, search_time=28.03ms, serialization_time=73.79\u00b5s]\n",
+    "large": "ProjectionExec: expr=[source_ns@0 as source_ns, trace_id@1 as trace_id, run_id@2 as run_id, run as kind, run_id@2 as id, parent_run_id@8 as parent_id, status@9 as status, start_time@3 as start_time, end_time@4 as end_time, failed_attempts@5 as failed_attempts, revision@6 as revision], metrics=[output_rows=1, elapsed_compute=42.14\u00b5s, output_bytes=317.0 B, output_batches=1, expr_0_eval_time=2.94\u00b5s, expr_10_eval_time=200ns, expr_1_eval_time=250ns, expr_2_eval_time=260ns, expr_3_eval_time=12.53\u00b5s, expr_4_eval_time=361ns, expr_5_eval_time=491ns, expr_6_eval_time=240ns, expr_7_eval_time=321ns, expr_8_eval_time=240ns, expr_9_eval_time=240ns]\n  LanceRead: uri=releases/a03c037a-d2e7-45d6-a82c-5aa4e755962a/runs.lance/data, projection=[parent_run_id, status], source=stream(_rowid), metrics=[output_rows=1, elapsed_compute=59.97\u00b5s, output_bytes=253.0 B, output_batches=1, fragments_scanned=1, ranges_scanned=1, rows_scanned=1, bytes_read=5.25 K, iops=2, requests=2]\n    LanceRead: uri=releases/a03c037a-d2e7-45d6-a82c-5aa4e755962a/runs.lance/data, projection=[source_ns, trace_id, run_id, start_time, end_time, failed_attempts, revision], num_fragments=586, range_before=None, range_after=None, row_id=true, row_addr=false, full_filter=trace_id = Utf8(\"tr7\") AND source_ns = Utf8(\"native\") AND run_id = Utf8(\"p7\"), refine_filter=source_ns = Utf8(\"native\"), metrics=[output_rows=1, elapsed_compute=5.98ms, output_bytes=0.0 B, output_batches=0, fragments_scanned=1, ranges_scanned=1, rows_scanned=1, bytes_read=5.38 K, iops=2, requests=2, task_wait_time=5.98ms]\n      CooperativeExec, metrics=[]\n        ScalarIndexQuery: query=AND([trace_id = tr7]@trace_id_btree(BTree),[run_id = p7]@run_id_btree(BTree)), metrics=[output_rows=2, elapsed_compute=23.51ms, output_bytes=6.2 KB, output_batches=2, index_cache_hits=0, index_cache_misses=2, index_comparisons=3.40 K, indices_loaded=10, parts_loaded=2, bytes_read=0, iops=0, requests=0, index_cpu_queue_wait_time=1ns, index_distance_topk_time=1ns, index_open_time=1ns, index_partition_load_time=1ns, index_partition_prepare_time=1ns, index_prefilter_wait_time=1ns, index_query_prepare_time=1ns, index_result_materialize_time=1ns, index_search_time=1ns, search_time=32.19ms, serialization_time=116.63\u00b5s]\n"
+  },
+  "samples": [
+    {
+      "trace_id": "tr7",
+      "run_id": "p7",
+      "cut": "small",
+      "mode": "direct",
+      "phase": "cold",
+      "planning_ms": 378.1609
+    },
+    {
+      "trace_id": "tr7",
+      "run_id": "p7",
+      "cut": "small",
+      "mode": "direct",
+      "phase": "warm",
+      "planning_ms": 17.378027
+    },
+    {
+      "trace_id": "tr7",
+      "run_id": "p7",
+      "cut": "small",
+      "mode": "metered",
+      "phase": "cold",
+      "planning_requests": 16,
+      "get": 25,
+      "head": 8,
+      "list": 0,
+      "list_prefixes": [],
+      "objects": 16,
+      "response_bytes": 290761
+    },
+    {
+      "trace_id": "tr7",
+      "run_id": "p7",
+      "cut": "small",
+      "mode": "metered",
+      "phase": "warm",
+      "planning_requests": 0,
+      "get": 0,
+      "head": 0,
+      "list": 0,
+      "list_prefixes": [],
+      "objects": 0,
+      "response_bytes": 0
+    },
+    {
+      "trace_id": "tr7",
+      "run_id": "p7",
+      "cut": "large",
+      "mode": "direct",
+      "phase": "cold",
+      "planning_ms": 393.770338
+    },
+    {
+      "trace_id": "tr7",
+      "run_id": "p7",
+      "cut": "large",
+      "mode": "direct",
+      "phase": "warm",
+      "planning_ms": 26.021208
+    },
+    {
+      "trace_id": "tr7",
+      "run_id": "p7",
+      "cut": "large",
+      "mode": "metered",
+      "phase": "cold",
+      "planning_requests": 24,
+      "get": 38,
+      "head": 9,
+      "list": 0,
+      "list_prefixes": [],
+      "objects": 22,
+      "response_bytes": 908220
+    },
+    {
+      "trace_id": "tr7",
+      "run_id": "p7",
+      "cut": "large",
+      "mode": "metered",
+      "phase": "warm",
+      "planning_requests": 0,
+      "get": 0,
+      "head": 0,
+      "list": 0,
+      "list_prefixes": [],
+      "objects": 0,
+      "response_bytes": 0
+    },
+    {
+      "trace_id": "generated-trace-1294",
+      "run_id": "generated-run-1294",
+      "cut": "large",
+      "mode": "direct",
+      "phase": "cold",
+      "planning_ms": 399.710037
+    },
+    {
+      "trace_id": "generated-trace-1294",
+      "run_id": "generated-run-1294",
+      "cut": "large",
+      "mode": "direct",
+      "phase": "warm",
+      "planning_ms": 14.585037
+    },
+    {
+      "trace_id": "generated-trace-1294",
+      "run_id": "generated-run-1294",
+      "cut": "large",
+      "mode": "metered",
+      "phase": "cold",
+      "planning_requests": 24,
+      "get": 42,
+      "head": 9,
+      "list": 0,
+      "list_prefixes": [],
+      "objects": 22,
+      "response_bytes": 1262693
+    },
+    {
+      "trace_id": "generated-trace-1294",
+      "run_id": "generated-run-1294",
+      "cut": "large",
+      "mode": "metered",
+      "phase": "warm",
+      "planning_requests": 0,
+      "get": 2,
+      "head": 0,
+      "list": 0,
+      "list_prefixes": [],
+      "objects": 1,
+      "response_bytes": 76896
+    },
+    {
+      "trace_id": "generated-trace-1294",
+      "run_id": "generated-run-1294",
+      "cut": "small",
+      "mode": "direct",
+      "phase": "cold",
+      "planning_ms": 420.552394
+    },
+    {
+      "trace_id": "generated-trace-1294",
+      "run_id": "generated-run-1294",
+      "cut": "small",
+      "mode": "direct",
+      "phase": "warm",
+      "planning_ms": 13.510288000000001
+    },
+    {
+      "trace_id": "generated-trace-1294",
+      "run_id": "generated-run-1294",
+      "cut": "small",
+      "mode": "metered",
+      "phase": "cold",
+      "planning_requests": 16,
+      "get": 29,
+      "head": 8,
+      "list": 0,
+      "list_prefixes": [],
+      "objects": 16,
+      "response_bytes": 632778
+    },
+    {
+      "trace_id": "generated-trace-1294",
+      "run_id": "generated-run-1294",
+      "cut": "small",
+      "mode": "metered",
+      "phase": "warm",
+      "planning_requests": 0,
+      "get": 2,
+      "head": 0,
+      "list": 0,
+      "list_prefixes": [],
+      "objects": 1,
+      "response_bytes": 76896
+    },
+    {
+      "trace_id": "generated-trace-1530",
+      "run_id": "generated-run-1530",
+      "cut": "small",
+      "mode": "direct",
+      "phase": "cold",
+      "planning_ms": 349.528477
+    },
+    {
+      "trace_id": "generated-trace-1530",
+      "run_id": "generated-run-1530",
+      "cut": "small",
+      "mode": "direct",
+      "phase": "warm",
+      "planning_ms": 20.659995000000002
+    },
+    {
+      "trace_id": "generated-trace-1530",
+      "run_id": "generated-run-1530",
+      "cut": "small",
+      "mode": "metered",
+      "phase": "cold",
+      "planning_requests": 16,
+      "get": 29,
+      "head": 8,
+      "list": 0,
+      "list_prefixes": [],
+      "objects": 16,
+      "response_bytes": 626706
+    },
+    {
+      "trace_id": "generated-trace-1530",
+      "run_id": "generated-run-1530",
+      "cut": "small",
+      "mode": "metered",
+      "phase": "warm",
+      "planning_requests": 0,
+      "get": 2,
+      "head": 0,
+      "list": 0,
+      "list_prefixes": [],
+      "objects": 1,
+      "response_bytes": 70720
+    },
+    {
+      "trace_id": "generated-trace-1530",
+      "run_id": "generated-run-1530",
+      "cut": "large",
+      "mode": "direct",
+      "phase": "cold",
+      "planning_ms": 394.078463
+    },
+    {
+      "trace_id": "generated-trace-1530",
+      "run_id": "generated-run-1530",
+      "cut": "large",
+      "mode": "direct",
+      "phase": "warm",
+      "planning_ms": 26.543419
+    },
+    {
+      "trace_id": "generated-trace-1530",
+      "run_id": "generated-run-1530",
+      "cut": "large",
+      "mode": "metered",
+      "phase": "cold",
+      "planning_requests": 24,
+      "get": 42,
+      "head": 9,
+      "list": 0,
+      "list_prefixes": [],
+      "objects": 22,
+      "response_bytes": 1256629
+    },
+    {
+      "trace_id": "generated-trace-1530",
+      "run_id": "generated-run-1530",
+      "cut": "large",
+      "mode": "metered",
+      "phase": "warm",
+      "planning_requests": 0,
+      "get": 2,
+      "head": 0,
+      "list": 0,
+      "list_prefixes": [],
+      "objects": 1,
+      "response_bytes": 70720
+    },
+    {
+      "trace_id": "generated-trace-1649",
+      "run_id": "generated-run-1649",
+      "cut": "large",
+      "mode": "direct",
+      "phase": "cold",
+      "planning_ms": 400.15994
+    },
+    {
+      "trace_id": "generated-trace-1649",
+      "run_id": "generated-run-1649",
+      "cut": "large",
+      "mode": "direct",
+      "phase": "warm",
+      "planning_ms": 15.017417
+    },
+    {
+      "trace_id": "generated-trace-1649",
+      "run_id": "generated-run-1649",
+      "cut": "large",
+      "mode": "metered",
+      "phase": "cold",
+      "planning_requests": 24,
+      "get": 42,
+      "head": 9,
+      "list": 0,
+      "list_prefixes": [],
+      "objects": 22,
+      "response_bytes": 1253565
+    },
+    {
+      "trace_id": "generated-trace-1649",
+      "run_id": "generated-run-1649",
+      "cut": "large",
+      "mode": "metered",
+      "phase": "warm",
+      "planning_requests": 0,
+      "get": 2,
+      "head": 0,
+      "list": 0,
+      "list_prefixes": [],
+      "objects": 1,
+      "response_bytes": 67632
+    },
+    {
+      "trace_id": "generated-trace-1649",
+      "run_id": "generated-run-1649",
+      "cut": "small",
+      "mode": "direct",
+      "phase": "cold",
+      "planning_ms": 433.849466
+    },
+    {
+      "trace_id": "generated-trace-1649",
+      "run_id": "generated-run-1649",
+      "cut": "small",
+      "mode": "direct",
+      "phase": "warm",
+      "planning_ms": 14.314924
+    },
+    {
+      "trace_id": "generated-trace-1649",
+      "run_id": "generated-run-1649",
+      "cut": "small",
+      "mode": "metered",
+      "phase": "cold",
+      "planning_requests": 16,
+      "get": 29,
+      "head": 8,
+      "list": 0,
+      "list_prefixes": [],
+      "objects": 16,
+      "response_bytes": 623618
+    },
+    {
+      "trace_id": "generated-trace-1649",
+      "run_id": "generated-run-1649",
+      "cut": "small",
+      "mode": "metered",
+      "phase": "warm",
+      "planning_requests": 0,
+      "get": 2,
+      "head": 0,
+      "list": 0,
+      "list_prefixes": [],
+      "objects": 1,
+      "response_bytes": 67632
+    },
+    {
+      "trace_id": "generated-trace-4468",
+      "run_id": "generated-run-4468",
+      "cut": "small",
+      "mode": "direct",
+      "phase": "cold",
+      "planning_ms": 320.072362
+    },
+    {
+      "trace_id": "generated-trace-4468",
+      "run_id": "generated-run-4468",
+      "cut": "small",
+      "mode": "direct",
+      "phase": "warm",
+      "planning_ms": 24.195523
+    },
+    {
+      "trace_id": "generated-trace-4468",
+      "run_id": "generated-run-4468",
+      "cut": "small",
+      "mode": "metered",
+      "phase": "cold",
+      "planning_requests": 16,
+      "get": 29,
+      "head": 8,
+      "list": 0,
+      "list_prefixes": [],
+      "objects": 16,
+      "response_bytes": 638690
+    },
+    {
+      "trace_id": "generated-trace-4468",
+      "run_id": "generated-run-4468",
+      "cut": "small",
+      "mode": "metered",
+      "phase": "warm",
+      "planning_requests": 0,
+      "get": 2,
+      "head": 0,
+      "list": 0,
+      "list_prefixes": [],
+      "objects": 1,
+      "response_bytes": 76672
+    },
+    {
+      "trace_id": "generated-trace-4468",
+      "run_id": "generated-run-4468",
+      "cut": "large",
+      "mode": "direct",
+      "phase": "cold",
+      "planning_ms": 393.12458300000003
+    },
+    {
+      "trace_id": "generated-trace-4468",
+      "run_id": "generated-run-4468",
+      "cut": "large",
+      "mode": "direct",
+      "phase": "warm",
+      "planning_ms": 18.074398
+    },
+    {
+      "trace_id": "generated-trace-4468",
+      "run_id": "generated-run-4468",
+      "cut": "large",
+      "mode": "metered",
+      "phase": "cold",
+      "planning_requests": 24,
+      "get": 50,
+      "head": 9,
+      "list": 0,
+      "list_prefixes": [],
+      "objects": 24,
+      "response_bytes": 1552085
+    },
+    {
+      "trace_id": "generated-trace-4468",
+      "run_id": "generated-run-4468",
+      "cut": "large",
+      "mode": "metered",
+      "phase": "warm",
+      "planning_requests": 0,
+      "get": 2,
+      "head": 0,
+      "list": 0,
+      "list_prefixes": [],
+      "objects": 1,
+      "response_bytes": 76672
+    },
+    {
+      "trace_id": "generated-trace-4797",
+      "run_id": "generated-run-4797",
+      "cut": "large",
+      "mode": "direct",
+      "phase": "cold",
+      "planning_ms": 484.049997
+    },
+    {
+      "trace_id": "generated-trace-4797",
+      "run_id": "generated-run-4797",
+      "cut": "large",
+      "mode": "direct",
+      "phase": "warm",
+      "planning_ms": 26.034753000000002
+    },
+    {
+      "trace_id": "generated-trace-4797",
+      "run_id": "generated-run-4797",
+      "cut": "large",
+      "mode": "metered",
+      "phase": "cold",
+      "planning_requests": 24,
+      "get": 42,
+      "head": 9,
+      "list": 0,
+      "list_prefixes": [],
+      "objects": 22,
+      "response_bytes": 1269333
+    },
+    {
+      "trace_id": "generated-trace-4797",
+      "run_id": "generated-run-4797",
+      "cut": "large",
+      "mode": "metered",
+      "phase": "warm",
+      "planning_requests": 0,
+      "get": 2,
+      "head": 0,
+      "list": 0,
+      "list_prefixes": [],
+      "objects": 1,
+      "response_bytes": 81440
+    },
+    {
+      "trace_id": "generated-trace-4797",
+      "run_id": "generated-run-4797",
+      "cut": "small",
+      "mode": "direct",
+      "phase": "cold",
+      "planning_ms": 412.295966
+    },
+    {
+      "trace_id": "generated-trace-4797",
+      "run_id": "generated-run-4797",
+      "cut": "small",
+      "mode": "direct",
+      "phase": "warm",
+      "planning_ms": 13.530776
+    },
+    {
+      "trace_id": "generated-trace-4797",
+      "run_id": "generated-run-4797",
+      "cut": "small",
+      "mode": "metered",
+      "phase": "cold",
+      "planning_requests": 16,
+      "get": 29,
+      "head": 8,
+      "list": 0,
+      "list_prefixes": [],
+      "objects": 16,
+      "response_bytes": 634170
+    },
+    {
+      "trace_id": "generated-trace-4797",
+      "run_id": "generated-run-4797",
+      "cut": "small",
+      "mode": "metered",
+      "phase": "warm",
+      "planning_requests": 0,
+      "get": 2,
+      "head": 0,
+      "list": 0,
+      "list_prefixes": [],
+      "objects": 1,
+      "response_bytes": 81440
+    },
+    {
+      "trace_id": "generated-trace-5242",
+      "run_id": "generated-run-5242",
+      "cut": "small",
+      "mode": "direct",
+      "phase": "cold",
+      "planning_ms": 410.59123800000003
+    },
+    {
+      "trace_id": "generated-trace-5242",
+      "run_id": "generated-run-5242",
+      "cut": "small",
+      "mode": "direct",
+      "phase": "warm",
+      "planning_ms": 28.017064
+    },
+    {
+      "trace_id": "generated-trace-5242",
+      "run_id": "generated-run-5242",
+      "cut": "small",
+      "mode": "metered",
+      "phase": "cold",
+      "planning_requests": 16,
+      "get": 29,
+      "head": 8,
+      "list": 0,
+      "list_prefixes": [],
+      "objects": 16,
+      "response_bytes": 621818
+    },
+    {
+      "trace_id": "generated-trace-5242",
+      "run_id": "generated-run-5242",
+      "cut": "small",
+      "mode": "metered",
+      "phase": "warm",
+      "planning_requests": 0,
+      "get": 2,
+      "head": 0,
+      "list": 0,
+      "list_prefixes": [],
+      "objects": 1,
+      "response_bytes": 69088
+    },
+    {
+      "trace_id": "generated-trace-5242",
+      "run_id": "generated-run-5242",
+      "cut": "large",
+      "mode": "direct",
+      "phase": "cold",
+      "planning_ms": 449.254251
+    },
+    {
+      "trace_id": "generated-trace-5242",
+      "run_id": "generated-run-5242",
+      "cut": "large",
+      "mode": "direct",
+      "phase": "warm",
+      "planning_ms": 25.803553
+    },
+    {
+      "trace_id": "generated-trace-5242",
+      "run_id": "generated-run-5242",
+      "cut": "large",
+      "mode": "metered",
+      "phase": "cold",
+      "planning_requests": 24,
+      "get": 42,
+      "head": 9,
+      "list": 0,
+      "list_prefixes": [],
+      "objects": 22,
+      "response_bytes": 1251121
+    },
+    {
+      "trace_id": "generated-trace-5242",
+      "run_id": "generated-run-5242",
+      "cut": "large",
+      "mode": "metered",
+      "phase": "warm",
+      "planning_requests": 0,
+      "get": 2,
+      "head": 0,
+      "list": 0,
+      "list_prefixes": [],
+      "objects": 1,
+      "response_bytes": 69088
+    },
+    {
+      "trace_id": "generated-trace-5716",
+      "run_id": "generated-run-5716",
+      "cut": "large",
+      "mode": "direct",
+      "phase": "cold",
+      "planning_ms": 357.828263
+    },
+    {
+      "trace_id": "generated-trace-5716",
+      "run_id": "generated-run-5716",
+      "cut": "large",
+      "mode": "direct",
+      "phase": "warm",
+      "planning_ms": 14.254118
+    },
+    {
+      "trace_id": "generated-trace-5716",
+      "run_id": "generated-run-5716",
+      "cut": "large",
+      "mode": "metered",
+      "phase": "cold",
+      "planning_requests": 24,
+      "get": 42,
+      "head": 9,
+      "list": 0,
+      "list_prefixes": [],
+      "objects": 22,
+      "response_bytes": 1259623
+    },
+    {
+      "trace_id": "generated-trace-5716",
+      "run_id": "generated-run-5716",
+      "cut": "large",
+      "mode": "metered",
+      "phase": "warm",
+      "planning_requests": 0,
+      "get": 2,
+      "head": 0,
+      "list": 0,
+      "list_prefixes": [],
+      "objects": 1,
+      "response_bytes": 74736
+    },
+    {
+      "trace_id": "generated-trace-5716",
+      "run_id": "generated-run-5716",
+      "cut": "small",
+      "mode": "direct",
+      "phase": "cold",
+      "planning_ms": 374.20808300000004
+    },
+    {
+      "trace_id": "generated-trace-5716",
+      "run_id": "generated-run-5716",
+      "cut": "small",
+      "mode": "direct",
+      "phase": "warm",
+      "planning_ms": 21.351535000000002
+    },
+    {
+      "trace_id": "generated-trace-5716",
+      "run_id": "generated-run-5716",
+      "cut": "small",
+      "mode": "metered",
+      "phase": "cold",
+      "planning_requests": 16,
+      "get": 29,
+      "head": 8,
+      "list": 0,
+      "list_prefixes": [],
+      "objects": 16,
+      "response_bytes": 630024
+    },
+    {
+      "trace_id": "generated-trace-5716",
+      "run_id": "generated-run-5716",
+      "cut": "small",
+      "mode": "metered",
+      "phase": "warm",
+      "planning_requests": 0,
+      "get": 2,
+      "head": 0,
+      "list": 0,
+      "list_prefixes": [],
+      "objects": 1,
+      "response_bytes": 74736
+    },
+    {
+      "trace_id": "generated-trace-7145",
+      "run_id": "generated-run-7145",
+      "cut": "small",
+      "mode": "direct",
+      "phase": "cold",
+      "planning_ms": 391.384592
+    },
+    {
+      "trace_id": "generated-trace-7145",
+      "run_id": "generated-run-7145",
+      "cut": "small",
+      "mode": "direct",
+      "phase": "warm",
+      "planning_ms": 20.998305
+    },
+    {
+      "trace_id": "generated-trace-7145",
+      "run_id": "generated-run-7145",
+      "cut": "small",
+      "mode": "metered",
+      "phase": "cold",
+      "planning_requests": 16,
+      "get": 29,
+      "head": 8,
+      "list": 0,
+      "list_prefixes": [],
+      "objects": 16,
+      "response_bytes": 639674
+    },
+    {
+      "trace_id": "generated-trace-7145",
+      "run_id": "generated-run-7145",
+      "cut": "small",
+      "mode": "metered",
+      "phase": "warm",
+      "planning_requests": 0,
+      "get": 2,
+      "head": 0,
+      "list": 0,
+      "list_prefixes": [],
+      "objects": 1,
+      "response_bytes": 84192
+    },
+    {
+      "trace_id": "generated-trace-7145",
+      "run_id": "generated-run-7145",
+      "cut": "large",
+      "mode": "direct",
+      "phase": "cold",
+      "planning_ms": 472.45321
+    },
+    {
+      "trace_id": "generated-trace-7145",
+      "run_id": "generated-run-7145",
+      "cut": "large",
+      "mode": "direct",
+      "phase": "warm",
+      "planning_ms": 14.093903
+    },
+    {
+      "trace_id": "generated-trace-7145",
+      "run_id": "generated-run-7145",
+      "cut": "large",
+      "mode": "metered",
+      "phase": "cold",
+      "planning_requests": 24,
+      "get": 42,
+      "head": 9,
+      "list": 0,
+      "list_prefixes": [],
+      "objects": 22,
+      "response_bytes": 1269353
+    },
+    {
+      "trace_id": "generated-trace-7145",
+      "run_id": "generated-run-7145",
+      "cut": "large",
+      "mode": "metered",
+      "phase": "warm",
+      "planning_requests": 0,
+      "get": 2,
+      "head": 0,
+      "list": 0,
+      "list_prefixes": [],
+      "objects": 1,
+      "response_bytes": 84192
+    },
+    {
+      "trace_id": "generated-trace-11188",
+      "run_id": "generated-run-11188",
+      "cut": "large",
+      "mode": "direct",
+      "phase": "cold",
+      "planning_ms": 441.038246
+    },
+    {
+      "trace_id": "generated-trace-11188",
+      "run_id": "generated-run-11188",
+      "cut": "large",
+      "mode": "direct",
+      "phase": "warm",
+      "planning_ms": 22.80348
+    },
+    {
+      "trace_id": "generated-trace-11188",
+      "run_id": "generated-run-11188",
+      "cut": "large",
+      "mode": "metered",
+      "phase": "cold",
+      "planning_requests": 24,
+      "get": 42,
+      "head": 9,
+      "list": 0,
+      "list_prefixes": [],
+      "objects": 22,
+      "response_bytes": 1273117
+    },
+    {
+      "trace_id": "generated-trace-11188",
+      "run_id": "generated-run-11188",
+      "cut": "large",
+      "mode": "metered",
+      "phase": "warm",
+      "planning_requests": 0,
+      "get": 2,
+      "head": 0,
+      "list": 0,
+      "list_prefixes": [],
+      "objects": 1,
+      "response_bytes": 77232
+    },
+    {
+      "trace_id": "generated-trace-11188",
+      "run_id": "generated-run-11188",
+      "cut": "small",
+      "mode": "direct",
+      "phase": "cold",
+      "planning_ms": 383.570578
+    },
+    {
+      "trace_id": "generated-trace-11188",
+      "run_id": "generated-run-11188",
+      "cut": "small",
+      "mode": "direct",
+      "phase": "warm",
+      "planning_ms": 21.536836
+    },
+    {
+      "trace_id": "generated-trace-11188",
+      "run_id": "generated-run-11188",
+      "cut": "small",
+      "mode": "metered",
+      "phase": "cold",
+      "planning_requests": 16,
+      "get": 29,
+      "head": 8,
+      "list": 0,
+      "list_prefixes": [],
+      "objects": 16,
+      "response_bytes": 643098
+    },
+    {
+      "trace_id": "generated-trace-11188",
+      "run_id": "generated-run-11188",
+      "cut": "small",
+      "mode": "metered",
+      "phase": "warm",
+      "planning_requests": 0,
+      "get": 2,
+      "head": 0,
+      "list": 0,
+      "list_prefixes": [],
+      "objects": 1,
+      "response_bytes": 77232
+    },
+    {
+      "trace_id": "generated-trace-11447",
+      "run_id": "generated-run-11447",
+      "cut": "small",
+      "mode": "direct",
+      "phase": "cold",
+      "planning_ms": 400.12107000000003
+    },
+    {
+      "trace_id": "generated-trace-11447",
+      "run_id": "generated-run-11447",
+      "cut": "small",
+      "mode": "direct",
+      "phase": "warm",
+      "planning_ms": 21.555861999999998
+    },
+    {
+      "trace_id": "generated-trace-11447",
+      "run_id": "generated-run-11447",
+      "cut": "small",
+      "mode": "metered",
+      "phase": "cold",
+      "planning_requests": 16,
+      "get": 29,
+      "head": 8,
+      "list": 0,
+      "list_prefixes": [],
+      "objects": 16,
+      "response_bytes": 649418
+    },
+    {
+      "trace_id": "generated-trace-11447",
+      "run_id": "generated-run-11447",
+      "cut": "small",
+      "mode": "metered",
+      "phase": "warm",
+      "planning_requests": 0,
+      "get": 2,
+      "head": 0,
+      "list": 0,
+      "list_prefixes": [],
+      "objects": 1,
+      "response_bytes": 85216
+    },
+    {
+      "trace_id": "generated-trace-11447",
+      "run_id": "generated-run-11447",
+      "cut": "large",
+      "mode": "direct",
+      "phase": "cold",
+      "planning_ms": 361.13313899999997
+    },
+    {
+      "trace_id": "generated-trace-11447",
+      "run_id": "generated-run-11447",
+      "cut": "large",
+      "mode": "direct",
+      "phase": "warm",
+      "planning_ms": 14.624079
+    },
+    {
+      "trace_id": "generated-trace-11447",
+      "run_id": "generated-run-11447",
+      "cut": "large",
+      "mode": "metered",
+      "phase": "cold",
+      "planning_requests": 24,
+      "get": 42,
+      "head": 9,
+      "list": 0,
+      "list_prefixes": [],
+      "objects": 22,
+      "response_bytes": 1279437
+    },
+    {
+      "trace_id": "generated-trace-11447",
+      "run_id": "generated-run-11447",
+      "cut": "large",
+      "mode": "metered",
+      "phase": "warm",
+      "planning_requests": 0,
+      "get": 2,
+      "head": 0,
+      "list": 0,
+      "list_prefixes": [],
+      "objects": 1,
+      "response_bytes": 85216
+    },
+    {
+      "trace_id": "generated-trace-12531",
+      "run_id": "generated-run-12531",
+      "cut": "large",
+      "mode": "direct",
+      "phase": "cold",
+      "planning_ms": 407.942506
+    },
+    {
+      "trace_id": "generated-trace-12531",
+      "run_id": "generated-run-12531",
+      "cut": "large",
+      "mode": "direct",
+      "phase": "warm",
+      "planning_ms": 22.718508
+    },
+    {
+      "trace_id": "generated-trace-12531",
+      "run_id": "generated-run-12531",
+      "cut": "large",
+      "mode": "metered",
+      "phase": "cold",
+      "planning_requests": 24,
+      "get": 42,
+      "head": 9,
+      "list": 0,
+      "list_prefixes": [],
+      "objects": 22,
+      "response_bytes": 1262125
+    },
+    {
+      "trace_id": "generated-trace-12531",
+      "run_id": "generated-run-12531",
+      "cut": "large",
+      "mode": "metered",
+      "phase": "warm",
+      "planning_requests": 0,
+      "get": 2,
+      "head": 0,
+      "list": 0,
+      "list_prefixes": [],
+      "objects": 1,
+      "response_bytes": 70112
+    },
+    {
+      "trace_id": "generated-trace-12531",
+      "run_id": "generated-run-12531",
+      "cut": "small",
+      "mode": "direct",
+      "phase": "cold",
+      "planning_ms": 350.582355
+    },
+    {
+      "trace_id": "generated-trace-12531",
+      "run_id": "generated-run-12531",
+      "cut": "small",
+      "mode": "direct",
+      "phase": "warm",
+      "planning_ms": 23.898046
+    },
+    {
+      "trace_id": "generated-trace-12531",
+      "run_id": "generated-run-12531",
+      "cut": "small",
+      "mode": "metered",
+      "phase": "cold",
+      "planning_requests": 16,
+      "get": 29,
+      "head": 8,
+      "list": 0,
+      "list_prefixes": [],
+      "objects": 16,
+      "response_bytes": 632074
+    },
+    {
+      "trace_id": "generated-trace-12531",
+      "run_id": "generated-run-12531",
+      "cut": "small",
+      "mode": "metered",
+      "phase": "warm",
+      "planning_requests": 0,
+      "get": 2,
+      "head": 0,
+      "list": 0,
+      "list_prefixes": [],
+      "objects": 1,
+      "response_bytes": 70112
+    },
+    {
+      "trace_id": "generated-trace-14092",
+      "run_id": "generated-run-14092",
+      "cut": "small",
+      "mode": "direct",
+      "phase": "cold",
+      "planning_ms": 398.398082
+    },
+    {
+      "trace_id": "generated-trace-14092",
+      "run_id": "generated-run-14092",
+      "cut": "small",
+      "mode": "direct",
+      "phase": "warm",
+      "planning_ms": 14.091098
+    },
+    {
+      "trace_id": "generated-trace-14092",
+      "run_id": "generated-run-14092",
+      "cut": "small",
+      "mode": "metered",
+      "phase": "cold",
+      "planning_requests": 16,
+      "get": 29,
+      "head": 8,
+      "list": 0,
+      "list_prefixes": [],
+      "objects": 16,
+      "response_bytes": 644642
+    },
+    {
+      "trace_id": "generated-trace-14092",
+      "run_id": "generated-run-14092",
+      "cut": "small",
+      "mode": "metered",
+      "phase": "warm",
+      "planning_requests": 0,
+      "get": 2,
+      "head": 0,
+      "list": 0,
+      "list_prefixes": [],
+      "objects": 1,
+      "response_bytes": 81168
+    },
+    {
+      "trace_id": "generated-trace-14092",
+      "run_id": "generated-run-14092",
+      "cut": "large",
+      "mode": "direct",
+      "phase": "cold",
+      "planning_ms": 392.743599
+    },
+    {
+      "trace_id": "generated-trace-14092",
+      "run_id": "generated-run-14092",
+      "cut": "large",
+      "mode": "direct",
+      "phase": "warm",
+      "planning_ms": 25.727297
+    },
+    {
+      "trace_id": "generated-trace-14092",
+      "run_id": "generated-run-14092",
+      "cut": "large",
+      "mode": "metered",
+      "phase": "cold",
+      "planning_requests": 24,
+      "get": 42,
+      "head": 9,
+      "list": 0,
+      "list_prefixes": [],
+      "objects": 22,
+      "response_bytes": 1274461
+    },
+    {
+      "trace_id": "generated-trace-14092",
+      "run_id": "generated-run-14092",
+      "cut": "large",
+      "mode": "metered",
+      "phase": "warm",
+      "planning_requests": 0,
+      "get": 2,
+      "head": 0,
+      "list": 0,
+      "list_prefixes": [],
+      "objects": 1,
+      "response_bytes": 81168
+    },
+    {
+      "trace_id": "generated-trace-21600",
+      "run_id": "generated-run-21600",
+      "cut": "large",
+      "mode": "direct",
+      "phase": "cold",
+      "planning_ms": 357.495927
+    },
+    {
+      "trace_id": "generated-trace-21600",
+      "run_id": "generated-run-21600",
+      "cut": "large",
+      "mode": "direct",
+      "phase": "warm",
+      "planning_ms": 26.116685
+    },
+    {
+      "trace_id": "generated-trace-21600",
+      "run_id": "generated-run-21600",
+      "cut": "large",
+      "mode": "metered",
+      "phase": "cold",
+      "planning_requests": 24,
+      "get": 42,
+      "head": 9,
+      "list": 0,
+      "list_prefixes": [],
+      "objects": 22,
+      "response_bytes": 1284325
+    },
+    {
+      "trace_id": "generated-trace-21600",
+      "run_id": "generated-run-21600",
+      "cut": "large",
+      "mode": "metered",
+      "phase": "warm",
+      "planning_requests": 0,
+      "get": 2,
+      "head": 0,
+      "list": 0,
+      "list_prefixes": [],
+      "objects": 1,
+      "response_bytes": 85520
+    },
+    {
+      "trace_id": "generated-trace-21600",
+      "run_id": "generated-run-21600",
+      "cut": "small",
+      "mode": "direct",
+      "phase": "cold",
+      "planning_ms": 444.34846300000004
+    },
+    {
+      "trace_id": "generated-trace-21600",
+      "run_id": "generated-run-21600",
+      "cut": "small",
+      "mode": "direct",
+      "phase": "warm",
+      "planning_ms": 13.769296
+    },
+    {
+      "trace_id": "generated-trace-21600",
+      "run_id": "generated-run-21600",
+      "cut": "small",
+      "mode": "metered",
+      "phase": "cold",
+      "planning_requests": 16,
+      "get": 29,
+      "head": 8,
+      "list": 0,
+      "list_prefixes": [],
+      "objects": 16,
+      "response_bytes": 654258
+    },
+    {
+      "trace_id": "generated-trace-21600",
+      "run_id": "generated-run-21600",
+      "cut": "small",
+      "mode": "metered",
+      "phase": "warm",
+      "planning_requests": 0,
+      "get": 2,
+      "head": 0,
+      "list": 0,
+      "list_prefixes": [],
+      "objects": 1,
+      "response_bytes": 85520
+    },
+    {
+      "trace_id": "generated-trace-27914",
+      "run_id": "generated-run-27914",
+      "cut": "small",
+      "mode": "direct",
+      "phase": "cold",
+      "planning_ms": 378.305427
+    },
+    {
+      "trace_id": "generated-trace-27914",
+      "run_id": "generated-run-27914",
+      "cut": "small",
+      "mode": "direct",
+      "phase": "warm",
+      "planning_ms": 13.612669
+    },
+    {
+      "trace_id": "generated-trace-27914",
+      "run_id": "generated-run-27914",
+      "cut": "small",
+      "mode": "metered",
+      "phase": "cold",
+      "planning_requests": 16,
+      "get": 30,
+      "head": 8,
+      "list": 0,
+      "list_prefixes": [],
+      "objects": 16,
+      "response_bytes": 590342
+    },
+    {
+      "trace_id": "generated-trace-27914",
+      "run_id": "generated-run-27914",
+      "cut": "small",
+      "mode": "metered",
+      "phase": "warm",
+      "planning_requests": 0,
+      "get": 2,
+      "head": 0,
+      "list": 0,
+      "list_prefixes": [],
+      "objects": 1,
+      "response_bytes": 81888
+    },
+    {
+      "trace_id": "generated-trace-27914",
+      "run_id": "generated-run-27914",
+      "cut": "large",
+      "mode": "direct",
+      "phase": "cold",
+      "planning_ms": 442.910288
+    },
+    {
+      "trace_id": "generated-trace-27914",
+      "run_id": "generated-run-27914",
+      "cut": "large",
+      "mode": "direct",
+      "phase": "warm",
+      "planning_ms": 15.194891
+    },
+    {
+      "trace_id": "generated-trace-27914",
+      "run_id": "generated-run-27914",
+      "cut": "large",
+      "mode": "metered",
+      "phase": "cold",
+      "planning_requests": 24,
+      "get": 43,
+      "head": 9,
+      "list": 0,
+      "list_prefixes": [],
+      "objects": 22,
+      "response_bytes": 1220193
+    },
+    {
+      "trace_id": "generated-trace-27914",
+      "run_id": "generated-run-27914",
+      "cut": "large",
+      "mode": "metered",
+      "phase": "warm",
+      "planning_requests": 0,
+      "get": 2,
+      "head": 0,
+      "list": 0,
+      "list_prefixes": [],
+      "objects": 1,
+      "response_bytes": 81888
+    },
+    {
+      "trace_id": "generated-trace-30233",
+      "run_id": "generated-run-30233",
+      "cut": "large",
+      "mode": "direct",
+      "phase": "cold",
+      "planning_ms": 430.609646
+    },
+    {
+      "trace_id": "generated-trace-30233",
+      "run_id": "generated-run-30233",
+      "cut": "large",
+      "mode": "direct",
+      "phase": "warm",
+      "planning_ms": 14.555749
+    },
+    {
+      "trace_id": "generated-trace-30233",
+      "run_id": "generated-run-30233",
+      "cut": "large",
+      "mode": "metered",
+      "phase": "cold",
+      "planning_requests": 24,
+      "get": 43,
+      "head": 9,
+      "list": 0,
+      "list_prefixes": [],
+      "objects": 22,
+      "response_bytes": 1227665
+    },
+    {
+      "trace_id": "generated-trace-30233",
+      "run_id": "generated-run-30233",
+      "cut": "large",
+      "mode": "metered",
+      "phase": "warm",
+      "planning_requests": 0,
+      "get": 2,
+      "head": 0,
+      "list": 0,
+      "list_prefixes": [],
+      "objects": 1,
+      "response_bytes": 90128
+    },
+    {
+      "trace_id": "generated-trace-30233",
+      "run_id": "generated-run-30233",
+      "cut": "small",
+      "mode": "direct",
+      "phase": "cold",
+      "planning_ms": 386.507362
+    },
+    {
+      "trace_id": "generated-trace-30233",
+      "run_id": "generated-run-30233",
+      "cut": "small",
+      "mode": "direct",
+      "phase": "warm",
+      "planning_ms": 14.578181
+    },
+    {
+      "trace_id": "generated-trace-30233",
+      "run_id": "generated-run-30233",
+      "cut": "small",
+      "mode": "metered",
+      "phase": "cold",
+      "planning_requests": 16,
+      "get": 30,
+      "head": 8,
+      "list": 0,
+      "list_prefixes": [],
+      "objects": 16,
+      "response_bytes": 597526
+    },
+    {
+      "trace_id": "generated-trace-30233",
+      "run_id": "generated-run-30233",
+      "cut": "small",
+      "mode": "metered",
+      "phase": "warm",
+      "planning_requests": 0,
+      "get": 2,
+      "head": 0,
+      "list": 0,
+      "list_prefixes": [],
+      "objects": 1,
+      "response_bytes": 90128
+    },
+    {
+      "trace_id": "generated-trace-32732",
+      "run_id": "generated-run-32732",
+      "cut": "small",
+      "mode": "direct",
+      "phase": "cold",
+      "planning_ms": 362.732258
+    },
+    {
+      "trace_id": "generated-trace-32732",
+      "run_id": "generated-run-32732",
+      "cut": "small",
+      "mode": "direct",
+      "phase": "warm",
+      "planning_ms": 23.478629
+    },
+    {
+      "trace_id": "generated-trace-32732",
+      "run_id": "generated-run-32732",
+      "cut": "small",
+      "mode": "metered",
+      "phase": "cold",
+      "planning_requests": 16,
+      "get": 30,
+      "head": 8,
+      "list": 0,
+      "list_prefixes": [],
+      "objects": 16,
+      "response_bytes": 602430
+    },
+    {
+      "trace_id": "generated-trace-32732",
+      "run_id": "generated-run-32732",
+      "cut": "small",
+      "mode": "metered",
+      "phase": "warm",
+      "planning_requests": 0,
+      "get": 2,
+      "head": 0,
+      "list": 0,
+      "list_prefixes": [],
+      "objects": 1,
+      "response_bytes": 94368
+    },
+    {
+      "trace_id": "generated-trace-32732",
+      "run_id": "generated-run-32732",
+      "cut": "large",
+      "mode": "direct",
+      "phase": "cold",
+      "planning_ms": 431.876221
+    },
+    {
+      "trace_id": "generated-trace-32732",
+      "run_id": "generated-run-32732",
+      "cut": "large",
+      "mode": "direct",
+      "phase": "warm",
+      "planning_ms": 16.000459000000003
+    },
+    {
+      "trace_id": "generated-trace-32732",
+      "run_id": "generated-run-32732",
+      "cut": "large",
+      "mode": "metered",
+      "phase": "cold",
+      "planning_requests": 24,
+      "get": 43,
+      "head": 9,
+      "list": 0,
+      "list_prefixes": [],
+      "objects": 22,
+      "response_bytes": 1232825
+    },
+    {
+      "trace_id": "generated-trace-32732",
+      "run_id": "generated-run-32732",
+      "cut": "large",
+      "mode": "metered",
+      "phase": "warm",
+      "planning_requests": 0,
+      "get": 2,
+      "head": 0,
+      "list": 0,
+      "list_prefixes": [],
+      "objects": 1,
+      "response_bytes": 94368
+    },
+    {
+      "trace_id": "generated-trace-34638",
+      "run_id": "generated-run-34638",
+      "cut": "large",
+      "mode": "direct",
+      "phase": "cold",
+      "planning_ms": 491.61308399999996
+    },
+    {
+      "trace_id": "generated-trace-34638",
+      "run_id": "generated-run-34638",
+      "cut": "large",
+      "mode": "direct",
+      "phase": "warm",
+      "planning_ms": 14.33561
+    },
+    {
+      "trace_id": "generated-trace-34638",
+      "run_id": "generated-run-34638",
+      "cut": "large",
+      "mode": "metered",
+      "phase": "cold",
+      "planning_requests": 24,
+      "get": 43,
+      "head": 9,
+      "list": 0,
+      "list_prefixes": [],
+      "objects": 22,
+      "response_bytes": 1226537
+    },
+    {
+      "trace_id": "generated-trace-34638",
+      "run_id": "generated-run-34638",
+      "cut": "large",
+      "mode": "metered",
+      "phase": "warm",
+      "planning_requests": 0,
+      "get": 2,
+      "head": 0,
+      "list": 0,
+      "list_prefixes": [],
+      "objects": 1,
+      "response_bytes": 88112
+    },
+    {
+      "trace_id": "generated-trace-34638",
+      "run_id": "generated-run-34638",
+      "cut": "small",
+      "mode": "direct",
+      "phase": "cold",
+      "planning_ms": 421.22490600000003
+    },
+    {
+      "trace_id": "generated-trace-34638",
+      "run_id": "generated-run-34638",
+      "cut": "small",
+      "mode": "direct",
+      "phase": "warm",
+      "planning_ms": 24.740312
+    },
+    {
+      "trace_id": "generated-trace-34638",
+      "run_id": "generated-run-34638",
+      "cut": "small",
+      "mode": "metered",
+      "phase": "cold",
+      "planning_requests": 16,
+      "get": 30,
+      "head": 8,
+      "list": 0,
+      "list_prefixes": [],
+      "objects": 16,
+      "response_bytes": 596174
+    },
+    {
+      "trace_id": "generated-trace-34638",
+      "run_id": "generated-run-34638",
+      "cut": "small",
+      "mode": "metered",
+      "phase": "warm",
+      "planning_requests": 0,
+      "get": 2,
+      "head": 0,
+      "list": 0,
+      "list_prefixes": [],
+      "objects": 1,
+      "response_bytes": 88112
+    },
+    {
+      "trace_id": "generated-trace-37722",
+      "run_id": "generated-run-37722",
+      "cut": "small",
+      "mode": "direct",
+      "phase": "cold",
+      "planning_ms": 383.334681
+    },
+    {
+      "trace_id": "generated-trace-37722",
+      "run_id": "generated-run-37722",
+      "cut": "small",
+      "mode": "direct",
+      "phase": "warm",
+      "planning_ms": 13.754617999999999
+    },
+    {
+      "trace_id": "generated-trace-37722",
+      "run_id": "generated-run-37722",
+      "cut": "small",
+      "mode": "metered",
+      "phase": "cold",
+      "planning_requests": 16,
+      "get": 30,
+      "head": 8,
+      "list": 0,
+      "list_prefixes": [],
+      "objects": 16,
+      "response_bytes": 598534
+    },
+    {
+      "trace_id": "generated-trace-37722",
+      "run_id": "generated-run-37722",
+      "cut": "small",
+      "mode": "metered",
+      "phase": "warm",
+      "planning_requests": 0,
+      "get": 2,
+      "head": 0,
+      "list": 0,
+      "list_prefixes": [],
+      "objects": 1,
+      "response_bytes": 91024
+    },
+    {
+      "trace_id": "generated-trace-37722",
+      "run_id": "generated-run-37722",
+      "cut": "large",
+      "mode": "direct",
+      "phase": "cold",
+      "planning_ms": 460.018608
+    },
+    {
+      "trace_id": "generated-trace-37722",
+      "run_id": "generated-run-37722",
+      "cut": "large",
+      "mode": "direct",
+      "phase": "warm",
+      "planning_ms": 24.601008
+    },
+    {
+      "trace_id": "generated-trace-37722",
+      "run_id": "generated-run-37722",
+      "cut": "large",
+      "mode": "metered",
+      "phase": "cold",
+      "planning_requests": 24,
+      "get": 43,
+      "head": 9,
+      "list": 0,
+      "list_prefixes": [],
+      "objects": 22,
+      "response_bytes": 1229353
+    },
+    {
+      "trace_id": "generated-trace-37722",
+      "run_id": "generated-run-37722",
+      "cut": "large",
+      "mode": "metered",
+      "phase": "warm",
+      "planning_requests": 0,
+      "get": 2,
+      "head": 0,
+      "list": 0,
+      "list_prefixes": [],
+      "objects": 1,
+      "response_bytes": 91024
+    },
+    {
+      "trace_id": "generated-trace-37907",
+      "run_id": "generated-run-37907",
+      "cut": "large",
+      "mode": "direct",
+      "phase": "cold",
+      "planning_ms": 328.40391
+    },
+    {
+      "trace_id": "generated-trace-37907",
+      "run_id": "generated-run-37907",
+      "cut": "large",
+      "mode": "direct",
+      "phase": "warm",
+      "planning_ms": 14.338486
+    },
+    {
+      "trace_id": "generated-trace-37907",
+      "run_id": "generated-run-37907",
+      "cut": "large",
+      "mode": "metered",
+      "phase": "cold",
+      "planning_requests": 24,
+      "get": 43,
+      "head": 9,
+      "list": 0,
+      "list_prefixes": [],
+      "objects": 22,
+      "response_bytes": 1226137
+    },
+    {
+      "trace_id": "generated-trace-37907",
+      "run_id": "generated-run-37907",
+      "cut": "large",
+      "mode": "metered",
+      "phase": "warm",
+      "planning_requests": 0,
+      "get": 2,
+      "head": 0,
+      "list": 0,
+      "list_prefixes": [],
+      "objects": 1,
+      "response_bytes": 87808
+    },
+    {
+      "trace_id": "generated-trace-37907",
+      "run_id": "generated-run-37907",
+      "cut": "small",
+      "mode": "direct",
+      "phase": "cold",
+      "planning_ms": 363.770462
+    },
+    {
+      "trace_id": "generated-trace-37907",
+      "run_id": "generated-run-37907",
+      "cut": "small",
+      "mode": "direct",
+      "phase": "warm",
+      "planning_ms": 24.512479
+    },
+    {
+      "trace_id": "generated-trace-37907",
+      "run_id": "generated-run-37907",
+      "cut": "small",
+      "mode": "metered",
+      "phase": "cold",
+      "planning_requests": 16,
+      "get": 30,
+      "head": 8,
+      "list": 0,
+      "list_prefixes": [],
+      "objects": 16,
+      "response_bytes": 595318
+    },
+    {
+      "trace_id": "generated-trace-37907",
+      "run_id": "generated-run-37907",
+      "cut": "small",
+      "mode": "metered",
+      "phase": "warm",
+      "planning_requests": 0,
+      "get": 2,
+      "head": 0,
+      "list": 0,
+      "list_prefixes": [],
+      "objects": 1,
+      "response_bytes": 87808
+    },
+    {
+      "trace_id": "generated-trace-37950",
+      "run_id": "generated-run-37950",
+      "cut": "small",
+      "mode": "direct",
+      "phase": "cold",
+      "planning_ms": 409.86868599999997
+    },
+    {
+      "trace_id": "generated-trace-37950",
+      "run_id": "generated-run-37950",
+      "cut": "small",
+      "mode": "direct",
+      "phase": "warm",
+      "planning_ms": 13.828618
+    },
+    {
+      "trace_id": "generated-trace-37950",
+      "run_id": "generated-run-37950",
+      "cut": "small",
+      "mode": "metered",
+      "phase": "cold",
+      "planning_requests": 16,
+      "get": 30,
+      "head": 8,
+      "list": 0,
+      "list_prefixes": [],
+      "objects": 16,
+      "response_bytes": 592102
+    },
+    {
+      "trace_id": "generated-trace-37950",
+      "run_id": "generated-run-37950",
+      "cut": "small",
+      "mode": "metered",
+      "phase": "warm",
+      "planning_requests": 0,
+      "get": 2,
+      "head": 0,
+      "list": 0,
+      "list_prefixes": [],
+      "objects": 1,
+      "response_bytes": 84592
+    },
+    {
+      "trace_id": "generated-trace-37950",
+      "run_id": "generated-run-37950",
+      "cut": "large",
+      "mode": "direct",
+      "phase": "cold",
+      "planning_ms": 365.98502
+    },
+    {
+      "trace_id": "generated-trace-37950",
+      "run_id": "generated-run-37950",
+      "cut": "large",
+      "mode": "direct",
+      "phase": "warm",
+      "planning_ms": 14.252462000000001
+    },
+    {
+      "trace_id": "generated-trace-37950",
+      "run_id": "generated-run-37950",
+      "cut": "large",
+      "mode": "metered",
+      "phase": "cold",
+      "planning_requests": 24,
+      "get": 43,
+      "head": 9,
+      "list": 0,
+      "list_prefixes": [],
+      "objects": 22,
+      "response_bytes": 1222921
+    },
+    {
+      "trace_id": "generated-trace-37950",
+      "run_id": "generated-run-37950",
+      "cut": "large",
+      "mode": "metered",
+      "phase": "warm",
+      "planning_requests": 0,
+      "get": 2,
+      "head": 0,
+      "list": 0,
+      "list_prefixes": [],
+      "objects": 1,
+      "response_bytes": 84592
+    }
+  ],
+  "summary": {
+    "cold": {
+      "planning_ms": {
+        "small": {
+          "n": 21,
+          "p50": 386.507,
+          "p95": 433.849,
+          "p99": 444.348,
+          "max": 444.348
+        },
+        "large": {
+          "n": 21,
+          "p50": 400.16,
+          "p95": 484.05,
+          "p99": 491.613,
+          "max": 491.613
+        },
+        "large_to_small_p95": 1.116,
+        "within_2x": true
+      },
+      "planning_requests": {
+        "small": {
+          "n": 21,
+          "p50": 16,
+          "p95": 16,
+          "p99": 16,
+          "max": 16
+        },
+        "large": {
+          "n": 21,
+          "p50": 24,
+          "p95": 24,
+          "p99": 24,
+          "max": 24
+        },
+        "large_to_small_p95": 1.5,
+        "within_2x": true
+      },
+      "get": {
+        "small": {
+          "n": 21,
+          "p50": 29,
+          "p95": 30,
+          "p99": 30,
+          "max": 30
+        },
+        "large": {
+          "n": 21,
+          "p50": 42,
+          "p95": 43,
+          "p99": 50,
+          "max": 50
+        },
+        "large_to_small_p95": 1.433
+      },
+      "head": {
+        "small": {
+          "n": 21,
+          "p50": 8,
+          "p95": 8,
+          "p99": 8,
+          "max": 8
+        },
+        "large": {
+          "n": 21,
+          "p50": 9,
+          "p95": 9,
+          "p99": 9,
+          "max": 9
+        },
+        "large_to_small_p95": 1.125
+      },
+      "list": {
+        "small": {
+          "n": 21,
+          "p50": 0,
+          "p95": 0,
+          "p99": 0,
+          "max": 0
+        },
+        "large": {
+          "n": 21,
+          "p50": 0,
+          "p95": 0,
+          "p99": 0,
+          "max": 0
+        },
+        "large_to_small_p95": null
+      },
+      "objects": {
+        "small": {
+          "n": 21,
+          "p50": 16,
+          "p95": 16,
+          "p99": 16,
+          "max": 16
+        },
+        "large": {
+          "n": 21,
+          "p50": 22,
+          "p95": 22,
+          "p99": 24,
+          "max": 24
+        },
+        "large_to_small_p95": 1.375
+      },
+      "response_bytes": {
+        "small": {
+          "n": 21,
+          "p50": 626706,
+          "p95": 649418,
+          "p99": 654258,
+          "max": 654258
+        },
+        "large": {
+          "n": 21,
+          "p50": 1256629,
+          "p95": 1284325,
+          "p99": 1552085,
+          "max": 1552085
+        },
+        "large_to_small_p95": 1.978
+      }
+    },
+    "warm": {
+      "planning_ms": {
+        "small": {
+          "n": 21,
+          "p50": 20.66,
+          "p95": 24.74,
+          "p99": 28.017,
+          "max": 28.017
+        },
+        "large": {
+          "n": 21,
+          "p50": 16.0,
+          "p95": 26.117,
+          "p99": 26.543,
+          "max": 26.543
+        },
+        "large_to_small_p95": 1.056,
+        "within_2x": true
+      },
+      "planning_requests": {
+        "small": {
+          "n": 21,
+          "p50": 0,
+          "p95": 0,
+          "p99": 0,
+          "max": 0
+        },
+        "large": {
+          "n": 21,
+          "p50": 0,
+          "p95": 0,
+          "p99": 0,
+          "max": 0
+        },
+        "large_to_small_p95": null,
+        "within_2x": true
+      },
+      "get": {
+        "small": {
+          "n": 21,
+          "p50": 2,
+          "p95": 2,
+          "p99": 2,
+          "max": 2
+        },
+        "large": {
+          "n": 21,
+          "p50": 2,
+          "p95": 2,
+          "p99": 2,
+          "max": 2
+        },
+        "large_to_small_p95": 1.0
+      },
+      "head": {
+        "small": {
+          "n": 21,
+          "p50": 0,
+          "p95": 0,
+          "p99": 0,
+          "max": 0
+        },
+        "large": {
+          "n": 21,
+          "p50": 0,
+          "p95": 0,
+          "p99": 0,
+          "max": 0
+        },
+        "large_to_small_p95": null
+      },
+      "list": {
+        "small": {
+          "n": 21,
+          "p50": 0,
+          "p95": 0,
+          "p99": 0,
+          "max": 0
+        },
+        "large": {
+          "n": 21,
+          "p50": 0,
+          "p95": 0,
+          "p99": 0,
+          "max": 0
+        },
+        "large_to_small_p95": null
+      },
+      "objects": {
+        "small": {
+          "n": 21,
+          "p50": 1,
+          "p95": 1,
+          "p99": 1,
+          "max": 1
+        },
+        "large": {
+          "n": 21,
+          "p50": 1,
+          "p95": 1,
+          "p99": 1,
+          "max": 1
+        },
+        "large_to_small_p95": 1.0
+      },
+      "response_bytes": {
+        "small": {
+          "n": 21,
+          "p50": 81440,
+          "p95": 91024,
+          "p99": 94368,
+          "max": 94368
+        },
+        "large": {
+          "n": 21,
+          "p50": 81440,
+          "p95": 91024,
+          "p99": 94368,
+          "max": 94368
+        },
+        "large_to_small_p95": 1.0
+      }
+    }
+  },
+  "planning_boundary": "Gateway receipt-cut lookup through completed physical plan, before execution",
+  "cache": "New query process per cold cell. Same process and point for warm. Shared PostgreSQL and MinIO.",
+  "agent_trace": "d681906",
+  "lance": "14.0.3",
+  "history_multiplier": 10.078387458006718,
+  "load_events": {
+    "small": 178600,
+    "large": 1800000
+  },
+  "seed": 42,
+  "source_candidate": "fe80ce1375535cac7eb5c083576e2b832e87820e",
+  "sha256": {
+    "trajectory-query": "bf799c8ab22918f584b9a72aa17fb6c1097a4aeed8fdcbee86c206ac13df3bbe",
+    "trajectory": "5f93ca61c6e49b9f7ba3c0046e1037f9c1b2877b21e87dc5ba7e913344919443"
+  }
+}
