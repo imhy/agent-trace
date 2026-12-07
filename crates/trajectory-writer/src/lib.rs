@@ -9,6 +9,7 @@ pub mod latency;
 pub mod monitor;
 mod payload_bindings;
 pub mod projection;
+mod repair;
 mod replay;
 pub use replay::nodes as replay_nodes;
 mod schema_upgrade;
@@ -48,6 +49,9 @@ pub fn schema(name: &str) -> Arc<Schema> {
     }
     if name == trajectory_model::PAYLOAD_BINDINGS {
         return payload_bindings::binding_schema();
+    }
+    if name == monitor::EXPORTS {
+        return monitor::export_schema();
     }
     if name == monitor::TABLE {
         return monitor::schema();
@@ -108,6 +112,7 @@ pub fn schema(name: &str) -> Arc<Schema> {
             ("oldest_order_key", Utf8, false),
             ("root_newest_key", Utf8, true),
             ("root_oldest_key", Utf8, true),
+            (trajectory_model::STREAM_WINDOW, Int64, true),
             ("parent_run_id", Utf8, true),
             ("status", Utf8, false),
             ("start_time", time.clone(), true),
@@ -117,6 +122,7 @@ pub fn schema(name: &str) -> Arc<Schema> {
             ("fact_digest", Utf8, false),
         ],
         "trace_edges" => vec![
+            (trajectory_model::STREAM_WINDOW, Int64, true),
             ("from_key", Utf8, true),
             ("to_key", Utf8, true),
             ("from_attempt_id", Utf8, true),
@@ -219,6 +225,7 @@ fn indexed_columns(name: &str) -> &'static [&'static str] {
         trajectory_model::PAYLOAD_BINDINGS => {
             &["run_key", "identity_key", "domain_id", "payload_ref"]
         }
+        monitor::EXPORTS => &["subject_key", "execution_key"],
         monitor::TABLE => &["evaluation_key", "run_id"],
         trajectory_model::CONTRIBUTIONS => &["trace_id", "thread_id", "user_id", "window_epoch_s"],
         trajectory_model::REPLAY => &["trace_id", "replay_key"],
@@ -249,8 +256,16 @@ fn indexed_columns(name: &str) -> &'static [&'static str] {
             "oldest_order_key",
             "root_newest_key",
             "root_oldest_key",
+            trajectory_model::STREAM_WINDOW,
         ],
-        "trace_edges" => &["trace_id", "from_id", "to_id", "from_key", "to_key"],
+        "trace_edges" => &[
+            "trace_id",
+            "from_id",
+            "to_id",
+            "from_key",
+            "to_key",
+            trajectory_model::STREAM_WINDOW,
+        ],
         "events" => &["trace_id", "identity_key"],
         _ => &[],
     }
@@ -662,6 +677,26 @@ async fn stage(
     let replay_nodes = (!incremental || previous_replay.is_some())
         .then(|| replay::nodes(&runs, &edges))
         .transpose()?;
+    if let Some(t) = tables.filter(|_| incremental && !prior_runs.is_empty()) {
+        let run_windows = repair::Stream::RunLatency.changed_windows(&prior_runs, &runs);
+        let attempt_windows = repair::Stream::ToolErrors.changed_windows(&prior_edges, &edges);
+        let (latency_base, error_base) = tokio::try_join!(
+            repair::members(
+                storage,
+                &t["runs"],
+                &run_windows,
+                &["start_time", "end_time"]
+            ),
+            repair::members(
+                storage,
+                &t["trace_edges"],
+                &attempt_windows,
+                &["kind", "status", "end_time"]
+            )
+        )?;
+        state.latency.reset_windows(&run_windows, &latency_base)?;
+        state.windows.reset_windows(&attempt_windows, &error_base)?;
+    }
     let (window_filter, windows) = state.windows.change(project, &prior_edges, &edges)?;
     let change = state
         .latency

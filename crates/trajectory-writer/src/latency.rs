@@ -43,7 +43,10 @@ fn sample(row: &Value) -> Result<Option<(i64, i32)>> {
     } else {
         ((ns as f64).ln() / gamma.ln()).ceil() as i32
     };
-    Ok(Some((end.timestamp().div_euclid(300) * 300, key)))
+    Ok(Some((
+        trajectory_model::five_minute_window(end.timestamp()),
+        key,
+    )))
 }
 fn accumulate(diff: &mut BTreeMap<i64, Bins>, rows: &[Value], sign: i64) -> Result<()> {
     for row in rows {
@@ -76,6 +79,25 @@ fn row(project: &str, window: i64, bins: &Bins) -> Result<Value> {
     )
 }
 impl Histogram {
+    /// Rebase corrected windows on every contributing member at the predecessor cut.
+    pub fn reset_windows(
+        &mut self,
+        windows: &std::collections::BTreeSet<i64>,
+        members: &[Value],
+    ) -> Result<()> {
+        let mut base = Self::restore(members)?;
+        for window in windows {
+            if let Some(population) = base.0.remove(window) {
+                self.0.insert(*window, population);
+            } else {
+                if let Some(bins) = self.0.get_mut(window) {
+                    bins.clear();
+                }
+            }
+        }
+        Ok(())
+    }
+
     pub fn snapshot(&self, project: &str) -> Result<Vec<Value>> {
         self.0
             .iter()

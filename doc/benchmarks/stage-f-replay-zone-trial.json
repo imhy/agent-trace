@@ -1,0 +1,2209 @@
+{
+  "arms": {
+    "1024/16384": {
+      "first_page": {
+        "R1287": {
+          "generated-trace-11188": {
+            "bytes": 120168,
+            "errors": 0,
+            "gets": 8,
+            "heads": 0
+          },
+          "generated-trace-11447": {
+            "bytes": 119704,
+            "errors": 0,
+            "gets": 7,
+            "heads": 0
+          },
+          "generated-trace-12531": {
+            "bytes": 116840,
+            "errors": 0,
+            "gets": 7,
+            "heads": 0
+          },
+          "generated-trace-1294": {
+            "bytes": 118508,
+            "errors": 0,
+            "gets": 9,
+            "heads": 0
+          },
+          "generated-trace-14092": {
+            "bytes": 119592,
+            "errors": 0,
+            "gets": 8,
+            "heads": 0
+          },
+          "generated-trace-1530": {
+            "bytes": 204265,
+            "errors": 0,
+            "gets": 14,
+            "heads": 0
+          },
+          "generated-trace-1649": {
+            "bytes": 136752,
+            "errors": 0,
+            "gets": 10,
+            "heads": 0
+          },
+          "generated-trace-21600": {
+            "bytes": 143992,
+            "errors": 0,
+            "gets": 12,
+            "heads": 0
+          },
+          "generated-trace-27914": {
+            "bytes": 146952,
+            "errors": 0,
+            "gets": 11,
+            "heads": 0
+          },
+          "generated-trace-30233": {
+            "bytes": 142736,
+            "errors": 0,
+            "gets": 11,
+            "heads": 0
+          },
+          "generated-trace-32732": {
+            "bytes": 163344,
+            "errors": 0,
+            "gets": 15,
+            "heads": 0
+          },
+          "generated-trace-34638": {
+            "bytes": 163400,
+            "errors": 0,
+            "gets": 13,
+            "heads": 0
+          },
+          "generated-trace-37722": {
+            "bytes": 164192,
+            "errors": 0,
+            "gets": 12,
+            "heads": 0
+          },
+          "generated-trace-37907": {
+            "bytes": 120168,
+            "errors": 0,
+            "gets": 7,
+            "heads": 0
+          },
+          "generated-trace-37950": {
+            "bytes": 92056,
+            "errors": 0,
+            "gets": 6,
+            "heads": 0
+          },
+          "generated-trace-4468": {
+            "bytes": 154160,
+            "errors": 0,
+            "gets": 14,
+            "heads": 0
+          },
+          "generated-trace-4797": {
+            "bytes": 121640,
+            "errors": 0,
+            "gets": 7,
+            "heads": 0
+          },
+          "generated-trace-5242": {
+            "bytes": 121612,
+            "errors": 0,
+            "gets": 8,
+            "heads": 0
+          },
+          "generated-trace-5716": {
+            "bytes": 142536,
+            "errors": 0,
+            "gets": 6,
+            "heads": 0
+          },
+          "generated-trace-7145": {
+            "bytes": 118840,
+            "errors": 0,
+            "gets": 8,
+            "heads": 0
+          },
+          "tr7": {
+            "bytes": 405485,
+            "errors": 0,
+            "gets": 34,
+            "heads": 2
+          }
+        },
+        "R174": {
+          "generated-trace-11188": {
+            "bytes": 119504,
+            "errors": 0,
+            "gets": 7,
+            "heads": 0
+          },
+          "generated-trace-11447": {
+            "bytes": 119864,
+            "errors": 0,
+            "gets": 7,
+            "heads": 0
+          },
+          "generated-trace-12531": {
+            "bytes": 114584,
+            "errors": 0,
+            "gets": 7,
+            "heads": 0
+          },
+          "generated-trace-1294": {
+            "bytes": 118184,
+            "errors": 0,
+            "gets": 8,
+            "heads": 0
+          },
+          "generated-trace-14092": {
+            "bytes": 118952,
+            "errors": 0,
+            "gets": 7,
+            "heads": 0
+          },
+          "generated-trace-1530": {
+            "bytes": 121336,
+            "errors": 0,
+            "gets": 7,
+            "heads": 0
+          },
+          "generated-trace-1649": {
+            "bytes": 154904,
+            "errors": 0,
+            "gets": 12,
+            "heads": 0
+          },
+          "generated-trace-21600": {
+            "bytes": 143616,
+            "errors": 0,
+            "gets": 9,
+            "heads": 0
+          },
+          "generated-trace-27914": {
+            "bytes": 148104,
+            "errors": 0,
+            "gets": 10,
+            "heads": 0
+          },
+          "generated-trace-30233": {
+            "bytes": 119880,
+            "errors": 0,
+            "gets": 7,
+            "heads": 0
+          },
+          "generated-trace-32732": {
+            "bytes": 177276,
+            "errors": 0,
+            "gets": 17,
+            "heads": 0
+          },
+          "generated-trace-34638": {
+            "bytes": 127936,
+            "errors": 0,
+            "gets": 7,
+            "heads": 0
+          },
+          "generated-trace-37722": {
+            "bytes": 162252,
+            "errors": 0,
+            "gets": 12,
+            "heads": 0
+          },
+          "generated-trace-37907": {
+            "bytes": 97600,
+            "errors": 0,
+            "gets": 5,
+            "heads": 0
+          },
+          "generated-trace-37950": {
+            "bytes": 48072,
+            "errors": 0,
+            "gets": 2,
+            "heads": 0
+          },
+          "generated-trace-4468": {
+            "bytes": 172540,
+            "errors": 0,
+            "gets": 11,
+            "heads": 0
+          },
+          "generated-trace-4797": {
+            "bytes": 121816,
+            "errors": 0,
+            "gets": 7,
+            "heads": 0
+          },
+          "generated-trace-5242": {
+            "bytes": 120680,
+            "errors": 0,
+            "gets": 7,
+            "heads": 0
+          },
+          "generated-trace-5716": {
+            "bytes": 140912,
+            "errors": 0,
+            "gets": 5,
+            "heads": 0
+          },
+          "generated-trace-7145": {
+            "bytes": 117216,
+            "errors": 0,
+            "gets": 7,
+            "heads": 0
+          },
+          "tr7": {
+            "bytes": 119132,
+            "errors": 0,
+            "gets": 25,
+            "heads": 2
+          }
+        }
+      },
+      "matched_page_byte_ratios": {
+        "first_page": {
+          "max": 3.404,
+          "n": 21,
+          "p50": 1.008,
+          "p95": 1.915,
+          "p99": 3.404
+        },
+        "full_tree": {
+          "max": 1.0,
+          "n": 21,
+          "p50": 1.0,
+          "p95": 1.0,
+          "p99": 1.0
+        },
+        "single_run": {
+          "max": 3.103,
+          "n": 21,
+          "p50": 1.632,
+          "p95": 2.56,
+          "p99": 3.103
+        }
+      }
+    },
+    "1024/65536": {
+      "first_page": {
+        "R1287": {
+          "generated-trace-11188": {
+            "bytes": 224296,
+            "errors": 0,
+            "gets": 6,
+            "heads": 0
+          },
+          "generated-trace-11447": {
+            "bytes": 223832,
+            "errors": 0,
+            "gets": 5,
+            "heads": 0
+          },
+          "generated-trace-12531": {
+            "bytes": 226152,
+            "errors": 0,
+            "gets": 5,
+            "heads": 0
+          },
+          "generated-trace-1294": {
+            "bytes": 220844,
+            "errors": 0,
+            "gets": 7,
+            "heads": 0
+          },
+          "generated-trace-14092": {
+            "bytes": 224856,
+            "errors": 0,
+            "gets": 6,
+            "heads": 0
+          },
+          "generated-trace-1530": {
+            "bytes": 309764,
+            "errors": 0,
+            "gets": 11,
+            "heads": 0
+          },
+          "generated-trace-1649": {
+            "bytes": 243392,
+            "errors": 0,
+            "gets": 8,
+            "heads": 0
+          },
+          "generated-trace-21600": {
+            "bytes": 248120,
+            "errors": 0,
+            "gets": 10,
+            "heads": 0
+          },
+          "generated-trace-27914": {
+            "bytes": 247416,
+            "errors": 0,
+            "gets": 9,
+            "heads": 0
+          },
+          "generated-trace-30233": {
+            "bytes": 247248,
+            "errors": 0,
+            "gets": 9,
+            "heads": 0
+          },
+          "generated-trace-32732": {
+            "bytes": 375616,
+            "errors": 0,
+            "gets": 8,
+            "heads": 0
+          },
+          "generated-trace-34638": {
+            "bytes": 311800,
+            "errors": 0,
+            "gets": 11,
+            "heads": 0
+          },
+          "generated-trace-37722": {
+            "bytes": 312592,
+            "errors": 0,
+            "gets": 10,
+            "heads": 0
+          },
+          "generated-trace-37907": {
+            "bytes": 224680,
+            "errors": 0,
+            "gets": 5,
+            "heads": 0
+          },
+          "generated-trace-37950": {
+            "bytes": 111656,
+            "errors": 0,
+            "gets": 5,
+            "heads": 0
+          },
+          "generated-trace-4468": {
+            "bytes": 306032,
+            "errors": 0,
+            "gets": 12,
+            "heads": 0
+          },
+          "generated-trace-4797": {
+            "bytes": 219224,
+            "errors": 0,
+            "gets": 5,
+            "heads": 0
+          },
+          "generated-trace-5242": {
+            "bytes": 220412,
+            "errors": 0,
+            "gets": 6,
+            "heads": 0
+          },
+          "generated-trace-5716": {
+            "bytes": 80327,
+            "errors": 0,
+            "gets": 4,
+            "heads": 0
+          },
+          "generated-trace-7145": {
+            "bytes": 221176,
+            "errors": 0,
+            "gets": 6,
+            "heads": 0
+          },
+          "tr7": {
+            "bytes": 494204,
+            "errors": 0,
+            "gets": 25,
+            "heads": 2
+          }
+        },
+        "R174": {
+          "generated-trace-11188": {
+            "bytes": 223632,
+            "errors": 0,
+            "gets": 5,
+            "heads": 0
+          },
+          "generated-trace-11447": {
+            "bytes": 223992,
+            "errors": 0,
+            "gets": 5,
+            "heads": 0
+          },
+          "generated-trace-12531": {
+            "bytes": 223896,
+            "errors": 0,
+            "gets": 5,
+            "heads": 0
+          },
+          "generated-trace-1294": {
+            "bytes": 220520,
+            "errors": 0,
+            "gets": 6,
+            "heads": 0
+          },
+          "generated-trace-14092": {
+            "bytes": 224216,
+            "errors": 0,
+            "gets": 5,
+            "heads": 0
+          },
+          "generated-trace-1530": {
+            "bytes": 219752,
+            "errors": 0,
+            "gets": 5,
+            "heads": 0
+          },
+          "generated-trace-1649": {
+            "bytes": 310696,
+            "errors": 0,
+            "gets": 10,
+            "heads": 0
+          },
+          "generated-trace-21600": {
+            "bytes": 247744,
+            "errors": 0,
+            "gets": 7,
+            "heads": 0
+          },
+          "generated-trace-27914": {
+            "bytes": 248568,
+            "errors": 0,
+            "gets": 8,
+            "heads": 0
+          },
+          "generated-trace-30233": {
+            "bytes": 224392,
+            "errors": 0,
+            "gets": 5,
+            "heads": 0
+          },
+          "generated-trace-32732": {
+            "bytes": 498316,
+            "errors": 0,
+            "gets": 9,
+            "heads": 0
+          },
+          "generated-trace-34638": {
+            "bytes": 251744,
+            "errors": 0,
+            "gets": 4,
+            "heads": 0
+          },
+          "generated-trace-37722": {
+            "bytes": 349052,
+            "errors": 0,
+            "gets": 9,
+            "heads": 0
+          },
+          "generated-trace-37907": {
+            "bytes": 202112,
+            "errors": 0,
+            "gets": 3,
+            "heads": 0
+          },
+          "generated-trace-37950": {
+            "bytes": 67672,
+            "errors": 0,
+            "gets": 1,
+            "heads": 0
+          },
+          "generated-trace-4468": {
+            "bytes": 261616,
+            "errors": 0,
+            "gets": 6,
+            "heads": 0
+          },
+          "generated-trace-4797": {
+            "bytes": 219400,
+            "errors": 0,
+            "gets": 5,
+            "heads": 0
+          },
+          "generated-trace-5242": {
+            "bytes": 219480,
+            "errors": 0,
+            "gets": 5,
+            "heads": 0
+          },
+          "generated-trace-5716": {
+            "bytes": 78703,
+            "errors": 0,
+            "gets": 3,
+            "heads": 0
+          },
+          "generated-trace-7145": {
+            "bytes": 219552,
+            "errors": 0,
+            "gets": 5,
+            "heads": 0
+          },
+          "tr7": {
+            "bytes": 144057,
+            "errors": 0,
+            "gets": 22,
+            "heads": 1
+          }
+        }
+      },
+      "matched_page_byte_ratios": {
+        "first_page": {
+          "max": 3.431,
+          "n": 21,
+          "p50": 1.004,
+          "p95": 1.65,
+          "p99": 3.431
+        },
+        "full_tree": {
+          "max": 1.0,
+          "n": 21,
+          "p50": 1.0,
+          "p95": 1.0,
+          "p99": 1.0
+        },
+        "single_run": {
+          "max": 3.103,
+          "n": 21,
+          "p50": 1.632,
+          "p95": 2.56,
+          "p99": 3.103
+        }
+      }
+    },
+    "256/16384": {
+      "first_page": {
+        "R1287": {
+          "generated-trace-11188": {
+            "bytes": 107480,
+            "errors": 0,
+            "gets": 9,
+            "heads": 0
+          },
+          "generated-trace-11447": {
+            "bytes": 107156,
+            "errors": 0,
+            "gets": 8,
+            "heads": 0
+          },
+          "generated-trace-12531": {
+            "bytes": 104128,
+            "errors": 0,
+            "gets": 8,
+            "heads": 0
+          },
+          "generated-trace-1294": {
+            "bytes": 105496,
+            "errors": 0,
+            "gets": 9,
+            "heads": 0
+          },
+          "generated-trace-14092": {
+            "bytes": 106384,
+            "errors": 0,
+            "gets": 9,
+            "heads": 0
+          },
+          "generated-trace-1530": {
+            "bytes": 344909,
+            "errors": 0,
+            "gets": 15,
+            "heads": 0
+          },
+          "generated-trace-1649": {
+            "bytes": 110664,
+            "errors": 0,
+            "gets": 11,
+            "heads": 0
+          },
+          "generated-trace-21600": {
+            "bytes": 116696,
+            "errors": 0,
+            "gets": 12,
+            "heads": 0
+          },
+          "generated-trace-27914": {
+            "bytes": 121056,
+            "errors": 0,
+            "gets": 13,
+            "heads": 0
+          },
+          "generated-trace-30233": {
+            "bytes": 120540,
+            "errors": 0,
+            "gets": 12,
+            "heads": 0
+          },
+          "generated-trace-32732": {
+            "bytes": 137260,
+            "errors": 0,
+            "gets": 17,
+            "heads": 0
+          },
+          "generated-trace-34638": {
+            "bytes": 153498,
+            "errors": 0,
+            "gets": 14,
+            "heads": 0
+          },
+          "generated-trace-37722": {
+            "bytes": 151407,
+            "errors": 0,
+            "gets": 14,
+            "heads": 0
+          },
+          "generated-trace-37907": {
+            "bytes": 116704,
+            "errors": 0,
+            "gets": 10,
+            "heads": 0
+          },
+          "generated-trace-37950": {
+            "bytes": 67040,
+            "errors": 0,
+            "gets": 6,
+            "heads": 0
+          },
+          "generated-trace-4468": {
+            "bytes": 148717,
+            "errors": 0,
+            "gets": 15,
+            "heads": 0
+          },
+          "generated-trace-4797": {
+            "bytes": 110104,
+            "errors": 0,
+            "gets": 8,
+            "heads": 0
+          },
+          "generated-trace-5242": {
+            "bytes": 108648,
+            "errors": 0,
+            "gets": 8,
+            "heads": 0
+          },
+          "generated-trace-5716": {
+            "bytes": 129168,
+            "errors": 0,
+            "gets": 7,
+            "heads": 0
+          },
+          "generated-trace-7145": {
+            "bytes": 105364,
+            "errors": 0,
+            "gets": 9,
+            "heads": 0
+          },
+          "tr7": {
+            "bytes": 805140,
+            "errors": 0,
+            "gets": 41,
+            "heads": 2
+          }
+        },
+        "R174": {
+          "generated-trace-11188": {
+            "bytes": 106984,
+            "errors": 0,
+            "gets": 8,
+            "heads": 0
+          },
+          "generated-trace-11447": {
+            "bytes": 106840,
+            "errors": 0,
+            "gets": 7,
+            "heads": 0
+          },
+          "generated-trace-12531": {
+            "bytes": 101512,
+            "errors": 0,
+            "gets": 7,
+            "heads": 0
+          },
+          "generated-trace-1294": {
+            "bytes": 104716,
+            "errors": 0,
+            "gets": 8,
+            "heads": 0
+          },
+          "generated-trace-14092": {
+            "bytes": 105824,
+            "errors": 0,
+            "gets": 7,
+            "heads": 0
+          },
+          "generated-trace-1530": {
+            "bytes": 112744,
+            "errors": 0,
+            "gets": 8,
+            "heads": 0
+          },
+          "generated-trace-1649": {
+            "bytes": 129573,
+            "errors": 0,
+            "gets": 13,
+            "heads": 0
+          },
+          "generated-trace-21600": {
+            "bytes": 116020,
+            "errors": 0,
+            "gets": 11,
+            "heads": 0
+          },
+          "generated-trace-27914": {
+            "bytes": 119632,
+            "errors": 0,
+            "gets": 10,
+            "heads": 0
+          },
+          "generated-trace-30233": {
+            "bytes": 115512,
+            "errors": 0,
+            "gets": 10,
+            "heads": 0
+          },
+          "generated-trace-32732": {
+            "bytes": 152904,
+            "errors": 0,
+            "gets": 17,
+            "heads": 0
+          },
+          "generated-trace-34638": {
+            "bytes": 120712,
+            "errors": 0,
+            "gets": 9,
+            "heads": 0
+          },
+          "generated-trace-37722": {
+            "bytes": 137460,
+            "errors": 0,
+            "gets": 12,
+            "heads": 0
+          },
+          "generated-trace-37907": {
+            "bytes": 107088,
+            "errors": 0,
+            "gets": 7,
+            "heads": 0
+          },
+          "generated-trace-37950": {
+            "bytes": 48072,
+            "errors": 0,
+            "gets": 2,
+            "heads": 0
+          },
+          "generated-trace-4468": {
+            "bytes": 143448,
+            "errors": 0,
+            "gets": 12,
+            "heads": 0
+          },
+          "generated-trace-4797": {
+            "bytes": 109400,
+            "errors": 0,
+            "gets": 7,
+            "heads": 0
+          },
+          "generated-trace-5242": {
+            "bytes": 108288,
+            "errors": 0,
+            "gets": 7,
+            "heads": 0
+          },
+          "generated-trace-5716": {
+            "bytes": 128548,
+            "errors": 0,
+            "gets": 6,
+            "heads": 0
+          },
+          "generated-trace-7145": {
+            "bytes": 104648,
+            "errors": 0,
+            "gets": 7,
+            "heads": 0
+          },
+          "tr7": {
+            "bytes": 210684,
+            "errors": 0,
+            "gets": 30,
+            "heads": 2
+          }
+        }
+      },
+      "matched_page_byte_ratios": {
+        "first_page": {
+          "max": 3.822,
+          "n": 21,
+          "p50": 1.007,
+          "p95": 3.059,
+          "p99": 3.822
+        },
+        "full_tree": {
+          "max": 1.0,
+          "n": 21,
+          "p50": 1.0,
+          "p95": 1.0,
+          "p99": 1.0
+        },
+        "single_run": {
+          "max": 3.103,
+          "n": 21,
+          "p50": 1.632,
+          "p95": 2.56,
+          "p99": 3.103
+        }
+      }
+    },
+    "256/65536": {
+      "first_page": {
+        "R1287": {
+          "generated-trace-11188": {
+            "bytes": 211608,
+            "errors": 0,
+            "gets": 7,
+            "heads": 0
+          },
+          "generated-trace-11447": {
+            "bytes": 211284,
+            "errors": 0,
+            "gets": 6,
+            "heads": 0
+          },
+          "generated-trace-12531": {
+            "bytes": 213440,
+            "errors": 0,
+            "gets": 6,
+            "heads": 0
+          },
+          "generated-trace-1294": {
+            "bytes": 207832,
+            "errors": 0,
+            "gets": 7,
+            "heads": 0
+          },
+          "generated-trace-14092": {
+            "bytes": 211648,
+            "errors": 0,
+            "gets": 7,
+            "heads": 0
+          },
+          "generated-trace-1530": {
+            "bytes": 443325,
+            "errors": 0,
+            "gets": 13,
+            "heads": 0
+          },
+          "generated-trace-1649": {
+            "bytes": 217304,
+            "errors": 0,
+            "gets": 9,
+            "heads": 0
+          },
+          "generated-trace-21600": {
+            "bytes": 220824,
+            "errors": 0,
+            "gets": 10,
+            "heads": 0
+          },
+          "generated-trace-27914": {
+            "bytes": 221520,
+            "errors": 0,
+            "gets": 11,
+            "heads": 0
+          },
+          "generated-trace-30233": {
+            "bytes": 225052,
+            "errors": 0,
+            "gets": 10,
+            "heads": 0
+          },
+          "generated-trace-32732": {
+            "bytes": 349532,
+            "errors": 0,
+            "gets": 10,
+            "heads": 0
+          },
+          "generated-trace-34638": {
+            "bytes": 286532,
+            "errors": 0,
+            "gets": 11,
+            "heads": 0
+          },
+          "generated-trace-37722": {
+            "bytes": 286856,
+            "errors": 0,
+            "gets": 11,
+            "heads": 0
+          },
+          "generated-trace-37907": {
+            "bytes": 221216,
+            "errors": 0,
+            "gets": 8,
+            "heads": 0
+          },
+          "generated-trace-37950": {
+            "bytes": 86640,
+            "errors": 0,
+            "gets": 5,
+            "heads": 0
+          },
+          "generated-trace-4468": {
+            "bytes": 318328,
+            "errors": 0,
+            "gets": 11,
+            "heads": 0
+          },
+          "generated-trace-4797": {
+            "bytes": 207688,
+            "errors": 0,
+            "gets": 6,
+            "heads": 0
+          },
+          "generated-trace-5242": {
+            "bytes": 207448,
+            "errors": 0,
+            "gets": 6,
+            "heads": 0
+          },
+          "generated-trace-5716": {
+            "bytes": 66959,
+            "errors": 0,
+            "gets": 5,
+            "heads": 0
+          },
+          "generated-trace-7145": {
+            "bytes": 207700,
+            "errors": 0,
+            "gets": 7,
+            "heads": 0
+          },
+          "tr7": {
+            "bytes": 709614,
+            "errors": 0,
+            "gets": 25,
+            "heads": 2
+          }
+        },
+        "R174": {
+          "generated-trace-11188": {
+            "bytes": 211112,
+            "errors": 0,
+            "gets": 6,
+            "heads": 0
+          },
+          "generated-trace-11447": {
+            "bytes": 210968,
+            "errors": 0,
+            "gets": 5,
+            "heads": 0
+          },
+          "generated-trace-12531": {
+            "bytes": 210824,
+            "errors": 0,
+            "gets": 5,
+            "heads": 0
+          },
+          "generated-trace-1294": {
+            "bytes": 207052,
+            "errors": 0,
+            "gets": 6,
+            "heads": 0
+          },
+          "generated-trace-14092": {
+            "bytes": 211088,
+            "errors": 0,
+            "gets": 5,
+            "heads": 0
+          },
+          "generated-trace-1530": {
+            "bytes": 211160,
+            "errors": 0,
+            "gets": 6,
+            "heads": 0
+          },
+          "generated-trace-1649": {
+            "bytes": 282064,
+            "errors": 0,
+            "gets": 10,
+            "heads": 0
+          },
+          "generated-trace-21600": {
+            "bytes": 220148,
+            "errors": 0,
+            "gets": 9,
+            "heads": 0
+          },
+          "generated-trace-27914": {
+            "bytes": 220096,
+            "errors": 0,
+            "gets": 8,
+            "heads": 0
+          },
+          "generated-trace-30233": {
+            "bytes": 220024,
+            "errors": 0,
+            "gets": 8,
+            "heads": 0
+          },
+          "generated-trace-32732": {
+            "bytes": 414328,
+            "errors": 0,
+            "gets": 10,
+            "heads": 0
+          },
+          "generated-trace-34638": {
+            "bytes": 247016,
+            "errors": 0,
+            "gets": 6,
+            "heads": 0
+          },
+          "generated-trace-37722": {
+            "bytes": 334900,
+            "errors": 0,
+            "gets": 9,
+            "heads": 0
+          },
+          "generated-trace-37907": {
+            "bytes": 256288,
+            "errors": 0,
+            "gets": 4,
+            "heads": 0
+          },
+          "generated-trace-37950": {
+            "bytes": 67672,
+            "errors": 0,
+            "gets": 1,
+            "heads": 0
+          },
+          "generated-trace-4468": {
+            "bytes": 249028,
+            "errors": 0,
+            "gets": 7,
+            "heads": 0
+          },
+          "generated-trace-4797": {
+            "bytes": 206984,
+            "errors": 0,
+            "gets": 5,
+            "heads": 0
+          },
+          "generated-trace-5242": {
+            "bytes": 207088,
+            "errors": 0,
+            "gets": 5,
+            "heads": 0
+          },
+          "generated-trace-5716": {
+            "bytes": 66339,
+            "errors": 0,
+            "gets": 4,
+            "heads": 0
+          },
+          "generated-trace-7145": {
+            "bytes": 206984,
+            "errors": 0,
+            "gets": 5,
+            "heads": 0
+          },
+          "tr7": {
+            "bytes": 171264,
+            "errors": 0,
+            "gets": 22,
+            "heads": 1
+          }
+        }
+      },
+      "matched_page_byte_ratios": {
+        "first_page": {
+          "max": 4.143,
+          "n": 21,
+          "p50": 1.003,
+          "p95": 2.099,
+          "p99": 4.143
+        },
+        "full_tree": {
+          "max": 1.0,
+          "n": 21,
+          "p50": 1.0,
+          "p95": 1.0,
+          "p99": 1.0
+        },
+        "single_run": {
+          "max": 3.103,
+          "n": 21,
+          "p50": 1.632,
+          "p95": 2.56,
+          "p99": 3.103
+        }
+      }
+    },
+    "4096/65536": {
+      "first_page": {
+        "R1287": {
+          "generated-trace-11188": {
+            "bytes": 291296,
+            "errors": 0,
+            "gets": 5,
+            "heads": 0
+          },
+          "generated-trace-11447": {
+            "bytes": 291880,
+            "errors": 0,
+            "gets": 5,
+            "heads": 0
+          },
+          "generated-trace-12531": {
+            "bytes": 292568,
+            "errors": 0,
+            "gets": 5,
+            "heads": 0
+          },
+          "generated-trace-1294": {
+            "bytes": 290192,
+            "errors": 0,
+            "gets": 6,
+            "heads": 0
+          },
+          "generated-trace-14092": {
+            "bytes": 292160,
+            "errors": 0,
+            "gets": 5,
+            "heads": 0
+          },
+          "generated-trace-1530": {
+            "bytes": 451660,
+            "errors": 0,
+            "gets": 11,
+            "heads": 0
+          },
+          "generated-trace-1649": {
+            "bytes": 375912,
+            "errors": 0,
+            "gets": 7,
+            "heads": 0
+          },
+          "generated-trace-21600": {
+            "bytes": 386056,
+            "errors": 0,
+            "gets": 8,
+            "heads": 0
+          },
+          "generated-trace-27914": {
+            "bytes": 385712,
+            "errors": 0,
+            "gets": 8,
+            "heads": 0
+          },
+          "generated-trace-30233": {
+            "bytes": 385160,
+            "errors": 0,
+            "gets": 8,
+            "heads": 0
+          },
+          "generated-trace-32732": {
+            "bytes": 512052,
+            "errors": 0,
+            "gets": 8,
+            "heads": 0
+          },
+          "generated-trace-34638": {
+            "bytes": 448376,
+            "errors": 0,
+            "gets": 10,
+            "heads": 0
+          },
+          "generated-trace-37722": {
+            "bytes": 450744,
+            "errors": 0,
+            "gets": 10,
+            "heads": 0
+          },
+          "generated-trace-37907": {
+            "bytes": 293880,
+            "errors": 0,
+            "gets": 5,
+            "heads": 0
+          },
+          "generated-trace-37950": {
+            "bytes": 67672,
+            "errors": 0,
+            "gets": 1,
+            "heads": 0
+          },
+          "generated-trace-4468": {
+            "bytes": 423000,
+            "errors": 0,
+            "gets": 11,
+            "heads": 0
+          },
+          "generated-trace-4797": {
+            "bytes": 286760,
+            "errors": 0,
+            "gets": 5,
+            "heads": 0
+          },
+          "generated-trace-5242": {
+            "bytes": 286480,
+            "errors": 0,
+            "gets": 5,
+            "heads": 0
+          },
+          "generated-trace-5716": {
+            "bytes": 148083,
+            "errors": 0,
+            "gets": 4,
+            "heads": 0
+          },
+          "generated-trace-7145": {
+            "bytes": 287216,
+            "errors": 0,
+            "gets": 5,
+            "heads": 0
+          },
+          "tr7": {
+            "bytes": 475479,
+            "errors": 0,
+            "gets": 25,
+            "heads": 2
+          }
+        },
+        "R174": {
+          "generated-trace-11188": {
+            "bytes": 289520,
+            "errors": 0,
+            "gets": 5,
+            "heads": 0
+          },
+          "generated-trace-11447": {
+            "bytes": 201856,
+            "errors": 0,
+            "gets": 3,
+            "heads": 0
+          },
+          "generated-trace-12531": {
+            "bytes": 201856,
+            "errors": 0,
+            "gets": 3,
+            "heads": 0
+          },
+          "generated-trace-1294": {
+            "bytes": 285720,
+            "errors": 0,
+            "gets": 5,
+            "heads": 0
+          },
+          "generated-trace-14092": {
+            "bytes": 202112,
+            "errors": 0,
+            "gets": 3,
+            "heads": 0
+          },
+          "generated-trace-1530": {
+            "bytes": 285712,
+            "errors": 0,
+            "gets": 5,
+            "heads": 0
+          },
+          "generated-trace-1649": {
+            "bytes": 441544,
+            "errors": 0,
+            "gets": 10,
+            "heads": 0
+          },
+          "generated-trace-21600": {
+            "bytes": 292632,
+            "errors": 0,
+            "gets": 5,
+            "heads": 0
+          },
+          "generated-trace-27914": {
+            "bytes": 292856,
+            "errors": 0,
+            "gets": 5,
+            "heads": 0
+          },
+          "generated-trace-30233": {
+            "bytes": 292624,
+            "errors": 0,
+            "gets": 5,
+            "heads": 0
+          },
+          "generated-trace-32732": {
+            "bytes": 494464,
+            "errors": 0,
+            "gets": 7,
+            "heads": 0
+          },
+          "generated-trace-34638": {
+            "bytes": 201856,
+            "errors": 0,
+            "gets": 3,
+            "heads": 0
+          },
+          "generated-trace-37722": {
+            "bytes": 356564,
+            "errors": 0,
+            "gets": 7,
+            "heads": 0
+          },
+          "generated-trace-37907": {
+            "bytes": 202112,
+            "errors": 0,
+            "gets": 3,
+            "heads": 0
+          },
+          "generated-trace-37950": {
+            "bytes": 67672,
+            "errors": 0,
+            "gets": 1,
+            "heads": 0
+          },
+          "generated-trace-4468": {
+            "bytes": 326040,
+            "errors": 0,
+            "gets": 6,
+            "heads": 0
+          },
+          "generated-trace-4797": {
+            "bytes": 198144,
+            "errors": 0,
+            "gets": 3,
+            "heads": 0
+          },
+          "generated-trace-5242": {
+            "bytes": 284144,
+            "errors": 0,
+            "gets": 5,
+            "heads": 0
+          },
+          "generated-trace-5716": {
+            "bytes": 57415,
+            "errors": 0,
+            "gets": 1,
+            "heads": 0
+          },
+          "generated-trace-7145": {
+            "bytes": 284776,
+            "errors": 0,
+            "gets": 5,
+            "heads": 0
+          },
+          "tr7": {
+            "bytes": 180175,
+            "errors": 0,
+            "gets": 22,
+            "heads": 1
+          }
+        }
+      },
+      "matched_page_byte_ratios": {
+        "first_page": {
+          "max": 2.639,
+          "n": 21,
+          "p50": 1.317,
+          "p95": 2.579,
+          "p99": 2.639
+        },
+        "full_tree": {
+          "max": 1.0,
+          "n": 21,
+          "p50": 1.0,
+          "p95": 1.0,
+          "p99": 1.0
+        },
+        "single_run": {
+          "max": 3.103,
+          "n": 21,
+          "p50": 1.632,
+          "p95": 2.56,
+          "p99": 3.103
+        }
+      }
+    },
+    "512/16384": {
+      "first_page": {
+        "R1287": {
+          "generated-trace-11188": {
+            "bytes": 111352,
+            "errors": 0,
+            "gets": 8,
+            "heads": 0
+          },
+          "generated-trace-11447": {
+            "bytes": 111288,
+            "errors": 0,
+            "gets": 7,
+            "heads": 0
+          },
+          "generated-trace-12531": {
+            "bytes": 106412,
+            "errors": 0,
+            "gets": 8,
+            "heads": 0
+          },
+          "generated-trace-1294": {
+            "bytes": 109836,
+            "errors": 0,
+            "gets": 9,
+            "heads": 0
+          },
+          "generated-trace-14092": {
+            "bytes": 110940,
+            "errors": 0,
+            "gets": 8,
+            "heads": 0
+          },
+          "generated-trace-1530": {
+            "bytes": 242339,
+            "errors": 0,
+            "gets": 15,
+            "heads": 0
+          },
+          "generated-trace-1649": {
+            "bytes": 119192,
+            "errors": 0,
+            "gets": 10,
+            "heads": 0
+          },
+          "generated-trace-21600": {
+            "bytes": 124992,
+            "errors": 0,
+            "gets": 12,
+            "heads": 0
+          },
+          "generated-trace-27914": {
+            "bytes": 129172,
+            "errors": 0,
+            "gets": 12,
+            "heads": 0
+          },
+          "generated-trace-30233": {
+            "bytes": 124968,
+            "errors": 0,
+            "gets": 12,
+            "heads": 0
+          },
+          "generated-trace-32732": {
+            "bytes": 148056,
+            "errors": 0,
+            "gets": 16,
+            "heads": 0
+          },
+          "generated-trace-34638": {
+            "bytes": 147486,
+            "errors": 0,
+            "gets": 14,
+            "heads": 0
+          },
+          "generated-trace-37722": {
+            "bytes": 147240,
+            "errors": 0,
+            "gets": 13,
+            "heads": 0
+          },
+          "generated-trace-37907": {
+            "bytes": 111376,
+            "errors": 0,
+            "gets": 7,
+            "heads": 0
+          },
+          "generated-trace-37950": {
+            "bytes": 75544,
+            "errors": 0,
+            "gets": 6,
+            "heads": 0
+          },
+          "generated-trace-4468": {
+            "bytes": 140654,
+            "errors": 0,
+            "gets": 15,
+            "heads": 0
+          },
+          "generated-trace-4797": {
+            "bytes": 113864,
+            "errors": 0,
+            "gets": 8,
+            "heads": 0
+          },
+          "generated-trace-5242": {
+            "bytes": 112496,
+            "errors": 0,
+            "gets": 8,
+            "heads": 0
+          },
+          "generated-trace-5716": {
+            "bytes": 134304,
+            "errors": 0,
+            "gets": 7,
+            "heads": 0
+          },
+          "generated-trace-7145": {
+            "bytes": 109920,
+            "errors": 0,
+            "gets": 8,
+            "heads": 0
+          },
+          "tr7": {
+            "bytes": 472526,
+            "errors": 0,
+            "gets": 30,
+            "heads": 2
+          }
+        },
+        "R174": {
+          "generated-trace-11188": {
+            "bytes": 110592,
+            "errors": 0,
+            "gets": 7,
+            "heads": 0
+          },
+          "generated-trace-11447": {
+            "bytes": 110560,
+            "errors": 0,
+            "gets": 7,
+            "heads": 0
+          },
+          "generated-trace-12531": {
+            "bytes": 105408,
+            "errors": 0,
+            "gets": 7,
+            "heads": 0
+          },
+          "generated-trace-1294": {
+            "bytes": 108624,
+            "errors": 0,
+            "gets": 8,
+            "heads": 0
+          },
+          "generated-trace-14092": {
+            "bytes": 110232,
+            "errors": 0,
+            "gets": 7,
+            "heads": 0
+          },
+          "generated-trace-1530": {
+            "bytes": 113276,
+            "errors": 0,
+            "gets": 8,
+            "heads": 0
+          },
+          "generated-trace-1649": {
+            "bytes": 139352,
+            "errors": 0,
+            "gets": 12,
+            "heads": 0
+          },
+          "generated-trace-21600": {
+            "bytes": 123672,
+            "errors": 0,
+            "gets": 10,
+            "heads": 0
+          },
+          "generated-trace-27914": {
+            "bytes": 132064,
+            "errors": 0,
+            "gets": 10,
+            "heads": 0
+          },
+          "generated-trace-30233": {
+            "bytes": 128304,
+            "errors": 0,
+            "gets": 10,
+            "heads": 0
+          },
+          "generated-trace-32732": {
+            "bytes": 163328,
+            "errors": 0,
+            "gets": 17,
+            "heads": 0
+          },
+          "generated-trace-34638": {
+            "bytes": 116000,
+            "errors": 0,
+            "gets": 7,
+            "heads": 0
+          },
+          "generated-trace-37722": {
+            "bytes": 145964,
+            "errors": 0,
+            "gets": 12,
+            "heads": 0
+          },
+          "generated-trace-37907": {
+            "bytes": 111368,
+            "errors": 0,
+            "gets": 7,
+            "heads": 0
+          },
+          "generated-trace-37950": {
+            "bytes": 48072,
+            "errors": 0,
+            "gets": 2,
+            "heads": 0
+          },
+          "generated-trace-4468": {
+            "bytes": 164004,
+            "errors": 0,
+            "gets": 12,
+            "heads": 0
+          },
+          "generated-trace-4797": {
+            "bytes": 113640,
+            "errors": 0,
+            "gets": 7,
+            "heads": 0
+          },
+          "generated-trace-5242": {
+            "bytes": 114328,
+            "errors": 0,
+            "gets": 7,
+            "heads": 0
+          },
+          "generated-trace-5716": {
+            "bytes": 132776,
+            "errors": 0,
+            "gets": 5,
+            "heads": 0
+          },
+          "generated-trace-7145": {
+            "bytes": 110936,
+            "errors": 0,
+            "gets": 7,
+            "heads": 0
+          },
+          "tr7": {
+            "bytes": 124297,
+            "errors": 0,
+            "gets": 25,
+            "heads": 2
+          }
+        }
+      },
+      "matched_page_byte_ratios": {
+        "first_page": {
+          "max": 3.802,
+          "n": 21,
+          "p50": 1.007,
+          "p95": 2.139,
+          "p99": 3.802
+        },
+        "full_tree": {
+          "max": 1.0,
+          "n": 21,
+          "p50": 1.0,
+          "p95": 1.0,
+          "p99": 1.0
+        },
+        "single_run": {
+          "max": 3.103,
+          "n": 21,
+          "p50": 1.632,
+          "p95": 2.56,
+          "p99": 3.103
+        }
+      }
+    },
+    "512/65536": {
+      "first_page": {
+        "R1287": {
+          "generated-trace-11188": {
+            "bytes": 215480,
+            "errors": 0,
+            "gets": 6,
+            "heads": 0
+          },
+          "generated-trace-11447": {
+            "bytes": 215416,
+            "errors": 0,
+            "gets": 5,
+            "heads": 0
+          },
+          "generated-trace-12531": {
+            "bytes": 215724,
+            "errors": 0,
+            "gets": 6,
+            "heads": 0
+          },
+          "generated-trace-1294": {
+            "bytes": 212172,
+            "errors": 0,
+            "gets": 7,
+            "heads": 0
+          },
+          "generated-trace-14092": {
+            "bytes": 216204,
+            "errors": 0,
+            "gets": 6,
+            "heads": 0
+          },
+          "generated-trace-1530": {
+            "bytes": 340755,
+            "errors": 0,
+            "gets": 13,
+            "heads": 0
+          },
+          "generated-trace-1649": {
+            "bytes": 225832,
+            "errors": 0,
+            "gets": 8,
+            "heads": 0
+          },
+          "generated-trace-21600": {
+            "bytes": 267344,
+            "errors": 0,
+            "gets": 9,
+            "heads": 0
+          },
+          "generated-trace-27914": {
+            "bytes": 229636,
+            "errors": 0,
+            "gets": 10,
+            "heads": 0
+          },
+          "generated-trace-30233": {
+            "bytes": 229480,
+            "errors": 0,
+            "gets": 10,
+            "heads": 0
+          },
+          "generated-trace-32732": {
+            "bytes": 360328,
+            "errors": 0,
+            "gets": 9,
+            "heads": 0
+          },
+          "generated-trace-34638": {
+            "bytes": 295072,
+            "errors": 0,
+            "gets": 11,
+            "heads": 0
+          },
+          "generated-trace-37722": {
+            "bytes": 295640,
+            "errors": 0,
+            "gets": 11,
+            "heads": 0
+          },
+          "generated-trace-37907": {
+            "bytes": 215888,
+            "errors": 0,
+            "gets": 5,
+            "heads": 0
+          },
+          "generated-trace-37950": {
+            "bytes": 95144,
+            "errors": 0,
+            "gets": 5,
+            "heads": 0
+          },
+          "generated-trace-4468": {
+            "bytes": 291712,
+            "errors": 0,
+            "gets": 12,
+            "heads": 0
+          },
+          "generated-trace-4797": {
+            "bytes": 211448,
+            "errors": 0,
+            "gets": 6,
+            "heads": 0
+          },
+          "generated-trace-5242": {
+            "bytes": 211296,
+            "errors": 0,
+            "gets": 6,
+            "heads": 0
+          },
+          "generated-trace-5716": {
+            "bytes": 72095,
+            "errors": 0,
+            "gets": 5,
+            "heads": 0
+          },
+          "generated-trace-7145": {
+            "bytes": 212256,
+            "errors": 0,
+            "gets": 6,
+            "heads": 0
+          },
+          "tr7": {
+            "bytes": 504116,
+            "errors": 0,
+            "gets": 26,
+            "heads": 2
+          }
+        },
+        "R174": {
+          "generated-trace-11188": {
+            "bytes": 214720,
+            "errors": 0,
+            "gets": 5,
+            "heads": 0
+          },
+          "generated-trace-11447": {
+            "bytes": 214688,
+            "errors": 0,
+            "gets": 5,
+            "heads": 0
+          },
+          "generated-trace-12531": {
+            "bytes": 214720,
+            "errors": 0,
+            "gets": 5,
+            "heads": 0
+          },
+          "generated-trace-1294": {
+            "bytes": 210960,
+            "errors": 0,
+            "gets": 6,
+            "heads": 0
+          },
+          "generated-trace-14092": {
+            "bytes": 215496,
+            "errors": 0,
+            "gets": 5,
+            "heads": 0
+          },
+          "generated-trace-1530": {
+            "bytes": 211692,
+            "errors": 0,
+            "gets": 6,
+            "heads": 0
+          },
+          "generated-trace-1649": {
+            "bytes": 295144,
+            "errors": 0,
+            "gets": 10,
+            "heads": 0
+          },
+          "generated-trace-21600": {
+            "bytes": 227800,
+            "errors": 0,
+            "gets": 8,
+            "heads": 0
+          },
+          "generated-trace-27914": {
+            "bytes": 232528,
+            "errors": 0,
+            "gets": 8,
+            "heads": 0
+          },
+          "generated-trace-30233": {
+            "bytes": 232816,
+            "errors": 0,
+            "gets": 8,
+            "heads": 0
+          },
+          "generated-trace-32732": {
+            "bytes": 424752,
+            "errors": 0,
+            "gets": 10,
+            "heads": 0
+          },
+          "generated-trace-34638": {
+            "bytes": 242304,
+            "errors": 0,
+            "gets": 4,
+            "heads": 0
+          },
+          "generated-trace-37722": {
+            "bytes": 342852,
+            "errors": 0,
+            "gets": 9,
+            "heads": 0
+          },
+          "generated-trace-37907": {
+            "bytes": 255736,
+            "errors": 0,
+            "gets": 4,
+            "heads": 0
+          },
+          "generated-trace-37950": {
+            "bytes": 67672,
+            "errors": 0,
+            "gets": 1,
+            "heads": 0
+          },
+          "generated-trace-4468": {
+            "bytes": 253392,
+            "errors": 0,
+            "gets": 7,
+            "heads": 0
+          },
+          "generated-trace-4797": {
+            "bytes": 211224,
+            "errors": 0,
+            "gets": 5,
+            "heads": 0
+          },
+          "generated-trace-5242": {
+            "bytes": 213128,
+            "errors": 0,
+            "gets": 5,
+            "heads": 0
+          },
+          "generated-trace-5716": {
+            "bytes": 70567,
+            "errors": 0,
+            "gets": 3,
+            "heads": 0
+          },
+          "generated-trace-7145": {
+            "bytes": 213272,
+            "errors": 0,
+            "gets": 5,
+            "heads": 0
+          },
+          "tr7": {
+            "bytes": 149222,
+            "errors": 0,
+            "gets": 22,
+            "heads": 1
+          }
+        }
+      },
+      "matched_page_byte_ratios": {
+        "first_page": {
+          "max": 3.378,
+          "n": 21,
+          "p50": 1.003,
+          "p95": 1.61,
+          "p99": 3.378
+        },
+        "full_tree": {
+          "max": 1.0,
+          "n": 21,
+          "p50": 1.0,
+          "p95": 1.0,
+          "p99": 1.0
+        },
+        "single_run": {
+          "max": 3.103,
+          "n": 21,
+          "p50": 1.632,
+          "p95": 2.56,
+          "p99": 3.103
+        }
+      }
+    }
+  },
+  "fresh_publication": "pending",
+  "gateway_commit": "2b05b61896b0e016a61fd8574aeaa6ab96181daa",
+  "groups": {
+    "1024": {
+      "1287": {
+        "fragment_groups": [
+          512,
+          512,
+          64,
+          64,
+          64,
+          64,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "pin": {
+          "uri": "s3://trajectory/releases/42775d22-020c-4d25-9287-e247f2040b5f/trace_replay.lance",
+          "version": 15887758666583632169
+        },
+        "zone_size": 1024
+      },
+      "174": {
+        "fragment_groups": [
+          64,
+          64,
+          8,
+          8,
+          8,
+          8,
+          8,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "pin": {
+          "uri": "s3://trajectory/releases/42775d22-020c-4d25-9287-e247f2040b5f/trace_replay.lance",
+          "version": 14337051359102407006
+        },
+        "zone_size": 1024
+      }
+    },
+    "256": {
+      "1287": {
+        "fragment_groups": [
+          512,
+          512,
+          64,
+          64,
+          64,
+          64,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "pin": {
+          "uri": "s3://trajectory/releases/42775d22-020c-4d25-9287-e247f2040b5f/trace_replay.lance",
+          "version": 10514041069595762730
+        },
+        "zone_size": 256
+      },
+      "174": {
+        "fragment_groups": [
+          64,
+          64,
+          8,
+          8,
+          8,
+          8,
+          8,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "pin": {
+          "uri": "s3://trajectory/releases/42775d22-020c-4d25-9287-e247f2040b5f/trace_replay.lance",
+          "version": 10755207502601597161
+        },
+        "zone_size": 256
+      }
+    },
+    "4096": {
+      "1287": {
+        "fragment_groups": [
+          512,
+          512,
+          64,
+          64,
+          64,
+          64,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "pin": {
+          "uri": "s3://trajectory/releases/42775d22-020c-4d25-9287-e247f2040b5f/trace_replay.lance",
+          "version": 17300438294196725013
+        },
+        "zone_size": 4096
+      },
+      "174": {
+        "fragment_groups": [
+          64,
+          64,
+          8,
+          8,
+          8,
+          8,
+          8,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "pin": {
+          "uri": "s3://trajectory/releases/42775d22-020c-4d25-9287-e247f2040b5f/trace_replay.lance",
+          "version": 10594618629012576370
+        },
+        "zone_size": 4096
+      }
+    },
+    "512": {
+      "1287": {
+        "fragment_groups": [
+          512,
+          512,
+          64,
+          64,
+          64,
+          64,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "pin": {
+          "uri": "s3://trajectory/releases/42775d22-020c-4d25-9287-e247f2040b5f/trace_replay.lance",
+          "version": 10195568256859829213
+        },
+        "zone_size": 512
+      },
+      "174": {
+        "fragment_groups": [
+          64,
+          64,
+          8,
+          8,
+          8,
+          8,
+          8,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "pin": {
+          "uri": "s3://trajectory/releases/42775d22-020c-4d25-9287-e247f2040b5f/trace_replay.lance",
+          "version": 9299029217027936842
+        },
+        "zone_size": 512
+      }
+    }
+  },
+  "lance": "ea8f8b54cbe4306dea389532cb212a64b00971bf",
+  "load_source": "stage-f-580508d.json",
+  "original_cuts": {
+    "1287": {
+      "uri": "s3://trajectory/releases/42775d22-020c-4d25-9287-e247f2040b5f/trace_replay.lance",
+      "version": 10466203605084392599
+    },
+    "174": {
+      "uri": "s3://trajectory/releases/42775d22-020c-4d25-9287-e247f2040b5f/trace_replay.lance",
+      "version": 9784200528948190683
+    }
+  },
+  "protocol": "Preserve data files, pinned cuts, and each index segment's live fragment group. Rebuild only replay_key_btree on detached versions, read both cuts through public Flight in a disposable catalog. Reuse the original producer ledger, the 21 trace identities and Stage F request sequence. Compare paired first-page object bytes.",
+  "uncorrected": {
+    "first_page": {
+      "max": 2.705,
+      "n": 21,
+      "p50": 1.324,
+      "p95": 2.581,
+      "p99": 2.705
+    },
+    "full_tree": {
+      "max": 1.0,
+      "n": 21,
+      "p50": 1.0,
+      "p95": 1.0,
+      "p99": 1.0
+    },
+    "single_run": {
+      "max": 3.103,
+      "n": 21,
+      "p50": 1.632,
+      "p95": 2.56,
+      "p99": 3.103
+    }
+  }
+}

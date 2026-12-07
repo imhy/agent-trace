@@ -141,6 +141,9 @@ async fn build(
             );
             built_filter = true;
         }
+        if column == "replay_key" {
+            params = params.with_params(&json!({"zone_size":512}));
+        }
         additions.push(
             dataset
                 .create_index_builder(&[column], IndexType::BTree, &params)

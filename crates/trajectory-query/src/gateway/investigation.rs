@@ -531,10 +531,15 @@ async fn dispatch(
             "user-activity" => activity::query(&s, &r, v).await,
             "validate-filter" | "save-view" | "open-view" | "facet-counts" | "facet-drilldown"
             | "facet-suggestions" | "discover-fields" => views::query(&s, &r, &v, &op).await,
-            "save-rule" | "monitor-sync" | "monitor-panel" | "monitor-export"
-            | "monitor-review" | "monitor-outbox" | "monitor-delivery" | "monitor-feedback" => {
-                monitor::query(&s, &r, &v, &op).await
-            }
+            "save-rule"
+            | "monitor-sync"
+            | "monitor-panel"
+            | "monitor-export"
+            | "monitor-exports-for-run"
+            | "monitor-review"
+            | "monitor-outbox"
+            | "monitor-delivery"
+            | "monitor-feedback" => monitor::query(&s, &r, &v, &op).await,
             "filter-documents" => documents::query(&s, &r, v).await,
             "search" => s.search(&r, &v).await,
             "cost" => s.cost(&r, &v).await,

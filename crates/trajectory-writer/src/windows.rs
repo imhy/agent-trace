@@ -20,7 +20,7 @@ fn accumulate(totals: &mut BTreeMap<i64, (i64, i64)>, edges: &[Value], sign: i64
             .as_str()
             .context("missing end time")?
             .parse()?;
-        let bucket = t.timestamp().div_euclid(300) * 300;
+        let bucket = trajectory_model::five_minute_window(t.timestamp());
         let value = totals.entry(bucket).or_default();
         value.0 += sign;
         if matches!(edge["status"].as_str(), Some("error" | "timeout")) {
@@ -31,6 +31,23 @@ fn accumulate(totals: &mut BTreeMap<i64, (i64, i64)>, edges: &[Value], sign: i64
 }
 
 impl Windows {
+    /// Rebase corrected windows on every contributing member at the predecessor cut.
+    pub fn reset_windows(
+        &mut self,
+        windows: &std::collections::BTreeSet<i64>,
+        members: &[Value],
+    ) -> Result<()> {
+        let mut base = Self::restore(members)?;
+        for window in windows {
+            if let Some(population) = base.0.remove(window) {
+                self.0.insert(*window, population);
+            } else {
+                self.0.remove(window);
+            }
+        }
+        Ok(())
+    }
+
     pub fn restore(edges: &[Value]) -> Result<Self> {
         let mut state = Self::default();
         accumulate(&mut state.0, edges, 1)?;

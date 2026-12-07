@@ -123,6 +123,11 @@ CREATE TABLE IF NOT EXISTS monitor_run (
     output_table jsonb NOT NULL,
     UNIQUE(rule_name,rule_version,release_id)
 );
+-- The per-project catalog publishes the Lance pin in the execution/outbox transaction.
+CREATE TABLE IF NOT EXISTS monitor_export_directory (
+    singleton boolean PRIMARY KEY DEFAULT true CHECK (singleton),
+    table_pin jsonb NOT NULL
+);
 CREATE TABLE IF NOT EXISTS monitor_outbox (
     action_key text PRIMARY KEY,
     execution_key text NOT NULL REFERENCES monitor_run(execution_key),

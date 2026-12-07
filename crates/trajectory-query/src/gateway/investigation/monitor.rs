@@ -1,5 +1,6 @@
 //! Versioned rules consume published cuts. Each committed execution pins its immutable Lance results.
 mod delivery;
+mod exports;
 use super::{stats::RunId, views, *};
 use futures::TryStreamExt;
 use lance::dataset::builder::DatasetBuilder;
@@ -177,6 +178,7 @@ async fn sync(
         let retired: bool = sqlx::query_scalar("SELECT EXISTS(SELECT 1 FROM investigation_definition WHERE kind='rule' AND name=$1 AND version>$2 AND release_id<=$3)")
             .bind(name).bind(version).bind(cut).fetch_one(&mut *tx).await?;
         ensure!(!retired, "rule version superseded at this release");
+        exports::append(g, &mut tx, &execution, cut, &evaluations).await?;
         let table =
             trajectory_writer::monitor::stage(&g.storage, &g.catalog.1, evaluations).await?;
         ensure!(
@@ -201,13 +203,16 @@ async fn sync(
 pub(super) async fn query(s: &Server, r: &Reader, v: &Value, op: &str) -> Result<Value> {
     let scope = string(v, "scope")?;
     let g = s.project(r, scope)?;
-    let name = string(v, "name")?;
-    let version = v["version"].as_i64().context("missing rule version")?;
     let cut = v["release"]
         .as_i64()
         .filter(|n| *n > 0)
         .context("expected an explicit sealed release")?;
     let release = g.pin(Some(cut)).await?;
+    if op == "monitor-exports-for-run" {
+        return exports::for_run(g, r, scope, release.id, v).await;
+    }
+    let name = string(v, "name")?;
+    let version = v["version"].as_i64().context("missing rule version")?;
     if op == "save-rule" {
         ensure!(r.grants[scope].manage, "rule management denied");
         let rule: Rule = serde_json::from_value(v["spec"].clone())?;

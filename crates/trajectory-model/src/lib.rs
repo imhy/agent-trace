@@ -32,6 +32,11 @@ pub const TURN_SUMMARIES: &str = "thread_turn_summaries";
 pub const TRACE_SUMMARIES: &str = "trace_summaries";
 pub const ACTIVITY: &str = "completed_root_usage_5m";
 pub const CONTRIBUTIONS: &str = "run_contributions";
+pub const STREAM_WINDOW: &str = "stream_window_epoch_s";
+
+pub fn five_minute_window(epoch_seconds: i64) -> i64 {
+    epoch_seconds.div_euclid(300) * 300
+}
 pub const LATENCY: &str = "latency_per_5m";
 pub const TABLES: [&str; 6] = [
     "raw_receipts",
