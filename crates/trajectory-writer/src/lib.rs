@@ -19,7 +19,7 @@ use std::{
 };
 use trajectory_catalog::{Catalog, TableVersion, Tables};
 use trajectory_journal::Journal;
-use trajectory_model::{LATENCY, Storage, TOOL_ERRORS};
+use trajectory_model::{LATENCY, Storage, TABLES, TOOL_ERRORS};
 use trajectory_trace::directory;
 
 pub fn schema(name: &str) -> Arc<Schema> {
@@ -319,12 +319,16 @@ pub async fn project_once(
     } else {
         None
     };
-    let base = previous
-        .as_ref()
-        .filter(|r| !compact && r.tables.contains_key(LATENCY))
-        .and_then(|r| r.index_base);
-    let incremental = base.is_some();
     let tables = previous.as_ref().map(|r| &r.tables);
+    // A complete projection and its journal cut suffice to resume, including
+    // releases published before or after the legacy page-directory format.
+    let incremental = !compact
+        && tables.is_some_and(|tables| TABLES.iter().all(|name| tables.contains_key(*name)));
+    let directory_base = if incremental {
+        previous.as_ref().and_then(|release| release.index_base)
+    } else {
+        Some(claim.predecessor + 1)
+    };
     let mut rebuild_latency = false;
     if incremental && state.at != Some(claim.predecessor) {
         let tables = tables.unwrap();
@@ -477,32 +481,38 @@ pub async fn project_once(
             ))
         }
     }));
-    let (versions, mut pages, failed_pages, order_pages) = tokio::try_join!(
-        datasets,
-        directory::pack(
-            store.as_ref(),
-            format!("{root}/nodes"),
-            directory::NODES,
-            old_nodes,
-            nodes
-        ),
-        directory::pack(
-            store.as_ref(),
-            format!("{root}/failures"),
-            directory::FAILURES,
-            old_failures,
-            failures
-        ),
-        directory::pack(
-            store.as_ref(),
-            format!("{root}/ordered"),
-            directory::ORDERED_RUNS,
-            ordered_before,
-            ordered_after
-        )
-    )?;
-    pages.extend(failed_pages);
-    pages.extend(order_pages);
+    let legacy_pages = async {
+        if directory_base.is_none() {
+            return Ok::<_, anyhow::Error>(Vec::new());
+        }
+        let (mut pages, failed_pages, order_pages) = tokio::try_join!(
+            directory::pack(
+                store.as_ref(),
+                format!("{root}/nodes"),
+                directory::NODES,
+                old_nodes,
+                nodes
+            ),
+            directory::pack(
+                store.as_ref(),
+                format!("{root}/failures"),
+                directory::FAILURES,
+                old_failures,
+                failures
+            ),
+            directory::pack(
+                store.as_ref(),
+                format!("{root}/ordered"),
+                directory::ORDERED_RUNS,
+                ordered_before,
+                ordered_after
+            )
+        )?;
+        pages.extend(failed_pages);
+        pages.extend(order_pages);
+        Ok(pages)
+    };
+    let (versions, pages) = tokio::try_join!(datasets, legacy_pages)?;
     let manifest: Tables = versions.into_iter().collect();
     if trajectory_model::setting("TRAJECTORY_LEXICAL_SIDECAR", "off") == "on" {
         use object_store::{ObjectStoreExt, path::Path};
@@ -521,12 +531,7 @@ pub async fn project_once(
     }
     trajectory_model::crash_checkpoint("after-staging");
     let id = catalog
-        .publish_with_index(
-            &claim,
-            &manifest,
-            Some(base.unwrap_or(claim.predecessor + 1)),
-            &pages,
-        )
+        .publish_with_index(&claim, &manifest, directory_base, &pages)
         .await?;
     trajectory_model::crash_checkpoint("after-publish");
     state.at = Some(id);

@@ -121,16 +121,24 @@ def check():
             )
             == "2"
         )
-        # An unindexed predecessor has the Stage E manifest contract. Read it via
-        # SQL, bootstrap a complete directory once, and preserve old run revisions.
+        # Simulate a complete predecessor with no page directory. The next
+        # writer process must resume from its cut and retain its table lineage.
         trial.admin("UPDATE release SET index_base=NULL WHERE id=3")
         scan = trial.cli("trace", trace, "--release", "R3", "--page-size", "64")
         assert collect_nodes(trial, trace, scan) == corrected_nodes
         old = trial.cli("trace", "run-00", "--release", "R3")
         assert trial.cli("run", "run-00", "run-00", "--release", "R3")["node"] == old["nodes"][0]
         trial.accept(batch("upgrade", 0, event("extra", "extra", "e", "run.started", START)))
+        # Replaying the historical range would now fail the segment digest check.
+        trial.admin("UPDATE segment SET digest='unreadable' WHERE object_key IN "
+                    "(SELECT object_key FROM receipt_batch WHERE token='first')")
         trial.publish()
-        assert trial.admin("SELECT index_base FROM release WHERE id=4") == "4"
+        assert trial.admin("SELECT index_base IS NULL FROM release WHERE id=4") == "t"
+        assert trial.admin("SELECT count(*) FROM release_index_page WHERE release_id=4") == "0"
+        assert trial.admin("SELECT count(DISTINCT tables->'raw_receipts'->>'uri') "
+                           "FROM release WHERE id IN (3,4)") == "1"
+        assert trial.sql("SELECT count(*) AS n FROM raw_receipts WHERE batch_token='upgrade'",
+                         "R4")["rows"] == [{"n": 1}]
         assert trial.cli("trace", "run-00", "--release", "R4")["nodes"] == old["nodes"]
         upgraded = trial.cli("trace", trace, "--release", "R4", "--page-size", "64")
         assert collect_nodes(trial, trace, upgraded) == corrected_nodes
