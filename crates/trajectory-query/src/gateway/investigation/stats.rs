@@ -299,19 +299,31 @@ impl Summary {
         self.count += bucket.run_count;
         self.errors += bucket.errors;
         self.latencies.extend(bucket.latencies_ns);
-        self.add_usage(bucket.usage)
+        self.add_usage(&bucket.usage)
     }
 
-    fn add_usage(&mut self, usage: Usage) -> Result<()> {
+    fn add_usage(&mut self, usage: &Usage) -> Result<()> {
         self.tokens += usage.tokens.parse::<u128>()?;
         self.token_samples += usage.token_samples;
         self.cost_samples += usage.cost_samples;
-        for amount in usage.amounts {
-            *self.amounts.entry(amount.currency).or_default() +=
+        for amount in &usage.amounts {
+            *self.amounts.entry(amount.currency.clone()).or_default() +=
                 BigDecimal::new(amount.units.parse()?, amount.scale);
         }
         Ok(())
     }
+    pub(super) fn add_group(
+        &mut self,
+        failed: bool,
+        duration: Option<i64>,
+        usage: &Usage,
+    ) -> Result<()> {
+        self.count += 1;
+        self.errors += usize::from(failed);
+        self.latencies.extend(duration);
+        self.add_usage(usage)
+    }
+
     pub fn finish(mut self) -> Value {
         self.latencies.sort_unstable();
         let quantile = |p: usize| {
@@ -351,7 +363,7 @@ pub(super) fn span(group: &[&Member]) -> (Option<DateTime<Utc>>, Option<i64>) {
 type Bins = BTreeMap<(i64, Option<String>), Summary>;
 
 #[derive(Deserialize)]
-struct TraceSummary {
+struct GroupSummary {
     source_ns: String,
     start_time: DateTime<Utc>,
     duration_ns: Option<i64>,
@@ -362,7 +374,8 @@ struct TraceSummary {
     usage: Usage,
 }
 
-async fn add_traces(
+async fn add_groups(
+    table: &str,
     g: &Gateway,
     reader: &Reader,
     at: &Release,
@@ -378,11 +391,14 @@ async fn add_traces(
             Some("UTC".into()),
         )))
     };
-    let mut frame = ctx.table(trajectory_model::TRACE_SUMMARIES).await?.filter(
+    let mut frame = ctx.table(table).await?.filter(
         col("start_time")
             .gt_eq(ts(lo)?)
             .and(col("start_time").lt(ts(hi)?)),
     )?;
+    if let Some(thread) = &req.thread_id {
+        frame = frame.filter(col("thread_id").eq(lit(thread.clone())))?;
+    }
     if let Some(status) = &req.filter.status {
         frame = frame.filter(col("status").eq(lit(status.clone())))?;
     }
@@ -391,20 +407,17 @@ async fn add_traces(
     let mut stream = frame.execute_stream().await?;
     while let Some(batch) = stream.try_next().await? {
         for row in rows(&[batch])? {
-            let trace: TraceSummary = serde_json::from_value(row)?;
-            let failed = matches!(trace.status.as_str(), "timeout" | "error");
+            let group: GroupSummary = serde_json::from_value(row)?;
+            let failed = matches!(group.status.as_str(), "timeout" | "error");
             let dimension = req.dimension.and_then(|dim| match dim {
-                Dimension::Status => Some(trace.status),
-                Dimension::SourceNs => Some(trace.source_ns),
-                Dimension::ThreadId => trace.thread_id,
-                Dimension::UserId => trace.user_id.filter(|id| !hidden.contains(id)),
+                Dimension::Status => Some(group.status),
+                Dimension::SourceNs => Some(group.source_ns),
+                Dimension::ThreadId => group.thread_id,
+                Dimension::UserId => group.user_id.filter(|id| !hidden.contains(id)),
             });
-            let bucket = trace.start_time.timestamp().div_euclid(width) * width;
+            let bucket = group.start_time.timestamp().div_euclid(width) * width;
             let summary = bins.entry((bucket, dimension)).or_default();
-            summary.count += 1;
-            summary.errors += usize::from(failed);
-            summary.latencies.extend(trace.duration_ns);
-            summary.add_usage(trace.usage)?;
+            summary.add_group(failed, group.duration_ns, &group.usage)?;
         }
     }
     Ok(())
@@ -458,18 +471,19 @@ pub(super) async fn query(
     let mut result = json!({"scope":req.scope, "release":release.id, "grain":req.grain,
         "quantile":"exact_nearest_rank", "policy":reader.policy, "currency":"reported per currency",
         "dimension":req.dimension, "bucket_seconds":req.bucket_seconds, "start":req.start, "end":req.end});
-    if req.grain == Grain::Trace
+    let table = match req.grain {
+        Grain::Trace if req.thread_id.is_none() => Some(trajectory_model::TRACE_SUMMARIES),
+        Grain::Turn => Some(trajectory_model::TURN_SUMMARIES),
+        _ => None,
+    };
+    if let Some(table) = table.filter(|table| release.tables.contains_key(*table))
         && !drill
         && !req.exhaustive
-        && req.thread_id.is_none()
         && req.feedback_key.is_none()
         && reader.grants[&req.scope].hidden_runs.is_empty()
-        && release
-            .tables
-            .contains_key(trajectory_model::TRACE_SUMMARIES)
     {
-        add_traces(g, reader, &release, &req, &mut bins).await?;
-        result["input"] = json!(trajectory_model::TRACE_SUMMARIES);
+        add_groups(table, g, reader, &release, &req, &mut bins).await?;
+        result["input"] = json!(table);
         result["buckets"] = json!(bucket_rows(bins));
         return Ok(result);
     }

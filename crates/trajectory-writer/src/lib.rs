@@ -13,6 +13,7 @@ mod replay;
 pub use replay::nodes as replay_nodes;
 mod schema_upgrade;
 mod trace_summaries;
+mod turn_summaries;
 mod windows;
 use anyhow::{Context, Result};
 use arrow_array::{RecordBatch, RecordBatchIterator};
@@ -36,6 +37,9 @@ use trajectory_model::{LATENCY, Storage, TABLES, TOOL_ERRORS};
 pub fn schema(name: &str) -> Arc<Schema> {
     use DataType::{Int64, Utf8};
     let time = DataType::Timestamp(TimeUnit::Nanosecond, Some("UTC".into()));
+    if name == trajectory_model::TURN_SUMMARIES {
+        return turn_summaries::schema();
+    }
     if name == trajectory_model::TRACE_SUMMARIES {
         return trace_summaries::schema();
     }
@@ -204,6 +208,7 @@ pub fn schema(name: &str) -> Arc<Schema> {
 
 fn indexed_columns(name: &str) -> &'static [&'static str] {
     match name {
+        trajectory_model::TURN_SUMMARIES => &["thread_id", "start_time", "turn_id"],
         trajectory_model::TRACE_SUMMARIES => &["trace_id", "start_time", "status"],
         trajectory_model::ACTIVITY => &["trace_id", "user_id", "window_epoch_s"],
         trajectory_model::PAYLOAD_BINDINGS => {
@@ -519,6 +524,9 @@ pub async fn project_once(
         }
         activity::bootstrap(storage, &root, &mut manifest).await?;
         trace_summaries::bootstrap(storage, &root, &mut manifest).await?;
+        if !manifest.contains_key(trajectory_model::TURN_SUMMARIES) {
+            turn_summaries::stage(storage, &root, None, &Default::default(), &mut manifest).await?;
+        }
         feedback::bootstrap(storage, &root, &mut manifest).await?;
         payload_bindings::bootstrap(catalog, storage, &root, &mut manifest).await?;
         stage_lexical(catalog, storage, &manifest["runs"]).await?;
@@ -706,6 +714,11 @@ pub async fn project_once(
     } else {
         None
     };
+    let affected_threads = prior_runs
+        .iter()
+        .chain(&runs)
+        .filter_map(|row| row["thread_id"].as_str().map(str::to_owned))
+        .collect();
     let (event_delete, events) = changes(
         prior_events,
         events,
@@ -770,6 +783,14 @@ pub async fn project_once(
     }
     activity::bootstrap(storage, &root, &mut manifest).await?;
     trace_summaries::bootstrap(storage, &root, &mut manifest).await?;
+    turn_summaries::stage(
+        storage,
+        &root,
+        table(trajectory_model::TURN_SUMMARIES),
+        &affected_threads,
+        &mut manifest,
+    )
+    .await?;
     payload_bindings::bootstrap(catalog, storage, &root, &mut manifest).await?;
     stage_lexical(catalog, storage, &manifest["runs"]).await?;
     trajectory_model::crash_checkpoint("after-staging");

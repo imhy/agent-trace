@@ -78,6 +78,48 @@ def smoke():
         s.write_policy()
         rejects(s.api, "get-run", dict(scope=scope, release=1, run_id="r2", trace_id="trace-2", source_ns="native"))
         assert not get("query-threads",dict(scope=scope,release=1,min_errors=1))["rows"]
+        # Exercise complete-project headers separately from restricted membership.
+        # T2 consists of two runs from different traces. T0 has no end.
+        s.grants[scope]["hidden_runs"] = []
+        s.write_policy()
+        summary_cases = []
+        def summary(cut, thread, expected, path="thread_turn_summaries", **options):
+            req = dict(scope=scope, release=cut, thread_id=thread, **options)
+            reply = s.api("thread-stats", req)
+            exact = s.api("thread-stats", {**req, "exhaustive":True})
+            assert reply["rows"] == exact["rows"] and reply["population"]["input"] == path, (req,reply,exact)
+            assert reply["population"]["policy"] == exact["population"]["policy"]
+            actual = [(v["window"]["turns"], v["window"]["runs"], v["window"]["errors"],
+                       v["window"]["p95_ns"],v["window"]["latency_samples"]) for v in reply["rows"]]
+            assert actual == expected, (req,actual,expected)
+            summary_cases.append(dict(request=req,input=path,actual=actual,expected=expected))
+        summary(1,"H",[(3,3,1,0,3)])
+        summary(3,"H",[(2,2,1,0,2)])
+        summary(3,"J",[(1,1,0,0,1)])
+        full = [(3,4,1,1_800_000_000_000,2)]
+        summary(4,"H",full)
+        summary(4,"H",[(2,3,1,1_800_000_000_000,1)],start=tie_time,end="2026-01-01T11:00:00Z")
+        summary(4,"H",[],member_status="timeout")
+        summary(4,"H",full,root_status="error")
+        summary(4,"K",[(1,1,0,None,0)])
+        req_stats = dict(scope=scope,release=4,grain="turn",thread_id="H",start=tie_time,
+                         end="2026-01-01T11:00:00Z",bucket_seconds=3600)
+        grouped = s.api("group-stats",req_stats)
+        exact_stats = s.api("group-stats",{**req_stats,"exhaustive":True})
+        assert grouped["input"] == "thread_turn_summaries" and grouped["buckets"] == exact_stats["buckets"]
+        stat = grouped["buckets"][0]["stats"]
+        assert (stat["count"], stat["errors"], stat["p95_ns"]) == (2,1,1_800_000_000_000)
+        plan = s.sql("AT RELEASE 'R4' EXPLAIN ANALYZE SELECT turn_id FROM thread_turn_summaries WHERE thread_id='H'")
+        assert any("thread_id_btree" in r["plan"] and "ScalarIndexQuery" in r["plan"] for r in plan), plan
+        from stage_b import sql_admin
+        sql_admin(s.env[0]["DATABASE_URL"], "UPDATE release SET tables=tables-'thread_turn_summaries' WHERE id=4")
+        s.restart_query()
+        summary(4,"H",full,path="run_contributions")
+        assert s.project(compact=True).strip() == "Published R5"
+        summary(5,"H",full)
+        s.grants[scope]["hidden_runs"] = ["r2"]
+        s.write_policy()
+        summary(5,"H",[(3,3,0,1_800_000_000_000,2)],path="run_contributions")
         plans = {}
         for direction, sql, index in [
             ("thread_to_turns", "SELECT turn_id FROM run_contributions WHERE thread_id='H'", "thread_id_btree"),
@@ -87,6 +129,7 @@ def smoke():
             assert any("ScalarIndexQuery" in line["plan"] and index in line["plan"] for line in plans[direction]), plans
         return dict(family="Q08",fixture="query_threads.py",caller="fixture-reader",scope=scope,cases=cases,
                     membership_plans=plans,reverse_memberships=reverse_memberships,
+                    turn_trial=dict(cases=summary_cases,plan=plan,turn_statistics=stat),
                     expected=dict(threads=["H"],turns=["T1","T2"],messages=["m1","m2"],lifetime=[2,1],window=[1,0]))
 
 

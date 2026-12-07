@@ -37,49 +37,58 @@ pub(super) fn rows(runs: &[Value]) -> Result<Vec<Value>> {
     }
     let mut rows = Vec::with_capacity(groups.len());
     for ((project, source, trace), group) in groups {
-        let mut start: Option<DateTime<Utc>> = None;
-        let mut end: Option<DateTime<Utc>> = None;
-        let mut complete = true;
-        let mut failed = false;
-        let mut usage = contributions::Usage::default();
-        for run in &group {
-            if let Some(text) = run["start_time"].as_str() {
-                let t = text.parse()?;
-                start = Some(start.map_or(t, |old| old.min(t)));
-            }
-            if let Some(text) = run["end_time"].as_str() {
-                end = end.max(Some(text.parse()?));
-            } else {
-                complete = false;
-            }
-            failed |= matches!(run["status"].as_str(), Some("error" | "timeout"));
-            usage.add(run);
-        }
-        let status = if group.len() == 1 {
-            group[0]["status"].as_str().context("missing run status")?
-        } else if failed {
-            "error"
-        } else if complete {
-            "ok"
-        } else {
-            "open"
-        };
-        let duration = start
-            .zip(end)
-            .filter(|(lo, hi)| complete && hi >= lo)
-            .and_then(|(lo, hi)| (hi - lo).num_nanoseconds());
-        let shared = |name: &str| {
-            let value = &group[0][name];
-            group.iter().all(|r| r[name] == *value).then_some(value)
-        };
-        let mut row = json!({
-            "project_id": project, "source_ns": source, "trace_id": trace, "start_time": start,
-            "duration_ns": duration, "status": status, "thread_id": shared("thread_id"), "user_id": shared("user_id")
-        });
-        usage.write(&mut row);
+        let (mut row, _) = group_summary(&group)?;
+        row["project_id"] = json!(project);
+        row["source_ns"] = json!(source);
+        row["trace_id"] = json!(trace);
         rows.push(row);
     }
     Ok(rows)
+}
+
+/// The caller supplies every winning run in one declared trace or turn.
+pub(super) fn group_summary(group: &[&Value]) -> Result<(Value, usize)> {
+    let mut start: Option<DateTime<Utc>> = None;
+    let mut end: Option<DateTime<Utc>> = None;
+    let mut complete = true;
+    let mut errors = 0_usize;
+    let mut usage = contributions::Usage::default();
+    for run in group {
+        if let Some(text) = run["start_time"].as_str() {
+            let t = text.parse()?;
+            start = Some(start.map_or(t, |old| old.min(t)));
+        }
+        if let Some(text) = run["end_time"].as_str() {
+            end = end.max(Some(text.parse()?));
+        } else {
+            complete = false;
+        }
+        errors += usize::from(matches!(run["status"].as_str(), Some("error" | "timeout")));
+        usage.add(run);
+    }
+    let status = if group.len() == 1 {
+        group[0]["status"].as_str().context("missing run status")?
+    } else if errors > 0 {
+        "error"
+    } else if complete {
+        "ok"
+    } else {
+        "open"
+    };
+    let duration = start
+        .zip(end)
+        .filter(|(lo, hi)| complete && hi >= lo)
+        .and_then(|(lo, hi)| (hi - lo).num_nanoseconds());
+    let shared = |name: &str| {
+        let value = &group[0][name];
+        group.iter().all(|r| r[name] == *value).then_some(value)
+    };
+    let mut row = json!({
+        "start_time": start,
+        "duration_ns": duration, "status": status, "thread_id": shared("thread_id"), "user_id": shared("user_id")
+    });
+    usage.write(&mut row);
+    Ok((row, errors))
 }
 
 pub(super) async fn bootstrap(storage: &Storage, root: &str, manifest: &mut Tables) -> Result<()> {
