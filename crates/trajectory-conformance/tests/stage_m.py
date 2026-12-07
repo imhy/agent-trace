@@ -15,7 +15,7 @@ import tempfile
 import time
 import uuid
 from urllib.parse import urlsplit, urlunsplit
-from lance_index_trials import record as index_trial_record
+from lance_index_trials import record as index_trial_record, scored_record
 from stage_b import BIN, ROOT, free_address, sql_admin
 from stage_e import write_json
 from stage_l import hardware_renderer
@@ -563,7 +563,7 @@ class Run:
         self.save()
         return failures
 
-    def bench(self):
+    def bench(self, smoke_requirements):
         failures = []
         for name, cmd in [
             ("baseline-a", ["make", "test"]),
@@ -590,6 +590,7 @@ class Run:
                 "sha256": sha(ordered), "path": str(ordered),
                 "within_read_budget": data.get("within_read_budget", False),
                 "cold_p95_byte_ratio": data.get("primary_cold_p95_byte_ratio"),
+                "history_multiplier": data["history_rows"]["large"] / data["history_rows"]["small"],
             }
         try:
             self.step(
@@ -651,7 +652,9 @@ class Run:
                 comparisons[check] = {"verdict": "failed", "error": str(error)}
                 failures.append(str(error))
         self.data["comparisons"] = comparisons
-        gates = []
+        matrix, gates = scored_record(
+            smoke_requirements, self.data.get("point_lookup"), self.data.get("ordered_first_page"))
+        self.data["index_requirements"] = matrix
         if (
             comparisons.get("E21", {}).get("results", {}).get("independent_nvme_loss")
             != "verified"
@@ -714,7 +717,7 @@ def main():
         write_json(REPORT, report)
         try:
             with run.infra():
-                failures = run.smoke() if phase == "smoke" else run.bench()
+                failures = run.smoke() if phase == "smoke" else run.bench(report["smoke"].get("index_requirements", {}))
                 if failures:
                     raise RuntimeError(" | ".join(failures))
                 assert candidate == identity(capture), "candidate artifacts changed"

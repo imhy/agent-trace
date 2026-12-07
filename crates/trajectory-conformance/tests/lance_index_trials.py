@@ -210,6 +210,35 @@ def record(results, families, pruning=None, scalar_ranges=None):
     return entries
 
 
+def scored_record(smoke, point, ordered):
+    """Combine exact smoke and history measurements from the same frozen artifacts."""
+    matrix = {f"I{n:02}": dict(smoke.get(f"I{n:02}", {"status": "missing"})) for n in range(1, 20)}
+    if point:
+        entry = matrix["I02"]
+        entry["history"] = point
+        if entry.get("trial") == "Q02" and point["traces"] == 21 and point["history_multiplier"] >= 10:
+            if point["within_planning_budget"]:
+                entry["status"] = "trial passed"
+                entry.pop("remaining", None)
+            else:
+                entry["status"] = "budget missed"
+    if ordered:
+        entry = matrix["I03"]
+        entry["history"] = ordered
+        if entry.get("trial") == "Q03" and ordered["history_multiplier"] >= 10:
+            if not ordered["within_read_budget"]:
+                entry["status"] = "budget missed"
+            elif set(entry.get("verified_orders", [])) >= {"newest runs", "oldest runs", "newest roots", "oldest roots"}:
+                entry["status"] = "trial passed"
+                entry.pop("remaining", None)
+            else:
+                entry["remaining"] = "qualify the remaining public run and root orders"
+    permitted = {"I06": "disabled", "I12": "disabled", "I18": "deferred"}
+    gates = [f"{index} {entry['status']}" for index, entry in matrix.items()
+             if entry["status"] != "trial passed" and entry["status"] != permitted.get(index)]
+    return matrix, gates
+
+
 def sha(path):
     with path.open("rb") as f:
         return hashlib.file_digest(f, "sha256").hexdigest()
