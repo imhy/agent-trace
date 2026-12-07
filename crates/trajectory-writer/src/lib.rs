@@ -4,6 +4,8 @@ mod experiments;
 mod indexes;
 pub mod latency;
 pub mod projection;
+mod replay;
+pub use replay::nodes as replay_nodes;
 mod schema_upgrade;
 mod windows;
 use anyhow::{Context, Result};
@@ -28,6 +30,9 @@ use trajectory_model::{LATENCY, Storage, TABLES, TOOL_ERRORS};
 pub fn schema(name: &str) -> Arc<Schema> {
     use DataType::{Int64, Utf8};
     let time = DataType::Timestamp(TimeUnit::Nanosecond, Some("UTC".into()));
+    if name == trajectory_model::REPLAY {
+        return replay::schema();
+    }
     if name == trajectory_model::experiment::TABLE {
         return experiments::schema();
     }
@@ -118,6 +123,7 @@ pub fn schema(name: &str) -> Arc<Schema> {
 
 fn indexed_columns(name: &str) -> &'static [&'static str] {
     match name {
+        trajectory_model::REPLAY => &["trace_id", "replay_key"],
         trajectory_model::experiment::TABLE => &["dataset_id", "identity_key", "feedback_key"],
         "runs" => &["trace_id", "run_id", "start_order_key"],
         "trace_edges" => &["trace_id"],
@@ -391,7 +397,10 @@ pub async fn project_once(
     let incremental =
         tables.is_some_and(|tables| TABLES.iter().all(|name| tables.contains_key(*name)));
     if compact && let Some(release) = previous.as_ref().filter(|_| incremental) {
-        let manifest = compaction::compact_tables(catalog, storage, &release.tables).await?;
+        let mut manifest = compaction::compact_tables(catalog, storage, &release.tables).await?;
+        if !manifest.contains_key(trajectory_model::REPLAY) {
+            replay::publish(storage, &root, &mut manifest, None, None).await?;
+        }
         stage_lexical(catalog, storage, &manifest["runs"]).await?;
         trajectory_model::crash_checkpoint("after-staging");
         let id = catalog.publish(&claim, &manifest).await?;
@@ -483,6 +492,12 @@ pub async fn project_once(
         prior_runs = read_rows(storage, &t["runs"], &[], None).await?;
     }
     assign_revisions(&mut runs, &prior_runs, claim.predecessor + 1);
+    let previous_replay = tables
+        .filter(|_| incremental)
+        .and_then(|t| t.get(trajectory_model::REPLAY));
+    let replay_nodes = (!incremental || previous_replay.is_some())
+        .then(|| replay::nodes(&runs, &edges))
+        .transpose()?;
     let (window_filter, windows) = state.windows.change(project, &prior_edges, &edges)?;
     let change = state
         .latency
@@ -556,7 +571,8 @@ pub async fn project_once(
             ))
         }
     }));
-    let manifest: Tables = datasets.await?.into_iter().collect();
+    let mut manifest: Tables = datasets.await?.into_iter().collect();
+    replay::publish(storage, &root, &mut manifest, previous_replay, replay_nodes).await?;
     stage_lexical(catalog, storage, &manifest["runs"]).await?;
     trajectory_model::crash_checkpoint("after-staging");
     let id = catalog.publish(&claim, &manifest).await?;

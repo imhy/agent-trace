@@ -452,6 +452,9 @@ async fn dispatch(
     };
     let result = async {
         match op.as_str() {
+            "trace-members" | "trace-roots" => {
+                lookup::trace_members(&s, &r, &v, op == "trace-roots").await
+            }
             "get-run" | "get-runs" | "attachment" => lookup::query(&s, &r, &v, &op).await,
             "list" => s.list(&r, serde_json::from_value(v)?).await,
             "replay-session" => replay::open(&s, &r, &v).await,

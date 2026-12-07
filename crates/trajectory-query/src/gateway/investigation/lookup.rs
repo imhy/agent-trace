@@ -169,3 +169,40 @@ pub(super) async fn query(
               "body":base64::engine::general_purpose::STANDARD.encode(body),"io":io}),
     )
 }
+
+pub(super) async fn trace_members(
+    server: &Server,
+    reader: &Reader,
+    v: &Value,
+    roots: bool,
+) -> Result<Value> {
+    let scope = string(v, "scope")?;
+    let gateway = server.project(reader, scope)?;
+    let release = cut(gateway, v).await?;
+    let mut sql = String::from(
+        "SELECT source_ns,trace_id,run_id,parent_run_id FROM runs WHERE source_ns=$1 AND trace_id=$2",
+    );
+    if roots {
+        sql.push_str(" AND parent_run_id IS NULL");
+    }
+    sql.push_str(" ORDER BY run_id");
+    let args = ["source_ns", "trace_id"]
+        .map(|key| Ok(ScalarValue::Utf8(Some(string(v, key)?.into()))))
+        .into_iter()
+        .collect::<Result<Vec<_>>>()?;
+    let rows: Vec<_> = pinned_rows(gateway, &release, &sql, args)
+        .await?
+        .into_iter()
+        .filter(|row| reader.visible(scope, &row["run_id"]))
+        .map(|mut row| {
+            if row["parent_run_id"]
+                .as_str()
+                .is_some_and(|id| reader.grants[scope].hidden_runs.contains(id))
+            {
+                row["parent_run_id"] = Value::Null;
+            }
+            row
+        })
+        .collect();
+    Ok(json!({"release":release.id,"rows":rows}))
+}

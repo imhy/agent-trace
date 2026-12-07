@@ -91,6 +91,8 @@ impl FlightAccess {
 }
 #[derive(Serialize, Deserialize)]
 struct CursorPosition {
+    #[serde(default)]
+    ranked: bool,
     trace_id: String,
     release: i64,
     #[serde(default)]
@@ -322,6 +324,7 @@ impl Gateway {
         let mut id = req.release.as_deref().map(release_id).transpose()?;
         let mut offset = 0;
         let mut after = None;
+        let mut use_ranked = true;
         if let Some(token) = req.cursor {
             let cursor: CursorPosition = handles::open(&self.secret, "trace-v1", &token)?;
             ensure!(
@@ -329,26 +332,123 @@ impl Gateway {
                 "cursor trace or release mismatch"
             );
             id = Some(cursor.release);
+            use_ranked = cursor.ranked;
             offset = cursor.offset;
             after = cursor.after;
         }
         let release = self.pin(id).await?;
         let ctx = self.trace_context(&release, &req.trace_id).await?;
+        let ranked =
+            use_ranked && (release.id < 0 || release.tables.contains_key(trajectory_model::REPLAY));
+        let mut nodes = if ranked {
+            let prefix = ordering::component(&req.trace_id);
+            let upper = format!("{prefix}~");
+            let low = after.as_ref().unwrap_or(&prefix);
+            let skip = if after.is_some() { 0 } else { offset };
+            let sql = format!("SELECT source_ns,trace_id,run_id,kind,id,parent_id,retry_of,status,start_time,end_time,
+                failed_attempts,revision,replay_issue,replay_key FROM trace_replay
+                WHERE replay_key > $1 AND replay_key < $2 ORDER BY replay_key LIMIT {} OFFSET {skip}",req.page_size+1);
+            let batches = ctx
+                .sql(&sql)
+                .await?
+                .with_param_values(vec![
+                    ScalarValue::Utf8(Some(low.to_owned())),
+                    ScalarValue::Utf8(Some(upper)),
+                ])?
+                .collect()
+                .await?;
+            rows(&batches)?
+        } else {
+            Self::legacy_trace_nodes(&ctx, &release, &req.trace_id, req.page_size, offset, after)
+                .await?
+        };
+        let mut ranked_after = None;
+        let available = nodes.len();
+        let mut bytes = 0;
+        let mut count = 0;
+        for node in nodes.iter_mut().take(req.page_size) {
+            node.as_object_mut().unwrap().remove("node_order");
+            let key = node.as_object_mut().unwrap().remove("replay_key");
+            bytes += serde_json::to_vec(node)?.len() + 1;
+            if bytes > 1024 * 1024 {
+                ensure!(
+                    count > 0,
+                    "one trace node exceeds the 1 MiB page payload limit"
+                );
+                break;
+            }
+            if let Some(key) = key {
+                ranked_after = key.as_str().map(str::to_owned);
+            }
+            count += 1;
+        }
+        nodes.truncate(count);
+        let more = count < available;
+        let next = if more {
+            let key = if let Some(rank) = ranked_after {
+                rank
+            } else {
+                let node = nodes.last().context("empty trace page")?;
+                let component = |field: &str| -> Result<String> {
+                    Ok(ordering::component(
+                        node[field].as_str().context("missing node identity")?,
+                    ))
+                };
+                let kind = if node["kind"] == "run" { "0!" } else { "1!" };
+                [
+                    component("trace_id")?,
+                    component("source_ns")?,
+                    component("run_id")?,
+                    kind.into(),
+                    component("id")?,
+                ]
+                .concat()
+            };
+            let mut position = CursorPosition {
+                ranked,
+                trace_id: req.trace_id,
+                release: release.id,
+                offset: offset + nodes.len(),
+                after: Some(key),
+            };
+            let mut token = handles::sign(&self.secret, "trace-v1", &position)?;
+            if token.len() > handles::MAX_HANDLE_BYTES {
+                position.after = None;
+                token = handles::sign(&self.secret, "trace-v1", &position)?;
+            }
+            Some(token)
+        } else {
+            None
+        };
+        Ok(TracePage {
+            release: crate::release_label(release.id),
+            nodes,
+            next_cursor: next,
+        })
+    }
+    async fn legacy_trace_nodes(
+        ctx: &SessionContext,
+        release: &Release,
+        trace: &str,
+        size: usize,
+        offset: usize,
+        after: Option<String>,
+    ) -> Result<Vec<Value>> {
         // Four-table releases predate the run revision column.
         let revision = if release.id < 0 || release.tables.contains_key(TOOL_ERRORS) {
             "revision"
         } else {
             "CAST(NULL AS BIGINT) AS revision"
         };
-        let mut args = vec![ScalarValue::Utf8(Some(req.trace_id.clone()))];
+        let mut args = vec![ScalarValue::Utf8(Some(trace.to_string()))];
         let (resume, skip) = if let Some(key) = after {
             let parts: Vec<_> = key.split('!').collect();
-            let [trace, source, run, kind, id, ""] = parts.as_slice() else {
+            let [encoded_trace, source, run, kind, id, ""] = parts.as_slice() else {
                 anyhow::bail!("invalid trace cursor key");
             };
             let decode =
                 |text: &str| -> Result<String> { Ok(String::from_utf8(hex::decode(text)?)?) };
-            ensure!(decode(trace)? == req.trace_id, "cursor trace mismatch");
+            ensure!(decode(encoded_trace)? == trace, "cursor trace mismatch");
             ensure!(matches!(*kind, "0" | "1"), "invalid cursor node kind");
             args.extend([
                 ScalarValue::Utf8(Some(decode(source)?)),
@@ -372,67 +472,14 @@ impl Gateway {
           UNION ALL
           SELECT source_ns, trace_id, run_id, 1, 'attempt', from_id, to_id, retry_of, status, start_time, end_time, NULL, NULL
           FROM trace_edges WHERE trace_id=$1 AND kind='attempt_of')
-          {resume} ORDER BY source_ns,run_id,node_order,id LIMIT {} OFFSET {skip}",req.page_size+1);
+          {resume} ORDER BY source_ns,run_id,node_order,id LIMIT {} OFFSET {skip}",size+1);
         let batches = ctx
             .sql(&sql)
             .await?
             .with_param_values(args)?
             .collect()
             .await?;
-        let mut nodes = rows(&batches)?;
-        let available = nodes.len();
-        let mut bytes = 0;
-        let mut count = 0;
-        for node in nodes.iter_mut().take(req.page_size) {
-            node.as_object_mut().unwrap().remove("node_order");
-            bytes += serde_json::to_vec(node)?.len() + 1;
-            if bytes > 1024 * 1024 {
-                ensure!(
-                    count > 0,
-                    "one trace node exceeds the 1 MiB page payload limit"
-                );
-                break;
-            }
-            count += 1;
-        }
-        nodes.truncate(count);
-        let more = count < available;
-        let next = if more {
-            let node = nodes.last().context("empty trace page")?;
-            let component = |field: &str| -> Result<String> {
-                Ok(ordering::component(
-                    node[field].as_str().context("missing node identity")?,
-                ))
-            };
-            let kind = if node["kind"] == "run" { "0!" } else { "1!" };
-            let key = [
-                component("trace_id")?,
-                component("source_ns")?,
-                component("run_id")?,
-                kind.into(),
-                component("id")?,
-            ]
-            .concat();
-            let mut position = CursorPosition {
-                trace_id: req.trace_id,
-                release: release.id,
-                offset: offset + nodes.len(),
-                after: Some(key),
-            };
-            let mut token = handles::sign(&self.secret, "trace-v1", &position)?;
-            if token.len() > handles::MAX_HANDLE_BYTES {
-                position.after = None;
-                token = handles::sign(&self.secret, "trace-v1", &position)?;
-            }
-            Some(token)
-        } else {
-            None
-        };
-        Ok(TracePage {
-            release: crate::release_label(release.id),
-            nodes,
-            next_cursor: next,
-        })
+        rows(&batches)
     }
     async fn run(&self, req: RunRequest) -> Result<Value> {
         ensure!(req.project == self.catalog.1.project, "invalid project");
