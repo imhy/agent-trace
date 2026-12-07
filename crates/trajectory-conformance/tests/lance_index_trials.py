@@ -195,6 +195,24 @@ def record(results, families, pruning=None, scalar_ranges=None):
                               "reference": "independent corrected root membership, usage and exact quantiles",
                               "bucket_cases": len(cases), "physical_fields": sorted(fields),
                               "remaining": "qualify trace and thread summaries at their declared grain"}
+    traces = families.get("Q09", {}).get("trace_trial", {})
+    turns = families.get("Q08", {}).get("turn_trial", {})
+    if entries["I14"]["status"] == "partial" and traces and turns:
+        def whole_groups(report, table, index):
+            cases = report["cases"]
+            return (any(index in row["plan"] and "ScalarIndexQuery" in row["plan"] for row in report["plan"])
+                    and {case["input"] for case in cases} == {table, "run_contributions"}
+                    and len({case["request"]["release"] for case in cases}) >= 3
+                    and all(case["actual"] == case["expected"] for case in cases))
+        if (whole_groups(traces, "trace_summaries", "status_btree")
+                and whole_groups(turns, "thread_turn_summaries", "thread_id_btree")
+                and turns["turn_statistics"]["p95_ns"] == 1_800_000_000_000):
+            entry = entries["I14"]
+            entry.pop("remaining")
+            entry.update(status="trial passed", trials=["Q08", "Q09", "Q12"],
+                         trace_cases=len(traces["cases"]), turn_cases=len(turns["cases"]),
+                         mechanism="versioned Lance trace, turn and completed-root summaries with exact run contributions",
+                         reference="independent grouped population, visibility, currency and nearest-rank quantiles at pinned cuts")
     if (entries["I19"]["status"] == "trial passed" and ordered.get("fragment_bound_expected")
             and ordered["fragment_bound_expected"] == ordered.get("fragment_bound_actual")):
         entries["I03"] = {"status": "partial", "trial": "Q03", "tier": "sealed",
@@ -259,7 +277,7 @@ def candidate(configuration):
     return {"agent_trace": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),
             "lance": source, "lock_sha256": sha(ROOT / "Cargo.lock"),
             "sha256": {name: sha(BIN / name) for name in BINARIES},
-            "fixtures_sha256": {name: sha(TESTS / name) for name in (*TRIALS.values(), "query_documents.py", "query_feedback.py", "query_adjacency.py", "query_threads.py", "query_tree.py", "query_links.py", "stage_h.py", "stage_f.py", "query_lookup.py", "query_payload_bindings.py", "query_activity.py")}}
+            "fixtures_sha256": {name: sha(TESTS / name) for name in (*TRIALS.values(), "query_documents.py", "query_feedback.py", "query_adjacency.py", "query_threads.py", "query_tree.py", "query_links.py", "stage_h.py", "stage_f.py", "query_lookup.py", "query_payload_bindings.py", "query_activity.py", "query_stats.py")}}
 
 
 def main():
@@ -321,6 +339,9 @@ def main():
     activity = subprocess.run([sys.executable, TESTS / "query_activity.py"], cwd=ROOT, stdout=subprocess.PIPE, text=True)
     if activity.returncode == 0:
         families["Q12"] = json.loads(activity.stdout)
+    stats = subprocess.run([sys.executable, TESTS / "query_stats.py"], cwd=ROOT, stdout=subprocess.PIPE, text=True)
+    if stats.returncode == 0:
+        families["Q09"] = json.loads(stats.stdout)
     engine = {}
     for key, example in (("fragment_pruning", "pruning_trial"), ("scalar_ranges", "scalar_range_trial")):
         trial = subprocess.run(["cargo", *config, "run", "--quiet", "--locked", "-p", "trajectory-writer",
@@ -330,11 +351,10 @@ def main():
     if before != candidate(config):
         raise RuntimeError("candidate changed during index qualification")
     print(json.dumps({"candidate": before, "trials": results, "query_families": families, **engine, "index_requirements": requirements}, sort_keys=True))
-    return int(bool(run.returncode or feedback.returncode or tree.returncode or adjacency.returncode or links.returncode or lookup.returncode or bindings.returncode or ordered.returncode or witnesses.returncode or threads.returncode or activity.returncode or not all(engine.values()))
-               or requirements["I14"]["status"] not in ("partial", "trial passed")
+    return int(bool(run.returncode or feedback.returncode or tree.returncode or adjacency.returncode or links.returncode or lookup.returncode or bindings.returncode or ordered.returncode or witnesses.returncode or threads.returncode or activity.returncode or stats.returncode or not all(engine.values()))
                or any(v["verdict"] != "passed" for v in results.values())
                or any(requirements[index]["status"] != "trial passed" for index in
-                      ("I01", "I04", "I05", "I07", "I08", "I09", "I10", "I11", "I13", "I15", "I17", "I19")))
+                      ("I01", "I04", "I05", "I07", "I08", "I09", "I10", "I11", "I13", "I14", "I15", "I17", "I19")))
 
 
 if __name__ == "__main__":
