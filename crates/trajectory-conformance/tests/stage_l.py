@@ -206,11 +206,16 @@ def trial(s, large=0):
             result["renderer"]=metrics
         if large:
             cadence = b.js("""(async()=>{
-                const frames = (async()=>{for(let i=0;i<6;i++) await new Promise(requestAnimationFrame); return true;})();
-                return Promise.race([frames,new Promise(r=>setTimeout(()=>r(false),2500))]);
+                const sample = async()=>{
+                    const times=[];
+                    for (let i=0;i<31;i++) times.push(await new Promise(requestAnimationFrame));
+                    return times.slice(1).map((t,i)=>t-times[i]);
+                };
+                return Promise.race([sample(),new Promise(r=>setTimeout(()=>r(null),4000))]);
             })()""")
             if not cadence:
                 raise RuntimeError("Browser display is suspended; the frame trial needs an active compositor")
+            result["idle_frame_p95_ms"] = sorted(cadence)[math.ceil(0.95 * len(cadence)) - 1]
             trace = "large"
             for off in range(0, large, 500):
                 rows = [

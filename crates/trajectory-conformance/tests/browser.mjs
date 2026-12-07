@@ -79,6 +79,10 @@ try {
   );
   await call("Runtime.enable");
   await call("Performance.enable");
+  // Browser infobars and window decorations differ by backend on Linux.
+  await call("Emulation.setDeviceMetricsOverride", {
+    width: 1280, height: 720, deviceScaleFactor: 1, mobile: false,
+  });
   const hw = await root("SystemInfo.getInfo"),
     version = await root("Browser.getVersion");
   console.log(

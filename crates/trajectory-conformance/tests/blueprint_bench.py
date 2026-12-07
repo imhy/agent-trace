@@ -648,6 +648,7 @@ def viewer(p, gpu_profile=None):
         ):
             result = trial(s, p["viewer_spans"])
             row = result["E20"] if "E20" in result else result
+            assert row["viewport"] == [1280, 720] and row["pixel_ratio"] == 1, row["viewport"]
             variants.append({"variant": backend, "measurements": row})
     return {"variants": variants}
 
