@@ -104,6 +104,12 @@ def smoke():
         for proc in replicas:
             stop(proc)
         assert s.send(0,next_batch)==second
+        # A fresh live reader must recover both batches from the archive.
+        # Physical compaction now reads sealed Lance fragments.
+        s.env[0]["TRAJECTORY_HOT_ARENA"] = "on"
+        s.restart_query()
+        assert s.sql("AT RELEASE 'LIVE' SELECT run_id FROM runs ORDER BY run_id") == [
+            {"run_id":"managed"}, {"run_id":"second"}]
         assert "Published" in s.project(compact=True)
         return {"check":"E21","topology":"three processes on one filesystem",
                 "durable_receipts":2,"quorum":[3,2],"failed_single_replica_ack":True,

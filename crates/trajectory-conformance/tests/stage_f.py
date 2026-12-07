@@ -143,6 +143,18 @@ def check():
         upgraded = trial.cli("trace", trace, "--release", "R4", "--page-size", "64")
         assert collect_nodes(trial, trace, upgraded) == corrected_nodes
         assert failed_page(trial, "R4") == failed_page(trial, "R3")
+        trial.accept(batch("pending", 1, event("pending", "pending", "e", "run.started", START)))
+        assert trial.publish(compact=True) == "Published R5"
+        assert trial.admin("SELECT count(DISTINCT input_cut) FROM release WHERE id IN (4,5)") == "1"
+        # The raw receipts table has several small fragments. The rewrite must
+        # create a new pinned version even with the old journal range unreadable.
+        assert trial.admin("SELECT count(DISTINCT tables->'raw_receipts') "
+                           "FROM release WHERE id IN (4,5)") == "2"
+        assert collect_nodes(trial, trace, upgraded) == corrected_nodes
+        assert collect_nodes(trial, trace, trial.cli("trace", trace, "--release", "R5")) == corrected_nodes
+        assert trial.cli("run", "pending", "pending", "--release", "R5")["node"] is None
+        assert trial.publish() == "Published R6"
+        assert trial.cli("run", "pending", "pending", "--release", "R6")["node"]["id"] == "pending"
         print(
             "Stage F passed correction, ordered top-20, multi-page cursor, keyed run, delta reuse and legacy upgrade checks."
         )

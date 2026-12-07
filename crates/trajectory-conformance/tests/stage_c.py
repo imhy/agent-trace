@@ -53,8 +53,8 @@ class Trial:
         assert result["kind"] == "receipt", result
         return result["receipt"]
 
-    def publish(self):
-        return subprocess.check_output([BIN / "trajectory-writer", "--once"],
+    def publish(self, *, compact=False):
+        return subprocess.check_output([BIN / "trajectory-writer", "--compact" if compact else "--once"],
                                        env=self.env, text=True, timeout=60).strip()
 
     def cli(self, *args):

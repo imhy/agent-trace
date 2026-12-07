@@ -94,10 +94,6 @@ impl Catalog {
             sqlx::query_as("SELECT current_id,generation FROM release_head FOR UPDATE")
                 .fetch_one(&mut *tx)
                 .await?;
-        let cut: Vec<i64> =
-            sqlx::query_scalar("SELECT next_batch FROM source_head ORDER BY partition")
-                .fetch_all(&mut *tx)
-                .await?;
         let old: Option<(Vec<i64>, bool)> = sqlx::query_as(
             "SELECT input_cut, (tables ? $2 AND tables ? $3) FROM release WHERE id=$1",
         )
@@ -108,6 +104,13 @@ impl Catalog {
         .await?;
         // A four-table predecessor gets one upgraded release even at the same cut.
         let (old_cut, complete) = old.unwrap_or_else(|| (vec![1, 1], true));
+        let cut = if compact {
+            old_cut.clone()
+        } else {
+            sqlx::query_scalar("SELECT next_batch FROM source_head ORDER BY partition")
+                .fetch_all(&mut *tx)
+                .await?
+        };
         if cut == old_cut && complete && (!compact || previous == 0) {
             tx.commit().await?;
             return Ok(None);

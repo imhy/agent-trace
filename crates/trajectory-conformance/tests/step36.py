@@ -21,6 +21,7 @@ def smoke():
         assert initial["sidecar_used"] and initial["sidecar_io"]["gets"]>=3
         assert not verify(["a","overflow"],byte_grant=50)["sidecar_used"]
         s.send(0,batch("rev",[event("a",document='{"output":"clear"}',revision=1)]))
+        s.project()
         s.project(compact=True)
         assert verify(["overflow"])["sidecar_used"]
         assert verify(["a","overflow"],release=1)["sidecar_used"]

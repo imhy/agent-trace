@@ -1,4 +1,5 @@
 //! Materialize a complete, immutable snapshot for a claimed batch cut.
+mod compaction;
 pub mod latency;
 pub mod projection;
 mod windows;
@@ -216,6 +217,27 @@ async fn read_rows(
     Ok(serde_json::from_slice(&writer.into_inner())?)
 }
 
+async fn stage_lexical(catalog: &Catalog, storage: &Storage, table: &TableVersion) -> Result<()> {
+    if trajectory_model::setting("TRAJECTORY_LEXICAL_SIDECAR", "off") == "on" {
+        use object_store::{ObjectStoreExt, path::Path};
+        let key = trajectory_trace::sidecar::locator(&catalog.1, table);
+        let mut documents = read_rows(
+            storage,
+            table,
+            &["run_id", "trace_id", "source_ns", "document"],
+            None,
+        )
+        .await?;
+        documents.sort_by(|a, b| run_key(a).cmp(&run_key(b)));
+        let index = trajectory_trace::sidecar::build(&key, &documents)?;
+        storage
+            .object_store()?
+            .put(&Path::from(key), index.into())
+            .await?;
+    }
+    Ok(())
+}
+
 fn run_key(row: &Value) -> (&str, &str, &str) {
     (
         row["source_ns"].as_str().unwrap(),
@@ -320,10 +342,21 @@ pub async fn project_once(
         None
     };
     let tables = previous.as_ref().map(|r| &r.tables);
+    let root = catalog.1.object(&format!("releases/{}", claim.id));
     // A complete projection and its journal cut suffice to resume, including
     // releases published before or after the legacy page-directory format.
-    let incremental = !compact
-        && tables.is_some_and(|tables| TABLES.iter().all(|name| tables.contains_key(*name)));
+    let incremental =
+        tables.is_some_and(|tables| TABLES.iter().all(|name| tables.contains_key(*name)));
+    if compact && let Some(release) = previous.as_ref().filter(|_| incremental) {
+        let manifest = compaction::compact_tables(storage, &root, &release.tables).await?;
+        stage_lexical(catalog, storage, &manifest["runs"]).await?;
+        trajectory_model::crash_checkpoint("after-staging");
+        let id = catalog
+            .publish_with_index(&claim, &manifest, release.index_base, &[])
+            .await?;
+        trajectory_model::crash_checkpoint("after-publish");
+        return Ok(Some(id));
+    }
     let directory_base = if incremental {
         previous.as_ref().and_then(|release| release.index_base)
     } else {
@@ -443,7 +476,6 @@ pub async fn project_once(
             None
         }
     };
-    let root = catalog.1.object(&format!("releases/{}", claim.id));
     if !incremental {
         prior_runs.clear();
     }
@@ -514,21 +546,7 @@ pub async fn project_once(
     };
     let (versions, pages) = tokio::try_join!(datasets, legacy_pages)?;
     let manifest: Tables = versions.into_iter().collect();
-    if trajectory_model::setting("TRAJECTORY_LEXICAL_SIDECAR", "off") == "on" {
-        use object_store::{ObjectStoreExt, path::Path};
-        let table = &manifest["runs"];
-        let key = trajectory_trace::sidecar::locator(&catalog.1, table);
-        let mut documents = read_rows(
-            storage,
-            table,
-            &["run_id", "trace_id", "source_ns", "document"],
-            None,
-        )
-        .await?;
-        documents.sort_by(|a, b| run_key(a).cmp(&run_key(b)));
-        let index = trajectory_trace::sidecar::build(&key, &documents)?;
-        store.put(&Path::from(key), index.into()).await?;
-    }
+    stage_lexical(catalog, storage, &manifest["runs"]).await?;
     trajectory_model::crash_checkpoint("after-staging");
     let id = catalog
         .publish_with_index(&claim, &manifest, directory_base, &pages)
