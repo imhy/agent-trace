@@ -155,7 +155,7 @@ test-stage-k:
 	python3 crates/trajectory-conformance/tests/stage_k.py
 
 viewer-wasm:
-	cargo build --manifest-path viewer/wasm/Cargo.toml --release --locked --target wasm32-unknown-unknown
+	cargo build --manifest-path viewer/wasm/Cargo.toml --target-dir viewer/wasm/target --release --locked --target wasm32-unknown-unknown
 
 test-stage-l: viewer-wasm
 	$(MVP_BUILD)
