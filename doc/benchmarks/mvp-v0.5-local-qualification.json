@@ -18421,7 +18421,7 @@
       }
     },
     "stage_g": {
-      "path": "doc/benchmarks/stage-g-v0.5-qualification.json",
+      "path": "doc/benchmarks/stage-g-v0.5-smoke.json",
       "sha256": "d464a8a516c0db01e658ffe71c539bc407b74cba35ce0db97a10a20a392bf4ad"
     },
     "query_families": {

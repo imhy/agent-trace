@@ -24,6 +24,7 @@ from blueprint_bench import CHECKS as BLUEPRINT_CHECKS, PROFILE as BLUEPRINT_PRO
 
 TESTS = Path(__file__).resolve().parent
 REPORT = Path(os.environ.get("MVP_REPORT", ROOT / "doc/benchmarks/mvp-v0.5-local-qualification.json")).resolve()
+G_SMOKE_REPORT = REPORT.with_name("stage-g-v0.5-smoke.json")
 G_REPORT = REPORT.with_name("stage-g-v0.5-qualification.json")
 WASM = ROOT / "viewer/wasm/target/wasm32-unknown-unknown/release/trajectory_viewer.wasm"
 BUILD = [
@@ -441,7 +442,7 @@ class Run:
             (self.out / "stage-g.json").read_bytes()
         )
         write_json(
-            G_REPORT,
+            G_SMOKE_REPORT,
             {
                 "candidate": self.data["candidate"],
                 "smoke_verdict": "passed",
@@ -450,8 +451,8 @@ class Run:
             },
         )
         self.data["stage_g"] = {
-            "path": os.path.relpath(G_REPORT, ROOT),
-            "sha256": sha(G_REPORT),
+            "path": os.path.relpath(G_SMOKE_REPORT, ROOT),
+            "sha256": sha(G_SMOKE_REPORT),
         }
         self.step("probe", ["make", "test-stage-d"])
         ordered_report = self.out / "query-ordered.json"
