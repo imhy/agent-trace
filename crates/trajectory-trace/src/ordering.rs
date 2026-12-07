@@ -53,6 +53,11 @@ pub type Entries = BTreeMap<String, Value>;
 pub fn component(value: &str) -> String {
     format!("{}!", hex::encode(value))
 }
+/// A dense, zero-based position in one pinned trace's causal replay order.
+pub fn replay_key(trace: &str, rank: u64) -> String {
+    format!("{}{rank:016x}", component(trace))
+}
+
 pub fn newest_first(ns: i64) -> String {
     format!("{:016x}", !((ns as u64) ^ (1 << 63)))
 }
