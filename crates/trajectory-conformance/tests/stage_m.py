@@ -128,6 +128,7 @@ def identity():
         TESTS / "query_activity.py",
         TESTS / "query_views.py",
         TESTS / "query_monitor.py",
+        TESTS / "query_profiles.py",
         TESTS / "query_threads.py",
         TESTS / "query_tree.py",
         TESTS / "stage_e_meter.py",
@@ -443,7 +444,19 @@ class Run:
                 ],
             ],
         )
+        profiles = self.step("query-profiles", [sys.executable, TESTS / "query_profiles.py"], True)
+        self.data["query_families"].update(profiles["disabled"])
         failures = self.fixtures(False)
+        families = self.data["query_families"]
+        expected = {f"Q{n:02}" for n in range(1, 17)}
+        if set(families) != expected:
+            failures.append(f"query coverage mismatch: {sorted(expected.symmetric_difference(families))}")
+        for family, evidence in families.items():
+            if family not in profiles["disabled"]:
+                evidence["profile"] = {
+                    "Q01": "CORE and OBSERVABILITY", "Q02": "CORE and OBSERVABILITY",
+                    "Q03": "CORE and OBSERVABILITY",
+                }.get(family, "OBSERVABILITY")
         failures.extend(self.blueprint_smoke())
         return failures
 

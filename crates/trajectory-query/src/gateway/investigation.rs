@@ -467,6 +467,14 @@ async fn dispatch(
     };
     let result = async {
         match op.as_str() {
+            "capabilities" => {
+                let scope = string(&v, "scope")?;
+                s.project(&r, scope)?;
+                Ok(
+                    json!({"scope":scope, "external_sharing":false, "ai_search":false,
+                    "mcp_investigation":false, "mcp_tool_replay":true}),
+                )
+            }
             "trace-members" | "trace-roots" => {
                 lookup::trace_members(&s, &r, &v, op == "trace-roots").await
             }
