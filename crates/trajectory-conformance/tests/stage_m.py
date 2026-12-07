@@ -141,6 +141,7 @@ def identity(capture):
         TESTS / "stage_m.py",
         TESTS / "lance_index_trials.py",
         ROOT / "crates/trajectory-writer/examples/pruning_trial.rs",
+        ROOT / "crates/trajectory-writer/examples/row_mapping_trial.rs",
         ROOT / "crates/trajectory-writer/examples/scalar_range_trial.rs",
         TESTS / "query_experiments.py",
         TESTS / "query_feedback.py",
@@ -457,7 +458,10 @@ class Run:
         }
         self.step("probe", ["make", "test-stage-d"])
         ordered_report = self.out / "query-ordered.json"
-        self.step("indexed-investigation", [sys.executable, TESTS / "stage_f.py", "--query-report", ordered_report])
+        self.step("build-row-map-probe", ["cargo", "build", "--locked", "-p", "trajectory-writer",
+                                          "--example", "row_mapping_trial"])
+        self.step("indexed-investigation", [sys.executable, TESTS / "stage_f.py", "--verify-row-remap",
+                                           "--query-report", ordered_report])
         self.data["query_families"] = {
             "Q01": self.step("point-and-batch-lookup", [sys.executable, TESTS / "query_lookup.py"], True),
             "Q02": self.step("causal-replay-tree", [sys.executable, TESTS / "query_tree.py"], True),
