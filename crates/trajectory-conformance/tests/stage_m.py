@@ -607,15 +607,18 @@ class Run:
                 raw_directory=str(self.out),
                 stage_g_command=["make", "bench-stage-g"],
             )
-            scale = g["checks"]["E14"]["scale"]
-            point = scale["point_lookup"]
-            self.data["point_lookup"] = {
-                "within_planning_budget": point["within_planning_budget"],
-                "history_multiplier": scale["history_multiplier"],
-                "traces": point["traces"], "summary": point["summary"],
-            }
-            if scale["history_multiplier"] < 10 or point["traces"] != 21 or not point["within_planning_budget"]:
-                failures.append("I02 miss on the tenfold-history point-planning workload")
+            scale = g["checks"]["E14"].get("scale", {})
+            point = scale.get("point_lookup")
+            if point is None:
+                failures.append("I02 tenfold-history point-planning measurement missing")
+            else:
+                self.data["point_lookup"] = {
+                    "within_planning_budget": point["within_planning_budget"],
+                    "history_multiplier": scale["history_multiplier"],
+                    "traces": point["traces"], "summary": point["summary"],
+                }
+                if scale["history_multiplier"] < 10 or point["traces"] != 21 or not point["within_planning_budget"]:
+                    failures.append("I02 miss on the tenfold-history point-planning workload")
             write_json(G_REPORT, g)
             self.data["stage_g"] = {
                 "path": os.path.relpath(G_REPORT, ROOT),
