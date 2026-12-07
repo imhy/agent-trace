@@ -193,6 +193,7 @@ def rank_twenty():
         for run, trace, time in population:
             events.extend([run_event(run, trace=trace, time=time),
                            run_event(run, "run.finished", trace=trace, time=time, status="error")])
+        events.append(run_event("no-start", "run.finished", trace="missing", status="error"))
         s.send(0, scoped_batch("rank-boundary", events))
         s.project()
         window = {"start":"2026-01-01T00:00:00Z","end":"2026-01-02T00:00:00Z"}
@@ -203,7 +204,16 @@ def rank_twenty():
         first = s.api("list", query)
         assert identity(first["rows"]) == [*expected, ("a", "tie")]
         assert s.api("list", {**query, "physical":False})["rows"] == first["rows"]
-        assert s.api("list", {**query, "physical":True})["rows"] == first["rows"]
+        planned = s.api("list", {**query, "physical":True})
+        assert planned["rows"] == first["rows"] and "status_order_key_btree" in planned["physical_plan"]
+        for bounds, winners in [
+            ({}, [*expected, ("a", "tie"), ("b", "tie"), ("missing", "no-start")]),
+            ({"end": "2026-01-01T01:00:00Z"}, []),
+            ({"start": "2026-01-01T12:58:00Z"}, expected[:2]),
+        ]:
+            selection = {**query, "size": 32, "filter": {"status": "error", **bounds}}
+            for physical in (False, True):
+                assert identity(s.api("list", {**selection, "physical": physical})["rows"]) == winners
         reference = s.sql("""AT RELEASE 'R1' SELECT trace_id,run_id FROM runs
             WHERE status='error' AND run_id <> 'hidden'
             AND start_time >= TIMESTAMP '2026-01-01' AND start_time < TIMESTAMP '2026-01-02'

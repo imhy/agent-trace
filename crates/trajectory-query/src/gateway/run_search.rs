@@ -65,6 +65,33 @@ pub(super) fn ordered_frame(
     if !hidden.is_empty() {
         df = df.filter(col("run_id").in_list(hidden.iter().cloned().map(lit).collect(), true))?;
     }
+    // On newer cuts one B-tree interval covers exactly one status and the
+    // requested UTC interval. The complete scoped key orders ties within it.
+    if let Some(status) = &filter.status
+        && native
+        && df
+            .schema()
+            .as_arrow()
+            .field_with_name("status_order_key")
+            .is_ok()
+    {
+        let prefix = ordering::component(status);
+        let mut lower = low.to_owned();
+        if let Some(end) = filter.end {
+            lower = lower.max(format!("{}~", ordering::newest_first(crate::nanos(end)?)));
+        }
+        let upper = match filter.start {
+            Some(start) => format!("{}~", ordering::newest_first(crate::nanos(start)?)),
+            None if filter.end.is_some() => "z".to_owned(), // Time predicates exclude null starts.
+            None => "~".to_owned(),
+        };
+        let key = col("status_order_key");
+        return Ok(df
+            .filter(key.clone().gt_eq(lit(format!("{prefix}{lower}"))))?
+            .filter(key.clone().lt(lit(format!("{prefix}{upper}"))))?
+            .sort(vec![key.sort(true, false)])?
+            .limit(0, Some(limit))?);
+    }
     if let Some(status) = &filter.status {
         df = df.filter(col("status").eq(lit(status.clone())))?;
     }

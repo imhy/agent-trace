@@ -20,6 +20,7 @@ fn upgrade_run_batch(scope: &Scope, batch: RecordBatch) -> Result<RecordBatch> {
             .context("missing run identity")
     };
     let runs = strings("run_id")?;
+    let statuses = strings("status")?;
     let sources = strings("source_ns")?;
     let traces = strings("trace_id")?;
     let starts = batch
@@ -34,17 +35,25 @@ fn upgrade_run_batch(scope: &Scope, batch: RecordBatch) -> Result<RecordBatch> {
                 scope.tenant.as_str(),
                 batch.num_rows(),
             ))) as _,
-            "start_order_key" => Arc::new(StringArray::from_iter_values((0..batch.num_rows()).map(
-                |i| {
-                    order_key(
+            "start_order_key" | "status_order_key" => Arc::new(StringArray::from_iter_values(
+                (0..batch.num_rows()).map(|i| {
+                    let key = order_key(
                         scope,
                         starts.is_valid(i).then(|| starts.value(i)),
                         runs.value(i),
                         sources.value(i),
                         traces.value(i),
-                    )
-                },
-            ))) as _,
+                    );
+                    if field.name() == "status_order_key" {
+                        format!(
+                            "{}{key}",
+                            trajectory_trace::ordering::component(statuses.value(i))
+                        )
+                    } else {
+                        key
+                    }
+                }),
+            )) as _,
             name => match batch.column_by_name(name) {
                 Some(column) => column.clone(),
                 None if field.is_nullable() => new_null_array(field.data_type(), batch.num_rows()),
@@ -158,7 +167,12 @@ mod tests {
             schema("runs")
                 .fields
                 .iter()
-                .filter(|f| !matches!(f.name().as_str(), "tenant_id" | "start_order_key"))
+                .filter(|f| {
+                    !matches!(
+                        f.name().as_str(),
+                        "tenant_id" | "start_order_key" | "status_order_key"
+                    )
+                })
                 .cloned()
                 .collect::<Vec<_>>(),
         ));
@@ -188,6 +202,8 @@ mod tests {
             rows[0]["start_order_key"],
             order_key(&scope, Some(-1), "tie", "native", "b")
         );
+        let key = order_key(&scope, Some(-1), "tie", "native", "b");
+        assert_eq!(rows[0]["status_order_key"], format!("6572726f72!{key}"));
         assert!(
             open(&storage, &old)
                 .await?
