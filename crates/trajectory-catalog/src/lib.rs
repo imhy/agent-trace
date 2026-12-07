@@ -137,10 +137,12 @@ impl Catalog {
 
     pub async fn publish(&self, claim: &Claim, tables: &Tables) -> Result<i64> {
         ensure!(
-            tables.len() == TABLES.len()
-                && TABLES.iter().all(|name| tables
-                    .get(*name)
-                    .is_some_and(|t| t.version > 0 && !t.uri.is_empty())),
+            TABLES.iter().all(|name| tables.contains_key(*name))
+                && tables.iter().all(|(name, t)| {
+                    (TABLES.contains(&name.as_str()) || name == trajectory_model::experiment::TABLE)
+                        && t.version > 0
+                        && !t.uri.is_empty()
+                }),
             "incomplete release manifest"
         );
         let mut tx = self.0.begin().await?;

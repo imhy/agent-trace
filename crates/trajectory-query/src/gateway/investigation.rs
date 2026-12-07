@@ -1,5 +1,6 @@
 mod causes;
 mod core;
+mod experiments;
 mod failure_index;
 mod grouping;
 mod operators;
@@ -456,6 +457,9 @@ async fn dispatch(
             "status" => core::status(&s, &r, &v).await,
             "groups" => grouping::query(&s, &r, &v).await,
             "witness" => witness::query(&s, &r, &v).await,
+            "compare-experiments" | "export-experiments" => {
+                experiments::query(&s, &r, v, op == "export-experiments").await
+            }
             "search" => s.search(&r, &v).await,
             "cost" => s.cost(&r, &v).await,
             "payload" => s.payload(&r, &v, false).await,

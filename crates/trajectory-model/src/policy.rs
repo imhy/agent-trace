@@ -15,6 +15,9 @@ pub struct Grant {
     pub paths: BTreeSet<Vec<String>>,
     #[serde(default)]
     pub hidden_runs: BTreeSet<String>,
+    /// Dataset and example pairs hidden at delivery, including delivery from an old release.
+    #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
+    pub hidden_examples: BTreeSet<(String, String)>,
 }
 
 pub type Grants = BTreeMap<String, Grant>;
@@ -36,6 +39,7 @@ pub fn grants(token: &str) -> Result<Grants> {
             manage: true,
             paths: [vec!["output".into()]].into(),
             hidden_runs: Default::default(),
+            hidden_examples: Default::default(),
         },
     )]
     .into())

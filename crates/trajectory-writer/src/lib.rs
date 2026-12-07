@@ -1,5 +1,6 @@
 //! Materialize a complete, immutable snapshot for a claimed batch cut.
 mod compaction;
+mod experiments;
 mod indexes;
 pub mod latency;
 pub mod projection;
@@ -27,6 +28,9 @@ use trajectory_model::{LATENCY, Storage, TABLES, TOOL_ERRORS};
 pub fn schema(name: &str) -> Arc<Schema> {
     use DataType::{Int64, Utf8};
     let time = DataType::Timestamp(TimeUnit::Nanosecond, Some("UTC".into()));
+    if name == trajectory_model::experiment::TABLE {
+        return experiments::schema();
+    }
     if name == LATENCY {
         return latency::schema();
     }
@@ -114,6 +118,7 @@ pub fn schema(name: &str) -> Arc<Schema> {
 
 fn indexed_columns(name: &str) -> &'static [&'static str] {
     match name {
+        trajectory_model::experiment::TABLE => &["dataset_id", "identity_key", "feedback_key"],
         "runs" => &["trace_id", "run_id", "start_order_key"],
         "trace_edges" => &["trace_id"],
         "events" => &["trace_id", "identity_key"],
@@ -439,7 +444,11 @@ pub async fn project_once(
         }
     }
     let project = &catalog.1.project;
-    let (raw, incoming) = projection::decode(project, batches)?;
+    let (observations, traces) = batches
+        .into_iter()
+        .partition(|b| b.protocol == trajectory_model::experiment::PROTOCOL);
+    let observations = experiments::decode(project, observations)?;
+    let (raw, incoming) = projection::decode(project, traces)?;
     let incoming = if incremental {
         projection::winning_updates(&catalog.1, storage, &tables.unwrap()["events"], incoming)
             .await?
@@ -526,7 +535,7 @@ pub async fn project_once(
             "to_id",
         ],
     )?;
-    let output = [
+    let mut output = vec![
         ("raw_receipts", None, raw),
         ("events", event_delete, events),
         ("runs", run_delete, runs),
@@ -534,6 +543,10 @@ pub async fn project_once(
         (TOOL_ERRORS, window_filter, windows),
         (LATENCY, latency_filter, quantiles),
     ];
+    let experiment_table = trajectory_model::experiment::TABLE;
+    if !observations.is_empty() || table(experiment_table).is_some() {
+        output.push((experiment_table, None, observations));
+    }
     let datasets = futures::future::try_join_all(output.into_iter().map(|(name, remove, rows)| {
         let uri = format!("s3://{}/{root}/{name}.lance", storage.bucket);
         async move {
