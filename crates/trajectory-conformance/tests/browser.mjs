@@ -4,12 +4,20 @@ import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createInterface } from "node:readline";
+const gpuProfile = process.env.TRAJECTORY_BROWSER_GPU || "headless";
+if (!["hardware", "headless"].includes(gpuProfile)) {
+  throw Error("TRAJECTORY_BROWSER_GPU must be hardware or headless");
+}
+const hardware = gpuProfile === "hardware";
+const chromeFlags = hardware
+  ? ["--enable-gpu", ...(process.platform === "linux" ? ["--enable-features=Vulkan"] : [])]
+  : ["--headless", ...(process.env.TRAJECTORY_TEST_RENDERER ? ["--enable-unsafe-swiftshader"] : [])];
+if (process.env.TRAJECTORY_TEST_RENDERER) chromeFlags.push("--enable-unsafe-webgpu");
 const dir = await mkdtemp(join(tmpdir(), "trajectory-chrome-"));
 const proc = spawn(
   process.env.CHROME || "google-chrome",
   [
-    "--headless",
-    ...(process.env.TRAJECTORY_TEST_RENDERER ? ["--enable-unsafe-webgpu","--enable-unsafe-swiftshader"] : []),
+    ...chromeFlags,
     "--disable-extensions",
     "--disable-background-networking",
     "--no-first-run",
@@ -75,6 +83,9 @@ try {
       pid: proc.pid,
       chrome: version.product,
       gpu: hw.gpu.devices.map((d) => d.deviceString),
+      gpuDevices: hw.gpu.devices,
+      gpuProfile,
+      chromeFlags,
     }),
   );
   for await (const line of createInterface({ input: process.stdin })) {

@@ -67,7 +67,12 @@ export async function renderer(kind,canvas,metrics){
   }
   const adapter=await navigator.gpu?.requestAdapter();
   if(!adapter)throw Error("WebGPU adapter is unavailable");
-  metrics.device=adapter.info?.description || adapter.info?.architecture || "WebGPU adapter";
+  const info=adapter.info;
+  metrics.adapter={
+    vendor:info?.vendor || "", architecture:info?.architecture || "", device:info?.device || "",
+    description:info?.description || "", fallback:info?.isFallbackAdapter ?? adapter.isFallbackAdapter ?? null,
+  };
+  metrics.device=info?.description || [info?.vendor,info?.architecture].filter(Boolean).join(" ") || "WebGPU adapter";
   const device=await adapter.requestDevice();
   device.addEventListener("uncapturederror",e=>metrics.error=e.error.message);
   const context=canvas.getContext("webgpu"),format=navigator.gpu.getPreferredCanvasFormat();

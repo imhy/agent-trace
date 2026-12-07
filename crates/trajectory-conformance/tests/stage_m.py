@@ -16,6 +16,7 @@ import time
 import uuid
 from stage_b import BIN, ROOT, free_address
 from stage_e import write_json
+from stage_l import hardware_renderer
 from stage_f_ordered import PROFILE as ORDERED_PROFILE
 from blueprint_bench import CHECKS as BLUEPRINT_CHECKS, PROFILE as BLUEPRINT_PROFILE
 
@@ -137,6 +138,8 @@ def identity():
         TESTS / "stage_f_ordered.py",
         TESTS / "stage_g.py",
         TESTS / "stage_h.py",
+        TESTS / "stage_l.py",
+        TESTS / "browser.mjs",
         TESTS / "step39_control.py",
         ROOT / "target/capture-aya/probes.o",
         ROOT / "target/capture-aya/debug/trajectory-aya",
@@ -575,11 +578,7 @@ class Run:
             if arm["variant"] == "canvas":
                 continue
             data = arm["measurements"]
-            device = data.get("renderer", {}).get("device", "").lower()
-            if not device or any(
-                word in device
-                for word in ("swiftshader", "software", "llvmpipe", "lavapipe")
-            ):
+            if not hardware_renderer(arm["variant"], data.get("renderer", {})):
                 gates.append(f"E29 {arm['variant']} hardware GPU")
             if data.get("frame_time_ms", {}).get("p95", float("inf")) > 16.8:
                 gates.append(f"E29 {arm['variant']} 60 FPS frame budget")
