@@ -127,6 +127,7 @@ def identity():
         TESTS / "query_stats.py",
         TESTS / "query_activity.py",
         TESTS / "query_views.py",
+        TESTS / "query_monitor.py",
         TESTS / "query_threads.py",
         TESTS / "query_tree.py",
         TESTS / "stage_e_meter.py",
@@ -408,6 +409,7 @@ class Run:
             "Q03": json.loads(ordered_report.read_bytes()),
             "Q08": self.step("thread-membership", [sys.executable, TESTS / "query_threads.py"], True),
             "Q09": self.step("grouped-statistics", [sys.executable, TESTS / "query_stats.py"], True),
+            "Q15": self.step("versioned-monitor", [sys.executable, TESTS / "query_monitor.py"], True),
             "Q13": self.step("saved-views-and-facets", [sys.executable, TESTS / "query_views.py"], True),
             "Q12": self.step("user-activity", [sys.executable, TESTS / "query_activity.py"], True),
             "Q10": self.step("experiment-comparison", [sys.executable, TESTS / "query_experiments.py"], True)

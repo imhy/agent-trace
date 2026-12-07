@@ -30,6 +30,14 @@ pub(super) async fn save(
             Some(version) == previous.checked_add(1),
             "expected the next definition version"
         );
+        if kind == "rule" && previous > 0 {
+            let start: i64 = sqlx::query_scalar("SELECT release_id FROM investigation_definition WHERE kind=$1 AND name=$2 AND version=$3")
+                .bind(kind).bind(name).bind(previous).fetch_one(&mut *tx).await?;
+            ensure!(
+                release >= start,
+                "rule activation precedes previous version"
+            );
+        }
         sqlx::query("INSERT INTO investigation_definition(kind,name,version,release_id,specification) VALUES ($1,$2,$3,$4,$5)")
             .bind(kind).bind(name).bind(version).bind(release).bind(spec).execute(&mut *tx).await?;
     }

@@ -6851,6 +6851,7 @@ dependencies = [
  "trajectory-journal",
  "trajectory-model",
  "trajectory-trace",
+ "uuid",
 ]
 
 [[package]]

@@ -8,6 +8,7 @@ mod experiments;
 mod failure_index;
 mod grouping;
 mod lookup;
+mod monitor;
 mod operators;
 mod replay;
 mod stats;
@@ -86,6 +87,7 @@ fn order_version() -> u32 {
 }
 #[derive(Clone)]
 struct Reader {
+    principal: String,
     grants: Grants,
     policy: String,
 }
@@ -96,12 +98,17 @@ impl Reader {
             .and_then(|v| v.to_str().ok())
             .and_then(|s| s.strip_prefix("Bearer "))
             .context("missing bearer token")?;
-        let grants = policy::grants(token)?;
-        let policy = hex::encode(Sha256::digest(serde_json::to_vec(&(
-            hex::encode(Sha256::digest(token)),
-            &grants,
-        ))?));
-        Ok(Self { grants, policy })
+        ensure!(!token.is_empty(), "empty bearer token");
+        Self::for_principal(hex::encode(Sha256::digest(token)))
+    }
+    fn for_principal(principal: String) -> Result<Self> {
+        let grants = policy::grants_for_principal(&principal)?;
+        let policy = hex::encode(Sha256::digest(serde_json::to_vec(&(&principal, &grants))?));
+        Ok(Self {
+            principal,
+            grants,
+            policy,
+        })
     }
     fn visible(&self, scope: &str, id: &Value) -> bool {
         id.as_str().is_some_and(|id| {
@@ -166,6 +173,7 @@ impl Server {
                 evictions: 0,
             })),
         };
+        monitor::start(&s);
         let router = Router::new()
             .merge(viewer::routes())
             .route("/mcp", post(replay::mcp))
@@ -482,6 +490,10 @@ async fn dispatch(
             "user-activity" => activity::query(&s, &r, v).await,
             "validate-filter" | "save-view" | "open-view" | "facet-counts" | "facet-drilldown"
             | "facet-suggestions" | "discover-fields" => views::query(&s, &r, &v, &op).await,
+            "save-rule" | "monitor-sync" | "monitor-panel" | "monitor-export"
+            | "monitor-review" | "monitor-outbox" | "monitor-delivery" | "monitor-feedback" => {
+                monitor::query(&s, &r, &v, &op).await
+            }
             "filter-documents" => documents::query(&s, &r, v).await,
             "search" => s.search(&r, &v).await,
             "cost" => s.cost(&r, &v).await,

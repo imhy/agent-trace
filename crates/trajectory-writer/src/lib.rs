@@ -4,6 +4,7 @@ pub mod contributions;
 mod experiments;
 mod indexes;
 pub mod latency;
+pub mod monitor;
 pub mod projection;
 mod replay;
 pub use replay::nodes as replay_nodes;
@@ -31,6 +32,9 @@ use trajectory_model::{LATENCY, Storage, TABLES, TOOL_ERRORS};
 pub fn schema(name: &str) -> Arc<Schema> {
     use DataType::{Int64, Utf8};
     let time = DataType::Timestamp(TimeUnit::Nanosecond, Some("UTC".into()));
+    if name == monitor::TABLE {
+        return monitor::schema();
+    }
     if name == trajectory_model::CONTRIBUTIONS {
         return contributions::schema();
     }
@@ -149,6 +153,7 @@ pub fn schema(name: &str) -> Arc<Schema> {
 
 fn indexed_columns(name: &str) -> &'static [&'static str] {
     match name {
+        monitor::TABLE => &["evaluation_key", "run_id"],
         trajectory_model::CONTRIBUTIONS => &["trace_id", "thread_id", "user_id", "window_epoch_s"],
         trajectory_model::REPLAY => &["trace_id", "replay_key"],
         trajectory_model::experiment::TABLE => &["dataset_id", "identity_key", "feedback_key"],
