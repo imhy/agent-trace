@@ -104,6 +104,8 @@ Quorum mode needs three additional `trajectory-wal-replica` processes. Give each
 | **v0.5 scored benchmarks** · Stage N | Pending. All nine benchmark drivers ran with reduced inputs in unscored mode. Quorum smoke used three processes on one SATA SSD. WebGL2 and WebGPU smoke used Chrome with SwiftShader. Independent NVMe loss and physical-GPU frame rate remain unmeasured. |
 | **Production capacity** · Stage O | Pending. The planned trial targets 100,000 logical events/s for 24 hours with 1 PB already retained. |
 
+The E29 frame trial runs on an active display. `TRAJECTORY_BROWSER_GPU=hardware` selects physical-adapter smoke testing. On Linux, `TRAJECTORY_BROWSER_ANGLE=vulkan` selects ANGLE’s Vulkan backend, including on a dedicated X display. The report identifies the renderer that drew each variant.
+
 Stage N can reuse local PostgreSQL and MinIO with `MVP_SERVICES=existing`. Set `DATABASE_URL` to the local administrative database and `AWS_ENDPOINT_URL` to the loopback MinIO endpoint with the Compose fixture credentials. The runner creates and drops a separate database for each phase. PostgreSQL needs commit timestamp tracking for the Stage E load. `MVP_REPORT` selects a separate local report path. A workstation without Docker records E18 and E28 as unavailable and runs the independent smoke checks. The scored phase requires every smoke check to pass on its candidate.
 
 The integrated report records the candidate, commands, artifact hashes and individual verdicts. The versioned Stage G report records the search, ordered-list, cost, latency, and payload checks. [v0.5 integrated report](doc/benchmarks/mvp-v0.5-local-qualification.json) · [v0.5 Stage G report](doc/benchmarks/stage-g-v0.5-qualification.json)

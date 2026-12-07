@@ -345,7 +345,7 @@ class Run:
         for check, stage, env in settings:
             if check == "E18" and self.data["candidate"]["collector_image"] is None:
                 self.data["operations"][check] = {"verdict": "unavailable", "reason": "capture image unavailable"}
-                failures.append(f"{check} requires the Linux capture runner")
+                self.data.setdefault("open_gates", []).append(f"{check} requires the Linux capture runner")
                 continue
             try:
                 result = self.step(
@@ -526,7 +526,7 @@ class Run:
             check = f"E{number - 11}"
             if check == "E28" and self.data["candidate"]["collector_image"] is None:
                 results[check] = {"verdict": "unavailable", "reason": "four-stack capture image unavailable"}
-                failures.append(f"{check} requires the Linux capture runner")
+                self.data.setdefault("open_gates", []).append(f"{check} requires the Linux capture runner")
                 continue
             try:
                 result = self.step(
@@ -696,7 +696,7 @@ def main():
             if run.data.get("open_gates"):
                 run.data["verdict"] = "qualification open"
                 report["verdict"] = (
-                    "benchmarks measured; hardware or performance gates open"
+                    f"{phase} qualification open: " + ", ".join(run.data["open_gates"])
                 )
                 raise SystemExit(
                     "qualification open: " + ", ".join(run.data["open_gates"])
