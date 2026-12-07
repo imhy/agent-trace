@@ -3,7 +3,7 @@ use super::{read_rows, seal};
 use anyhow::{Context, Result, ensure};
 use arrow_schema::{DataType, Field, Schema, TimeUnit};
 use chrono::{DateTime, Utc};
-use datafusion::prelude::{col, lit};
+use datafusion::prelude::Expr;
 use petgraph::{algo::kosaraju_scc, graph::DiGraph, visit::EdgeRef};
 use serde_json::{Value, json};
 use std::{
@@ -189,77 +189,65 @@ pub fn nodes(runs: &[Value], edges: &[Value]) -> Result<Vec<Value>> {
     Ok(output)
 }
 
-pub(super) async fn publish(
+pub(super) async fn delta(
     storage: &Storage,
-    root: &str,
-    manifest: &mut Tables,
     previous: Option<&TableVersion>,
-    changed: Option<Vec<Value>>,
-) -> Result<()> {
-    let uri = format!("s3://{}/{root}/{REPLAY}.lance", storage.bucket);
-    let version = if let Some(old) = previous {
-        let changed = changed.context("missing incremental replay rows")?;
-        if changed.is_empty() {
-            old.clone()
-        } else {
-            let traces: BTreeSet<_> = changed
-                .iter()
-                .map(|r| field(r, "trace_id"))
-                .collect::<Result<_>>()?;
-            let predicate = col("trace_id").in_list(traces.into_iter().map(lit).collect(), false);
-            // Only replace the rows from this trace. Other roots retain their old fragments.
-            let prior = read_rows(storage, old, &[], Some(predicate)).await?;
-            let (remove, insert) = super::changes(
-                prior,
-                changed,
-                &["trace_id", "source_ns", "run_id", "kind", "id"],
-            )?;
-            seal(storage, &uri, REPLAY, Some(old), remove, insert).await?
-        }
-    } else if let Some(full) = changed {
-        seal(storage, &uri, REPLAY, None, None, full).await?
-    } else {
-        // Legacy releases do not have replay ranks. Build from the exact staged
-        // versions so an upgrade never rereads a retired journal prefix.
-        let (runs, edges) = tokio::try_join!(
-            read_rows(
-                storage,
-                &manifest["runs"],
-                &[
-                    "project_id",
-                    "source_ns",
-                    "trace_id",
-                    "run_id",
-                    "parent_run_id",
-                    "status",
-                    "start_time",
-                    "end_time",
-                    "failed_attempts",
-                    "revision"
-                ],
-                None
-            ),
-            read_rows(
-                storage,
-                &manifest["trace_edges"],
-                &[
-                    "project_id",
-                    "source_ns",
-                    "trace_id",
-                    "run_id",
-                    "kind",
-                    "from_id",
-                    "to_id",
-                    "retry_of",
-                    "status",
-                    "start_time",
-                    "end_time"
-                ],
-                None
-            )
-        )?;
-        seal(storage, &uri, REPLAY, None, None, nodes(&runs, &edges)?).await?
+    existing_traces: Option<Expr>,
+    nodes: Vec<Value>,
+) -> Result<(Option<Expr>, Vec<Value>)> {
+    let (Some(old), Some(filter)) = (previous, existing_traces) else {
+        return Ok((None, nodes));
     };
+    let prior = read_rows(storage, old, &[], Some(filter)).await?;
+    super::changes(
+        prior,
+        nodes,
+        &["trace_id", "source_ns", "run_id", "kind", "id"],
+    )
+}
+
+pub(super) async fn bootstrap(storage: &Storage, root: &str, manifest: &mut Tables) -> Result<()> {
+    let uri = format!("s3://{}/{root}/{REPLAY}.lance", storage.bucket);
+    // Legacy releases do not have replay ranks. Build from the exact staged
+    // versions so an upgrade never rereads a retired journal prefix.
+    let (runs, edges) = tokio::try_join!(
+        read_rows(
+            storage,
+            &manifest["runs"],
+            &[
+                "project_id",
+                "source_ns",
+                "trace_id",
+                "run_id",
+                "parent_run_id",
+                "status",
+                "start_time",
+                "end_time",
+                "failed_attempts",
+                "revision"
+            ],
+            None
+        ),
+        read_rows(
+            storage,
+            &manifest["trace_edges"],
+            &[
+                "project_id",
+                "source_ns",
+                "trace_id",
+                "run_id",
+                "kind",
+                "from_id",
+                "to_id",
+                "retry_of",
+                "status",
+                "start_time",
+                "end_time"
+            ],
+            None
+        )
+    )?;
+    let version = seal(storage, &uri, REPLAY, None, None, nodes(&runs, &edges)?).await?;
     manifest.insert(REPLAY.into(), version);
     Ok(())
 }
