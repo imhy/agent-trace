@@ -243,6 +243,19 @@ def record(results, families, pruning=None, scalar_ranges=None):
                           "reference": "exhaustive rank-20 page and pinned continuation after correction and compaction",
                           "verified_orders": ["newest runs"],
                           "remaining": "qualify root and oldest listings and the tenfold-history first-page workload"}
+    orders = ordered.get("run_orders", {})
+    cases = orders.get("orders", [])
+    columns = {"newest":"start_order_key", "oldest":"oldest_order_key",
+               "newest_roots":"root_newest_key", "oldest_roots":"root_oldest_key"}
+    combinations = {(order,release,window) for order in columns
+                    for release,window in ((1,False),(1,True),(2,False),(3,False))}
+    if (entries["I03"].get("trial") == "Q03" and orders.get("pinned_cursors") == orders.get("revoked_cursors") == 4
+            and {(c["order"], c["red_release"], c["window"]) for c in cases} == combinations
+            and all(c["expected"] == c["actual"] for c in cases)
+            and all(any("ScalarIndexQuery" in row["plan"] and column + "_btree" in row["plan"]
+                        for row in orders.get("plans", {}).get(order, [])) for order,column in columns.items())):
+        entries["I03"].update(verified_orders=["newest runs","oldest runs","newest roots","oldest roots"],
+                              order_cases=len(cases), remaining="repeat the tenfold-history budget on the same candidate")
     for index, mechanism, fallback in (
         ("I06", "optional bitmap and label-list", "scalar status predicates and exact decoded facet membership"),
         ("I12", "optional Bloom-filter skipping", "exact B-tree and residual scan"),
@@ -300,7 +313,7 @@ def candidate(configuration):
     return {"agent_trace": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),
             "lance": source, "lock_sha256": sha(ROOT / "Cargo.lock"),
             "sha256": {name: sha(BIN / name) for name in BINARIES},
-            "fixtures_sha256": {name: sha(TESTS / name) for name in (*TRIALS.values(), "query_documents.py", "query_feedback.py", "query_adjacency.py", "query_threads.py", "query_tree.py", "query_links.py", "stage_h.py", "stage_f.py", "query_lookup.py", "query_payload_bindings.py", "query_activity.py", "query_stats.py", "query_experiments.py", "query_monitor.py", "scoped_stack.py")}}
+            "fixtures_sha256": {name: sha(TESTS / name) for name in (*TRIALS.values(), "query_documents.py", "query_feedback.py", "query_adjacency.py", "query_threads.py", "query_tree.py", "query_links.py", "stage_h.py", "stage_f.py", "query_lookup.py", "query_payload_bindings.py", "query_activity.py", "query_stats.py", "query_experiments.py", "query_monitor.py", "query_run_orders.py", "scoped_stack.py")}}
 
 
 def main():
