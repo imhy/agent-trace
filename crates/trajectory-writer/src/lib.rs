@@ -96,6 +96,20 @@ pub fn schema(name: &str) -> Arc<Schema> {
             ("fact_digest", Utf8, false),
         ],
         "trace_edges" => vec![
+            ("from_key", Utf8, true),
+            ("to_key", Utf8, true),
+            ("from_attempt_id", Utf8, true),
+            ("to_scope", Utf8, true),
+            ("to_source_ns", Utf8, true),
+            ("to_trace_id", Utf8, true),
+            ("to_run_id", Utf8, true),
+            ("to_attempt_id", Utf8, true),
+            ("event_id", Utf8, true),
+            ("revision", Int64, true),
+            ("incarnation", Utf8, true),
+            ("partition", Int64, true),
+            ("batch_seq", Int64, true),
+            ("ordinal", Int64, true),
             ("run_id", Utf8, false),
             ("kind", Utf8, false),
             ("from_id", Utf8, false),
@@ -111,6 +125,26 @@ pub fn schema(name: &str) -> Arc<Schema> {
         cols.into_iter()
             .map(|(n, t, nullable)| Field::new(n, t, nullable)),
     );
+    if name == "events" {
+        let link = DataType::Struct(
+            [
+                ("kind", false),
+                ("scope", true),
+                ("source_ns", true),
+                ("trace_id", false),
+                ("run_id", false),
+                ("attempt_id", true),
+            ]
+            .into_iter()
+            .map(|(name, optional)| Field::new(name, Utf8, optional))
+            .collect(),
+        );
+        fields.push(Field::new(
+            "links",
+            DataType::List(Arc::new(Field::new("item", link, false))),
+            true,
+        ));
+    }
     if matches!(name, "events" | "runs") {
         for (field, ty) in [
             ("document", Utf8),
@@ -174,7 +208,7 @@ fn indexed_columns(name: &str) -> &'static [&'static str] {
         ],
         trajectory_model::experiment::TABLE => &["dataset_id", "identity_key", "feedback_key"],
         "runs" => &["trace_id", "run_id", "start_order_key", "status_order_key"],
-        "trace_edges" => &["trace_id", "from_id", "to_id"],
+        "trace_edges" => &["trace_id", "from_id", "to_id", "from_key", "to_key"],
         "events" => &["trace_id", "identity_key"],
         _ => &[],
     }
@@ -349,12 +383,13 @@ fn changes(
     old: Vec<Value>,
     new: Vec<Value>,
     key_fields: &[&str],
+    optional_fields: &[&str],
 ) -> Result<(Option<Expr>, Vec<Value>)> {
     if old.is_empty() {
         return Ok((None, new));
     }
     let key = |row: &Value| -> Result<Vec<String>> {
-        key_fields
+        let mut key = key_fields
             .iter()
             .map(|field| {
                 row[*field]
@@ -362,7 +397,13 @@ fn changes(
                     .map(str::to_owned)
                     .context("missing projection key")
             })
-            .collect()
+            .collect::<Result<Vec<_>>>()?;
+        key.extend(
+            optional_fields
+                .iter()
+                .map(|field| row[*field].as_str().unwrap_or_default().to_owned()),
+        );
+        Ok(key)
     };
     let mut previous = BTreeMap::new();
     for mut row in old {
@@ -429,7 +470,12 @@ pub async fn project_once(
     if let Some(r) = previous.as_mut()
         && TABLES.iter().all(|name| r.tables.contains_key(*name))
     {
-        for name in ["runs", "events", trajectory_model::experiment::TABLE] {
+        for name in [
+            "runs",
+            "events",
+            "trace_edges",
+            trajectory_model::experiment::TABLE,
+        ] {
             let Some(table) = r.tables.get(name) else {
                 continue;
             };
@@ -613,9 +659,13 @@ pub async fn project_once(
     } else {
         None
     };
-    let (event_delete, events) =
-        changes(prior_events, events, &["source_ns", "trace_id", "event_id"])?;
-    let (run_delete, runs) = changes(prior_runs, runs, &["source_ns", "trace_id", "run_id"])?;
+    let (event_delete, events) = changes(
+        prior_events,
+        events,
+        &["source_ns", "trace_id", "event_id"],
+        &[],
+    )?;
+    let (run_delete, runs) = changes(prior_runs, runs, &["source_ns", "trace_id", "run_id"], &[])?;
     let (edge_delete, edges) = changes(
         prior_edges,
         edges,
@@ -627,6 +677,7 @@ pub async fn project_once(
             "from_id",
             "to_id",
         ],
+        &["from_key", "to_key"],
     )?;
     let mut output = vec![
         ("raw_receipts", None, raw),

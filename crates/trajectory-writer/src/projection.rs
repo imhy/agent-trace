@@ -209,8 +209,36 @@ pub fn fold(scope: &Scope, incoming: Vec<Fact>, prior: &[Value]) -> Result<[Vec<
     });
     let mut runs = BTreeMap::<_, Run>::new();
     let mut events = Vec::new();
+    let mut links = BTreeMap::new();
+    let owner = scope.name();
     for fact in ordered {
         let e = fact.event;
+        for link in &e.links {
+            let target = link.scope.as_deref().unwrap_or(&owner);
+            let ns = link.source_ns.as_deref().unwrap_or(fact.source);
+            let from = trajectory_trace::ordering::endpoint_key(
+                &owner,
+                fact.source,
+                &e.trace_id,
+                &e.run_id,
+                e.attempt_id.as_deref(),
+            );
+            let to = trajectory_trace::ordering::endpoint_key(
+                target,
+                ns,
+                &link.trace_id,
+                &link.run_id,
+                link.attempt_id.as_deref(),
+            );
+            let row = json!({"project_id":project, "source_ns":fact.source, "trace_id":e.trace_id, "run_id":e.run_id,
+                "kind":link.kind, "from_id":e.attempt_id.as_ref().unwrap_or(&e.run_id), "from_attempt_id":e.attempt_id,
+                "to_id":link.attempt_id.as_ref().unwrap_or(&link.run_id), "to_scope":target, "to_source_ns":ns,
+                "to_trace_id":link.trace_id, "to_run_id":link.run_id, "to_attempt_id":link.attempt_id,
+                "from_key":from, "to_key":to, "event_id":e.event_id, "revision":e.revision});
+            links
+                .entry((from, link.kind, to))
+                .or_insert_with(|| with_position(row, &fact.position));
+        }
         let run = runs
             .entry((fact.source, e.trace_id.clone(), e.run_id.clone()))
             .or_default();
@@ -260,7 +288,7 @@ pub fn fold(scope: &Scope, incoming: Vec<Fact>, prior: &[Value]) -> Result<[Vec<
     }
 
     let mut run_rows = Vec::new();
-    let mut edges = Vec::new();
+    let mut edges: Vec<_> = links.into_values().collect();
     for ((source, trace, id), run) in runs {
         let failed = run
             .attempts

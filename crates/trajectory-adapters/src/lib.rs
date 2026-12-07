@@ -56,6 +56,18 @@ pub fn native(bytes: &[u8]) -> Result<NativeBatch> {
             !e.trace_id.is_empty() && !e.run_id.is_empty() && !e.event_id.is_empty(),
             "empty event identity"
         );
+        for link in &e.links {
+            if let Some(scope) = &link.scope {
+                trajectory_model::Scope::parse(scope)?;
+            }
+            ensure!(
+                !link.trace_id.is_empty()
+                    && !link.run_id.is_empty()
+                    && link.source_ns.as_ref().is_none_or(|s| !s.is_empty())
+                    && link.attempt_id.as_ref().is_none_or(|s| !s.is_empty()),
+                "empty linked endpoint"
+            );
+        }
         let a = &e.attributes;
         for id in [&a.turn_id, &a.user_id].into_iter().flatten() {
             ensure!(!id.is_empty(), "empty observability identity");
@@ -155,6 +167,7 @@ pub fn events(protocol: &str, bytes: &[u8]) -> Result<Vec<Event>> {
             event_time: instant(span.start_time_unix_nano)?,
             revision: 0,
             attributes: Default::default(),
+            links: Vec::new(),
             attempt_id: None,
             retry_of: None,
             status: None,
@@ -178,6 +191,23 @@ pub fn events(protocol: &str, bytes: &[u8]) -> Result<Vec<Event>> {
             }
             .into(),
         );
+        for link in span.links {
+            ensure!(
+                link.trace_id.len() == 16
+                    && link.trace_id.iter().any(|b| *b != 0)
+                    && link.span_id.len() == 8
+                    && link.span_id.iter().any(|b| *b != 0),
+                "invalid OTLP linked span identity"
+            );
+            e.links.push(trajectory_model::TraceLink {
+                kind: trajectory_model::LinkKind::Link,
+                scope: None,
+                source_ns: None,
+                trace_id: hex::encode(link.trace_id),
+                run_id: hex::encode(link.span_id),
+                attempt_id: None,
+            });
+        }
         events.push(e);
     }
     Ok(events)

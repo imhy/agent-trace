@@ -85,6 +85,7 @@ pub(super) async fn delta(
         old,
         winners.into_values().map(|(_, row)| row).collect(),
         &["identity_key"],
+        &[],
     )
 }
 
