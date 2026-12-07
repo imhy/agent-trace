@@ -69,7 +69,8 @@ def record(results, families, pruning=None, scalar_ranges=None):
                       "mechanism": "Lance B-trees on winning feedback instances and typed scalar columns",
                       "reference": "raw revision and receipt-order fold at the same cut and grant",
                       "public_cases": len(feedback), "physical_indexes": sorted(physical)}
-    experiments = families.get("Q10", {}).get("experiments", {})
+    q10 = families.get("Q10", {})
+    experiments = q10.get("experiments", q10)
     monitor = families.get("Q15", {})
     comparisons = experiments.get("comparisons", [])
     membership_plans = experiments.get("membership_plans", {})
@@ -92,6 +93,29 @@ def record(results, families, pruning=None, scalar_ranges=None):
                           "restored_frontier": pin["cut"], "restored_outbox_actions": len(pin["actions"]),
                           "reference": "pinned observation history, ledger membership and restored catalog",
                           "remaining": "qualify reverse export membership and correction-repair dependencies"}
+    exports = monitor.get("reverse_exports", {})
+    export_cases = exports.get("cases", [])
+    repair = monitor.get("stream_repair", {})
+    repair_cases = repair.get("cases", [])
+    pairs = {(case["table"], case["release"]) for case in repair_cases}
+    directions = repair.get("plans", {})
+    if (entries["I16"]["status"] == "partial"
+            and {case["release"] for case in export_cases} >= {1,2,3}
+            and all(case["expected"] == case["actual"] for case in export_cases)
+            and all("subject_key_btree" in exports.get(plan, "") and "ScalarIndexQuery" in exports[plan]
+                    for plan in ("plan","rebuilt_plan"))
+            and pairs == {(table,cut) for table in ("runs","trace_edges") for cut in (1,2,3,4,5)}
+            and {case["window"] for case in repair_cases} == {1767225600,1767225900}
+            and all(case["expected"] == case["actual"] for case in repair_cases)
+            and all(any("ScalarIndexQuery" in row["plan"] and (direction == "forward" or "stream_window_epoch_s_btree" in row["plan"])
+                        for row in directions.get(table+"/"+direction, []))
+                    for table in ("runs","trace_edges") for direction in ("forward","reverse"))
+            and repair.get("restored_release") == 2 and repair.get("compacted_release") == 5):
+        entry = entries["I16"]
+        entry.pop("remaining")
+        entry.update(status="trial passed", reverse_export_cases=len(export_cases), stream_membership_cases=len(repair_cases),
+                     mechanism="Lance experiment winners, reverse export directory and indexed stream window contributions",
+                     reference="independent memberships and signed repairs, original execution pins and restored outbox")
     tree = families.get("Q02", {})
     directory = tree.get("directory", [])
     if (directory and {cut["release"] for cut in directory} == {tree["old_release"], tree["after_compaction"]}
@@ -313,7 +337,7 @@ def candidate(configuration):
     return {"agent_trace": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),
             "lance": source, "lock_sha256": sha(ROOT / "Cargo.lock"),
             "sha256": {name: sha(BIN / name) for name in BINARIES},
-            "fixtures_sha256": {name: sha(TESTS / name) for name in (*TRIALS.values(), "query_documents.py", "query_feedback.py", "query_adjacency.py", "query_threads.py", "query_tree.py", "query_links.py", "stage_h.py", "stage_f.py", "query_lookup.py", "query_payload_bindings.py", "query_activity.py", "query_stats.py", "query_experiments.py", "query_monitor.py", "query_run_orders.py", "scoped_stack.py")}}
+            "fixtures_sha256": {name: sha(TESTS / name) for name in (*TRIALS.values(), "query_documents.py", "query_feedback.py", "query_adjacency.py", "query_threads.py", "query_tree.py", "query_links.py", "stage_h.py", "stage_f.py", "query_lookup.py", "query_payload_bindings.py", "query_activity.py", "query_stats.py", "query_experiments.py", "query_monitor.py", "query_run_orders.py", "query_stream_dependencies.py", "scoped_stack.py")}}
 
 
 def main():
@@ -348,6 +372,9 @@ def main():
     monitor = subprocess.run([sys.executable, TESTS / "query_monitor.py"], cwd=ROOT, stdout=subprocess.PIPE, text=True)
     if monitor.returncode == 0:
         families["Q15"] = json.loads(monitor.stdout)
+    repair = subprocess.run([sys.executable, TESTS / "query_stream_dependencies.py"], cwd=ROOT, stdout=subprocess.PIPE, text=True)
+    if repair.returncode == 0:
+        families.setdefault("Q15", {})["stream_repair"] = json.loads(repair.stdout)
     tree = subprocess.run([sys.executable, TESTS / "query_tree.py"], cwd=ROOT, stdout=subprocess.PIPE, text=True)
     if tree.returncode == 0:
         families["Q02"] = json.loads(tree.stdout)
@@ -393,10 +420,10 @@ def main():
     if before != candidate(config):
         raise RuntimeError("candidate changed during index qualification")
     print(json.dumps({"candidate": before, "trials": results, "query_families": families, **engine, "index_requirements": requirements}, sort_keys=True))
-    return int(bool(experiments.returncode or monitor.returncode or requirements["I16"]["status"] != "partial" or run.returncode or feedback.returncode or tree.returncode or adjacency.returncode or links.returncode or lookup.returncode or bindings.returncode or ordered.returncode or witnesses.returncode or threads.returncode or activity.returncode or stats.returncode or not all(engine.values()))
+    return int(bool(experiments.returncode or monitor.returncode or repair.returncode or run.returncode or feedback.returncode or tree.returncode or adjacency.returncode or links.returncode or lookup.returncode or bindings.returncode or ordered.returncode or witnesses.returncode or threads.returncode or activity.returncode or stats.returncode or not all(engine.values()))
                or any(v["verdict"] != "passed" for v in results.values())
                or any(requirements[index]["status"] != "trial passed" for index in
-                      ("I01", "I04", "I05", "I07", "I08", "I09", "I10", "I11", "I13", "I14", "I15", "I17", "I19")))
+                      ("I01", "I04", "I05", "I07", "I08", "I09", "I10", "I11", "I13", "I14", "I15", "I16", "I17", "I19")))
 
 
 if __name__ == "__main__":
