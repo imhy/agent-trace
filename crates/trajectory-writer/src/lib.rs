@@ -468,7 +468,7 @@ async fn stage(
             contributions::bootstrap(storage, &root, &mut manifest).await?;
         }
         if !manifest.contains_key(trajectory_model::REPLAY) {
-            replay::publish(storage, &root, &mut manifest, None, None).await?;
+            replay::bootstrap(storage, &root, &mut manifest).await?;
         }
         feedback::bootstrap(storage, &root, &mut manifest).await?;
         stage_lexical(storage, &mut manifest, true).await?;
@@ -605,19 +605,27 @@ async fn stage(
     if !incremental {
         prior_runs.clear();
     }
+    // These are the traces already present at the exact predecessor, found while
+    // folding incoming facts. New traces can append their replay rows directly.
+    let existing: std::collections::BTreeSet<_> = prior_runs
+        .iter()
+        .filter_map(|row| row["trace_id"].as_str())
+        .collect();
+    let existing = (!existing.is_empty())
+        .then(|| col("trace_id").in_list(existing.into_iter().map(lit).collect(), false));
     let previous_contributions = table(trajectory_model::CONTRIBUTIONS);
     let contributions = if previous_contributions.is_some() || !incremental {
-        let touched: std::collections::BTreeSet<_> = prior_runs
-            .iter()
-            .filter_map(|r| r["trace_id"].as_str())
-            .collect();
-        let remove = (!touched.is_empty())
-            .then(|| col("trace_id").in_list(touched.into_iter().map(lit).collect(), false));
         Some((
             trajectory_model::CONTRIBUTIONS,
-            remove,
+            existing.clone(),
             contributions::rows(&runs)?,
         ))
+    } else {
+        None
+    };
+    let replay = if let Some(nodes) = replay_nodes {
+        let (remove, insert) = replay::delta(storage, previous_replay, existing, nodes).await?;
+        Some((trajectory_model::REPLAY, remove, insert))
     } else {
         None
     };
@@ -645,6 +653,7 @@ async fn stage(
         (LATENCY, latency_filter, quantiles),
     ];
     output.extend(contributions);
+    output.extend(replay);
     let experiment_table = trajectory_model::experiment::TABLE;
     if !observations.is_empty() || table(experiment_table).is_some() {
         let current = trajectory_model::experiment::CURRENT_FEEDBACK;
@@ -671,7 +680,9 @@ async fn stage(
     if !manifest.contains_key(trajectory_model::CONTRIBUTIONS) {
         contributions::bootstrap(storage, &root, &mut manifest).await?;
     }
-    replay::publish(storage, &root, &mut manifest, previous_replay, replay_nodes).await?;
+    if !manifest.contains_key(trajectory_model::REPLAY) {
+        replay::bootstrap(storage, &root, &mut manifest).await?;
+    }
     stage_lexical(storage, &mut manifest, false).await?;
     trajectory_model::crash_checkpoint("after-staging");
     let id = catalog.publish(&claim, &manifest).await?;

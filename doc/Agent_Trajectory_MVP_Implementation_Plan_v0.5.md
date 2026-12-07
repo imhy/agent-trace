@@ -188,6 +188,8 @@ On `2667303`, all eight ordered-page cells matched the exhaustive sort. With 5,1
 
 Step 16 retains its separate plan-owner sign-off. A paired SmithDB trial remains open. [Competitive measurement protocol](Agent_Trajectory_Framework_v0.13.md#2-definition-of-better-than-langsmith)
 
+**Status-index load trial (7 December 2026).** Agent Trace `c103ae0` with Lance `c752e722a` reconciled 1,800,000 events and 18,000 receipts after restart at R514. ACK-to-visible P95 was 6.911 s against 5 s. Over 21 matched traces at 10.23× history, first-page P95 bytes grew 1.659× against the 2× limit. After drain, whole-tree median was 38.359 ms against 75 ms. The repeated failed-runs page took 989.876 ms against 65 ms and still made 1,024 GETs for 32,673,044 bytes per request. During publication, whole-tree and failed-runs medians were 436.973 ms and 967.799 ms. Other builds and conformance jobs shared the workstation. Stage F remains open for freshness and filtered reads. [Load](benchmarks/stage-f-lance-c103ae0.json) · [Matched-history and concurrent reads](benchmarks/stage-f-scale-c103ae0.json)
+
 ## Stage G · MVP implementation and qualification
 
 Steps 21–25 extend service code and exercise it through public HTTP, CLI or Flight operations. Step 26 implements journal evidence collection. Each step adds its corresponding conformance case in `crates/trajectory-conformance/`. Extend the existing fixtures and producer ledger with independently computed expected results. Carry the candidate build through all six checks. Use fresh namespaces or data directories for destructive recovery and erasure fixtures.
