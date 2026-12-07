@@ -19,6 +19,8 @@ struct Selection {
 struct Request {
     #[serde(flatten)]
     selection: Selection,
+    #[serde(default)]
+    exhaustive: bool,
     release: Option<i64>,
     cursor: Option<String>,
     size: Option<usize>,
@@ -34,16 +36,12 @@ struct Page {
 
 // Each accepted change remains available at its pinned journal cut. Resolve equal
 // revisions using the same partition-major receipt order as normalized trace facts.
-const COMPARE: &str = "WITH ranked AS (
- SELECT *, ROW_NUMBER() OVER (PARTITION BY identity_key
- ORDER BY revision DESC, partition, batch_seq, ordinal) AS position
- FROM experiment_observations WHERE dataset_id = $1 AND example_id > $3 AND kind IN ('example','repetition')
-), members AS (
- SELECT * FROM ranked WHERE position = 1 AND NOT removed
+const COMPARE: &str = "WITH members AS (
+ SELECT * FROM {membership} WHERE dataset_id=$1 AND example_id>$3 AND NOT removed
 ), scores AS (
  SELECT *, ROW_NUMBER() OVER (PARTITION BY example_id, experiment_id, source_ns, trace_id, run_id
  ORDER BY feedback_id) AS choice, COUNT(*) OVER (PARTITION BY example_id, experiment_id, source_ns, trace_id, run_id) AS feedback_count
- FROM feedback_current WHERE dataset_id=$1 AND example_id>$3 AND NOT removed AND feedback_key = $2 AND ($4 = '' OR feedback_id = $4)
+ FROM {feedback} WHERE dataset_id=$1 AND example_id>$3 AND NOT removed AND feedback_key = $2 AND ($4 = '' OR feedback_id = $4)
 ), reps AS (
  SELECT m.example_id, m.experiment_id, m.source_ns, m.trace_id, m.run_id, s.score, s.feedback_count, r.status
  FROM members m JOIN runs r ON r.source_ns=m.source_ns AND r.trace_id=m.trace_id AND r.run_id=m.run_id
@@ -101,6 +99,15 @@ pub(super) async fn query(
     }
     let gateway = server.project(reader, &selection.scope)?;
     let release = gateway.catalog.release(release_id).await?;
+    let indexed = !req.exhaustive
+        && release
+            .tables
+            .contains_key(trajectory_model::experiment::MEMBERSHIP);
+    let membership = if indexed {
+        trajectory_model::experiment::MEMBERSHIP
+    } else {
+        "experiment_membership_history"
+    };
     let mut by_example = BTreeMap::new();
     if release
         .tables
@@ -115,7 +122,15 @@ pub(super) async fn query(
         ]
         .map(|s| ScalarValue::Utf8(Some(s.to_owned())))
         .to_vec();
-        for row in pinned_rows(gateway, &release, COMPARE, params).await? {
+        let feedback = if req.exhaustive {
+            "feedback_history_winners"
+        } else {
+            "feedback_current"
+        };
+        let sql = COMPARE
+            .replace("{membership}", membership)
+            .replace("{feedback}", feedback);
+        for row in pinned_rows(gateway, &release, &sql, params).await? {
             let example = string(&row, "example_id")?.to_owned();
             if grant
                 .hidden_examples
@@ -167,7 +182,7 @@ pub(super) async fn query(
     } else {
         None
     };
-    let mut result = json!({"release":release.id,"dataset_id":selection.dataset_id,"experiments":selection.experiments,"rows":rows,"next":next});
+    let mut result = json!({"membership":membership,"release":release.id,"dataset_id":selection.dataset_id,"experiments":selection.experiments,"rows":rows,"next":next});
     if export {
         result["sha256"] = json!(hex::encode(Sha256::digest(serde_json::to_vec(&(
             &selection, release.id, &rows

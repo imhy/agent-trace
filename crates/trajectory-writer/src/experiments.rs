@@ -5,7 +5,7 @@ use serde_json::{Value, json};
 use std::sync::Arc;
 use trajectory_journal::RegisteredBatch;
 
-pub(super) fn schema(current: bool) -> Arc<Schema> {
+pub(super) fn schema(name: &str) -> Arc<Schema> {
     let required = [
         "project_id",
         "dataset_id",
@@ -40,8 +40,12 @@ pub(super) fn schema(current: bool) -> Arc<Schema> {
         Field::new("value_number", Float64, true),
         Field::new("value_bool", Boolean, true),
     ]);
-    if current {
-        fields.push(Field::new("subject_key", Utf8, false));
+    if name != trajectory_model::experiment::TABLE {
+        fields.push(Field::new(
+            "subject_key",
+            Utf8,
+            name == trajectory_model::experiment::MEMBERSHIP,
+        ));
     }
     Arc::new(Schema::new(fields))
 }

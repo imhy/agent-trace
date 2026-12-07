@@ -2,8 +2,8 @@
 mod activity;
 mod compaction;
 pub mod contributions;
+mod experiment_winners;
 mod experiments;
-mod feedback;
 mod indexes;
 pub mod latency;
 pub mod monitor;
@@ -60,9 +60,11 @@ pub fn schema(name: &str) -> Arc<Schema> {
     }
     if matches!(
         name,
-        trajectory_model::experiment::TABLE | trajectory_model::experiment::CURRENT_FEEDBACK
+        trajectory_model::experiment::TABLE
+            | trajectory_model::experiment::CURRENT_FEEDBACK
+            | trajectory_model::experiment::MEMBERSHIP
     ) {
-        return experiments::schema(name == trajectory_model::experiment::CURRENT_FEEDBACK);
+        return experiments::schema(name);
     }
     if name == LATENCY {
         return latency::schema();
@@ -217,6 +219,13 @@ fn indexed_columns(name: &str) -> &'static [&'static str] {
         monitor::TABLE => &["evaluation_key", "run_id"],
         trajectory_model::CONTRIBUTIONS => &["trace_id", "thread_id", "user_id", "window_epoch_s"],
         trajectory_model::REPLAY => &["trace_id", "replay_key"],
+        trajectory_model::experiment::MEMBERSHIP => &[
+            "identity_key",
+            "dataset_id",
+            "example_id",
+            "experiment_id",
+            "subject_key",
+        ],
         trajectory_model::experiment::CURRENT_FEEDBACK => &[
             "identity_key",
             "subject_key",
@@ -543,7 +552,7 @@ async fn stage(
         if !manifest.contains_key(trajectory_model::TURN_SUMMARIES) {
             turn_summaries::stage(storage, &root, None, &Default::default(), &mut manifest).await?;
         }
-        feedback::bootstrap(storage, &root, &mut manifest).await?;
+        experiment_winners::bootstrap(storage, &root, &mut manifest).await?;
         payload_bindings::bootstrap(catalog, storage, &root, &mut manifest).await?;
         stage_lexical(storage, &mut manifest, true).await?;
         trajectory_model::crash_checkpoint("after-staging");
@@ -770,15 +779,19 @@ async fn stage(
     output.extend(replay);
     let experiment_table = trajectory_model::experiment::TABLE;
     if !observations.is_empty() || table(experiment_table).is_some() {
-        let current = trajectory_model::experiment::CURRENT_FEEDBACK;
-        let (remove, winners) = feedback::delta(
-            storage,
-            table(current),
-            table(experiment_table),
-            &observations,
-        )
-        .await?;
-        output.push((current, remove, winners));
+        use experiment_winners::Projection;
+        for projection in [Projection::Feedback, Projection::Membership] {
+            let name = projection.table();
+            let (remove, winners) = experiment_winners::delta(
+                projection,
+                storage,
+                table(name),
+                table(experiment_table),
+                &observations,
+            )
+            .await?;
+            output.push((name, remove, winners));
+        }
         output.push((experiment_table, None, observations));
     }
     let datasets = futures::future::try_join_all(output.into_iter().map(|(name, remove, rows)| {

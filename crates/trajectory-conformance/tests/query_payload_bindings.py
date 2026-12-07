@@ -93,6 +93,9 @@ def smoke():
                 data=s.api("attachment",{**run(cut,"b"),"name":"log","reference":held})
                 assert base64.b64decode(data["body"])==common
             assert census()["bytes"]>after["bytes"]
+        # The service reads its storage endpoint at startup. Reconnect to the
+        # direct store before the remaining pinned reads outlive the meter.
+        s.restart_query()
         rejects(s.api,"payload-admin",{**admin,"action":"erase","subject":"hold"})
         bookmark=deps(4,"hold",[("a",1)],size=1)["next_cursor"]
         s.grants[scope]["hidden_runs"].append("a")

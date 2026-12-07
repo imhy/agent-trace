@@ -228,6 +228,16 @@ impl Gateway {
             .tables
             .contains_key(trajectory_model::experiment::TABLE)
         {
+            let membership = ctx.sql("SELECT * FROM (SELECT *, ROW_NUMBER() OVER (PARTITION BY identity_key
+                ORDER BY revision DESC, partition, batch_seq, ordinal) AS position FROM experiment_observations
+                WHERE kind IN ('example','repetition')) WHERE position=1").await?.into_view();
+            ctx.register_table("experiment_membership_history", membership.clone())?;
+            if !release
+                .tables
+                .contains_key(trajectory_model::experiment::MEMBERSHIP)
+            {
+                ctx.register_table(trajectory_model::experiment::MEMBERSHIP, membership)?;
+            }
             let raw = ctx.table(trajectory_model::experiment::TABLE).await?;
             let mut exact = ctx
                 .sql(
