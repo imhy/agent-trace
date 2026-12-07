@@ -156,6 +156,7 @@ impl Server {
                         secret: catalog.signing_key().await?,
                         catalog,
                         pinned: Default::default(),
+                        point_contexts: Default::default(),
                         ..primary.clone()
                     },
                 );
