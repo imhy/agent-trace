@@ -1,6 +1,6 @@
 use anyhow::Result;
 use sqlx::PgPool;
-use trajectory_catalog::{Catalog, IndexPage, TableVersion, Tables};
+use trajectory_catalog::{Catalog, TableVersion, Tables};
 use trajectory_model::{TABLES, TOOL_ERRORS, database_url};
 use uuid::Uuid;
 
@@ -71,50 +71,19 @@ async fn only_current_writer_can_advance_the_release() -> Result<()> {
         .await?;
     let stale = catalog.claim().await?.unwrap();
     let owner = catalog.claim().await?.unwrap();
-    let page = || IndexPage {
-        release_id: 0,
-        kind: 0,
-        lo: b"a".to_vec(),
-        hi: b"z".to_vec(),
-        object_key: "test/packed".into(),
-        byte_offset: 0,
-        byte_length: 12,
-        trace_filter: None,
-    };
-    assert!(
-        catalog
-            .publish_with_index(&stale, &tables, Some(4), &[page()])
-            .await
-            .is_err()
-    );
-    // A late directory constraint failure must roll back the head and table manifest too.
-    assert!(
-        catalog
-            .publish_with_index(&owner, &tables, Some(4), &[page(), page()])
-            .await
-            .is_err()
-    );
+    assert!(catalog.publish(&stale, &tables).await.is_err());
+    // A manifest insert that fails after updating the head and intent must
+    // roll back both. The current owner can retry the same claim.
+    sqlx::query("ALTER TABLE release ADD CONSTRAINT fail_manifest CHECK(id <> 4)")
+        .execute(&catalog.0)
+        .await?;
+    assert!(catalog.publish(&owner, &tables).await.is_err());
     assert_eq!(catalog.release(None).await?.id, 3);
-    assert_eq!(
-        sqlx::query_scalar::<_, i64>("SELECT count(*) FROM release_index_page")
-            .fetch_one(&catalog.0)
-            .await?,
-        0
-    );
-    assert_eq!(
-        catalog
-            .publish_with_index(&owner, &tables, Some(4), &[page()])
-            .await?,
-        4
-    );
-    let pinned = catalog.release(Some(4)).await?;
-    assert_eq!(
-        catalog
-            .index_pages(&pinned, 0, b"a", b"z", None, None)
-            .await?
-            .len(),
-        1
-    );
+    sqlx::query("ALTER TABLE release DROP CONSTRAINT fail_manifest")
+        .execute(&catalog.0)
+        .await?;
+    assert_eq!(catalog.publish(&owner, &tables).await?, 4);
+    assert_eq!(catalog.release(Some(4)).await?.tables["runs"].version, 1);
     catalog.0.close().await;
     sqlx::query(&format!("DROP SCHEMA {schema} CASCADE"))
         .execute(&admin)

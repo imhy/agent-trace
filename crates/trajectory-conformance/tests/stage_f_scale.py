@@ -169,10 +169,11 @@ if __name__ == "__main__":
     )
     directory = sql_admin(
         env["DATABASE_URL"],
-        """SELECT count(*),sum(byte_length),
+        """SELECT count(*),coalesce(sum(byte_length),0),
         pg_total_relation_size('release_index_page') FROM release_index_page""",
     )
     pages, object_bytes, catalog_bytes = map(int, directory.split("|"))
+    assert pages == object_bytes == 0, "candidate wrote application-owned index pages"
     result["directory"] = {
         "pages": pages,
         "packed_object_bytes": object_bytes,

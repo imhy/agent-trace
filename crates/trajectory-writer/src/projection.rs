@@ -4,7 +4,7 @@ use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 use std::collections::BTreeMap;
 use trajectory_journal::{Receipt, RegisteredBatch};
-use trajectory_model::{Event, RunAttributes};
+use trajectory_model::{Event, RunAttributes, Scope};
 
 pub struct Fact {
     source: &'static str,
@@ -90,7 +90,8 @@ pub fn decode(project: &str, batches: Vec<RegisteredBatch>) -> Result<(Vec<Value
     Ok((raw, incoming))
 }
 
-pub fn fold(project: &str, incoming: Vec<Fact>, prior: &[Value]) -> Result<[Vec<Value>; 3]> {
+pub fn fold(scope: &Scope, incoming: Vec<Fact>, prior: &[Value]) -> Result<[Vec<Value>; 3]> {
+    let project = &scope.project;
     let mut facts = BTreeMap::new();
     for row in prior {
         let source = match row["source_ns"].as_str() {
@@ -186,8 +187,16 @@ pub fn fold(project: &str, incoming: Vec<Fact>, prior: &[Value]) -> Result<[Vec<
             .values()
             .filter(|a| matches!(a.status(), "error" | "timeout"))
             .count();
+        let start_ns = run
+            .root
+            .start
+            .map(|t| t.timestamp_nanos_opt().context("out-of-range run start"))
+            .transpose()?;
+        let order_key =
+            trajectory_trace::ordering::order_key(scope, start_ns, &id, &source, &trace);
         run_rows.push(
             json!({"project_id":project,"source_ns":source,"trace_id":trace,"run_id":id,
+            "tenant_id":scope.tenant,"start_order_key":order_key,
             "parent_run_id":run.root.parent,"status":run.root.status(),"start_time":run.root.start,
             "end_time":run.root.end,"failed_attempts":failed,"fact_digest":hex::encode(run.digest.finalize())}),
         );

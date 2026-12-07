@@ -38,7 +38,7 @@ use std::{io::Cursor, net::SocketAddr, sync::Arc};
 use tonic::{Request, Response, Status};
 use trajectory_catalog::{Catalog, Release};
 use trajectory_model::{Storage, TOOL_ERRORS, api_token};
-use trajectory_trace::{RunRequest, directory};
+use trajectory_trace::{RunRequest, ordering};
 use trajectory_trace::{TracePage, TraceRequest};
 
 mod arena;
@@ -308,7 +308,7 @@ impl Gateway {
         let next = if more {
             let node = nodes.last().context("empty trace page")?;
             let component = |field: &str| -> Result<String> {
-                Ok(directory::component(
+                Ok(ordering::component(
                     node[field].as_str().context("missing node identity")?,
                 ))
             };

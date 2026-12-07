@@ -17,7 +17,7 @@ pub struct TracePage {
     pub next_cursor: Option<String>,
 }
 
-pub mod directory;
+pub mod ordering;
 pub mod sidecar;
 
 #[derive(Serialize, Deserialize)]

@@ -3,6 +3,7 @@ mod compaction;
 mod indexes;
 pub mod latency;
 pub mod projection;
+mod run_schema;
 mod windows;
 use anyhow::{Context, Result};
 use arrow_array::{RecordBatch, RecordBatchIterator};
@@ -22,7 +23,6 @@ use std::{
 use trajectory_catalog::{Catalog, TableVersion, Tables};
 use trajectory_journal::Journal;
 use trajectory_model::{LATENCY, Storage, TABLES, TOOL_ERRORS};
-use trajectory_trace::directory;
 
 pub fn schema(name: &str) -> Arc<Schema> {
     use DataType::{Int64, Utf8};
@@ -62,6 +62,8 @@ pub fn schema(name: &str) -> Arc<Schema> {
         ],
         "runs" => vec![
             ("run_id", Utf8, false),
+            ("tenant_id", Utf8, false),
+            ("start_order_key", Utf8, false),
             ("parent_run_id", Utf8, true),
             ("status", Utf8, false),
             ("start_time", time.clone(), true),
@@ -118,7 +120,7 @@ async fn seal(
     rows: Vec<Value>,
 ) -> Result<TableVersion> {
     let indexed: &[&str] = match name {
-        "runs" => &["trace_id", "run_id"],
+        "runs" => &["trace_id", "run_id", "start_order_key"],
         "trace_edges" | "events" => &["trace_id"],
         _ => &[],
     };
@@ -148,15 +150,7 @@ async fn seal(
         batches.push(Ok(RecordBatch::new_empty(schema.clone())));
     }
 
-    let params = WriteParams {
-        store_params: Some(ObjectStoreParams {
-            storage_options_accessor: Some(Arc::new(StorageOptionsAccessor::with_static_options(
-                storage.options(),
-            ))),
-            ..Default::default()
-        }),
-        ..Default::default()
-    };
+    let params = write_params(storage);
     let dataset = if let Some(table) = previous {
         let mut ds = Arc::new(open(storage, table).await?);
         if let Some(expr) = remove {
@@ -203,6 +197,17 @@ async fn seal(
         uri: previous.map(|t| t.uri.as_str()).unwrap_or(uri).to_owned(),
         version: dataset.version_id(),
     })
+}
+fn write_params(storage: &Storage) -> WriteParams {
+    WriteParams {
+        store_params: Some(ObjectStoreParams {
+            storage_options_accessor: Some(Arc::new(StorageOptionsAccessor::with_static_options(
+                storage.options(),
+            ))),
+            ..Default::default()
+        }),
+        ..Default::default()
+    }
 }
 async fn open(storage: &Storage, table: &TableVersion) -> Result<Dataset> {
     Ok(DatasetBuilder::from_uri(&table.uri)
@@ -351,13 +356,25 @@ pub async fn project_once(
     let Some(claim) = catalog.claim_for_publish(compact).await? else {
         return Ok(None);
     };
-    let previous = if claim.predecessor > 0 {
+    let mut previous = if claim.predecessor > 0 {
         Some(catalog.release(Some(claim.predecessor)).await?)
     } else {
         None
     };
-    let tables = previous.as_ref().map(|r| &r.tables);
     let root = catalog.1.object(&format!("releases/{}", claim.id));
+    if let Some(r) = previous.as_mut()
+        && TABLES.iter().all(|name| r.tables.contains_key(*name))
+        && let Some(upgraded) = run_schema::upgrade(
+            &catalog.1,
+            storage,
+            format!("s3://{}/{root}/runs.lance", storage.bucket),
+            &r.tables["runs"],
+        )
+        .await?
+    {
+        r.tables.insert("runs".into(), upgraded);
+    }
+    let tables = previous.as_ref().map(|r| &r.tables);
     // A complete projection and its journal cut suffice to resume, including
     // releases published before or after the legacy page-directory format.
     let incremental =
@@ -366,17 +383,10 @@ pub async fn project_once(
         let manifest = compaction::compact_tables(catalog, storage, &release.tables).await?;
         stage_lexical(catalog, storage, &manifest["runs"]).await?;
         trajectory_model::crash_checkpoint("after-staging");
-        let id = catalog
-            .publish_with_index(&claim, &manifest, release.index_base, &[])
-            .await?;
+        let id = catalog.publish(&claim, &manifest).await?;
         trajectory_model::crash_checkpoint("after-publish");
         return Ok(Some(id));
     }
-    let directory_base = if incremental {
-        previous.as_ref().and_then(|release| release.index_base)
-    } else {
-        Some(claim.predecessor + 1)
-    };
     let mut rebuild_latency = false;
     if incremental && state.at != Some(claim.predecessor) {
         let tables = tables.unwrap();
@@ -445,7 +455,7 @@ pub async fn project_once(
     } else {
         (vec![], vec![], vec![])
     };
-    let [events, mut runs, edges] = projection::fold(project, incoming, &prior_events)?;
+    let [events, mut runs, edges] = projection::fold(&catalog.1, incoming, &prior_events)?;
     if !incremental && let Some(t) = tables {
         prior_runs = read_rows(storage, &t["runs"], &[], None).await?;
     }
@@ -477,13 +487,6 @@ pub async fn project_once(
         latency_filter = None;
         quantiles = state.latency.snapshot(project)?;
     }
-    let old_failures = if incremental {
-        directory::failure_entries(&prior_runs)?
-    } else {
-        Default::default()
-    };
-    let failures = directory::failure_entries(&runs)?;
-    let store = storage.object_store()?;
     let table = |name: &str| {
         if incremental && !(name == LATENCY && rebuild_latency) {
             tables.and_then(|t| t.get(name))
@@ -496,8 +499,6 @@ pub async fn project_once(
     }
     let (event_delete, events) =
         changes(prior_events, events, &["source_ns", "trace_id", "event_id"])?;
-    let ordered_before = directory::list_entries(&catalog.1, &prior_runs)?;
-    let ordered_after = directory::list_entries(&catalog.1, &runs)?;
     let (run_delete, runs) = changes(prior_runs, runs, &["source_ns", "trace_id", "run_id"])?;
     let (edge_delete, edges) = changes(
         prior_edges,
@@ -528,36 +529,10 @@ pub async fn project_once(
             ))
         }
     }));
-    let legacy_pages = async {
-        if directory_base.is_none() {
-            return Ok::<_, anyhow::Error>(Vec::new());
-        }
-        let (mut pages, order_pages) = tokio::try_join!(
-            directory::pack(
-                store.as_ref(),
-                format!("{root}/failures"),
-                directory::FAILURES,
-                old_failures,
-                failures
-            ),
-            directory::pack(
-                store.as_ref(),
-                format!("{root}/ordered"),
-                directory::ORDERED_RUNS,
-                ordered_before,
-                ordered_after
-            )
-        )?;
-        pages.extend(order_pages);
-        Ok(pages)
-    };
-    let (versions, pages) = tokio::try_join!(datasets, legacy_pages)?;
-    let manifest: Tables = versions.into_iter().collect();
+    let manifest: Tables = datasets.await?.into_iter().collect();
     stage_lexical(catalog, storage, &manifest["runs"]).await?;
     trajectory_model::crash_checkpoint("after-staging");
-    let id = catalog
-        .publish_with_index(&claim, &manifest, directory_base, &pages)
-        .await?;
+    let id = catalog.publish(&claim, &manifest).await?;
     trajectory_model::crash_checkpoint("after-publish");
     state.at = Some(id);
     state.traces.extend(touched);

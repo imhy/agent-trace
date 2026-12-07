@@ -58,7 +58,6 @@ impl Gateway {
         );
         Ok(Release {
             id,
-            index_base: None,
             tables: Default::default(),
         })
     }
@@ -97,7 +96,7 @@ impl Gateway {
         for (trace, (raw, facts)) in changes {
             let old = shards.get(&trace);
             let [events, mut runs, edges] = projection::fold(
-                &self.catalog.1.project,
+                &self.catalog.1,
                 facts,
                 old.map_or(&[][..], |s| &s.winners[..]),
             )?;

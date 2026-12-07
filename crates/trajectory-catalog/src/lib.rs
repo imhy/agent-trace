@@ -23,22 +23,7 @@ pub struct TableVersion {
     pub version: u64,
 }
 pub type Tables = BTreeMap<String, TableVersion>;
-pub const INDEX_PAGE_BATCH: usize = 32;
-
-#[derive(Debug)]
-pub struct IndexPage {
-    pub release_id: i64,
-    pub kind: i16,
-    pub lo: Vec<u8>,
-    pub hi: Vec<u8>,
-    pub object_key: String,
-    pub byte_offset: i64,
-    pub byte_length: i64,
-    pub trace_filter: Option<Vec<u8>>,
-}
-
 pub struct Release {
-    pub index_base: Option<i64>,
     pub id: i64,
     pub tables: Tables,
 }
@@ -151,16 +136,6 @@ impl Catalog {
     }
 
     pub async fn publish(&self, claim: &Claim, tables: &Tables) -> Result<i64> {
-        self.publish_with_index(claim, tables, None, &[]).await
-    }
-
-    pub async fn publish_with_index(
-        &self,
-        claim: &Claim,
-        tables: &Tables,
-        base: Option<i64>,
-        pages: &[IndexPage],
-    ) -> Result<i64> {
         ensure!(
             tables.len() == TABLES.len()
                 && TABLES.iter().all(|name| tables
@@ -193,79 +168,21 @@ impl Catalog {
         .execute(&mut *tx)
         .await?;
         ensure!(intent.rows_affected() == 1, "claim no longer owns this cut");
-        sqlx::query(
-            "INSERT INTO release(id,intent,input_cut,tables,index_base) VALUES($1,$2,$3,$4,$5)",
-        )
-        .bind(id)
-        .bind(claim.id)
-        .bind(&claim.cut[..])
-        .bind(sqlx::types::Json(tables))
-        .bind(base)
-        .execute(&mut *tx)
-        .await?;
-        for chunk in pages.chunks(500) {
-            let mut insert = sqlx::QueryBuilder::new(
-                "INSERT INTO release_index_page(release_id,kind,lo,hi,object_key,byte_offset,byte_length,trace_filter) ",
-            );
-            insert.push_values(chunk, |mut b, p| {
-                b.push_bind(id)
-                    .push_bind(p.kind)
-                    .push_bind(&p.lo)
-                    .push_bind(&p.hi)
-                    .push_bind(&p.object_key)
-                    .push_bind(p.byte_offset)
-                    .push_bind(p.byte_length)
-                    .push_bind(&p.trace_filter);
-            });
-            insert.build().execute(&mut *tx).await?;
-        }
+        sqlx::query("INSERT INTO release(id,intent,input_cut,tables) VALUES($1,$2,$3,$4)")
+            .bind(id)
+            .bind(claim.id)
+            .bind(&claim.cut[..])
+            .bind(sqlx::types::Json(tables))
+            .execute(&mut *tx)
+            .await?;
         tx.commit().await?;
         Ok(id)
     }
 
-    pub async fn index_pages(
-        &self,
-        release: &Release,
-        kind: i16,
-        low: &[u8],
-        high: &[u8],
-        after: Option<&IndexPage>,
-        trace_bits: Option<[i32; 4]>,
-    ) -> Result<Vec<IndexPage>> {
-        let (key, version, offset) = after
-            .map(|p| (p.lo.as_slice(), p.release_id, p.byte_offset))
-            .unwrap_or((&[], -1, -1));
-        let rows = sqlx::query("SELECT release_id,kind,lo,hi,object_key,byte_offset,byte_length FROM release_index_page
-            WHERE kind=$1 AND release_id BETWEEN $2 AND $3 AND hi >= $4 AND lo < $5
-            AND (lo,release_id,byte_offset)>($6,$7,$8)
-            AND ($10::integer IS NULL OR trace_filter IS NULL OR
-                (get_bit(trace_filter,$10)=1 AND get_bit(trace_filter,$11)=1
-                 AND get_bit(trace_filter,$12)=1 AND get_bit(trace_filter,$13)=1))
-            ORDER BY lo,release_id,byte_offset LIMIT $9")
-            .bind(kind).bind(release.index_base.context("release has no page directory")?).bind(release.id)
-            .bind(low).bind(high).bind(key).bind(version).bind(offset).bind(INDEX_PAGE_BATCH as i64)
-            .bind(trace_bits.map(|b|b[0])).bind(trace_bits.map(|b|b[1])).bind(trace_bits.map(|b|b[2])).bind(trace_bits.map(|b|b[3])).fetch_all(&self.0).await?;
-        rows.into_iter()
-            .map(|r| {
-                Ok(IndexPage {
-                    release_id: r.try_get(0)?,
-                    kind: r.try_get(1)?,
-                    lo: r.try_get(2)?,
-                    hi: r.try_get(3)?,
-                    object_key: r.try_get(4)?,
-                    byte_offset: r.try_get(5)?,
-                    byte_length: r.try_get(6)?,
-                    trace_filter: None,
-                })
-            })
-            .collect()
-    }
-
     pub async fn release(&self, id: Option<i64>) -> Result<Release> {
-        let row = sqlx::query("SELECT id,tables,index_base FROM release WHERE id=COALESCE($1,(SELECT current_id FROM release_head))")
+        let row = sqlx::query("SELECT id,tables FROM release WHERE id=COALESCE($1,(SELECT current_id FROM release_head))")
             .bind(id).fetch_optional(&self.0).await?.context("release does not exist")?;
         Ok(Release {
-            index_base: row.try_get("index_base")?,
             id: row.try_get("id")?,
             tables: row.try_get::<sqlx::types::Json<Tables>, _>("tables")?.0,
         })

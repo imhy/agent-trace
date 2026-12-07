@@ -6841,6 +6841,7 @@ dependencies = [
  "object_store 0.14.2",
  "serde_json",
  "sha2 0.10.9",
+ "tempfile",
  "tokio",
  "trajectory-adapters",
  "trajectory-catalog",

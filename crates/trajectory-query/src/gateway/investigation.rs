@@ -29,7 +29,6 @@ use trajectory_model::{
     Scope,
     policy::{self, Grants},
 };
-use trajectory_trace::directory;
 
 #[derive(Clone)]
 pub(super) struct Server {
@@ -56,6 +55,15 @@ struct List {
     size: usize,
     physical: Option<bool>,
     cursor: Option<String>,
+    filter: Option<RunFilter>,
+}
+
+#[derive(Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct RunFilter {
+    status: Option<String>,
+    start: Option<chrono::DateTime<chrono::Utc>>,
+    end: Option<chrono::DateTime<chrono::Utc>>,
 }
 fn page_size() -> usize {
     32
@@ -66,6 +74,13 @@ struct Continuation {
     cuts: BTreeMap<String, i64>,
     policy: String,
     after: String,
+    #[serde(default)]
+    filter: RunFilter,
+    #[serde(default = "order_version")]
+    order_version: u32,
+}
+fn order_version() -> u32 {
+    1
 }
 #[derive(Clone)]
 struct Reader {
@@ -169,14 +184,29 @@ impl Server {
     async fn list(&self, r: &Reader, req: List) -> Result<Value> {
         ensure!((1..=256).contains(&req.size), "page size must be 1..256");
         let mut cuts = req.cuts;
+        let mut filter = req.filter;
         let mut low = String::new();
         if let Some(token) = req.cursor {
             let c: Continuation = handles::open(&self.key, "run-list-v1", &token)?;
             ensure!(c.policy == r.policy, "cursor policy changed");
+            ensure!(
+                c.order_version == order_version(),
+                "unsupported cursor order"
+            );
+            ensure!(
+                filter.as_ref().is_none_or(|f| *f == c.filter),
+                "cursor filter changed"
+            );
+            filter = Some(c.filter);
             ensure!(cuts.is_empty() || cuts == c.cuts, "cursor cuts changed");
             cuts = c.cuts;
             low = c.after + "\0";
         }
+        let filter = filter.unwrap_or_default();
+        ensure!(
+            !matches!((filter.start, filter.end), (Some(a), Some(b)) if a >= b),
+            "empty time range"
+        );
         if cuts.is_empty() {
             for name in r.grants.keys().filter(|n| self.projects.contains_key(*n)) {
                 let g = self.project(r, name)?;
@@ -190,57 +220,24 @@ impl Server {
         }
         let physical = operators::enabled(req.physical);
         let (mut result, plan) = if physical {
-            operators::topk(self, r, &cuts, &low, req.size + 1).await?
+            operators::topk(self, r, &cuts, &low, &filter, req.size + 1).await?
         } else {
             (BTreeMap::new(), String::new())
         };
         if !physical {
             for (scope, id) in &cuts {
                 let g = self.project(r, scope)?;
-                let cut = g.pin(Some(*id)).await?;
-                let limit = req.size + 1;
-                if req.physical == Some(false)
-                    || !cut.tables.contains_key(trajectory_model::LATENCY)
-                    || cut.index_base.is_none()
-                {
-                    let all = pinned_rows(g, &cut, "SELECT * FROM runs", vec![]).await?;
-                    result.extend(
-                        directory::list_entries(&g.catalog.1, &all)?
-                            .range(low.clone()..)
-                            .filter(|(_, v)| r.visible(scope, &v["run_id"]))
-                            .take(limit)
-                            .map(|(k, v)| (k.clone(), v.clone())),
-                    );
-                    continue;
-                }
-                let mut start = low.clone();
-                let mut accepted = 0;
-                while accepted < limit {
-                    let page = directory::scan(
-                        &g.catalog,
-                        g.objects.as_ref(),
-                        &cut,
-                        directory::ORDERED_RUNS,
-                        &start,
-                        "~",
-                        limit,
-                    )
-                    .await?;
-                    let count = page.len();
-                    for (key, value) in page {
-                        start = key.clone() + "\0";
-                        if r.visible(scope, &value["run_id"]) {
-                            result.insert(key, value);
-                            accepted += 1;
-                        }
-                        if accepted == limit {
-                            break;
-                        }
-                    }
-                    if count < limit {
-                        break;
-                    }
-                }
+                let page = operators::ordered(
+                    g,
+                    r,
+                    *id,
+                    &low,
+                    &filter,
+                    req.size + 1,
+                    req.physical == Some(false),
+                )
+                .await?;
+                result.extend(page);
             }
         }
         let more = result.len() > req.size;
@@ -253,6 +250,8 @@ impl Server {
                     cuts: cuts.clone(),
                     policy: r.policy.clone(),
                     after: page.last().unwrap().0.clone(),
+                    filter,
+                    order_version: order_version(),
                 },
             )?)
         } else {

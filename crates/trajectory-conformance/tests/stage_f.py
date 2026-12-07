@@ -76,7 +76,7 @@ def check():
         assert trial.sql("SELECT DISTINCT tenant_id,project_id FROM runs", "R1")["rows"] == [
             {"tenant_id": "default", "project_id": "trajectory"}
         ]
-        assert trial.admin("SELECT count(*) FROM release_index_page WHERE kind=0") == "0"
+        assert trial.admin("SELECT count(*) FROM release_index_page") == "0"
         assert trial.cli("run", "tie", "tie")["node"]["status"] == "error"
         assert failed_page(trial, "R1") == [f"run-{i:02}" for i in range(20)]
         first = trial.cli("trace", trace, "--release", "R1", "--page-size", "64")
@@ -176,7 +176,56 @@ def check():
         )
 
 
+def rank_twenty():
+    from scoped_stack import batch as scoped_batch, event as run_event, rejects, scoped_stack
+
+    with scoped_stack() as s:
+        scope = s.scopes[0]
+        ids = [f"r{i:02d}" for i in range(1, 20)]
+        population = [(run, run, f"2026-01-01T12:{60-i:02d}:00Z") for i, run in enumerate(ids, 1)]
+        population.extend([("tie", "b", "2026-01-01T01:00:00Z"), ("tie", "a", "2026-01-01T01:00:00Z"),
+                           ("hidden", "denied", "2026-01-01T23:00:00Z")])
+        events = []
+        for run, trace, time in population:
+            events.extend([run_event(run, trace=trace, time=time),
+                           run_event(run, "run.finished", trace=trace, time=time, status="error")])
+        s.send(0, scoped_batch("rank-boundary", events))
+        s.project()
+        window = {"start":"2026-01-01T00:00:00Z","end":"2026-01-02T00:00:00Z"}
+        query = {"cuts":{scope:1}, "size":20, "filter":{"status":"error", **window}}
+        def identity(rows):
+            return [(row["trace_id"], row["run_id"]) for row in rows]
+        expected = [(r, r) for r in ids]
+        first = s.api("list", query)
+        assert identity(first["rows"]) == [*expected, ("a", "tie")]
+        assert s.api("list", {**query, "physical":False})["rows"] == first["rows"]
+        assert s.api("list", {**query, "physical":True})["rows"] == first["rows"]
+        reference = s.sql("""AT RELEASE 'R1' SELECT trace_id,run_id FROM runs
+            WHERE status='error' AND run_id <> 'hidden'
+            AND start_time >= TIMESTAMP '2026-01-01' AND start_time < TIMESTAMP '2026-01-02'
+            ORDER BY start_time DESC NULLS LAST,run_id,tenant_id,project_id,source_ns,trace_id LIMIT 20""")
+        assert identity(reference) == identity(first["rows"])
+        timed = s.api("status", {"scope":scope, "release":1, **window})
+        assert [row["run_id"] for row in timed["rows"]] == [*ids, "tie"]
+        s.send(0, scoped_batch("correct-tie", [run_event("tie", "run.finished", trace="a",
+               time="2026-01-01T01:00:00Z", status="ok", revision=1)]))
+        s.project()
+        s.project(compact=True)
+        for release in (2, 3):
+            fresh = s.api("list", {**query, "cuts":{scope:release}})
+            assert identity(fresh["rows"]) == [*expected, ("b", "tie")] and fresh["next_cursor"] is None
+        last = s.api("list", {"cursor":first["next_cursor"]})
+        assert last["cuts"] == {scope:1} and identity(last["rows"]) == [("b", "tie")] and last["next_cursor"] is None
+        assert len(s.api("status", {"scope":scope, **window, "cursor":timed["next_cursor"]})["rows"]) == 1
+        rejects(s.api, "list", {"cursor":first["next_cursor"], "filter":{"status":"ok"}})
+        s.grants[scope]["hidden_runs"].append("tie")
+        s.write_policy()
+        rejects(s.api, "list", {"cursor":first["next_cursor"]})
+        print("Q03 passed the rank-20 collision across correction, compaction and revocation.")
+
+
 if __name__ == "__main__":
     if not __debug__:
         raise SystemExit("Stage F requires Python assertions for conformance checks")
     check()
+    rank_twenty()

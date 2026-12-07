@@ -1,6 +1,6 @@
 //! Physical plan nodes for the fixed, authorized investigation query shapes.
-use super::{Gateway, Reader, pinned_rows};
-use anyhow::{Context, Result, ensure};
+use super::{Gateway, Reader, RunFilter};
+use anyhow::{Context, Result};
 use arrow_array::{Array, RecordBatch, StringArray};
 use datafusion::prelude::SessionContext;
 use datafusion::{
@@ -15,7 +15,7 @@ use datafusion::{
 use futures::{FutureExt, future::BoxFuture};
 use serde_json::{Value, json};
 use std::{collections::BTreeMap, fmt, sync::Arc};
-use trajectory_trace::directory;
+use trajectory_trace::ordering;
 
 type Plan = Arc<dyn ExecutionPlan>;
 type Evaluation = Arc<dyn Fn(Vec<Value>) -> BoxFuture<'static, Result<Vec<Value>>> + Send + Sync>;
@@ -156,6 +156,7 @@ pub(super) async fn topk(
     reader: &Reader,
     cuts: &BTreeMap<String, i64>,
     low: &str,
+    filter: &RunFilter,
     limit: usize,
 ) -> Result<(BTreeMap<String, Value>, String)> {
     let mut scans = vec![];
@@ -164,11 +165,19 @@ pub(super) async fn topk(
         let reader = reader.clone();
         let id = *id;
         let low = low.to_owned();
+        let filter = filter.clone();
         scans.push(visible(move || {
             let g = gateway.clone();
             let r = reader.clone();
             let low = low.clone();
-            async move { ordered(&g, &r, id, &low, limit).await }
+            let filter = filter.clone();
+            async move {
+                let page = ordered(&g, &r, id, &low, &filter, limit, false).await?;
+                Ok(page
+                    .into_iter()
+                    .map(|(key, value)| json!({"key":key,"value":value}))
+                    .collect())
+            }
         }));
     }
     let plan = node(
@@ -202,46 +211,78 @@ pub(super) async fn topk(
     }
     Ok((out, explain))
 }
-async fn ordered(g: &Gateway, r: &Reader, id: i64, low: &str, limit: usize) -> Result<Vec<Value>> {
+pub(super) async fn ordered(
+    g: &Gateway,
+    r: &Reader,
+    id: i64,
+    low: &str,
+    filter: &RunFilter,
+    limit: usize,
+    exhaustive: bool,
+) -> Result<BTreeMap<String, Value>> {
+    use datafusion::{
+        common::ScalarValue,
+        prelude::{col, lit},
+    };
     let cut = g.pin(Some(id)).await?;
-    let scope = g.catalog.1.name();
-    let mut result = vec![];
-    if cut.index_base.is_none() {
-        let all = pinned_rows(g, &cut, "SELECT * FROM runs", vec![]).await?;
-        for (k, v) in directory::list_entries(&g.catalog.1, &all)?.range(low.to_owned()..) {
-            if r.visible(&scope, &v["run_id"]) {
-                result.push(json!({"key":k,"value":v}));
-            }
-            if result.len() == limit {
-                break;
-            }
-        }
-    } else {
-        let mut start = low.to_owned();
-        while result.len() < limit {
-            let needed = limit - result.len();
-            let page = directory::scan(
-                &g.catalog,
-                g.objects.as_ref(),
-                &cut,
-                directory::ORDERED_RUNS,
-                &start,
-                "~",
-                needed,
-            )
-            .await?;
-            let count = page.len();
-            for (key, row) in page {
-                ensure!(key >= start, "unordered directory");
-                start = key.clone() + "\0";
-                if r.visible(&scope, &row["run_id"]) {
-                    result.push(json!({"key":key,"value":row}));
-                }
-            }
-            if count < needed {
-                break;
-            }
+    let ctx = g.context(&cut).await?;
+    let mut df = ctx.table("runs").await?;
+    let native = !exhaustive
+        && df
+            .schema()
+            .as_arrow()
+            .field_with_name("start_order_key")
+            .is_ok();
+    let grant = r.grants.get(&g.catalog.1.name()).context("access denied")?;
+    if !grant.hidden_runs.is_empty() {
+        df = df.filter(
+            col("run_id").in_list(grant.hidden_runs.iter().cloned().map(lit).collect(), true),
+        )?;
+    }
+    if let Some(status) = &filter.status {
+        df = df.filter(col("status").eq(lit(status.clone())))?;
+    }
+    let mut lower = low.to_owned();
+    let timestamp = |ns| {
+        lit(ScalarValue::TimestampNanosecond(
+            Some(ns),
+            Some("UTC".into()),
+        ))
+    };
+    if let Some(start) = filter.start {
+        let ns = crate::nanos(start)?;
+        df = df.filter(col("start_time").gt_eq(timestamp(ns)))?;
+        if native {
+            df = df.filter(
+                col("start_order_key").lt(lit(format!("{}~", ordering::newest_first(ns)))),
+            )?;
         }
     }
-    Ok(result)
+    if let Some(end) = filter.end {
+        let ns = crate::nanos(end)?;
+        df = df.filter(col("start_time").lt(timestamp(ns)))?;
+        lower = lower.max(format!("{}~", ordering::newest_first(ns)));
+    }
+    let public = [
+        "tenant_id",
+        "project_id",
+        "source_ns",
+        "trace_id",
+        "run_id",
+        "start_time",
+        "status",
+    ];
+    if native {
+        df = df
+            .filter(col("start_order_key").gt_eq(lit(lower)))?
+            .sort(vec![col("start_order_key").sort(true, false)])?
+            .limit(0, Some(limit))?;
+    }
+    let batches = df.select_columns(&public)?.collect().await?;
+    let rows = crate::rows(&batches)?;
+    Ok(ordering::list_entries(&g.catalog.1, &rows)?
+        .into_iter()
+        .filter(|(key, _)| key.as_str() >= low)
+        .take(limit)
+        .collect())
 }

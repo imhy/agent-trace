@@ -26,3 +26,6 @@ lance-io = { version = "=14.0.3", default-features = false, features = ["aws"] }
 datafusion.workspace = true
 futures.workspace = true
 trajectory-trace = { path = "../trajectory-trace" }
+
+[dev-dependencies]
+tempfile = "3"
