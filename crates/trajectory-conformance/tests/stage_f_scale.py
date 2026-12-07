@@ -14,6 +14,7 @@ from stage_e import BASE, BATCH, Services, cli, local_env, write_json
 from stage_e_meter import query_meter
 from stage_e_report import distribution
 from stage_f_live import full_tree, verify
+from stage_f_point import cold_points
 
 
 def sample_traces(ledger, cut, seed):
@@ -134,6 +135,7 @@ def measure(output, env, history, base_cut, seconds, seed, report_path):
         "history_multiplier": events(large) / events(small),
         "trace_page_p95_ratio_within_2x": ratios["first_page"]["p95"] <= 2,
     }
+    result["point_lookup"] = cold_points(output, env, releases, traces)
     write_json(report_path.with_name(report_path.stem + "-samples.json"), raw)
     write_json(report_path, result)
     print(

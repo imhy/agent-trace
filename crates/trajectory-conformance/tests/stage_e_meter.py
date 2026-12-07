@@ -4,11 +4,12 @@ import contextlib
 import http.client
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import threading
+import time
 from urllib.parse import urlsplit
 
 
 @contextlib.contextmanager
-def query_meter(endpoint, *, count_path=None):
+def query_meter(endpoint, *, count_path=None, observe_request=None):
     upstream = urlsplit(endpoint)
     condition = threading.Condition()
     counts = {"bytes": 0, "gets": 0, "heads": 0, "errors": 0}
@@ -26,6 +27,9 @@ def query_meter(endpoint, *, count_path=None):
             connect = http.client.HTTPSConnection if upstream.scheme == "https" else http.client.HTTPConnection
             conn = connect(upstream.hostname, upstream.port, timeout=120)
             try:
+                if measured and observe_request is not None:
+                    with condition:
+                        observe_request(time.time_ns(), self.command, self.path)
                 # Retain the Host used by the client's AWS signature.
                 conn.request(self.command, self.path, headers=dict(self.headers))
                 response = conn.getresponse()
