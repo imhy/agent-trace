@@ -28,13 +28,18 @@ pub type Grants = BTreeMap<String, Grant>;
 /// Read on each request so revocation applies to outstanding pages and cache hits.
 pub fn grants(token: &str) -> Result<Grants> {
     ensure!(!token.is_empty(), "missing bearer token");
+    grants_for_principal(&hex::encode(Sha256::digest(token)))
+}
+
+pub fn grants_for_principal(principal: &str) -> Result<Grants> {
     if let Some(path) = std::env::var_os("TRAJECTORY_POLICY_FILE") {
         let mut policy: BTreeMap<String, Grants> = serde_json::from_slice(&std::fs::read(path)?)?;
-        return policy
-            .remove(&hex::encode(Sha256::digest(token.as_bytes())))
-            .context("access denied");
+        return policy.remove(principal).context("access denied");
     }
-    ensure!(token == crate::api_token()?, "access denied");
+    ensure!(
+        principal == hex::encode(Sha256::digest(crate::api_token()?)),
+        "access denied"
+    );
     Ok([(
         Scope::local()?.name(),
         Grant {

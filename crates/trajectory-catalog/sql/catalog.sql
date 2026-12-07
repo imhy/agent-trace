@@ -101,3 +101,40 @@ CREATE TABLE IF NOT EXISTS payload_chunk (
 CREATE TABLE IF NOT EXISTS payload_manifest (
     id text PRIMARY KEY, domain text NOT NULL REFERENCES payload_domain, manifest jsonb NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS investigation_definition (
+    kind text NOT NULL,
+    name text NOT NULL,
+    version bigint NOT NULL CHECK (version > 0),
+    release_id bigint NOT NULL REFERENCES release(id),
+    specification jsonb NOT NULL,
+    PRIMARY KEY(kind, name, version)
+);
+
+CREATE TABLE IF NOT EXISTS monitor_run (
+    rule_name text NOT NULL,
+    rule_version bigint NOT NULL,
+    release_id bigint NOT NULL REFERENCES release(id),
+    execution_key text PRIMARY KEY,
+    previous_key text REFERENCES monitor_run(execution_key),
+    runner_policy text NOT NULL,
+    firing boolean NOT NULL,
+    transition text NOT NULL CHECK (transition IN ('quiet','firing','active','recovery')),
+    output_table jsonb NOT NULL,
+    UNIQUE(rule_name,rule_version,release_id)
+);
+CREATE TABLE IF NOT EXISTS monitor_outbox (
+    action_key text PRIMARY KEY,
+    execution_key text NOT NULL REFERENCES monitor_run(execution_key),
+    action text NOT NULL,
+    subject jsonb,
+    delivered boolean NOT NULL DEFAULT false,
+    attempts int NOT NULL DEFAULT 0,
+    last_error text
+);
+CREATE TABLE IF NOT EXISTS monitor_completion (
+    evaluation_key text PRIMARY KEY,
+    execution_key text NOT NULL REFERENCES monitor_run(execution_key),
+    outcome_digest text NOT NULL,
+    output_table jsonb NOT NULL
+);

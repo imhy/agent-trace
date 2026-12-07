@@ -130,6 +130,26 @@ pub(crate) fn string_at(doc: Option<&str>, path: &[String]) -> Option<String> {
     serde_json::from_str(raw.get()).ok()
 }
 
+/// A string facet counts each distinct decoded value once per visible run.
+pub(crate) fn strings_at(doc: Option<&str>, path: &[String]) -> BTreeSet<String> {
+    fn strings(raw: &RawValue, output: &mut BTreeSet<String>) -> Option<bool> {
+        if raw.get().starts_with('[') {
+            let entries: Vec<Box<RawValue>> = serde_json::from_str(raw.get()).ok()?;
+            for item in entries {
+                strings(&item, output)?;
+            }
+        } else if raw.get().starts_with('"') {
+            output.insert(serde_json::from_str(raw.get()).ok()?);
+        }
+        Some(true)
+    }
+    let mut output = BTreeSet::new();
+    if let Some(raw) = doc.and_then(|v| serde_json::from_str::<&RawValue>(v).ok()) {
+        visit(raw, &key_path(path), &mut |v| strings(v, &mut output));
+    }
+    output
+}
+
 // Decimal comparisons support 76 digits and scales between -76 and +76.
 // Keep original evidence untouched and propagate unsupported values as unknown.
 fn number(text: &str) -> Option<BigDecimal> {
