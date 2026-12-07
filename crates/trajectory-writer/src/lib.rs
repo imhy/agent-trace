@@ -49,6 +49,9 @@ pub fn schema(name: &str) -> Arc<Schema> {
     if name == trajectory_model::PAYLOAD_BINDINGS {
         return payload_bindings::binding_schema();
     }
+    if name == monitor::EXPORTS {
+        return monitor::export_schema();
+    }
     if name == monitor::TABLE {
         return monitor::schema();
     }
@@ -219,6 +222,7 @@ fn indexed_columns(name: &str) -> &'static [&'static str] {
         trajectory_model::PAYLOAD_BINDINGS => {
             &["run_key", "identity_key", "domain_id", "payload_ref"]
         }
+        monitor::EXPORTS => &["subject_key", "execution_key"],
         monitor::TABLE => &["evaluation_key", "run_id"],
         trajectory_model::CONTRIBUTIONS => &["trace_id", "thread_id", "user_id", "window_epoch_s"],
         trajectory_model::REPLAY => &["trace_id", "replay_key"],

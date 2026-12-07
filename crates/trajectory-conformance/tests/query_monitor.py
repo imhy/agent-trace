@@ -11,7 +11,7 @@ def smoke():
     with scoped_stack() as stack:
         scope = stack.scopes[0]
         finished = lambda run, status, revision=0: event(
-            run, "run.finished", status=status, revision=revision
+            run, "run.finished", status=status, revision=revision,document=json.dumps({"service":run})
         )
         receipt = stack.send(0, batch("base", [finished("a", "error"), finished("b", "ok"),
                                      finished("hidden", "error")]))
@@ -113,6 +113,32 @@ def smoke():
         assert read("panel", delayed)["evaluations"] == [completed]
         rejects(read, "panel", {**case, "scope": stack.scopes[2]})
 
+        reverse = []
+        def for_run(run, release, expected, *, source="native", trace="trace", explain=False):
+            subject = dict(source_ns=source,trace_id=trace,run_id=run)
+            response = read("exports-for-run",dict(scope=scope,release=release),subject=subject,explain=explain)
+            actual = [(row["name"],row["version"],row["release"]) for row in response["exports"]]
+            assert actual == expected, (subject,release,actual,expected)
+            assert len({row["execution_key"] for row in response["exports"]}) == len(expected)
+            reverse.append(dict(subject=subject,release=release,expected=expected,actual=actual))
+            return response
+        r1 = [("deferred",1,1),("errors",1,1),("unmapped",1,1)]
+        r2 = r1 + [("errors",2,2),("successful",1,2)]
+        r3 = r2 + [("errors",2,3),("successful",1,3)]
+        # After compaction an earlier execution may still be published by the reconciler.
+        for definition in (delayed,failed,other):
+            wait_for_cut({**definition,"release":3})
+        planned = for_run("a",1,r1,explain=True)
+        assert "ScalarIndexQuery" in planned["plan"] and "subject_key_btree" in planned["plan"], planned["plan"]
+        assert next(row for row in planned["exports"] if row["name"]=="errors")["execution_key"] == first["execution_key"]
+        for_run("a",2,r2)
+        for_run("a",3,r3)
+        for_run("b",1,[("successful",1,1)])
+        for_run("a",3,[],source="other")
+        for_run("a",3,[],trace="other")
+        for_run("hidden",3,[])
+        rejects(read,"exports-for-run",dict(scope=stack.scopes[2],release=1),subject=score)
+
         def catalog_pin():
             query = """SELECT json_build_object('cut',r.input_cut,'pin',m.output_table,
                 'execution',m.execution_key,'actions',(SELECT json_agg(json_build_array(action_key,delivered,attempts)
@@ -127,6 +153,16 @@ def smoke():
         with stack.restored_catalog():
             restored = catalog_pin()
             assert restored == original
+            for_run("a",3,r3)
+            # Restore a catalog which predates the directory. Reopen exact output
+            # pins, then let the next execution rebuild it from those same pins.
+            sql_admin(stack.env[0]["DATABASE_URL"],"DELETE FROM monitor_export_directory")
+            for_run("a",3,r3)
+            rebuild = dict(case,name="rebuilt",release=3)
+            save(rebuild,spec)
+            read("sync",rebuild)
+            rebuilt = for_run("a",3,r3,explain=True)
+            assert "subject_key_btree" in rebuilt["plan"]
             assert read("export", case) == export
             assert read("sync", second_cut) == recovery
             assert read("delivery", case, action_key=key) == ack
@@ -135,7 +171,19 @@ def smoke():
             stack.grants[scope]["hidden_runs"].append("a")
             stack.write_policy()
             assert read("export", case)["rows"] == []
+            for_run("a",3,[])
             stack.grants[scope]["hidden_runs"].remove("a")
+            stack.write_policy()
+            field_rule = dict(case,name="service-match",release=3)
+            predicate = {"op":"at","path":["service"],"test":{"kind":"string_equals","value":"a"}}
+            save(field_rule,{**spec,"filter":{"document":predicate}})
+            assert read("sync",field_rule)["matched"] == 1
+            with_rule = sorted(r3+[("service-match",1,3)],key=lambda item:(item[2],item[0],item[1]))
+            for_run("a",3,with_rule)
+            stack.grants[scope]["paths"].remove(["service"])
+            stack.write_policy()
+            for_run("a",3,r3)
+            stack.grants[scope]["paths"].append(["service"])
             stack.write_policy()
         grants = stack.grants[scope]
         grants["manage"] = False
@@ -146,6 +194,7 @@ def smoke():
         grants["hidden_runs"].append("a")
         stack.write_policy()
         assert read("export", case)["rows"] == []
+        for_run("a",3,[])
         masked = read("panel", case)
         assert masked["transition"] == "suppressed" and masked["matched"] == 0
         assert not masked["evaluations"] and not masked["actions"]
@@ -155,6 +204,7 @@ def smoke():
                     rule=case, specification=spec, execution=first["execution_key"],
                     redeliveries=len(attempts), evaluation=score, review=review["action_key"],
                     firing=notice["action_key"], delivery=ack, pinned_export=export,
+                    reverse_exports=dict(cases=reverse,plan=planned["plan"],rebuilt_plan=rebuilt["plan"]),
                     restored_catalog=dict(pin=restored,export_digest=export["sha256"],redelivery=ack),
                     recovery=recovery, failed=audit, deferred=completed, revoked=masked)
 
