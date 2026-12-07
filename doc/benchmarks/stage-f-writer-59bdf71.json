@@ -1,0 +1,520 @@
+{
+  "producer": "196fed81ecdb3f8f48ad91bf4635e26f2d4a74bb",
+  "lance": "4bb02e1a3ca8a366ebeba427b0b0ebfefc2ef378",
+  "base_writer": "c2020f80490b28a2eea21c266fc47b5baeda4f47",
+  "combined_writer": "59bdf7163cfece466bc9b5787b7e3e61d1d6cac5",
+  "variants": {
+    "serial": "Baseline serial column builds and schema checks on each predecessor.",
+    "parallel": "Two independent column builds at a time, one fenced release.",
+    "schema": "Skip repeat schema checks after this process published the exact predecessor."
+  },
+  "protocol": "Each variant used a disposable restored copy of the same PostgreSQL catalog and the existing immutable source journal. Each publication matched both input offsets and one new public GetRun answer from the producer ledger. The steady replay rotated variant order; PostgreSQL triggers timed staging through publication. The separate cold replay alternated serial and parallel processes at each predecessor and included aggregate restoration. The workstation also ran conformance and builds. The combined candidate needs the sustained E14 load to measure receipt visibility.",
+  "steady": {
+    "mode": "steady live writer, staggered release of the same previously accepted batches, PostgreSQL claim-to-publish clock; first cut includes recovery and is excluded from summary",
+    "cuts": [
+      410,
+      411,
+      412,
+      413,
+      414,
+      415,
+      416,
+      417,
+      418,
+      419,
+      420,
+      421,
+      422
+    ],
+    "samples": {
+      "serial": [
+        {
+          "reference_release": 410,
+          "scored_release": 21001,
+          "ms": 7733.063,
+          "trace": "generated-trace-187875",
+          "run": "generated-run-187875",
+          "status": "ok"
+        },
+        {
+          "reference_release": 411,
+          "scored_release": 21002,
+          "ms": 1967.06,
+          "trace": "generated-trace-188375",
+          "run": "generated-run-188375",
+          "status": "error"
+        },
+        {
+          "reference_release": 412,
+          "scored_release": 21003,
+          "ms": 1923.364,
+          "trace": "generated-trace-188850",
+          "run": "generated-run-188850",
+          "status": "ok"
+        },
+        {
+          "reference_release": 413,
+          "scored_release": 21004,
+          "ms": 2064.437,
+          "trace": "generated-trace-189325",
+          "run": "generated-run-189325",
+          "status": "ok"
+        },
+        {
+          "reference_release": 414,
+          "scored_release": 21005,
+          "ms": 1970.447,
+          "trace": "generated-trace-189800",
+          "run": "generated-run-189800",
+          "status": "ok"
+        },
+        {
+          "reference_release": 415,
+          "scored_release": 21006,
+          "ms": 1953.963,
+          "trace": "generated-trace-190275",
+          "run": "generated-run-190275",
+          "status": "ok"
+        },
+        {
+          "reference_release": 416,
+          "scored_release": 21007,
+          "ms": 2200.446,
+          "trace": "generated-trace-190775",
+          "run": "generated-run-190775",
+          "status": "ok"
+        },
+        {
+          "reference_release": 417,
+          "scored_release": 21008,
+          "ms": 2133.411,
+          "trace": "generated-trace-191275",
+          "run": "generated-run-191275",
+          "status": "error"
+        },
+        {
+          "reference_release": 418,
+          "scored_release": 21009,
+          "ms": 1904.245,
+          "trace": "generated-trace-191850",
+          "run": "generated-run-191850",
+          "status": "ok"
+        },
+        {
+          "reference_release": 419,
+          "scored_release": 21010,
+          "ms": 1949.444,
+          "trace": "generated-trace-192350",
+          "run": "generated-run-192350",
+          "status": "error"
+        },
+        {
+          "reference_release": 420,
+          "scored_release": 21011,
+          "ms": 1982.867,
+          "trace": "generated-trace-192825",
+          "run": "generated-run-192825",
+          "status": "error"
+        },
+        {
+          "reference_release": 421,
+          "scored_release": 21012,
+          "ms": 1950.836,
+          "trace": "generated-trace-193300",
+          "run": "generated-run-193300",
+          "status": "ok"
+        },
+        {
+          "reference_release": 422,
+          "scored_release": 21013,
+          "ms": 2111.663,
+          "trace": "generated-trace-193800",
+          "run": "generated-run-193800",
+          "status": "error"
+        }
+      ],
+      "parallel": [
+        {
+          "reference_release": 410,
+          "scored_release": 22001,
+          "ms": 7270.43,
+          "trace": "generated-trace-187875",
+          "run": "generated-run-187875",
+          "status": "ok"
+        },
+        {
+          "reference_release": 411,
+          "scored_release": 22002,
+          "ms": 1787.89,
+          "trace": "generated-trace-188375",
+          "run": "generated-run-188375",
+          "status": "error"
+        },
+        {
+          "reference_release": 412,
+          "scored_release": 22003,
+          "ms": 2018.971,
+          "trace": "generated-trace-188850",
+          "run": "generated-run-188850",
+          "status": "ok"
+        },
+        {
+          "reference_release": 413,
+          "scored_release": 22004,
+          "ms": 1768.344,
+          "trace": "generated-trace-189325",
+          "run": "generated-run-189325",
+          "status": "ok"
+        },
+        {
+          "reference_release": 414,
+          "scored_release": 22005,
+          "ms": 1784.248,
+          "trace": "generated-trace-189800",
+          "run": "generated-run-189800",
+          "status": "ok"
+        },
+        {
+          "reference_release": 415,
+          "scored_release": 22006,
+          "ms": 1774.999,
+          "trace": "generated-trace-190275",
+          "run": "generated-run-190275",
+          "status": "ok"
+        },
+        {
+          "reference_release": 416,
+          "scored_release": 22007,
+          "ms": 1990.362,
+          "trace": "generated-trace-190775",
+          "run": "generated-run-190775",
+          "status": "ok"
+        },
+        {
+          "reference_release": 417,
+          "scored_release": 22008,
+          "ms": 1881.443,
+          "trace": "generated-trace-191275",
+          "run": "generated-run-191275",
+          "status": "error"
+        },
+        {
+          "reference_release": 418,
+          "scored_release": 22009,
+          "ms": 1748.173,
+          "trace": "generated-trace-191850",
+          "run": "generated-run-191850",
+          "status": "ok"
+        },
+        {
+          "reference_release": 419,
+          "scored_release": 22010,
+          "ms": 1727.166,
+          "trace": "generated-trace-192350",
+          "run": "generated-run-192350",
+          "status": "error"
+        },
+        {
+          "reference_release": 420,
+          "scored_release": 22011,
+          "ms": 1765.613,
+          "trace": "generated-trace-192825",
+          "run": "generated-run-192825",
+          "status": "error"
+        },
+        {
+          "reference_release": 421,
+          "scored_release": 22012,
+          "ms": 1790.401,
+          "trace": "generated-trace-193300",
+          "run": "generated-run-193300",
+          "status": "ok"
+        },
+        {
+          "reference_release": 422,
+          "scored_release": 22013,
+          "ms": 1903.966,
+          "trace": "generated-trace-193800",
+          "run": "generated-run-193800",
+          "status": "error"
+        }
+      ],
+      "schema": [
+        {
+          "reference_release": 410,
+          "scored_release": 23001,
+          "ms": 7455.089,
+          "trace": "generated-trace-187875",
+          "run": "generated-run-187875",
+          "status": "ok"
+        },
+        {
+          "reference_release": 411,
+          "scored_release": 23002,
+          "ms": 1772.866,
+          "trace": "generated-trace-188375",
+          "run": "generated-run-188375",
+          "status": "error"
+        },
+        {
+          "reference_release": 412,
+          "scored_release": 23003,
+          "ms": 1778.945,
+          "trace": "generated-trace-188850",
+          "run": "generated-run-188850",
+          "status": "ok"
+        },
+        {
+          "reference_release": 413,
+          "scored_release": 23004,
+          "ms": 1792.042,
+          "trace": "generated-trace-189325",
+          "run": "generated-run-189325",
+          "status": "ok"
+        },
+        {
+          "reference_release": 414,
+          "scored_release": 23005,
+          "ms": 1875.061,
+          "trace": "generated-trace-189800",
+          "run": "generated-run-189800",
+          "status": "ok"
+        },
+        {
+          "reference_release": 415,
+          "scored_release": 23006,
+          "ms": 1906.697,
+          "trace": "generated-trace-190275",
+          "run": "generated-run-190275",
+          "status": "ok"
+        },
+        {
+          "reference_release": 416,
+          "scored_release": 23007,
+          "ms": 2170.719,
+          "trace": "generated-trace-190775",
+          "run": "generated-run-190775",
+          "status": "ok"
+        },
+        {
+          "reference_release": 417,
+          "scored_release": 23008,
+          "ms": 1952.275,
+          "trace": "generated-trace-191275",
+          "run": "generated-run-191275",
+          "status": "error"
+        },
+        {
+          "reference_release": 418,
+          "scored_release": 23009,
+          "ms": 1829.544,
+          "trace": "generated-trace-191850",
+          "run": "generated-run-191850",
+          "status": "ok"
+        },
+        {
+          "reference_release": 419,
+          "scored_release": 23010,
+          "ms": 1794.493,
+          "trace": "generated-trace-192350",
+          "run": "generated-run-192350",
+          "status": "error"
+        },
+        {
+          "reference_release": 420,
+          "scored_release": 23011,
+          "ms": 1770.801,
+          "trace": "generated-trace-192825",
+          "run": "generated-run-192825",
+          "status": "error"
+        },
+        {
+          "reference_release": 421,
+          "scored_release": 23012,
+          "ms": 1873.019,
+          "trace": "generated-trace-193300",
+          "run": "generated-run-193300",
+          "status": "ok"
+        },
+        {
+          "reference_release": 422,
+          "scored_release": 23013,
+          "ms": 2013.878,
+          "trace": "generated-trace-193800",
+          "run": "generated-run-193800",
+          "status": "error"
+        }
+      ]
+    },
+    "sha256": {
+      "serial": "573acd05fac5020035d2f217850d82596771e7d3aa1e9d16807a4c3b3be32dff",
+      "parallel": "4fdd450afb8ab7633ee88c08dd84840d815ebeb470c13511ec120c09b8193cf2",
+      "schema": "b85ac29d03e53ecce5640f7b3b85db3e3f259ff88caf66c9752825f827fff253"
+    },
+    "summary": {
+      "serial": {
+        "n": 12,
+        "p50": 1967.06,
+        "p95": 2200.446,
+        "p99": 2200.446,
+        "max": 2200.446
+      },
+      "parallel": {
+        "n": 12,
+        "p50": 1784.248,
+        "p95": 2018.971,
+        "p99": 2018.971,
+        "max": 2018.971
+      },
+      "schema": {
+        "n": 12,
+        "p50": 1829.544,
+        "p95": 2170.719,
+        "p99": 2170.719,
+        "max": 2170.719
+      }
+    }
+  },
+  "cold": {
+    "cuts": [
+      108,
+      145,
+      239,
+      321,
+      390,
+      470,
+      529,
+      612,
+      694,
+      741,
+      803,
+      846
+    ],
+    "source": "196fed81ecdb3f8f48ad91bf4635e26f2d4a74bb",
+    "mode": "new process for every --once call; alternating arms against the same retained predecessor and next journal cut",
+    "writer_sha256": {
+      "serial": "573acd05fac5020035d2f217850d82596771e7d3aa1e9d16807a4c3b3be32dff",
+      "parallel": "4fdd450afb8ab7633ee88c08dd84840d815ebeb470c13511ec120c09b8193cf2"
+    },
+    "timings": {
+      "serial": [
+        4354.664542,
+        5872.878984,
+        9182.803958,
+        8829.852396,
+        8720.676879,
+        11389.908552,
+        12788.922202,
+        13892.164189,
+        13889.812786,
+        17755.461623,
+        23204.22812,
+        16462.990989
+      ],
+      "parallel": [
+        4117.263349,
+        4378.792809,
+        7369.071164,
+        9969.620104,
+        9600.3897,
+        10087.047633,
+        11207.53964,
+        12325.129716,
+        13846.05085,
+        17456.30579,
+        25310.023429,
+        23253.374339
+      ]
+    },
+    "verified": [
+      [
+        108,
+        "generated-trace-44775",
+        "generated-run-44775",
+        "ok"
+      ],
+      [
+        145,
+        "generated-trace-61650",
+        "generated-run-61650",
+        "ok"
+      ],
+      [
+        239,
+        "generated-trace-103750",
+        "generated-run-103750",
+        "ok"
+      ],
+      [
+        321,
+        "generated-trace-143225",
+        "generated-run-143225",
+        "ok"
+      ],
+      [
+        390,
+        "generated-trace-178300",
+        "generated-run-178300",
+        "error"
+      ],
+      [
+        470,
+        "generated-trace-220425",
+        "generated-run-220425",
+        "ok"
+      ],
+      [
+        529,
+        "generated-trace-260375",
+        "generated-run-260375",
+        "ok"
+      ],
+      [
+        612,
+        "generated-trace-305900",
+        "generated-run-305900",
+        "error"
+      ],
+      [
+        694,
+        "generated-trace-353825",
+        "generated-run-353825",
+        "ok"
+      ],
+      [
+        741,
+        "generated-trace-381800",
+        "generated-run-381800",
+        "ok"
+      ],
+      [
+        803,
+        "generated-trace-419225",
+        "generated-run-419225",
+        "ok"
+      ],
+      [
+        846,
+        "generated-trace-446425",
+        "generated-run-446425",
+        "error"
+      ]
+    ],
+    "summary": {
+      "serial": {
+        "n": 12,
+        "p50": 11389.909,
+        "p95": 23204.228,
+        "p99": 23204.228,
+        "max": 23204.228
+      },
+      "parallel": {
+        "n": 12,
+        "p50": 10087.048,
+        "p95": 25310.023,
+        "p99": 25310.023,
+        "max": 25310.023
+      }
+    }
+  }
+}
