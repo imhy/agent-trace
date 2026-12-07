@@ -138,6 +138,7 @@ def identity(capture):
         TESTS / "nvme_trial.py",
         TESTS / "stage_m.py",
         ROOT / "crates/trajectory-writer/examples/pruning_trial.rs",
+        ROOT / "crates/trajectory-writer/examples/scalar_range_trial.rs",
         TESTS / "query_experiments.py",
         TESTS / "query_feedback.py",
         TESTS / "query_lookup.py",
@@ -473,6 +474,9 @@ class Run:
         self.data["fragment_pruning"] = self.step(
             "fragment-pruning", ["cargo", "run", "--quiet", "--locked", "-p", "trajectory-writer",
                                  "--example", "pruning_trial"], True)
+        self.data["scalar_ranges"] = self.step(
+            "typed-scalar-ranges", ["cargo", "run", "--quiet", "--locked", "-p", "trajectory-writer",
+                                    "--example", "scalar_range_trial"], True)
         self.recovery()
         self.step(
             "distributed",

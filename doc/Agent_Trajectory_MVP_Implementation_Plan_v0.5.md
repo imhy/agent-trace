@@ -382,6 +382,8 @@ I04 exposes `trace-neighbors` for incoming and outgoing parent, attempt-owner an
 
 The I05 sealed-fragment trial uses the same 1,026 rows in sorted and shuffled layouts. It deliberately withholds zone-map coverage from the fragment containing the twentieth eligible run and a null start. Both indexed queries agree with an exhaustive scan at the original cut, the uncovered cut, and after a fragment rewrite and index rebuild. The fixture disables file-level statistics to force evaluation where the zone map has no bounds. Stage N records the candidate’s executed plans and fragment coverage. [Fragment pruning trial](../crates/trajectory-writer/examples/pruning_trial.rs)
 
+The I07 trial checks Lance B-trees for string ID equality and membership, UTC timestamp and latency ranges at nanosecond precision, and signed decimal values at scale two. A correction changes a numeric observation to text. The only numeric match then lies in an uncovered fragment. Step 41 compares indexed and exhaustive reads with the expected row IDs before and after the correction, after compaction and rebuild, and when reopening the corrected cut. It records field IDs, types, coverage and executed plans. [Typed scalar trial](../crates/trajectory-writer/examples/scalar_range_trial.rs)
+
 ## Stage N · Integrated smoke tests and benchmarks
 
 **Entry.** Freeze the candidate after the Stage F migration, the joint E22/E25/E27 checks and the public query coverage review. Record both repository revisions and artifact hashes. If later query work changed the build, repeat the three index checks on the final artifacts.
