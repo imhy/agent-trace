@@ -154,6 +154,7 @@ def identity(capture):
         TESTS / "query_threads.py",
         TESTS / "query_tree.py",
         TESTS / "query_adjacency.py",
+        TESTS / "query_links.py",
         TESTS / "stage_e_meter.py",
         TESTS / "stage_f.py",
         TESTS / "stage_f_ordered.py",
@@ -470,6 +471,8 @@ class Run:
         }
         self.data["query_families"]["Q02"]["adjacency"] = self.step(
             "typed-edge-traversal", [sys.executable, TESTS / "query_adjacency.py"], True)
+        self.data["query_families"]["Q02"]["links"] = self.step(
+            "cross-trace-links", [sys.executable, TESTS / "query_links.py"], True)
         self.data["query_families"]["Q10"]["feedback_index"] = self.step(
             "typed-feedback", [sys.executable, TESTS / "query_feedback.py"], True)
         self.data["query_families"]["Q03"]["cross_project"] = self.data["stage_g_fixtures"]["E10"]

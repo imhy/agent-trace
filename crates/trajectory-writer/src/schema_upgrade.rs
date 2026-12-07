@@ -104,14 +104,14 @@ fn upgrade_event_batch(scope: &Scope, batch: RecordBatch) -> Result<RecordBatch>
     Ok(RecordBatch::try_new(target, columns)?)
 }
 
-fn upgrade_observations(_: &Scope, batch: RecordBatch) -> Result<RecordBatch> {
-    let target = schema(trajectory_model::experiment::TABLE);
+fn extend_projection(name: &str, batch: RecordBatch) -> Result<RecordBatch> {
+    let target = schema(name);
     let mut columns = Vec::with_capacity(target.fields.len());
     for field in &target.fields {
         let column = match batch.column_by_name(field.name()) {
             Some(column) => column.clone(),
             None if field.is_nullable() => new_null_array(field.data_type(), batch.num_rows()),
-            None => anyhow::bail!("missing required observation column {}", field.name()),
+            None => anyhow::bail!("missing required projection column {}", field.name()),
         };
         columns.push(column);
     }
@@ -131,7 +131,10 @@ pub(crate) async fn upgrade(
     let (marker, convert): (&str, fn(&Scope, RecordBatch) -> Result<RecordBatch>) = match name {
         "runs" => ("start_order_key", upgrade_run_batch),
         "events" => ("identity_key", upgrade_event_batch),
-        trajectory_model::experiment::TABLE => ("value_text", upgrade_observations),
+        trajectory_model::experiment::TABLE => ("value_text", |_, batch| {
+            extend_projection(trajectory_model::experiment::TABLE, batch)
+        }),
+        "trace_edges" => ("to_key", |_, batch| extend_projection("trace_edges", batch)),
         _ => anyhow::bail!("unknown projection upgrade {name}"),
     };
     if pinned.schema().field(marker).is_some()
@@ -228,6 +231,77 @@ mod tests {
         );
         assert!(
             upgrade("runs", &scope, &storage, path("unused.lance"), &upgraded)
+                .await?
+                .is_none()
+        );
+        Ok(())
+    }
+
+    #[tokio::test]
+    async fn upgrading_edges_preserves_old_endpoints_and_pins() -> Result<()> {
+        let dir = tempfile::tempdir()?;
+        let path = |s| dir.path().join(s).to_str().unwrap().to_string();
+        let scope = Scope::parse("acme/red")?;
+        let storage = Storage::from_env();
+        let legacy = Arc::new(Schema::new(
+            schema("trace_edges")
+                .fields
+                .iter()
+                .filter(|field| {
+                    matches!(
+                        field.name().as_str(),
+                        "project_id"
+                            | "source_ns"
+                            | "trace_id"
+                            | "run_id"
+                            | "kind"
+                            | "from_id"
+                            | "to_id"
+                            | "start_time"
+                            | "end_time"
+                            | "status"
+                            | "retry_of"
+                    )
+                })
+                .cloned()
+                .collect::<Vec<_>>(),
+        ));
+        let mut decoder = arrow_json::ReaderBuilder::new(legacy.clone()).build_decoder()?;
+        decoder.serialize(&[
+            json!({"project_id":"red","source_ns":"native","trace_id":"T","run_id":"child",
+            "kind":"parent","from_id":"child","to_id":"parent"}),
+        ])?;
+        let uri = path("old.lance");
+        let ds = Dataset::write(
+            RecordBatchIterator::new([Ok(decoder.flush()?.unwrap())], legacy),
+            uri.as_str(),
+            None,
+        )
+        .await?;
+        let old = TableVersion {
+            uri,
+            version: ds.version_id(),
+        };
+        let new = upgrade("trace_edges", &scope, &storage, path("new.lance"), &old)
+            .await?
+            .unwrap();
+        let old_edges = crate::read_rows(&storage, &old, &["from_id", "to_id"], None).await?;
+        assert_eq!(
+            old_edges,
+            crate::read_rows(&storage, &new, &["from_id", "to_id"], None).await?
+        );
+        assert!(
+            open(&storage, &old)
+                .await?
+                .schema()
+                .field("to_key")
+                .is_none()
+        );
+        let row = &crate::read_rows(&storage, &new, &["to_key", "to_id"], None).await?[0];
+        assert!(row["to_key"].is_null());
+        assert_eq!(row["to_id"], "parent");
+        assert!(
+            upgrade("trace_edges", &scope, &storage, path("unused.lance"), &new)
                 .await?
                 .is_none()
         );

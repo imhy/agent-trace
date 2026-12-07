@@ -8,39 +8,43 @@ use futures::TryStreamExt;
 
 #[derive(Clone, Copy, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
-enum Kind {
+pub(super) enum Kind {
     Parent,
     AttemptOf,
     RetryOf,
+    #[serde(untagged)]
+    Causal(trajectory_model::LinkKind),
 }
 
 #[derive(Clone, Copy, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
-enum Direction {
+pub(super) enum Direction {
     Outgoing,
     Incoming,
 }
 
 #[derive(PartialEq, Serialize, Deserialize)]
-struct Selection {
-    scope: String,
-    source_ns: String,
-    trace_id: String,
-    run_id: String,
-    attempt_id: Option<String>,
-    kind: Kind,
-    direction: Direction,
+pub(super) struct Selection {
+    pub(super) scope: String,
+    pub(super) source_ns: String,
+    pub(super) trace_id: String,
+    pub(super) run_id: String,
+    pub(super) attempt_id: Option<String>,
+    pub(super) kind: Kind,
+    pub(super) direction: Direction,
 }
 
 #[derive(Deserialize)]
-struct Request {
+pub(super) struct Request {
     #[serde(flatten)]
-    selection: Selection,
-    size: Option<usize>,
-    release: Option<i64>,
-    cursor: Option<String>,
+    pub(super) selection: Selection,
+    pub(super) size: Option<usize>,
+    pub(super) release: Option<i64>,
     #[serde(default)]
-    explain: bool,
+    pub(super) cuts: BTreeMap<String, i64>,
+    pub(super) cursor: Option<String>,
+    #[serde(default)]
+    pub(super) explain: bool,
 }
 
 #[derive(Serialize, Deserialize)]
@@ -53,12 +57,20 @@ struct Cursor {
 
 pub(super) async fn query(server: &Server, reader: &Reader, value: Value) -> Result<Value> {
     let request: Request = serde_json::from_value(value)?;
-    let s = request.selection;
+    let s = &request.selection;
     let gateway = server.project(reader, &s.scope)?;
     let grant = &reader.grants[&s.scope];
     ensure!(!request.explain || grant.manage, "plan access denied");
     let size = request.size.unwrap_or(100);
     ensure!((1..=256).contains(&size), "page size outside 1..256");
+    if matches!(s.kind, Kind::Causal(_)) {
+        return links::query(server, reader, request, size).await;
+    }
+    ensure!(
+        request.cuts.is_empty(),
+        "structural adjacency takes a single release"
+    );
+    let s = request.selection;
     let attempt = matches!(
         (s.kind, s.direction),
         (Kind::RetryOf, _) | (Kind::AttemptOf, Direction::Outgoing)
@@ -90,6 +102,7 @@ pub(super) async fn query(server: &Server, reader: &Reader, value: Value) -> Res
         Kind::Parent => "parent",
         Kind::AttemptOf => "attempt_of",
         Kind::RetryOf => "retry_of",
+        Kind::Causal(_) => unreachable!(),
     };
     let mut df = ctx
         .table("trace_edges")

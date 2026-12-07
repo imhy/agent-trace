@@ -109,8 +109,37 @@ pub struct Event {
     pub attempt_id: Option<String>,
     pub retry_of: Option<String>,
     pub parent_run_id: Option<String>,
+    /// Directed relationships asserted by this winning fact. Missing scope
+    /// and namespace inherit those of the originating event.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub links: Vec<TraceLink>,
     #[serde(flatten, default)]
     pub attributes: RunAttributes,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Ord, PartialOrd, Deserialize, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum LinkKind {
+    Link,
+    Spawn,
+    Join,
+    SendReceive,
+    Continuation,
+    Corrects,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct TraceLink {
+    pub kind: LinkKind,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub scope: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub source_ns: Option<String>,
+    pub trace_id: String,
+    pub run_id: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub attempt_id: Option<String>,
 }
 
 /// A message belongs to its run. Its optional content is read through the

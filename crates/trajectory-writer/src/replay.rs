@@ -203,6 +203,7 @@ pub(super) async fn delta(
         prior,
         nodes,
         &["trace_id", "source_ns", "run_id", "kind", "id"],
+        &[],
     )
 }
 

@@ -58,6 +58,21 @@ pub fn replay_key(trace: &str, rank: u64) -> String {
     format!("{}{rank:016x}", component(trace))
 }
 
+/// A run and an attempt it owns have distinct endpoint keys. Empty attempt
+/// IDs are rejected at admission, leaving the empty component for the run.
+pub fn endpoint_key(
+    scope: &str,
+    source: &str,
+    trace: &str,
+    run: &str,
+    attempt: Option<&str>,
+) -> String {
+    [scope, source, trace, run, attempt.unwrap_or_default()]
+        .into_iter()
+        .map(component)
+        .collect()
+}
+
 pub fn newest_first(ns: i64) -> String {
     format!("{:016x}", !((ns as u64) ^ (1 << 63)))
 }
