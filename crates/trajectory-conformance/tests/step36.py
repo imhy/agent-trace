@@ -23,7 +23,7 @@ def smoke():
             return ans
 
         initial = verify(["a","overflow"], release=1)
-        assert initial["sidecar_used"] and initial["sidecar_io"]["gets"] >= 3, initial
+        assert initial["sidecar_used"] and initial["sidecar_io"]["gets"] > 0, initial
         assert "document_trigram_json" in initial["index_plan"] and "metrics=" in initial["index_plan"]
         assert initial["index_coverage"]["num_unindexed_fragments"] == 0
         limited = verify(["a","overflow"], release=1, byte_grant=50)

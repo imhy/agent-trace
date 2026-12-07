@@ -14,6 +14,7 @@ import sys
 import tempfile
 import time
 import uuid
+from lance_index_trials import record as index_trial_record
 from stage_b import BIN, ROOT, free_address
 from stage_e import write_json
 from stage_f_ordered import PROFILE as ORDERED_PROFILE
@@ -122,6 +123,7 @@ def identity():
         TESTS / "fact_identity_bench.py",
         TESTS / "nvme_trial.py",
         TESTS / "stage_m.py",
+        TESTS / "lance_index_trials.py",
         TESTS / "stage_f.py",
         TESTS / "stage_f_ordered.py",
         TESTS / "step39_control.py",
@@ -437,6 +439,7 @@ class Run:
             except (RuntimeError, ValueError, KeyError) as error:
                 results[check] = {"verdict": "failed", "error": str(error)}
                 failures.append(str(error))
+        self.data["index_requirements"] = index_trial_record(results)
         self.data["blueprints"] = results
         self.save()
         return failures
