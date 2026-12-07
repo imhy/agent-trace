@@ -1,5 +1,6 @@
 mod causes;
 mod core;
+mod documents;
 mod experiments;
 mod failure_index;
 mod grouping;
@@ -477,6 +478,7 @@ async fn dispatch(
             "compare-experiments" | "export-experiments" => {
                 experiments::query(&s, &r, v, op == "export-experiments").await
             }
+            "filter-documents" => documents::query(&s, &r, v).await,
             "search" => s.search(&r, &v).await,
             "cost" => s.cost(&r, &v).await,
             "payload" => s.payload(&r, &v, false).await,

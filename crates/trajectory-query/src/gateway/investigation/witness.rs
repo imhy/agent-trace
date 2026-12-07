@@ -150,11 +150,9 @@ fn evaluate(
         if !r.visible(scope, &row["run_id"]) {
             continue;
         }
-        let document = row["document"]
-            .as_str()
-            .map(serde_json::from_str)
-            .transpose()?
-            .unwrap_or(Value::Null);
+        let document = crate::search::document::object_fields(row["document"].as_str(), |key| {
+            r.grants[scope].paths.contains(&vec![key.to_owned()])
+        });
         members.push(Member {
             id: Id {
                 source_ns: string(row, "source_ns")?,

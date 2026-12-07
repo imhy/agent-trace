@@ -126,6 +126,7 @@ def identity():
         TESTS / "lance_index_trials.py",
         TESTS / "query_experiments.py",
         TESTS / "query_lookup.py",
+        TESTS / "query_documents.py",
         TESTS / "query_tree.py",
         TESTS / "stage_e_meter.py",
         TESTS / "stage_f.py",
@@ -400,6 +401,8 @@ class Run:
             "Q02": self.step("causal-replay-tree", [sys.executable, TESTS / "query_tree.py"], True),
             "Q10": self.step("experiment-comparison", [sys.executable, TESTS / "query_experiments.py"], True)
         }
+        documents = self.step("document-predicates", [sys.executable, TESTS / "query_documents.py"], True)
+        self.data["query_families"].update({family: documents[family] for family in ("Q05", "Q06", "Q07")})
         self.recovery()
         self.step(
             "distributed",

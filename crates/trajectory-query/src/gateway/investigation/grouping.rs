@@ -123,11 +123,9 @@ pub(super) async fn query(s: &Server, r: &Reader, v: &Value) -> Result<Value> {
             string(row, "trace_id")?,
             string(row, "run_id")?,
         );
-        let doc: Value = row["document"]
-            .as_str()
-            .map(serde_json::from_str)
-            .transpose()?
-            .unwrap_or(Value::Null);
+        let doc: Value = crate::search::document::object_fields(row["document"].as_str(), |key| {
+            r.grants[scope].paths.contains(&vec![key.to_owned()])
+        });
         let context = super::causes::Observation::from(row, &doc, r, scope);
         let color = format!(
             "{:?}",
