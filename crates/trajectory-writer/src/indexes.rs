@@ -1,4 +1,5 @@
 use anyhow::{Context, Result, ensure};
+use futures::{StreamExt, TryStreamExt, stream};
 use lance::{
     Dataset,
     dataset::{
@@ -83,7 +84,7 @@ async fn build(
     force: bool,
 ) -> Result<Dataset> {
     let current = dataset.load_indices().await?;
-    let mut additions = Vec::new();
+    let mut builds = Vec::new();
     let mut removals = Vec::new();
     let mut built_filter = false;
     for &column in columns {
@@ -144,22 +145,26 @@ async fn build(
         if column == "replay_key" {
             params = params.with_params(&json!({"zone_size":512}));
         }
-        additions.push(
-            dataset
+        let mut source = dataset.clone();
+        builds.push(async move {
+            source
                 .create_index_builder(&[column], IndexType::BTree, &params)
                 .name(name)
                 .replace(true)
                 .fragments(fragments)
                 .execute_uncommitted()
-                .await?,
-        );
+                .await
+        });
         if rebuild {
             removals.extend(prior.into_iter().cloned());
         }
     }
-    if additions.is_empty() {
+    if builds.is_empty() {
         return Ok(dataset);
     }
+    // Independent columns use the same pinned rows. Limit active builders per
+    // table and publish their metadata together after every build succeeds.
+    let additions = stream::iter(builds).buffered(2).try_collect().await?;
     let txn = Transaction::new(
         dataset.version_id(),
         Operation::CreateIndex {
@@ -250,7 +255,13 @@ mod tests {
     async fn bounded_segments_preserve_old_pins() -> Result<()> {
         let root = tempfile::tempdir()?;
         let batch = |id| {
-            RecordBatch::try_from_iter([("id", Arc::new(UInt32Array::from(vec![id])) as ArrayRef)])
+            RecordBatch::try_from_iter([
+                ("id", Arc::new(UInt32Array::from(vec![id])) as ArrayRef),
+                (
+                    "reverse_id",
+                    Arc::new(UInt32Array::from(vec![64 - id])) as ArrayRef,
+                ),
+            ])
         };
         let first = batch(0)?;
         let schema = first.schema();
@@ -260,7 +271,7 @@ mod tests {
             None,
         )
         .await?;
-        ds = index_columns(ds, &["id"]).await?;
+        ds = index_columns(ds, &["id", "reverse_id"]).await?;
         let pinned = ds.clone();
         for id in 1..=64 {
             let parent = Arc::new(ds);
@@ -275,15 +286,15 @@ mod tests {
                 .with_detached(true)
                 .execute(appended)
                 .await?;
-            ds = index_columns(ds, &["id"]).await?;
+            ds = index_columns(ds, &["id", "reverse_id"]).await?;
             if id + 1 == 8 || id + 1 == 64 {
-                assert_eq!(ds.load_indices().await?.len(), 1);
+                assert_eq!(ds.load_indices().await?.len(), 2);
             }
         }
-        assert_eq!(ds.load_indices().await?.len(), 2);
+        assert_eq!(ds.load_indices().await?.len(), 4);
         for (dataset, expected) in [(&pinned, vec![0]), (&ds, vec![0, 7, 63, 64])] {
             let mut scan = dataset.scan();
-            scan.filter("id IN (0,7,63,64)")?;
+            scan.filter("id IN (0,7,62,63,64) AND reverse_id IN (0,1,57,64)")?;
             let values = scan.try_into_batch().await?;
             let mut ids = values
                 .column(0)

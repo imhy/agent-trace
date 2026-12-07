@@ -534,7 +534,10 @@ async fn stage(
         None
     };
     let root = catalog.1.object(&format!("releases/{}", claim.id));
+    // This process already validated the schemas in its own fenced release.
+    // A restart or a different predecessor reopens the pinned tables.
     if let Some(r) = previous.as_mut()
+        && state.at != Some(claim.predecessor)
         && TABLES.iter().all(|name| r.tables.contains_key(*name))
     {
         for name in [
