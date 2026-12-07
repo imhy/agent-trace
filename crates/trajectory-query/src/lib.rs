@@ -8,9 +8,16 @@ use chrono::{DateTime, Utc};
 pub use gateway::serve;
 use serde_json::Value;
 
-pub const FAILED_RUNS: &str = "SELECT run_id, start_time FROM trajectory.runs
+macro_rules! failed_query {
+    ($projection:literal) => {
+        concat!("SELECT ", $projection, " FROM trajectory.runs
     WHERE project_id = $1 AND status = 'error' AND start_time >= $2 AND start_time < $3
-    ORDER BY start_time DESC NULLS LAST, run_id ASC, tenant_id ASC, project_id ASC, source_ns ASC, trace_id ASC LIMIT 20";
+    ORDER BY start_time DESC NULLS LAST, run_id ASC, tenant_id ASC, project_id ASC, source_ns ASC, trace_id ASC LIMIT 20")
+    };
+}
+pub const FAILED_RUNS: &str = failed_query!("run_id, start_time");
+pub const FAILED_IDENTITIES: &str =
+    failed_query!("run_id, start_time, tenant_id, project_id, source_ns, trace_id");
 
 pub fn release_id(label: &str) -> Result<i64> {
     if label == "LIVE" {

@@ -220,49 +220,17 @@ pub(super) async fn ordered(
     limit: usize,
     exhaustive: bool,
 ) -> Result<BTreeMap<String, Value>> {
-    use datafusion::{
-        common::ScalarValue,
-        prelude::{col, lit},
-    };
     let cut = g.pin(Some(id)).await?;
     let ctx = g.context(&cut).await?;
-    let mut df = ctx.table("runs").await?;
-    let native = !exhaustive
-        && df
-            .schema()
-            .as_arrow()
-            .field_with_name("start_order_key")
-            .is_ok();
     let grant = r.grants.get(&g.catalog.1.name()).context("access denied")?;
-    if !grant.hidden_runs.is_empty() {
-        df = df.filter(
-            col("run_id").in_list(grant.hidden_runs.iter().cloned().map(lit).collect(), true),
-        )?;
-    }
-    if let Some(status) = &filter.status {
-        df = df.filter(col("status").eq(lit(status.clone())))?;
-    }
-    let mut lower = low.to_owned();
-    let timestamp = |ns| {
-        lit(ScalarValue::TimestampNanosecond(
-            Some(ns),
-            Some("UTC".into()),
-        ))
-    };
-    if let Some(start) = filter.start {
-        let ns = crate::nanos(start)?;
-        df = df.filter(col("start_time").gt_eq(timestamp(ns)))?;
-        if native {
-            df = df.filter(
-                col("start_order_key").lt(lit(format!("{}~", ordering::newest_first(ns)))),
-            )?;
-        }
-    }
-    if let Some(end) = filter.end {
-        let ns = crate::nanos(end)?;
-        df = df.filter(col("start_time").lt(timestamp(ns)))?;
-        lower = lower.max(format!("{}~", ordering::newest_first(ns)));
-    }
+    let df = super::super::run_search::ordered_frame(
+        ctx.table("runs").await?,
+        filter,
+        &grant.hidden_runs,
+        low,
+        limit,
+        exhaustive,
+    )?;
     let public = [
         "tenant_id",
         "project_id",
@@ -272,12 +240,6 @@ pub(super) async fn ordered(
         "start_time",
         "status",
     ];
-    if native {
-        df = df
-            .filter(col("start_order_key").gt_eq(lit(lower)))?
-            .sort(vec![col("start_order_key").sort(true, false)])?
-            .limit(0, Some(limit))?;
-    }
     let batches = df.select_columns(&public)?.collect().await?;
     let rows = crate::rows(&batches)?;
     Ok(ordering::list_entries(&g.catalog.1, &rows)?

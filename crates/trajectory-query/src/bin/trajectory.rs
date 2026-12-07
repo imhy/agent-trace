@@ -9,7 +9,7 @@ use serde_json::{Value, json};
 use std::{io::Read, path::PathBuf, sync::Arc};
 use tonic::transport::Channel;
 use trajectory_model::{Scope, api_token};
-use trajectory_query::{FAILED_RUNS, nanos, release_id, rows};
+use trajectory_query::{FAILED_IDENTITIES, FAILED_RUNS, nanos, release_id, rows};
 use trajectory_trace::TraceRequest;
 
 #[derive(Parser)]
@@ -41,6 +41,9 @@ enum Command {
     Sql { statement: String },
     /// Run the latest 20 failed runs query in a half-open UTC window (default 24 hours).
     Failed {
+        /// Include the full scoped identity for checking ordering ties.
+        #[arg(long)]
+        identities: bool,
         #[arg(long)]
         release: Option<String>,
         #[arg(long)]
@@ -141,6 +144,7 @@ async fn main() -> Result<()> {
             results(&mut client, info).await?
         }
         Command::Failed {
+            identities,
             release,
             start,
             end,
@@ -148,12 +152,17 @@ async fn main() -> Result<()> {
             let end = end.unwrap_or_else(Utc::now);
             let start = start.unwrap_or(end - Duration::days(1));
             ensure!(start < end, "start must precede end");
+            let query = if identities {
+                FAILED_IDENTITIES
+            } else {
+                FAILED_RUNS
+            };
             let sql = match release {
                 Some(r) => format!(
-                    "AT RELEASE '{}' {FAILED_RUNS}",
+                    "AT RELEASE '{}' {query}",
                     trajectory_query::release_label(release_id(&r)?)
                 ),
-                None => FAILED_RUNS.into(),
+                None => query.into(),
             };
             let mut prepared = client.prepare(sql, None).await?;
             let params = RecordBatch::try_from_iter([

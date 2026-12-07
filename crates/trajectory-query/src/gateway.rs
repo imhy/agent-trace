@@ -1,4 +1,4 @@
-use crate::{FAILED_RUNS, handles, release_id, rows};
+use crate::{FAILED_IDENTITIES, FAILED_RUNS, handles, release_id, rows};
 use anyhow::{Context, Result, ensure};
 use arrow_array::RecordBatch;
 use arrow_flight::{
@@ -43,6 +43,7 @@ use trajectory_trace::{TracePage, TraceRequest};
 
 mod arena;
 mod investigation;
+mod run_search;
 #[derive(Clone)]
 struct Gateway {
     arena: Arc<tokio::sync::Mutex<arena::Arena>>,
@@ -57,6 +58,36 @@ struct Statement {
     sql: String,
     release: Option<i64>,
     parameters: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    reader: Option<String>,
+}
+
+#[derive(Clone, Default)]
+struct FlightAccess {
+    reader: Option<String>,
+    hidden: std::collections::BTreeSet<String>,
+}
+
+impl FlightAccess {
+    fn from_request<T>(request: &Request<T>) -> Result<Self, Status> {
+        request
+            .extensions()
+            .get::<Self>()
+            .cloned()
+            .ok_or_else(|| Status::unauthenticated("missing flight identity"))
+    }
+    fn authorize(&self, statement: &Statement) -> Result<()> {
+        ensure!(
+            self.reader == statement.reader,
+            "statement belongs to a different reader or grant"
+        );
+        ensure!(
+            self.reader.is_none()
+                || matches!(statement.sql.as_str(), FAILED_RUNS | FAILED_IDENTITIES),
+            "restricted Flight SQL requires a scoped failed-run query"
+        );
+        Ok(())
+    }
 }
 #[derive(Serialize, Deserialize)]
 struct CursorPosition {
@@ -68,8 +99,8 @@ struct CursorPosition {
     after: Option<String>,
 }
 
-fn failed_schema() -> Arc<Schema> {
-    Arc::new(Schema::new(vec![
+fn failed_schema(scoped: bool) -> Arc<Schema> {
+    let mut fields = vec![
         Field::new("run_id", DataType::Utf8, false),
         Field::new(
             "start_time",
@@ -79,7 +110,14 @@ fn failed_schema() -> Arc<Schema> {
             ),
             true,
         ),
-    ]))
+    ];
+    if scoped {
+        fields.extend(
+            ["tenant_id", "project_id", "source_ns", "trace_id"]
+                .map(|name| Field::new(name, DataType::Utf8, false)),
+        );
+    }
+    Arc::new(Schema::new(fields))
 }
 fn invalid(e: impl std::fmt::Display) -> Status {
     Status::invalid_argument(e.to_string())
@@ -110,6 +148,7 @@ fn parse_statement(text: &str) -> Result<Statement> {
         sql: sql.into(),
         release,
         parameters: None,
+        reader: None,
     })
 }
 fn ipc_schema(schema: &Schema) -> Result<Bytes> {
@@ -185,7 +224,8 @@ impl Gateway {
             self.context(release).await
         }
     }
-    async fn plan(&self, stmt: &Statement) -> Result<(i64, DataFrame)> {
+    async fn plan(&self, stmt: &Statement, access: &FlightAccess) -> Result<(i64, DataFrame)> {
+        access.authorize(stmt)?;
         let release = self.pin(stmt.release).await?;
         let mut values = Vec::new();
         if let Some(params) = &stmt.parameters {
@@ -197,6 +237,30 @@ impl Gateway {
             }
         }
         let ctx = self.context(&release).await?;
+        if matches!(stmt.sql.as_str(), FAILED_RUNS | FAILED_IDENTITIES) {
+            let [
+                ScalarValue::Utf8(Some(project)),
+                ScalarValue::TimestampNanosecond(Some(start), _),
+                ScalarValue::TimestampNanosecond(Some(end), _),
+            ] = values.as_slice()
+            else {
+                anyhow::bail!("failed-run query requires a project and two timestamps")
+            };
+            use datafusion::prelude::{col, lit};
+            let runs = ctx
+                .table("runs")
+                .await?
+                .filter(col("project_id").eq(lit(project.clone())))?;
+            let filter = run_search::RunFilter {
+                status: Some("error".into()),
+                start: Some(chrono::DateTime::from_timestamp_nanos(*start)),
+                end: Some(chrono::DateTime::from_timestamp_nanos(*end)),
+            };
+            let df = run_search::ordered_frame(runs, &filter, &access.hidden, "", 20, false)?;
+            let schema = failed_schema(stmt.sql == FAILED_IDENTITIES);
+            let cols: Vec<_> = schema.fields.iter().map(|f| f.name().as_str()).collect();
+            return Ok((release.id, df.select_columns(&cols)?));
+        }
         let opts = SQLOptions::new()
             .with_allow_ddl(false)
             .with_allow_dml(false)
@@ -207,8 +271,13 @@ impl Gateway {
         }
         Ok((release.id, df))
     }
-    async fn info(&self, mut stmt: Statement, descriptor: FlightDescriptor) -> Result<FlightInfo> {
-        let (id, df) = self.plan(&stmt).await?;
+    async fn info(
+        &self,
+        mut stmt: Statement,
+        descriptor: FlightDescriptor,
+        access: &FlightAccess,
+    ) -> Result<FlightInfo> {
+        let (id, df) = self.plan(&stmt, access).await?;
         stmt.release = Some(id);
         let handle = handles::sign(&self.secret, "ticket", &stmt)?;
         let ticket = sql::TicketStatementQuery {
@@ -368,8 +437,10 @@ impl Gateway {
         let node = rows(&batches)?.pop();
         Ok(json!({"release":crate::release_label(release.id),"node":node}))
     }
-    fn prepared(&self, bytes: &[u8]) -> Result<Statement> {
-        handles::open(&self.secret, "prepared", std::str::from_utf8(bytes)?)
+    fn prepared(&self, bytes: &[u8], access: &FlightAccess) -> Result<Statement> {
+        let statement = handles::open(&self.secret, "prepared", std::str::from_utf8(bytes)?)?;
+        access.authorize(&statement)?;
+        Ok(statement)
     }
 }
 
@@ -381,22 +452,23 @@ impl FlightSqlService for Gateway {
         cmd: sql::CommandStatementQuery,
         req: Request<FlightDescriptor>,
     ) -> Result<Response<FlightInfo>, Status> {
-        self.info(
-            parse_statement(&cmd.query).map_err(invalid)?,
-            req.into_inner(),
-        )
-        .await
-        .map(Response::new)
-        .map_err(invalid)
+        let access = FlightAccess::from_request(&req)?;
+        let mut statement = parse_statement(&cmd.query).map_err(invalid)?;
+        statement.reader = access.reader.clone();
+        self.info(statement, req.into_inner(), &access)
+            .await
+            .map(Response::new)
+            .map_err(invalid)
     }
     async fn do_get_statement(
         &self,
         ticket: sql::TicketStatementQuery,
-        _: Request<Ticket>,
+        req: Request<Ticket>,
     ) -> Result<Response<<Self as FlightService>::DoGetStream>, Status> {
         let handle = std::str::from_utf8(&ticket.statement_handle).map_err(invalid)?;
         let stmt = handles::open(&self.secret, "ticket", handle).map_err(invalid)?;
-        let (_, df) = self.plan(&stmt).await.map_err(invalid)?;
+        let access = FlightAccess::from_request(&req)?;
+        let (_, df) = self.plan(&stmt, &access).await.map_err(invalid)?;
         let schema = Arc::new(df.schema().as_arrow().clone());
         let batches = df
             .execute_stream()
@@ -412,10 +484,13 @@ impl FlightSqlService for Gateway {
     async fn do_action_create_prepared_statement(
         &self,
         cmd: sql::ActionCreatePreparedStatementRequest,
-        _: Request<Action>,
+        req: Request<Action>,
     ) -> Result<sql::ActionCreatePreparedStatementResult, Status> {
-        let stmt = parse_statement(&cmd.query).map_err(invalid)?;
-        if stmt.sql == FAILED_RUNS {
+        let access = FlightAccess::from_request(&req)?;
+        let mut stmt = parse_statement(&cmd.query).map_err(invalid)?;
+        stmt.reader = access.reader.clone();
+        access.authorize(&stmt).map_err(invalid)?;
+        if matches!(stmt.sql.as_str(), FAILED_RUNS | FAILED_IDENTITIES) {
             let ts = DataType::Timestamp(
                 datafusion::arrow::datatypes::TimeUnit::Nanosecond,
                 Some("UTC".into()),
@@ -429,11 +504,12 @@ impl FlightSqlService for Gateway {
                 prepared_statement_handle: handles::sign(&self.secret, "prepared", &stmt)
                     .map_err(invalid)?
                     .into(),
-                dataset_schema: ipc_schema(&failed_schema()).map_err(invalid)?,
+                dataset_schema: ipc_schema(&failed_schema(stmt.sql == FAILED_IDENTITIES))
+                    .map_err(invalid)?,
                 parameter_schema: ipc_schema(&params).map_err(invalid)?,
             });
         }
-        let (_, df) = self.plan(&stmt).await.map_err(invalid)?;
+        let (_, df) = self.plan(&stmt, &access).await.map_err(invalid)?;
         let types = df.logical_plan().get_parameter_fields().map_err(invalid)?;
         let fields = (1..=types.len())
             .map(|i| {
@@ -460,7 +536,10 @@ impl FlightSqlService for Gateway {
         req: Request<PeekableFlightDataStream>,
     ) -> Result<sql::DoPutPreparedStatementResult, Status> {
         let mut stmt = self
-            .prepared(&cmd.prepared_statement_handle)
+            .prepared(
+                &cmd.prepared_statement_handle,
+                &FlightAccess::from_request(&req)?,
+            )
             .map_err(invalid)?;
         let mut stream =
             FlightRecordBatchStream::new_from_flight_data(req.into_inner().map_err(Into::into));
@@ -486,10 +565,12 @@ impl FlightSqlService for Gateway {
         cmd: sql::CommandPreparedStatementQuery,
         req: Request<FlightDescriptor>,
     ) -> Result<Response<FlightInfo>, Status> {
+        let access = FlightAccess::from_request(&req)?;
         self.info(
-            self.prepared(&cmd.prepared_statement_handle)
+            self.prepared(&cmd.prepared_statement_handle, &access)
                 .map_err(invalid)?,
             req.into_inner(),
+            &access,
         )
         .await
         .map(Response::new)
@@ -498,16 +579,24 @@ impl FlightSqlService for Gateway {
     async fn do_action_close_prepared_statement(
         &self,
         cmd: sql::ActionClosePreparedStatementRequest,
-        _: Request<Action>,
+        req: Request<Action>,
     ) -> Result<(), Status> {
-        self.prepared(&cmd.prepared_statement_handle)
-            .map_err(invalid)?;
+        self.prepared(
+            &cmd.prepared_statement_handle,
+            &FlightAccess::from_request(&req)?,
+        )
+        .map_err(invalid)?;
         Ok(())
     }
     async fn do_action_fallback(
         &self,
         req: Request<Action>,
     ) -> Result<Response<<Self as FlightService>::DoActionStream>, Status> {
+        if FlightAccess::from_request(&req)?.reader.is_some() {
+            return Err(Status::permission_denied(
+                "this action requires full-project access",
+            ));
+        }
         let action = req.into_inner();
         let body = match action.r#type.as_str() {
             "GetTrace" => serde_json::to_vec(
@@ -564,16 +653,34 @@ pub async fn serve(catalog: Catalog, addr: SocketAddr) -> Result<()> {
         secret,
     };
     let web = investigation::Server::from_env(gateway.clone()).await?;
-    let flight = FlightServiceServer::with_interceptor(gateway, move |r: Request<()>| {
-        if r.metadata().get("authorization").is_some_and(|v| {
-            authorization
-                .as_ref()
-                .is_some_and(|a| v.as_encoded_bytes() == a.as_bytes())
-        }) {
-            Ok(r)
+    let scope = gateway.catalog.1.name();
+    let flight = FlightServiceServer::with_interceptor(gateway, move |mut r: Request<()>| {
+        let auth = r
+            .metadata()
+            .get("authorization")
+            .and_then(|v| v.to_str().ok())
+            .ok_or_else(|| Status::unauthenticated("missing bearer token"))?;
+        let access = if authorization.as_deref() == Some(auth) {
+            FlightAccess::default()
         } else {
-            Err(Status::unauthenticated("invalid bearer token"))
-        }
+            use sha2::{Digest, Sha256};
+            let token = auth
+                .strip_prefix("Bearer ")
+                .ok_or_else(|| Status::unauthenticated("invalid bearer token"))?;
+            let mut grants = trajectory_model::policy::grants(token)
+                .map_err(|_| Status::unauthenticated("invalid bearer token"))?;
+            let grant = grants
+                .remove(&scope)
+                .ok_or_else(|| Status::permission_denied("scope denied"))?;
+            let policy = serde_json::to_vec(&(Sha256::digest(token).as_slice(), &scope, &grant))
+                .map_err(invalid)?;
+            FlightAccess {
+                reader: Some(hex::encode(Sha256::digest(policy))),
+                hidden: grant.hidden_runs,
+            }
+        };
+        r.extensions_mut().insert(access);
+        Ok(r)
     });
     let grpc = tonic::transport::Server::builder()
         .add_service(flight)

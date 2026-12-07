@@ -177,7 +177,9 @@ def check():
 
 
 def rank_twenty():
-    from scoped_stack import batch as scoped_batch, event as run_event, rejects, scoped_stack
+    import subprocess
+    from scoped_stack import TOKEN, batch as scoped_batch, event as run_event, rejects, scoped_stack
+    from stage_b import BIN
 
     with scoped_stack() as s:
         scope = s.scopes[0]
@@ -207,6 +209,14 @@ def rank_twenty():
         assert identity(reference) == identity(first["rows"])
         timed = s.api("status", {"scope":scope, "release":1, **window})
         assert [row["run_id"] for row in timed["rows"]] == [*ids, "tie"]
+        reader = dict(s.env[0], TRAJECTORY_API_TOKEN=TOKEN)
+        args = [BIN/"trajectory", "failed", "--release", "R1", "--start", window["start"], "--end", window["end"]]
+        assert json.loads(subprocess.check_output(args, env=reader))["rows"] == timed["rows"]
+        assert identity(json.loads(subprocess.check_output([*args, "--identities"], env=reader))["rows"]) == identity(first["rows"])
+        # The same restricted reader has no arbitrary SQL or full-trace grant.
+        for command in (["sql","SELECT * FROM runs"], ["trace","denied"]):
+            denied = subprocess.run([BIN/"trajectory", *command], env=reader, capture_output=True)
+            assert denied.returncode != 0 and b"requires" in denied.stderr, denied
         s.send(0, scoped_batch("correct-tie", [run_event("tie", "run.finished", trace="a",
                time="2026-01-01T01:00:00Z", status="ok", revision=1)]))
         s.project()
@@ -221,6 +231,7 @@ def rank_twenty():
         s.grants[scope]["hidden_runs"].append("tie")
         s.write_policy()
         rejects(s.api, "list", {"cursor":first["next_cursor"]})
+        assert [row["run_id"] for row in json.loads(subprocess.check_output(args, env=reader))["rows"]] == ids
         print("Q03 passed the rank-20 collision across correction, compaction and revocation.")
 
 

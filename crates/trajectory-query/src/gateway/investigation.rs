@@ -6,7 +6,7 @@ mod operators;
 mod replay;
 mod viewer;
 mod witness;
-use super::Gateway;
+use super::{Gateway, run_search::RunFilter};
 use crate::{handles, rows, search};
 use anyhow::{Context, Result, ensure};
 use axum::{
@@ -58,13 +58,6 @@ struct List {
     filter: Option<RunFilter>,
 }
 
-#[derive(Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(deny_unknown_fields)]
-struct RunFilter {
-    status: Option<String>,
-    start: Option<chrono::DateTime<chrono::Utc>>,
-    end: Option<chrono::DateTime<chrono::Utc>>,
-}
 fn page_size() -> usize {
     32
 }
