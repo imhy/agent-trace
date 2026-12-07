@@ -280,6 +280,19 @@ impl Summary {
             self.feedback_sum += m.feedback.iter().sum::<f64>();
         }
     }
+    pub(super) fn add_root_bucket(&mut self, bucket: super::activity::RootBucket) -> Result<()> {
+        self.count += bucket.run_count;
+        self.errors += bucket.errors;
+        self.latencies.extend(bucket.latencies_ns);
+        self.tokens += bucket.tokens.parse::<u128>()?;
+        self.token_samples += bucket.token_samples;
+        self.cost_samples += bucket.cost_samples;
+        for amount in bucket.amounts {
+            *self.amounts.entry(amount.currency).or_default() +=
+                BigDecimal::new(amount.units.parse()?, amount.scale);
+        }
+        Ok(())
+    }
     pub fn finish(mut self) -> Value {
         self.latencies.sort_unstable();
         let quantile = |p: usize| {

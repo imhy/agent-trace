@@ -46,5 +46,68 @@ def smoke():
                     pages=pages,suppressed_user="A")
 
 
+def bucket_trial():
+    from stage_b import sql_admin
+    with scoped_stack() as s:
+        scope=s.scopes[0]
+        s.grants[scope]["hidden_runs"]=[]
+        s.write_policy()
+        def root(run,trace,user,minute,ms,status,charge=None,tokens=None,rev=0):
+            start=f"2026-01-01T09:{minute:02d}:00.000Z"
+            finish=f"2026-01-01T09:{minute:02d}:00.{ms:03d}Z"
+            cost={} if charge is None else dict(cost_currency=charge[0],cost_units=charge[1],cost_scale=charge[2])
+            return [event(run,trace=trace,time=start,user_id=user,revision=rev),
+                    event(run,"run.finished",trace=trace,time=finish,status=status,revision=rev,total_tokens=tokens,**cost)]
+        s.send(0,batch("buckets",[*root("a","T","U",0,1,"ok",("USD",125,2),4),
+            *root("b","T","U",1,80,"error",("USD",-2,1),7),
+            *root("c","Z","U",6,3,"ok",("EUR",3,0)), *root("d","Z","V",4,5,"ok")]))
+        assert s.project().strip()=="Published R1"
+        selection=dict(scope=scope,start="2026-01-01T09:00:00Z",end="2026-01-01T09:10:00Z",user_id="U")
+        cases=[]
+        def check(cut, path, expected, **options):
+            req={**selection,"release":cut,**options}
+            result=s.api("user-activity",req)
+            exact=s.api("user-activity",{**req,"exhaustive":True})
+            assert result["rows"]==exact["rows"] and result["population"]["input"]==path,(req,result,exact)
+            assert exact["population"]["input"]=="runs"
+            assert result["population"]["policy"]==exact["population"]["policy"]
+            actual=[(r["user_id"],r["stats"]["count"],r["stats"]["errors"],r["stats"]["cost"],r["stats"]["total_tokens"],
+                      r["stats"]["p50_ns"],r["stats"]["p95_ns"]) for r in result["rows"]]
+            assert actual==expected,(req,actual,expected)
+            cases.append(dict(request=req,expected=expected,actual=actual,population=result["population"]))
+        materialized="completed_root_usage_5m"
+        original=[("U",3,1,{"USD":"1.05","EUR":"3"},"11",3_000_000,80_000_000)]
+        changed=[("U",2,0,{"USD":"1.25","EUR":"3"},"4",1_000_000,3_000_000)]
+        check(1,materialized,original)
+        check(1,"run_contributions",[("U",2,1,{"USD":"-0.2","EUR":"3"},"7",3_000_000,80_000_000)],
+              start="2026-01-01T09:00:30Z")
+        s.send(0,batch("relink-user",root("b","T","V",9,90,"timeout",("GBP",12,1),9,rev=1)))
+        assert s.project().strip()=="Published R2"
+        assert s.project(compact=True).strip()=="Published R3"
+        s.restart_query()
+        check(1,materialized,original)
+        check(3,materialized,changed)
+        check(3,materialized,[("V",2,1,{"GBP":"1.2"},"9",5_000_000,90_000_000)],user_id="V")
+        plans={}
+        for field,predicate in [("user_id","user_id='U'"),("window_epoch_s","window_epoch_s=1767258000")]:
+            plan=s.sql(f"AT RELEASE 'R3' EXPLAIN ANALYZE SELECT trace_id FROM completed_root_usage_5m WHERE {predicate}")
+            assert any(field+"_btree" in line["plan"] and "ScalarIndexQuery" in line["plan"] for line in plan),plan
+            plans[field]=plan
+        sql_admin(s.env[0]["DATABASE_URL"],"UPDATE release SET tables=tables-'completed_root_usage_5m' WHERE id=3")
+        s.restart_query()
+        check(3,"run_contributions",changed)
+        assert s.project(compact=True).strip()=="Published R4"
+        check(4,materialized,changed)
+        s.grants[scope]["hidden_runs"]=["a"]
+        s.write_policy()
+        check(1,"run_contributions",[("U",2,1,{"USD":"-0.2","EUR":"3"},"7",3_000_000,80_000_000)])
+        s.grants[scope]["hidden_runs"]=[]
+        s.grants[scope]["hidden_users"]=["U"]
+        s.write_policy()
+        check(1,materialized,[])
+        return dict(index="I14",cases=cases,plans=plans)
+
 if __name__=="__main__":
-    print(json.dumps(smoke(),sort_keys=True))
+    result=smoke()
+    result["bucket_trial"]=bucket_trial()
+    print(json.dumps(result,sort_keys=True))

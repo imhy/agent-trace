@@ -140,6 +140,7 @@ impl Catalog {
             TABLES.iter().all(|name| tables.contains_key(*name))
                 && tables.iter().all(|(name, t)| {
                     (TABLES.contains(&name.as_str())
+                        || name == trajectory_model::ACTIVITY
                         || name == trajectory_model::CONTRIBUTIONS
                         || name == trajectory_model::PAYLOAD_BINDINGS
                         || name == trajectory_model::REPLAY
