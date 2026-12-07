@@ -99,3 +99,12 @@ CREATE TABLE IF NOT EXISTS payload_chunk (
 CREATE TABLE IF NOT EXISTS payload_manifest (
     id text PRIMARY KEY, domain text NOT NULL REFERENCES payload_domain, manifest jsonb NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS investigation_definition (
+    kind text NOT NULL,
+    name text NOT NULL,
+    version bigint NOT NULL CHECK (version > 0),
+    release_id bigint NOT NULL REFERENCES release(id),
+    specification jsonb NOT NULL,
+    PRIMARY KEY(kind, name, version)
+);

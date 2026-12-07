@@ -18,6 +18,27 @@ struct Link {
     key: Key,
 }
 
+pub(super) fn link(
+    server: &Server,
+    scope: &str,
+    release: i64,
+    source: &str,
+    trace: &str,
+    run: &str,
+) -> Result<String> {
+    let link = Link {
+        scope: scope.into(),
+        release,
+        key: Key {
+            source_ns: source.into(),
+            trace_id: trace.into(),
+            run_id: run.into(),
+        },
+    };
+    let handle = handles::sign(&server.key, "project-run-v1", &link)?;
+    Ok(format!("/v1/run-links/{handle}"))
+}
+
 async fn attachments(
     g: &Gateway,
     release: &Release,
@@ -82,14 +103,15 @@ async fn metadata(
         run["parent_id"] = Value::Null;
     }
     let files = attachments(g, release, &key, reader, scope).await?;
-    let link = Link {
-        scope: scope.into(),
-        release: release.id,
-        key,
-    };
-    let handle = handles::sign(&server.key, "project-run-v1", &link)?;
     run["scope"] = json!(scope);
-    run["project_link"] = json!(format!("/v1/run-links/{handle}"));
+    run["project_link"] = json!(link(
+        server,
+        scope,
+        release.id,
+        &key.source_ns,
+        &key.trace_id,
+        &key.run_id
+    )?);
     run["attachments"] = json!(files.into_iter().map(|(reference, m)| json!({"name":m.name,"sha256":m.sha256,"length":m.length,"reference":reference})).collect::<Vec<_>>());
     Ok(Some(run))
 }

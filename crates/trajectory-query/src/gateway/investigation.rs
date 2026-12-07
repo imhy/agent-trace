@@ -2,6 +2,7 @@ mod activity;
 mod analytics_page;
 mod causes;
 mod core;
+mod definitions;
 mod documents;
 mod experiments;
 mod failure_index;
@@ -12,6 +13,7 @@ mod replay;
 mod stats;
 mod threads;
 mod viewer;
+mod views;
 mod witness;
 use super::{Gateway, run_search::RunFilter};
 use crate::{handles, rows, search};
@@ -478,6 +480,8 @@ async fn dispatch(
                 threads::query(&s, &r, v, &op).await
             }
             "user-activity" => activity::query(&s, &r, v).await,
+            "validate-filter" | "save-view" | "open-view" | "facet-counts" | "facet-drilldown"
+            | "facet-suggestions" | "discover-fields" => views::query(&s, &r, &v, &op).await,
             "filter-documents" => documents::query(&s, &r, v).await,
             "search" => s.search(&r, &v).await,
             "cost" => s.cost(&r, &v).await,
