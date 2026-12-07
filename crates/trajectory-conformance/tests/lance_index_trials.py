@@ -29,7 +29,9 @@ def record(results, families):
                         "trial": trial, "mechanism": mechanism, "reference": comparison}
     for index, family in (("I09", "Q05"), ("I10", "Q06"), ("I11", "Q07")):
         cases = families.get(family, {}).get("cases", [])
-        analyzed = [c for c in cases if c["request"]["explain"]]
+        analyzed = [c for c in cases if c["request"]["explain"] and not c.get("budget_fallback")]
+        if index == "I10":
+            analyzed = [c for c in analyzed if c["request"]["predicate"].get("test", {}).get("kind") == "text"]
         verified = bool(analyzed) and all(c["execution"] == "lance_index_and_residual"
             and c["index_io"]["segments_used"] > 0 and c["actual_ids"] == c["expected_ids"] for c in analyzed)
         if index == "I09":
@@ -38,6 +40,20 @@ def record(results, families):
                               "reference": "literal dotted key, nested component, null, empty object and pinned complement"}
         entries[index]["public_cases"] = {"family": family, "cases": len(cases), "analyzed": len(analyzed),
                                          "indexed_and_exact_agree": verified}
+    typed_cases = [c for c in families.get("Q06", {}).get("cases", []) if c["request"]["explain"]
+                   and c["request"]["predicate"].get("test", {}).get("kind") in
+                   {"range", "number_equals", "boolean_equals", "string_equals", "is_null"}]
+    indexed = [c for c in typed_cases if c.get("index_io", {}).get("typed_segments", 0) > 0]
+    kinds = {c["request"]["predicate"]["test"]["kind"] for c in indexed}
+    fallback = [c for c in typed_cases if c.get("budget_fallback")]
+    verified = (kinds == {"range", "number_equals", "boolean_equals", "string_equals", "is_null"}
+                and {c["request"]["release"] for c in indexed} >= {1, 2, 4} and bool(fallback)
+                and any(c["index_io"]["scalar_postings"] > 0 for c in indexed)
+                and all(c["actual_ids"] == c["expected_ids"] for c in typed_cases))
+    entries["I08"] = {"status": "trial passed" if verified else "pending", "trial": "Q06",
+                      "mechanism": "Lance TRJSIDX1 typed path postings and ordered decimal intervals",
+                      "typed_index_cases": len(indexed), "byte_budget_fallback_cases": len(fallback),
+                      "reference": "strict JSON decoder at the same pinned cut and grant"}
     return entries
 
 

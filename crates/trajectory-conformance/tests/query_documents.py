@@ -40,7 +40,7 @@ def smoke():
                                         for k, v in docs.items()]))
             assert s.project(index).strip() == f"Published R{release}"
 
-        def check(family, predicate, expected, release=2, negate=False, project=0, explain=False):
+        def check(family, predicate, expected, release=2, negate=False, project=0, explain=False, budget_fallback=False):
             request = dict(scope=s.scopes[project], release=release, predicate=predicate,
                            negate=negate, explain=explain)
             reply = s.api("filter-documents", request)
@@ -52,7 +52,11 @@ def smoke():
                                                  "fixture": "query_documents.py", "cases": []})
             evidence = dict(request=request, expected_ids=expected, actual_ids=actual,
                             execution=reply["execution"], exact=reference["execution"])
-            if explain and os.getenv("TRAJECTORY_REQUIRE_DOCUMENT_INDEX") == "1":
+            if budget_fallback:
+                assert reply["execution"] == "exact" and reply["index_io"]["fallback_segments"] > 0
+                assert reply["index_io"]["charged_bytes"] <= 64
+                evidence["budget_fallback"] = True
+            elif explain and os.getenv("TRAJECTORY_REQUIRE_DOCUMENT_INDEX") == "1":
                 assert reply["execution"] == "lance_index_and_residual" and reference["execution"] == "exact", reply
                 assert reply["index_io"]["segments_used"] > 0 and "ScalarIndex" in reply["plan"], reply
                 uncovered = reply["coverage"]["num_unindexed_fragments"]
@@ -88,7 +92,17 @@ def smoke():
         assert prefix["ids"][0]["paths"] == [nested]
         check("Q05", at(["items", 1, "y"], "exists"), ["b"])
         check("Q06", at(number, "range", gte="10"), ["a"], explain=True)
-        check("Q06", at(number, "string_equals", value="10"), ["b"])
+        def check_typed(predicate, expected, release=2, posting=True):
+            reply = check("Q06", predicate, expected, release=release, explain=True)
+            if os.getenv("TRAJECTORY_REQUIRE_DOCUMENT_INDEX") == "1":
+                assert reply["index_io"]["typed_segments"] > 0, reply
+                if posting:
+                    assert reply["index_io"]["scalar_postings"] > 0, reply
+        check_typed(at(number, "string_equals", value="10"), ["b"])
+        check_typed(at(["precise"], "number_equals", decimal="9007199254740992"), ["b"], release=1)
+        check_typed(at(["precise"], "range", gt="9007199254740992", lt="9007199254740994"), ["a"], posting=False)
+        check_typed(at(["items", "y"], "boolean_equals", value=True), ["a", "b"])
+        check_typed(at(number, "is_null"), ["c"], posting=False)
         phrase = at(msg, "text", mode="phrase", query="quota exceeded")
         check("Q06", phrase, ["a"], explain=True)
         check("Q06", phrase, [], release=1)
@@ -124,14 +138,23 @@ def smoke():
         check("Q06", at(number, "range", gte="10"), ["b", "c"], release=3, negate=True)
         assert s.project(0, compact=True).strip() == "Published R4"
         assert s.project(1, compact=True).strip() == "Published R3"
+        check_typed(at(["precise"], "number_equals", decimal="9007199254740992"), ["b"], release=4)
+        check_typed(at(["precise"], "range", gt="9007199254740992"), ["a"], release=2, posting=False)
         check("Q06", phrase, [], release=4)
         check("Q06", phrase, ["a"], release=2)
         check("Q07", search, ["a"], project=1, release=3, explain=True)
+        s.env[0]["TRAJECTORY_SIDECAR_GRANT"] = "64"
+        s.restart_query()
+        check("Q06", at(["precise"], "number_equals", decimal="9007199254740992"),
+              ["b"], release=4, explain=True, budget_fallback=True)
+        del s.env[0]["TRAJECTORY_SIDECAR_GRANT"]
+        s.restart_query()
         s.grants[other]["hidden_runs"].append("a")
         grants["paths"].remove(number)
         s.write_policy()
         check("Q07", search, [], project=1, release=2)
         rejects(s.api, "filter-documents", dict(scope=scope, release=2, predicate=at(number, "exists")))
+        rejects(s.api, "filter-documents", dict(scope=scope, release=2, predicate=at(number, "range", gt="9")))
         return records
 
 

@@ -5,7 +5,6 @@ use datafusion::physical_plan::{display::DisplayableExecutionPlan, execute_strea
 use futures::TryStreamExt;
 use lance::dataset::builder::DatasetBuilder;
 use lance::index::DatasetIndexExt;
-use lance_index::scalar::trigram_json::TrigramQuery;
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -46,15 +45,12 @@ pub(super) async fn query(server: &Server, reader: &Reader, value: Value) -> Res
         && release.id >= 0
         && projection == "document"
         && trajectory_model::setting("TRAJECTORY_LEXICAL_SIDECAR", "off") == "on"
-        && let Some((path, literal)) = predicate.candidate()
     {
         let budget = trajectory_model::setting("TRAJECTORY_SIDECAR_GRANT", "16777216").parse()?;
-        let query = match literal {
-            Some(text) => TrigramQuery::new(path, text.to_owned(), budget, 262144),
-            None => TrigramQuery::path_exists(path, budget, 262144),
-        };
-        frame = frame.filter(query.filter("document"))?;
-        indexed = Some(query);
+        if let Some(query) = predicate.index_query(budget)? {
+            frame = frame.filter(query.filter("document"))?;
+            indexed = Some(query);
+        }
     }
     let plan = frame.create_physical_plan().await?;
     let mut stream = execute_stream(plan.clone(), Arc::new(frame.task_ctx()))?;

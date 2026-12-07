@@ -2,10 +2,11 @@
 use super::Pairs;
 use anyhow::{Result, ensure};
 use bigdecimal::BigDecimal;
+use lance_index::scalar::trigram_json::TrigramQuery;
 use regex::Regex;
 use serde::{Deserialize, Serialize};
 use serde_json::value::RawValue;
-use std::{collections::BTreeSet, str::FromStr};
+use std::{collections::BTreeSet, ops::Bound, str::FromStr};
 
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Deserialize, Serialize)]
 #[serde(untagged)]
@@ -436,28 +437,64 @@ impl Match {
 impl Prepared {
     /// A necessary positive condition at one path in the retained JSON.
     /// Numeric subscripts are discarded by Lance's existential array traversal.
-    pub(crate) fn candidate(&self) -> Option<(Vec<String>, Option<&str>)> {
+    pub(crate) fn index_query(&self, grant: u64) -> Result<Option<TrigramQuery>> {
+        let gap = 262144;
         let (path, test) = match self {
-            Self::Fields(paths, test) if paths.len() == 1 => (&paths[0], Some(test)),
-            Self::Prefix(paths) if paths.len() == 1 => (&paths[0], None),
-            Self::Elements(base, clauses) => {
-                let (relative, _) = clauses.first()?;
+            Self::Fields(paths, test) if paths.len() == 1 => (keys(&paths[0]), Some(test)),
+            Self::Prefix(paths) if paths.len() == 1 => (keys(&paths[0]), None),
+            Self::Elements(base, clauses) if !clauses.is_empty() => {
+                let (relative, test) = &clauses[0];
                 let mut path = keys(base);
                 path.extend(keys(relative));
-                return Some((path, None));
+                (path, Some(test))
             }
-            _ => return None,
+            _ => return Ok(None),
         };
-        let literal = match test {
-            Some(Match::String(s) | Match::TokenPrefix(s) | Match::Substring(s)) => {
-                Some(s.as_str())
+        let query = match test {
+            Some(Match::String(text)) => TrigramQuery::string_equals(path, text, grant, gap),
+            Some(Match::Boolean(value)) => TrigramQuery::boolean_equals(path, *value, grant, gap),
+            Some(Match::Null) => TrigramQuery::is_null(path, grant, gap),
+            Some(Match::Number(value)) => {
+                let text = value.to_plain_string();
+                TrigramQuery::decimal_range(
+                    path,
+                    Bound::Included(&text),
+                    Bound::Included(&text),
+                    grant,
+                    gap,
+                )?
             }
-            Some(Match::Tokens(words) | Match::Phrase(words)) => {
-                words.iter().max_by_key(|s| s.len()).map(String::as_str)
+            Some(Match::Range { lower, upper }) => {
+                let bound = |value: &Option<(BigDecimal, bool)>| match value {
+                    Some((n, true)) => Bound::Included(n.to_plain_string()),
+                    Some((n, false)) => Bound::Excluded(n.to_plain_string()),
+                    None => Bound::Unbounded,
+                };
+                let (lower, upper) = (bound(lower), bound(upper));
+                TrigramQuery::decimal_range(
+                    path,
+                    lower.as_ref().map(String::as_str),
+                    upper.as_ref().map(String::as_str),
+                    grant,
+                    gap,
+                )?
             }
-            _ => None,
+            condition => {
+                let literal = match condition {
+                    Some(Match::TokenPrefix(text) | Match::Substring(text)) => Some(text),
+                    Some(Match::Tokens(words) | Match::Phrase(words)) => {
+                        words.iter().max_by_key(|s| s.len())
+                    }
+                    _ => None,
+                };
+                if let Some(text) = literal.filter(|s| s.len() >= 3) {
+                    TrigramQuery::new(path, text.clone(), grant, gap)
+                } else {
+                    TrigramQuery::path_exists(path, grant, gap)
+                }
+            }
         };
-        Some((keys(path), literal.filter(|s| s.len() >= 3)))
+        Ok(Some(query))
     }
 
     pub fn evaluate(&self, document: Option<&str>) -> (Option<bool>, Vec<&Path>) {
