@@ -505,6 +505,11 @@ def neighbors(p):
                     )
                     return actual
 
+                built = None
+                if index == "hnsw":
+                    cold_index = s.api("groups", req)
+                    built = cold_index["index_build_ms"]
+                    assert built is not None and built > 0
                 row = measure(
                     s, lambda: s.api("groups", req), oracle, p["cases"], index
                 )
@@ -526,7 +531,7 @@ def neighbors(p):
                 assert (
                     extra_rate <= p["extra_pair_rate_max"]
                     and missed_rate <= p["missed_pair_rate_max"]
-                )
+                ), (n, index, extra_rate, missed_rate)
                 row.update(
                     n=n,
                     extra_pair_rate=extra_rate,
@@ -539,6 +544,11 @@ def neighbors(p):
                     plan=audited["index_plan"],
                 )
                 if index == "hnsw":
+                    timings = s.api("groups", {**req, "measure_search": True})
+                    row.update(build_ms=built, indexed_rows=audited["indexed_rows"],
+                               unindexed_rows=audited["unindexed_rows"],
+                               generation=audited["index_generation"], assignment_plan=audited["assignment_plan"],
+                               neighbor_search=distribution(timings["neighbor_times_ms"]))
                     row["recall_at_k"] = (
                         audited["recall_hits"] / audited["recall_total"]
                     )

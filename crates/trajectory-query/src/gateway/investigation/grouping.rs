@@ -205,7 +205,21 @@ pub(super) async fn query(s: &Server, r: &Reader, v: &Value) -> Result<Value> {
     let texts: Vec<_> = texts.into_iter().collect();
     let vectors: Vec<_> = texts.iter().map(|(_, text)| embedding(text)).collect();
     let mut index = if indexed && !vectors.is_empty() {
-        Some(super::failure_index::Neighbors::open(scope, &r.policy, MODEL, &vectors).await?)
+        // Prototype ordinals are valid only for this ordered, authorized population.
+        let generation = hash(&(
+            "ivf-hnsw-sq-l2-tail/v2",
+            scope,
+            &r.policy,
+            release.id,
+            release.tables.get("runs"),
+            release.tables.get("trace_edges"),
+            MODEL,
+            FINGERPRINT,
+            structural,
+            &failures,
+            &texts,
+        ));
+        Some(super::failure_index::Neighbors::open(generation, &vectors).await?)
     } else {
         None
     };
@@ -213,25 +227,53 @@ pub(super) async fn query(s: &Server, r: &Reader, v: &Value) -> Result<Value> {
     let mut assignment = BTreeMap::new();
     let mut recall_hits = 0;
     let mut recall_total = 0;
+    let mut tail_self_hits = 0;
+    let mut neighbor_times_ms = Vec::new();
+    let audit = v["audit_recall"] == true;
     for (i, (sig, text)) in texts.into_iter().enumerate() {
         let vec = vectors[i].clone();
         let candidates = if let Some(idx) = &mut index {
             let k = v["neighbors"].as_u64().unwrap_or(32).clamp(1, 256) as usize;
-            let mut ids = idx.query(&vec, k).await?;
-            ids.extend(idx.covered..vectors.len());
-            if v["audit_recall"] == true {
-                let mut ranked: Vec<_> = vectors
+            // Future observations and prototypes with a different structure
+            // cannot receive this assignment. Filter them before selecting K.
+            let eligible: Vec<_> = prototypes
+                .iter()
+                .filter(|(_, s, _, _)| *s == sig)
+                .map(|(j, _, _, _)| *j)
+                .collect();
+            let started = std::time::Instant::now();
+            let candidates = idx.query(&vec, k, Some(&eligible), audit).await?;
+            if !eligible.is_empty() && v["measure_search"] == true {
+                neighbor_times_ms.push(started.elapsed().as_secs_f64() * 1000.0);
+            }
+            if audit {
+                let ids = idx.query(&vec, k, None, true).await?;
+                // At the Kth exact L2 distance, tied neighbors are interchangeable.
+                let distances: Vec<f64> = vectors
                     .iter()
-                    .enumerate()
-                    .map(|(j, x)| (j, vec.iter().zip(x).map(|(a, b)| a * b).sum::<f64>()))
+                    .map(|other| {
+                        vec.iter()
+                            .zip(other)
+                            .map(|(&a, &b)| {
+                                let delta = f64::from(a as f32) - f64::from(b as f32);
+                                delta * delta
+                            })
+                            .sum()
+                    })
                     .collect();
-                ranked.sort_by(|a, b| b.1.total_cmp(&a.1).then(a.0.cmp(&b.0)));
-                for (j, _) in ranked.into_iter().take(k) {
-                    recall_total += 1;
-                    recall_hits += usize::from(ids.contains(&j));
+                let limit = k.min(distances.len());
+                let mut ranked = distances.clone();
+                let (_, boundary, _) = ranked.select_nth_unstable_by(limit - 1, f64::total_cmp);
+                let strictly_closer = distances.iter().filter(|&&d| d < *boundary).count();
+                let closer_hits = ids.iter().filter(|&&j| distances[j] < *boundary).count();
+                let tied_hits = ids.iter().filter(|&&j| distances[j] == *boundary).count();
+                recall_total += limit;
+                recall_hits += closer_hits + tied_hits.min(limit - strictly_closer);
+                if i >= idx.covered && ids.contains(&i) {
+                    tail_self_hits += 1;
                 }
             }
-            Some(ids)
+            Some(candidates)
         } else {
             None
         };
@@ -270,6 +312,12 @@ pub(super) async fn query(s: &Server, r: &Reader, v: &Value) -> Result<Value> {
         .map(|(id, runs)| json!({"id":id,"count":runs.len(),"runs":runs}))
         .collect();
     Ok(
-        json!({"scope":scope,"release":release.id,"model":MODEL,"fingerprint":FINGERPRINT,"cosine_threshold":MIN_COSINE,"groups":groups,"index_plan":index.as_ref().map(|i|&i.plan),"indexed_rows":index.as_ref().map(|i|i.covered),"recall_hits":recall_hits,"recall_total":recall_total}),
+        json!({"scope":scope,"release":release.id,"model":MODEL,"fingerprint":FINGERPRINT,
+               "cosine_threshold":MIN_COSINE,"groups":groups,"index_plan":index.as_ref().map(|i|if audit {&i.plan} else {&i.assignment_plan}),
+               "assignment_plan":index.as_ref().map(|i|&i.assignment_plan),
+               "indexed_rows":index.as_ref().map(|i|i.covered),"unindexed_rows":index.as_ref().map(|i|i.tail),
+               "index_generation":index.as_ref().map(|i|&i.generation),"tail_self_hits":tail_self_hits,
+               "index_build_ms":index.as_ref().and_then(|i|i.build_ms),"neighbor_times_ms":neighbor_times_ms,
+               "recall_hits":recall_hits,"recall_total":recall_total}),
     )
 }
