@@ -27,6 +27,7 @@ pub use scope::Scope;
 pub const PROJECT: &str = "trajectory";
 pub const TOOL_ERRORS: &str = "tool_errors_per_5m";
 pub const REPLAY: &str = "trace_replay";
+pub const CONTRIBUTIONS: &str = "run_contributions";
 pub const LATENCY: &str = "latency_per_5m";
 pub const TABLES: [&str; 6] = [
     "raw_receipts",
@@ -112,6 +113,17 @@ pub struct Event {
     pub attributes: RunAttributes,
 }
 
+/// A message belongs to its run. Its optional content is read through the
+/// current grant on the referenced path in the run document.
+#[derive(Clone, Debug, PartialEq, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct MessageRef {
+    pub id: String,
+    pub role: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub content_path: Option<Vec<String>>,
+}
+
 /// Optional values retain old event digests when absent.
 #[derive(Clone, Debug, Default, PartialEq, Deserialize, Serialize)]
 pub struct RunAttributes {
@@ -125,6 +137,14 @@ pub struct RunAttributes {
     pub cost_scale: Option<u8>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub thread_id: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub turn_id: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub user_id: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub total_tokens: Option<u64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub messages: Option<Vec<MessageRef>>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub payload_ref: Option<String>,
 }

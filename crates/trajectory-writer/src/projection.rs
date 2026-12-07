@@ -227,6 +227,18 @@ pub fn fold(scope: &Scope, incoming: Vec<Fact>, prior: &[Value]) -> Result<[Vec<
             if a.thread_id.is_some() {
                 run.attrs.thread_id.clone_from(&a.thread_id);
             }
+            if a.turn_id.is_some() {
+                run.attrs.turn_id.clone_from(&a.turn_id);
+            }
+            if a.user_id.is_some() {
+                run.attrs.user_id.clone_from(&a.user_id);
+            }
+            if a.total_tokens.is_some() {
+                run.attrs.total_tokens = a.total_tokens;
+            }
+            if a.messages.is_some() {
+                run.attrs.messages.clone_from(&a.messages);
+            }
             if a.payload_ref.is_some() {
                 run.attrs.payload_ref.clone_from(&a.payload_ref);
             }

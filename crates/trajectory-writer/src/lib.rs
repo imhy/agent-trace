@@ -1,5 +1,6 @@
 //! Materialize a complete, immutable snapshot for a claimed batch cut.
 mod compaction;
+pub mod contributions;
 mod experiments;
 mod indexes;
 pub mod latency;
@@ -30,6 +31,9 @@ use trajectory_model::{LATENCY, Storage, TABLES, TOOL_ERRORS};
 pub fn schema(name: &str) -> Arc<Schema> {
     use DataType::{Int64, Utf8};
     let time = DataType::Timestamp(TimeUnit::Nanosecond, Some("UTC".into()));
+    if name == trajectory_model::CONTRIBUTIONS {
+        return contributions::schema();
+    }
     if name == trajectory_model::REPLAY {
         return replay::schema();
     }
@@ -105,6 +109,28 @@ pub fn schema(name: &str) -> Arc<Schema> {
             ("cost_currency", Utf8),
             ("cost_scale", Int64),
             ("thread_id", Utf8),
+            ("turn_id", Utf8),
+            ("user_id", Utf8),
+            ("total_tokens", DataType::UInt64),
+            (
+                "messages",
+                DataType::List(Arc::new(Field::new(
+                    "item",
+                    DataType::Struct(
+                        vec![
+                            Field::new("id", Utf8, false),
+                            Field::new("role", Utf8, false),
+                            Field::new(
+                                "content_path",
+                                DataType::List(Arc::new(Field::new("item", Utf8, false))),
+                                true,
+                            ),
+                        ]
+                        .into(),
+                    ),
+                    false,
+                ))),
+            ),
             ("payload_ref", Utf8),
         ] {
             fields.push(Field::new(field, ty, true));
@@ -123,6 +149,7 @@ pub fn schema(name: &str) -> Arc<Schema> {
 
 fn indexed_columns(name: &str) -> &'static [&'static str] {
     match name {
+        trajectory_model::CONTRIBUTIONS => &["trace_id", "thread_id", "user_id", "window_epoch_s"],
         trajectory_model::REPLAY => &["trace_id", "replay_key"],
         trajectory_model::experiment::TABLE => &["dataset_id", "identity_key", "feedback_key"],
         "runs" => &["trace_id", "run_id", "start_order_key"],
@@ -414,6 +441,9 @@ async fn stage(
         tables.is_some_and(|tables| TABLES.iter().all(|name| tables.contains_key(*name)));
     if compact && let Some(release) = previous.as_ref().filter(|_| incremental) {
         let mut manifest = compaction::compact_tables(catalog, storage, &release.tables).await?;
+        if !manifest.contains_key(trajectory_model::CONTRIBUTIONS) {
+            contributions::bootstrap(storage, &root, &mut manifest).await?;
+        }
         if !manifest.contains_key(trajectory_model::REPLAY) {
             replay::publish(storage, &root, &mut manifest, None, None).await?;
         }
@@ -551,6 +581,22 @@ async fn stage(
     if !incremental {
         prior_runs.clear();
     }
+    let previous_contributions = table(trajectory_model::CONTRIBUTIONS);
+    let contributions = if previous_contributions.is_some() || !incremental {
+        let touched: std::collections::BTreeSet<_> = prior_runs
+            .iter()
+            .filter_map(|r| r["trace_id"].as_str())
+            .collect();
+        let remove = (!touched.is_empty())
+            .then(|| col("trace_id").in_list(touched.into_iter().map(lit).collect(), false));
+        Some((
+            trajectory_model::CONTRIBUTIONS,
+            remove,
+            contributions::rows(&runs)?,
+        ))
+    } else {
+        None
+    };
     let (event_delete, events) =
         changes(prior_events, events, &["source_ns", "trace_id", "event_id"])?;
     let (run_delete, runs) = changes(prior_runs, runs, &["source_ns", "trace_id", "run_id"])?;
@@ -574,6 +620,7 @@ async fn stage(
         (TOOL_ERRORS, window_filter, windows),
         (LATENCY, latency_filter, quantiles),
     ];
+    output.extend(contributions);
     let experiment_table = trajectory_model::experiment::TABLE;
     if !observations.is_empty() || table(experiment_table).is_some() {
         output.push((experiment_table, None, observations));
@@ -588,6 +635,9 @@ async fn stage(
         }
     }));
     let mut manifest: Tables = datasets.await?.into_iter().collect();
+    if !manifest.contains_key(trajectory_model::CONTRIBUTIONS) {
+        contributions::bootstrap(storage, &root, &mut manifest).await?;
+    }
     replay::publish(storage, &root, &mut manifest, previous_replay, replay_nodes).await?;
     stage_lexical(storage, &mut manifest, false).await?;
     trajectory_model::crash_checkpoint("after-staging");

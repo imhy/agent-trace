@@ -8,19 +8,20 @@ use trajectory_writer::{
     schema,
 };
 
-const NAMES: [&str; 5] = [
+const NAMES: [&str; 6] = [
     "raw_receipts",
     "events",
     "runs",
     "trace_edges",
     trajectory_model::REPLAY,
+    trajectory_model::CONTRIBUTIONS,
 ];
 const MAX_SEQ: i64 = i32::MAX as i64;
 
 #[derive(Default, Clone)]
 struct Shard {
     winners: Vec<Value>,
-    tables: [Vec<RecordBatch>; 5],
+    tables: [Vec<RecordBatch>; 6],
 }
 #[derive(Default)]
 pub(super) struct Arena {
@@ -124,6 +125,7 @@ impl Gateway {
                 columnar(NAMES[2], &runs)?,
                 columnar(NAMES[3], &edges)?,
                 columnar(NAMES[4], &trajectory_writer::replay_nodes(&runs, &edges)?)?,
+                columnar(NAMES[5], &trajectory_writer::contributions::rows(&runs)?)?,
             ];
             shards.insert(
                 trace,

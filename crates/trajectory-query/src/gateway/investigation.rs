@@ -1,3 +1,5 @@
+mod activity;
+mod analytics_page;
 mod causes;
 mod core;
 mod documents;
@@ -7,6 +9,8 @@ mod grouping;
 mod lookup;
 mod operators;
 mod replay;
+mod stats;
+mod threads;
 mod viewer;
 mod witness;
 use super::{Gateway, run_search::RunFilter};
@@ -478,6 +482,13 @@ async fn dispatch(
             "compare-experiments" | "export-experiments" => {
                 experiments::query(&s, &r, v, op == "export-experiments").await
             }
+            "group-stats" | "stats-drilldown" => {
+                stats::query(&s, &r, v, op == "stats-drilldown").await
+            }
+            "query-threads" | "thread-stats" | "thread-turns" | "thread-messages" => {
+                threads::query(&s, &r, v, &op).await
+            }
+            "user-activity" => activity::query(&s, &r, v).await,
             "filter-documents" => documents::query(&s, &r, v).await,
             "search" => s.search(&r, &v).await,
             "cost" => s.cost(&r, &v).await,
