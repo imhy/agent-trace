@@ -244,12 +244,36 @@ def rank_twenty():
         s.write_policy()
         rejects(s.api, "list", {"cursor":first["next_cursor"]})
         assert [row["run_id"] for row in json.loads(subprocess.check_output(args, env=reader))["rows"]] == ids
+        # The newest fragment alone has enough eligible errors for a bound.
+        # Its first 24 rows by time are hidden and earlier fragments still win ties.
+        added = [(f"x{i:02}", f"x{i:02}", f"2026-01-01T12:{31+i:02}:00Z") for i in range(24)]
+        hidden = [("hidden", f"masked-{i:02}", "2026-01-01T23:59:00Z") for i in range(24)]
+        rows = []
+        for run, trace, at in added + hidden:
+            rows.extend([run_event(run, trace=trace, time=at),
+                         run_event(run, "run.finished", trace=trace, time=at, status="error")])
+        s.send(0, scoped_batch("fragment-bound", rows))
+        assert s.project().strip() == "Published R4"
+        # Stable sort on time after the complete ID tie-break.
+        ledger = sorted(population[:19] + added, key=lambda r: (r[0], r[1]))
+        ledger.sort(key=lambda r: r[2], reverse=True)
+        wanted = [(trace, run) for run, trace, _ in ledger]
+        for physical in (False, True):
+            bounded = s.api("list", {**query, "cuts": {scope: 4}, "physical": physical})
+            assert identity(bounded["rows"]) == wanted[:20]
+            continued = s.api("list", {"cursor": bounded["next_cursor"], "size": 20, "physical": physical})
+            assert identity(continued["rows"]) == wanted[20:40]
+            bottom = s.api("list", {"cursor": continued["next_cursor"], "size": 20, "physical": physical})
+            assert identity(bottom["rows"]) == wanted[40:] and bottom["next_cursor"] is None
+        new_args = [("R4" if arg == "R1" else arg) for arg in args]
+        assert identity(json.loads(subprocess.check_output([*new_args, "--identities"], env=reader))["rows"]) == wanted[:20]
         return {"family": "Q03", "fixture": "stage_f.py:rank_twenty", "caller": "fixture-reader",
                 "scope": scope, "first_request": query, "window": window, "first_release": 1,
                 "expected_page_one": [*expected, ("a", "tie")], "actual_page_one": identity(first["rows"]),
                 "sql_page_one": identity(reference), "expected_continuation": [("b", "tie")],
                 "actual_continuation": identity(last["rows"]), "continuation_cuts": last["cuts"],
-                "fresh_compacted_page": identity(fresh["rows"]), "revoked_cursor": "denied"}
+                "fresh_compacted_page": identity(fresh["rows"]), "revoked_cursor": "denied",
+                "fragment_bound_expected": wanted[:20], "fragment_bound_actual": identity(bounded["rows"])}
 
 
 if __name__ == "__main__":

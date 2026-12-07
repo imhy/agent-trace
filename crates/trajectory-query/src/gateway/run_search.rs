@@ -6,7 +6,7 @@ use datafusion::{
         SendableRecordBatchStream, display::DisplayableExecutionPlan, execute_stream,
         stream::RecordBatchStreamAdapter,
     },
-    prelude::{col, lit},
+    prelude::{Expr, SessionContext, col, lit},
 };
 use futures::{StreamExt, stream};
 use serde::{Deserialize, Serialize};
@@ -48,23 +48,32 @@ pub(super) async fn execute(
     )))
 }
 
-pub(super) fn ordered_frame(
-    mut df: DataFrame,
+pub(super) fn eligible_runs(project: &str, hidden: &BTreeSet<String>) -> Expr {
+    let scope = col("project_id").eq(lit(project.to_owned()));
+    if hidden.is_empty() {
+        scope
+    } else {
+        scope.and(col("run_id").in_list(hidden.iter().cloned().map(lit).collect(), true))
+    }
+}
+
+pub(super) async fn ordered_frame(
+    ctx: &SessionContext,
     filter: &RunFilter,
-    hidden: &BTreeSet<String>,
+    eligible: Expr,
     low: &str,
     limit: usize,
     exhaustive: bool,
+    probe: bool,
 ) -> Result<DataFrame> {
+    let provider = ctx.table_provider("runs").await?;
+    let mut df = ctx.read_table(provider.clone())?;
     let native = !exhaustive
         && df
             .schema()
             .as_arrow()
             .field_with_name("start_order_key")
             .is_ok();
-    if !hidden.is_empty() {
-        df = df.filter(col("run_id").in_list(hidden.iter().cloned().map(lit).collect(), true))?;
-    }
     // On newer cuts one B-tree interval covers exactly one status and the
     // requested UTC interval. The complete scoped key orders ties within it.
     if let Some(status) = &filter.status
@@ -86,12 +95,35 @@ pub(super) fn ordered_frame(
             None => "~".to_owned(),
         };
         let key = col("status_order_key");
+        let from = key.clone().gt_eq(lit(format!("{prefix}{lower}")));
+        let mut until = key.clone().lt(lit(format!("{prefix}{upper}")));
+        if probe
+            && let Some(table) = provider.downcast_ref::<lance::datafusion::LanceTableProvider>()
+        {
+            // Bound the cost of seeking a page in fragmented, append-heavy releases.
+            // A full-sized compacted fragment can use the ordinary indexed scan.
+            const MAX_PROBE_ROWS: usize = 64 * 1024;
+            let order =
+                lance::dataset::scanner::ColumnOrdering::asc_nulls_last("status_order_key".into());
+            if let Some(bound) = table
+                .dataset()
+                .sample_order_bound(
+                    eligible.clone().and(from.clone()).and(until.clone()),
+                    order,
+                    limit,
+                    MAX_PROBE_ROWS,
+                )
+                .await?
+            {
+                until = key.clone().lt_eq(lit(bound));
+            }
+        }
         return Ok(df
-            .filter(key.clone().gt_eq(lit(format!("{prefix}{lower}"))))?
-            .filter(key.clone().lt(lit(format!("{prefix}{upper}"))))?
+            .filter(eligible.and(from).and(until))?
             .sort(vec![key.sort(true, false)])?
             .limit(0, Some(limit))?);
     }
+    df = df.filter(eligible)?;
     if let Some(status) = &filter.status {
         df = df.filter(col("status").eq(lit(status.clone())))?;
     }
