@@ -44,6 +44,7 @@ pub struct Descriptor {
     pub subject: String,
     pub policy: String,
     pub kind: String,
+    pub name: Option<String>,
     pub mode: Mode,
 }
 #[derive(Deserialize, Serialize)]
@@ -52,9 +53,17 @@ struct Manifest {
     codec: String,
     chunker: String,
     kind: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    name: Option<String>,
     length: usize,
     digest: String,
     chunks: Vec<String>,
+}
+#[derive(Serialize)]
+pub struct Attachment {
+    pub name: String,
+    pub length: usize,
+    pub sha256: String,
 }
 #[derive(Default, Serialize)]
 pub struct ReadMeter {
@@ -218,9 +227,18 @@ impl Payloads {
         ensure!(
             matches!(
                 d.kind.as_str(),
-                "prompt" | "tool_definition" | "tool_result"
+                "prompt" | "tool_definition" | "tool_result" | "attachment"
             ),
             "unsupported payload kind"
+        );
+        ensure!(
+            match (&d.name, d.kind.as_str()) {
+                (Some(name), "attachment") =>
+                    !name.is_empty() && name.len() <= 256 && !name.contains('\0'),
+                (None, "attachment") | (Some(_), _) => false,
+                _ => true,
+            },
+            "expected a name only for a named attachment"
         );
         let domain = self.domain(&d.subject, &d.policy)?;
         let mut tx = self.catalog.0.begin().await?;
@@ -289,6 +307,7 @@ impl Payloads {
             }
             .into(),
             kind: d.kind.clone(),
+            name: d.name.clone(),
             length: raw.len(),
             digest: hex::encode(Sha256::digest(raw)),
             chunks,
@@ -331,26 +350,41 @@ impl Payloads {
             },
         ))
     }
-    async fn read_bound(
-        &self,
-        id: &str,
-        kind: Option<&str>,
-    ) -> Result<(Vec<u8>, ReadMeter, String, Vec<u8>)> {
+    pub async fn attachment_metadata(&self, id: &str) -> Result<Option<Attachment>> {
         let mut tx = self.catalog.0.begin().await?;
+        let (_, manifest, _) = match self.verified_manifest(&mut tx, id).await {
+            Ok(parts) => parts,
+            Err(error) if error.is::<Erased>() => return Ok(None),
+            Err(error) => return Err(error),
+        };
+        tx.commit().await?;
+        Ok(manifest.name.map(|name| Attachment {
+            name,
+            length: manifest.length,
+            sha256: manifest.digest,
+        }))
+    }
+
+    pub async fn read_attachment(&self, id: &str) -> Result<(Vec<u8>, ReadMeter)> {
+        let (body, meter, _, _) = self.read_bound(id, Some("attachment")).await?;
+        Ok((body, meter))
+    }
+
+    async fn verified_manifest(
+        &self,
+        tx: &mut Tx<'_>,
+        id: &str,
+    ) -> Result<(String, Manifest, Vec<u8>)> {
         let (domain, manifest): (String, sqlx::types::Json<Manifest>) =
             sqlx::query_as("SELECT domain,manifest FROM payload_manifest WHERE id=$1")
                 .bind(id)
-                .fetch_one(&mut *tx)
+                .fetch_one(&mut **tx)
                 .await?;
-        ensure!(
-            kind.is_none_or(|k| k == manifest.kind),
-            "payload kind mismatch"
-        );
-        self.lock(&mut tx, &domain).await?;
+        self.lock(tx, &domain).await?;
         let secret: Option<Vec<u8>> =
             sqlx::query_scalar("SELECT encryption_key FROM payload_domain WHERE id=$1")
                 .bind(&domain)
-                .fetch_one(&mut *tx)
+                .fetch_one(&mut **tx)
                 .await?;
         let secret = secret.ok_or(Erased)?;
         ensure!(
@@ -363,6 +397,20 @@ impl Payloads {
                 ]
             ),
             "manifest digest mismatch"
+        );
+        Ok((domain, manifest.0, secret))
+    }
+
+    async fn read_bound(
+        &self,
+        id: &str,
+        kind: Option<&str>,
+    ) -> Result<(Vec<u8>, ReadMeter, String, Vec<u8>)> {
+        let mut tx = self.catalog.0.begin().await?;
+        let (domain, manifest, secret) = self.verified_manifest(&mut tx, id).await?;
+        ensure!(
+            kind.map_or(manifest.kind != "attachment", |k| k == manifest.kind),
+            "payload kind mismatch"
         );
         let result = self
             .reconstruct(&mut tx, &domain, &secret, &manifest)

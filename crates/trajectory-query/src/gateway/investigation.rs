@@ -3,6 +3,7 @@ mod core;
 mod experiments;
 mod failure_index;
 mod grouping;
+mod lookup;
 mod operators;
 mod replay;
 mod viewer;
@@ -161,6 +162,7 @@ impl Server {
         let router = Router::new()
             .merge(viewer::routes())
             .route("/mcp", post(replay::mcp))
+            .route("/v1/run-links/{handle}", axum::routing::get(lookup::reopen))
             .route("/v1/investigate/{operation}", post(dispatch))
             .with_state(s);
         Ok(Some((
@@ -450,6 +452,7 @@ async fn dispatch(
     };
     let result = async {
         match op.as_str() {
+            "get-run" | "get-runs" | "attachment" => lookup::query(&s, &r, &v, &op).await,
             "list" => s.list(&r, serde_json::from_value(v)?).await,
             "replay-session" => replay::open(&s, &r, &v).await,
             "replay-response" => replay::response(&s, &r, &v).await,
