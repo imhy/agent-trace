@@ -301,7 +301,9 @@ if __name__ == "__main__":
     parser.add_argument("--verify-row-remap", action="store_true")
     args = parser.parse_args()
     check()
+    from query_run_orders import smoke as run_orders
     evidence = rank_twenty(args.verify_row_remap)
+    evidence["run_orders"] = run_orders()
     if args.query_report:
         args.query_report.write_text(json.dumps(evidence, indent=2) + "\n")
     print("Q03 passed the rank-20 collision across correction, compaction and revocation.")

@@ -1,4 +1,4 @@
-use anyhow::Result;
+use anyhow::{Context, Result, ensure};
 use datafusion::{
     common::ScalarValue,
     dataframe::DataFrame,
@@ -6,7 +6,7 @@ use datafusion::{
         SendableRecordBatchStream, display::DisplayableExecutionPlan, execute_stream,
         stream::RecordBatchStreamAdapter,
     },
-    prelude::{col, lit},
+    prelude::{Expr, col, lit},
 };
 use futures::{StreamExt, stream};
 use serde::{Deserialize, Serialize};
@@ -134,4 +134,130 @@ pub(super) fn ordered_frame(
             .limit(0, Some(limit))?;
     }
     Ok(df)
+}
+
+/// Additional run and root orders share the complete scoped key. A pinned
+/// predecessor may predate these projections, so order its visible rows directly.
+pub(super) fn alternate_order_frame(
+    mut df: DataFrame,
+    order: ordering::RunOrder,
+    filter: &RunFilter,
+    hidden: &BTreeSet<String>,
+    low: &str,
+    limit: usize,
+    exhaustive: bool,
+) -> Result<DataFrame> {
+    if !hidden.is_empty() {
+        df = df.filter(col("run_id").in_list(hidden.iter().cloned().map(lit).collect(), true))?;
+    }
+    if let Some(status) = &filter.status {
+        df = df.filter(col("status").eq(lit(status.clone())))?;
+    }
+    let start = filter.start.map(crate::nanos).transpose()?;
+    let end = filter.end.map(crate::nanos).transpose()?;
+    if !exhaustive
+        && df
+            .schema()
+            .field_with_unqualified_name(order.column())
+            .is_ok()
+    {
+        // A range on the encoded timestamp excludes null starts for either time
+        // predicate. Child rows have null root keys and cannot enter the range.
+        let null_bound = if start.is_some() || end.is_some() {
+            "z"
+        } else {
+            "~"
+        };
+        let (lower, upper) = if order.oldest() {
+            (
+                start.map(|ns| order.timestamp(ns)),
+                end.map(|ns| order.timestamp(ns)),
+            )
+        } else {
+            let after_ties = |ns| format!("{}~", order.timestamp(ns));
+            (end.map(after_ties), start.map(after_ties))
+        };
+        let key = col(order.column());
+        return Ok(df
+            .filter(
+                key.clone()
+                    .gt_eq(lit(low.max(lower.as_deref().unwrap_or("")).to_owned())),
+            )?
+            .filter(
+                key.clone()
+                    .lt(lit(upper.unwrap_or_else(|| null_bound.to_owned()))),
+            )?
+            .sort(vec![key.sort(true, false)])?
+            .limit(0, Some(limit))?);
+    }
+    let timestamp = |ns| {
+        lit(ScalarValue::TimestampNanosecond(
+            Some(ns),
+            Some("UTC".into()),
+        ))
+    };
+    if let Some(start) = start {
+        df = df.filter(col("start_time").gt_eq(timestamp(start)))?;
+    }
+    if let Some(end) = end {
+        df = df.filter(col("start_time").lt(timestamp(end)))?;
+    }
+    if order.roots() {
+        df = df.filter(col("parent_run_id").is_null())?;
+    }
+    if let Some(key) = low.strip_suffix('\0') {
+        df = df.filter(after_cursor(key, order)?)?;
+    }
+    Ok(df
+        .sort(vec![
+            col("start_time").sort(order.oldest(), false),
+            col("run_id").sort(true, false),
+            col("tenant_id").sort(true, false),
+            col("project_id").sort(true, false),
+            col("source_ns").sort(true, false),
+            col("trace_id").sort(true, false),
+        ])?
+        .limit(0, Some(limit))?)
+}
+
+/// Push the same complete continuation into an exhaustive or historical scan.
+/// Equal timestamps always use the ascending scoped identity in both directions.
+fn after_cursor(key: &str, order: ordering::RunOrder) -> Result<Expr> {
+    let mut parts = key.split_terminator('!');
+    let stamp = parts.next().context("missing cursor timestamp")?;
+    let mut identity = Vec::with_capacity(5);
+    for field in ["run_id", "tenant_id", "project_id", "source_ns", "trace_id"] {
+        let bytes = hex::decode(parts.next().context("missing cursor identity")?)?;
+        identity.push((col(field), lit(String::from_utf8(bytes)?)));
+    }
+    ensure!(parts.next().is_none(), "invalid cursor identity");
+    let ties = identity
+        .into_iter()
+        .rev()
+        .fold(lit(false), |later, (field, value)| {
+            field
+                .clone()
+                .gt(value.clone())
+                .or(field.eq(value).and(later))
+        });
+    let start = col("start_time");
+    if stamp == "z" {
+        return Ok(start.is_null().and(ties));
+    }
+    let encoded = u64::from_str_radix(stamp, 16)?;
+    let ns = ((if order.oldest() { encoded } else { !encoded }) ^ (1 << 63)) as i64;
+    let time = lit(ScalarValue::TimestampNanosecond(
+        Some(ns),
+        Some("UTC".into()),
+    ));
+    let later = if order.oldest() {
+        start.clone().gt(time.clone())
+    } else {
+        start.clone().lt(time.clone())
+    };
+    Ok(start
+        .clone()
+        .is_null()
+        .or(later)
+        .or(start.eq(time).and(ties)))
 }

@@ -42,6 +42,7 @@ use trajectory_model::{
     Scope,
     policy::{self, Grants},
 };
+use trajectory_trace::ordering::RunOrder;
 
 #[derive(Clone)]
 pub(super) struct Server {
@@ -67,6 +68,7 @@ struct List {
     #[serde(default = "page_size")]
     size: usize,
     physical: Option<bool>,
+    order: Option<RunOrder>,
     cursor: Option<String>,
     filter: Option<RunFilter>,
 }
@@ -82,6 +84,8 @@ struct Continuation {
     after: String,
     #[serde(default)]
     filter: RunFilter,
+    #[serde(default)]
+    order: RunOrder,
     #[serde(default = "order_version")]
     order_version: u32,
 }
@@ -199,6 +203,7 @@ impl Server {
         ensure!((1..=256).contains(&req.size), "page size must be 1..256");
         let mut cuts = req.cuts;
         let mut filter = req.filter;
+        let mut order = req.order;
         let mut low = String::new();
         if let Some(token) = req.cursor {
             let c: Continuation = handles::open(&self.key, "run-list-v1", &token)?;
@@ -211,12 +216,18 @@ impl Server {
                 filter.as_ref().is_none_or(|f| *f == c.filter),
                 "cursor filter changed"
             );
+            ensure!(
+                order.is_none_or(|order| order == c.order),
+                "cursor order changed"
+            );
+            order = Some(c.order);
             filter = Some(c.filter);
             ensure!(cuts.is_empty() || cuts == c.cuts, "cursor cuts changed");
             cuts = c.cuts;
             low = c.after + "\0";
         }
         let filter = filter.unwrap_or_default();
+        let order = order.unwrap_or_default();
         ensure!(
             !matches!((filter.start, filter.end), (Some(a), Some(b)) if a >= b),
             "empty time range"
@@ -234,7 +245,7 @@ impl Server {
         }
         let physical = operators::enabled(req.physical);
         let (mut result, plan) = if physical {
-            operators::topk(self, r, &cuts, &low, &filter, req.size + 1).await?
+            operators::topk(self, r, &cuts, &low, &filter, order, req.size + 1).await?
         } else {
             (BTreeMap::new(), String::new())
         };
@@ -247,6 +258,7 @@ impl Server {
                     *id,
                     &low,
                     &filter,
+                    order,
                     req.size + 1,
                     req.physical == Some(false),
                 )
@@ -265,6 +277,7 @@ impl Server {
                     policy: r.policy.clone(),
                     after: page.last().unwrap().0.clone(),
                     filter,
+                    order,
                     order_version: order_version(),
                 },
             )?)
