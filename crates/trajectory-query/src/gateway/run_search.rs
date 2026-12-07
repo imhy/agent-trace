@@ -100,9 +100,9 @@ pub(super) async fn ordered_frame(
         if probe
             && let Some(table) = provider.downcast_ref::<lance::datafusion::LanceTableProvider>()
         {
-            // Bound the cost of seeking a page in fragmented, append-heavy releases.
-            // A full-sized compacted fragment can use the ordinary indexed scan.
-            const MAX_PROBE_ROWS: usize = 64 * 1024;
+            // Probe small recent appends. Larger fragments use the indexed
+            // interval directly to bound reads when recent rows are ineligible.
+            const MAX_PROBE_ROWS: usize = 4 * 1024;
             let order =
                 lance::dataset::scanner::ColumnOrdering::asc_nulls_last("status_order_key".into());
             if let Some(bound) = table
