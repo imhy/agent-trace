@@ -19,6 +19,7 @@ pub fn api_token() -> Result<String> {
     Ok(token)
 }
 mod arguments;
+pub mod experiment;
 pub mod policy;
 pub use arguments::argument_digest;
 pub mod scope;

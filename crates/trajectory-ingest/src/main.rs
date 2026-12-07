@@ -126,6 +126,25 @@ async fn native(State(app): State<App>, body: Bytes) -> Response {
     }
 }
 
+async fn experiment(State(app): State<App>, body: Bytes) -> Response {
+    let batch = match trajectory_model::experiment::parse(&body) {
+        Ok(batch) => batch,
+        Err(e) => return (StatusCode::BAD_REQUEST, e.to_string()).into_response(),
+    };
+    let generation = app.generation[batch.partition as usize];
+    let input = Batch {
+        protocol: trajectory_model::experiment::PROTOCOL.into(),
+        token: batch.batch_token,
+        partition: batch.partition,
+        count: batch.observations.len() as i32,
+        body,
+    };
+    match app.journal.append(input, generation).await {
+        Ok(receipt) => Json(receipt).into_response(),
+        Err(e) => admission_error(e),
+    }
+}
+
 async fn otlp(
     State(app): State<App>,
     headers: HeaderMap,
@@ -306,6 +325,7 @@ async fn main() -> Result<()> {
     };
     let router = Router::new()
         .route("/v1/batches", post(native))
+        .route("/v1/experiment-batches", post(experiment))
         .route("/v1/payload-batches", post(managed))
         .route("/v1/traces", post(otlp))
         .layer(DefaultBodyLimit::max(BYTE_LIMIT))

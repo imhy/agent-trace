@@ -211,7 +211,30 @@ impl Gateway {
                 .load()
                 .await?;
             let provider = lance::datafusion::LanceTableProvider::new(Arc::new(ds), false, false);
-            self.register_projection(&ctx, name, Arc::new(provider))?;
+            let alias = if name == "raw_receipts"
+                && release
+                    .tables
+                    .contains_key(trajectory_model::experiment::TABLE)
+            {
+                "trace_receipts"
+            } else {
+                name
+            };
+            self.register_projection(&ctx, alias, Arc::new(provider))?;
+        }
+        if release
+            .tables
+            .contains_key(trajectory_model::experiment::TABLE)
+        {
+            let receipts = ctx
+                .sql(
+                    "SELECT * FROM trace_receipts UNION ALL BY NAME
+                SELECT project_id, 'experiment' AS source_ns, trace_id, identity_key AS event_id,
+                       'experiment-v1' AS protocol, batch_token, evidence_ref, incarnation,
+                       partition, batch_seq, ordinal FROM experiment_observations",
+                )
+                .await?;
+            ctx.register_table("raw_receipts", receipts.into_view())?;
         }
         *self.pinned.lock().unwrap() = Some((release.id, ctx.clone()));
         Ok(ctx)

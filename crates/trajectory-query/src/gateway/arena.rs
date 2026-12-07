@@ -82,7 +82,8 @@ impl Gateway {
             let mut first = start[p];
             while first < target[p] {
                 let end = (first + 128).min(target[p]);
-                let batches = journal.read_range(p as i16, first..end).await?;
+                let mut batches = journal.read_range(p as i16, first..end).await?;
+                batches.retain(|b| b.protocol != trajectory_model::experiment::PROTOCOL);
                 let (raw, facts) = projection::decode(&self.catalog.1.project, batches)?;
                 for (row, fact) in raw.into_iter().zip(facts) {
                     let group = changes.entry(fact.event.trace_id.clone()).or_default();

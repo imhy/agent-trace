@@ -1,0 +1,283 @@
+{
+  "seed": 42,
+  "releases": {
+    "small": "R113",
+    "large": "R947"
+  },
+  "load_events": {
+    "small": 178600,
+    "large": 1800000
+  },
+  "trace_count": 21,
+  "trace_ids": [
+    "tr7",
+    "generated-trace-1294",
+    "generated-trace-1530",
+    "generated-trace-1649",
+    "generated-trace-4468",
+    "generated-trace-4797",
+    "generated-trace-5242",
+    "generated-trace-5716",
+    "generated-trace-7145",
+    "generated-trace-11188",
+    "generated-trace-11447",
+    "generated-trace-12531",
+    "generated-trace-14092",
+    "generated-trace-21600",
+    "generated-trace-27914",
+    "generated-trace-30233",
+    "generated-trace-32732",
+    "generated-trace-34638",
+    "generated-trace-37722",
+    "generated-trace-37907",
+    "generated-trace-37950"
+  ],
+  "summary": {
+    "small": {
+      "first_page": {
+        "ms": {
+          "n": 21,
+          "p50": 164.21,
+          "p95": 188.466,
+          "p99": 578.468,
+          "max": 578.468
+        },
+        "bytes": {
+          "n": 21,
+          "p50": 272693,
+          "p95": 373095,
+          "p99": 411706,
+          "max": 411706
+        },
+        "gets": {
+          "n": 21,
+          "p50": 7,
+          "p95": 17,
+          "p99": 244,
+          "max": 244
+        },
+        "heads": {
+          "n": 21,
+          "p50": 0,
+          "p95": 0,
+          "p99": 7,
+          "max": 7
+        }
+      },
+      "full_tree": {
+        "ms": {
+          "n": 21,
+          "p50": 158.829,
+          "p95": 190.891,
+          "p99": 342.417,
+          "max": 342.417
+        },
+        "bytes": {
+          "n": 21,
+          "p50": 134168,
+          "p95": 139928,
+          "p99": 140152,
+          "max": 140152
+        },
+        "gets": {
+          "n": 21,
+          "p50": 3,
+          "p95": 3,
+          "p99": 4,
+          "max": 4
+        },
+        "heads": {
+          "n": 21,
+          "p50": 0,
+          "p95": 0,
+          "p99": 0,
+          "max": 0
+        }
+      },
+      "single_run": {
+        "ms": {
+          "n": 21,
+          "p50": 224.293,
+          "p95": 245.171,
+          "p99": 347.173,
+          "max": 347.173
+        },
+        "bytes": {
+          "n": 21,
+          "p50": 117606,
+          "p95": 133740,
+          "p99": 168191,
+          "max": 168191
+        },
+        "gets": {
+          "n": 21,
+          "p50": 4,
+          "p95": 9,
+          "p99": 116,
+          "max": 116
+        },
+        "heads": {
+          "n": 21,
+          "p50": 0,
+          "p95": 0,
+          "p99": 0,
+          "max": 0
+        }
+      }
+    },
+    "large": {
+      "first_page": {
+        "ms": {
+          "n": 21,
+          "p50": 5632.109,
+          "p95": 6136.339,
+          "p99": 7132.905,
+          "max": 7132.905
+        },
+        "bytes": {
+          "n": 21,
+          "p50": 303905,
+          "p95": 433407,
+          "p99": 2886163,
+          "max": 2886163
+        },
+        "gets": {
+          "n": 21,
+          "p50": 9,
+          "p95": 21,
+          "p99": 1923,
+          "max": 1923
+        },
+        "heads": {
+          "n": 21,
+          "p50": 0,
+          "p95": 0,
+          "p99": 8,
+          "max": 8
+        }
+      },
+      "full_tree": {
+        "ms": {
+          "n": 21,
+          "p50": 5646.21,
+          "p95": 6306.685,
+          "p99": 11380.58,
+          "max": 11380.58
+        },
+        "bytes": {
+          "n": 21,
+          "p50": 134168,
+          "p95": 139928,
+          "p99": 140152,
+          "max": 140152
+        },
+        "gets": {
+          "n": 21,
+          "p50": 3,
+          "p95": 3,
+          "p99": 4,
+          "max": 4
+        },
+        "heads": {
+          "n": 21,
+          "p50": 0,
+          "p95": 0,
+          "p99": 0,
+          "max": 0
+        }
+      },
+      "single_run": {
+        "ms": {
+          "n": 21,
+          "p50": 11014.928,
+          "p95": 12053.596,
+          "p99": 12312.199,
+          "max": 12312.199
+        },
+        "bytes": {
+          "n": 21,
+          "p50": 133708,
+          "p95": 196619,
+          "p99": 783999,
+          "max": 783999
+        },
+        "gets": {
+          "n": 21,
+          "p50": 5,
+          "p95": 11,
+          "p99": 950,
+          "max": 950
+        },
+        "heads": {
+          "n": 21,
+          "p50": 0,
+          "p95": 0,
+          "p99": 0,
+          "max": 0
+        }
+      }
+    }
+  },
+  "matched_page_byte_ratios": {
+    "first_page": {
+      "n": 21,
+      "p50": 1.119,
+      "p95": 1.417,
+      "p99": 7.01,
+      "max": 7.01
+    },
+    "full_tree": {
+      "n": 21,
+      "p50": 1.0,
+      "p95": 1.0,
+      "p99": 1.0,
+      "max": 1.0
+    },
+    "single_run": {
+      "n": 21,
+      "p50": 1.13,
+      "p95": 1.703,
+      "p99": 8.031,
+      "max": 8.031
+    }
+  },
+  "history_multiplier": 10.078387458006718,
+  "trace_page_p95_ratio_within_2x": true,
+  "concurrent_queries": {
+    "full_tree_ms": {
+      "n": 24,
+      "p50": 2952.947,
+      "p95": 4898.706,
+      "p99": 5509.633,
+      "max": 5509.633
+    },
+    "single_run_ms": {
+      "n": 24,
+      "p50": 4111.673,
+      "p95": 5290.905,
+      "p99": 5362.058,
+      "max": 5362.058
+    },
+    "failed_runs_ms": {
+      "n": 24,
+      "p50": 4298.151,
+      "p95": 5369.942,
+      "p99": 5497.964,
+      "max": 5497.964
+    }
+  },
+  "ack_to_visible_p95_ms": 3019.93,
+  "f1_pass": true,
+  "all_events_verified": true,
+  "directory": {
+    "pages": 0,
+    "packed_object_bytes": 0,
+    "catalog_bytes_including_indexes": 32768
+  },
+  "evidence_sha256": {
+    "results.json": "983d892b631f6b15530976d8f0dbf97974159b0085d35087c3702ea7324427ca",
+    "live-queries.json": "dd4d7da51947b405fb6196d1b9c1c8ebc74205631cac9a9c80cdc099a313b52a",
+    "stage-f-scale-samples.json": "7160e4d66634303c0a9b4efc2851373ee2b90fa5c2b9c2667101f6d17756e96b",
+    "stage-f-source.json": "fd47acfef534b34e180b2e838e92661fb7fa502f48a1e532c54022809fd8535f"
+  }
+}

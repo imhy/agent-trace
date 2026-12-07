@@ -124,6 +124,7 @@ def identity():
         TESTS / "nvme_trial.py",
         TESTS / "stage_m.py",
         TESTS / "lance_index_trials.py",
+        TESTS / "query_experiments.py",
         TESTS / "stage_f.py",
         TESTS / "stage_f_ordered.py",
         TESTS / "step39_control.py",
@@ -391,6 +392,9 @@ class Run:
         }
         self.step("probe", ["make", "test-stage-d"])
         self.step("indexed-investigation", [sys.executable, TESTS / "stage_f.py"])
+        self.data["query_families"] = {
+            "Q10": self.step("experiment-comparison", [sys.executable, TESTS / "query_experiments.py"], True)
+        }
         self.recovery()
         self.step(
             "distributed",
