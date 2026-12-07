@@ -144,6 +144,24 @@ def record(results, families, pruning=None, scalar_ranges=None):
                           "tier": "sealed", "trial": "scalar_range_trial",
                           "mechanism": "typed Lance B-trees on IDs, timestamps, durations and scaled decimals",
                           "reference": "exhaustive scans and row ledger across promotion correction, missing coverage and rebuild"}
+    lookup = families.get("Q01", {})
+    bound = lookup.get("payload_bindings", {})
+    if bound:
+        fields = {p["field"] for p in bound["plans"] if
+                  any(p["field"] + "_btree" in row["plan"] and "ScalarIndexQuery" in row["plan"] for row in p["plan"])}
+        verified = (lookup.get("actual_ids") == lookup.get("expected_ids") == ["a","b"]
+                    and lookup.get("metadata_body_bytes") == lookup.get("metadata_body_gets") == 0
+                    and lookup.get("erased_attachment") == lookup.get("revoked_attachment") == "denied"
+                    and fields == {"run_key","domain_id","payload_ref"}
+                    and bound["rebuilt_bindings"] > 0 and bound["restored_ciphertext_packs"] > 0
+                    and bound["denied_body_bytes"] == 0 and bound["retained_body_bytes"] > 0
+                    and {case["release"] for case in bound["cases"]} >= {1,3,4}
+                    and all(case["actual"] == case["expected"] for case in bound["cases"]))
+        entries["I15"] = {"status": "trial passed" if verified else "pending", "tier":"sealed", "trial":"Q01",
+                          "mechanism":"Lance run, reference and domain B-trees plus current key custody",
+                          "reference":"independent attachment bindings, held and erased domains, restored encrypted packs",
+                          "dependency_cases":len(bound["cases"]), "physical_fields":sorted(fields),
+                          "external_sharing":"disabled"}
     ordered = families.get("Q03", {})
     remap = ordered.get("row_remap", {})
     if remap:
@@ -190,7 +208,7 @@ def candidate(configuration):
     return {"agent_trace": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),
             "lance": source, "lock_sha256": sha(ROOT / "Cargo.lock"),
             "sha256": {name: sha(BIN / name) for name in BINARIES},
-            "fixtures_sha256": {name: sha(TESTS / name) for name in (*TRIALS.values(), "query_documents.py", "query_feedback.py", "query_adjacency.py", "query_threads.py", "query_tree.py", "query_links.py", "stage_h.py", "stage_f.py")}}
+            "fixtures_sha256": {name: sha(TESTS / name) for name in (*TRIALS.values(), "query_documents.py", "query_feedback.py", "query_adjacency.py", "query_threads.py", "query_tree.py", "query_links.py", "stage_h.py", "stage_f.py", "query_lookup.py", "query_payload_bindings.py")}}
 
 
 def main():
@@ -243,6 +261,12 @@ def main():
                                  cwd=ROOT, stdout=sys.stderr)
         if ordered.returncode == 0:
             families["Q03"] = json.loads(report.read_bytes())
+    lookup = subprocess.run([sys.executable, TESTS / "query_lookup.py"], cwd=ROOT, stdout=subprocess.PIPE, text=True)
+    if lookup.returncode == 0:
+        families["Q01"] = json.loads(lookup.stdout)
+    bindings = subprocess.run([sys.executable, TESTS / "query_payload_bindings.py"], cwd=ROOT, stdout=subprocess.PIPE, text=True)
+    if bindings.returncode == 0:
+        families.setdefault("Q01", {})["payload_bindings"] = json.loads(bindings.stdout)
     engine = {}
     for key, example in (("fragment_pruning", "pruning_trial"), ("scalar_ranges", "scalar_range_trial")):
         trial = subprocess.run(["cargo", *config, "run", "--quiet", "--locked", "-p", "trajectory-writer",
@@ -252,10 +276,10 @@ def main():
     if before != candidate(config):
         raise RuntimeError("candidate changed during index qualification")
     print(json.dumps({"candidate": before, "trials": results, "query_families": families, **engine, "index_requirements": requirements}, sort_keys=True))
-    return int(bool(run.returncode or feedback.returncode or tree.returncode or adjacency.returncode or links.returncode or ordered.returncode or witnesses.returncode or threads.returncode or not all(engine.values()))
+    return int(bool(run.returncode or feedback.returncode or tree.returncode or adjacency.returncode or links.returncode or lookup.returncode or bindings.returncode or ordered.returncode or witnesses.returncode or threads.returncode or not all(engine.values()))
                or any(v["verdict"] != "passed" for v in results.values())
                or any(requirements[index]["status"] != "trial passed" for index in
-                      ("I01", "I04", "I05", "I07", "I08", "I09", "I10", "I11", "I13", "I17", "I19")))
+                      ("I01", "I04", "I05", "I07", "I08", "I09", "I10", "I11", "I13", "I15", "I17", "I19")))
 
 
 if __name__ == "__main__":
