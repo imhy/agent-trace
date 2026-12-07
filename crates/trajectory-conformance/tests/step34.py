@@ -30,6 +30,9 @@ def smoke():
         assert "Published" in s.project()
         s.send(0,batch("evict",[event("background",trace="other")]))
         assert len(s.sql("AT RELEASE 'LIVE' SELECT run_id FROM runs"))==2
+        tenant, project = s.scopes[0].split("/")
+        assert s.sql("AT RELEASE 'LIVE' SELECT DISTINCT tenant_id,project_id FROM runs") == [
+            {"tenant_id":tenant, "project_id":project}]
         assert cli("run","trace","active","--release",pinned)["node"]["revision"]==run["node"]["revision"]
         s.restart_query()
         assert cli("run","trace","active","--release",pinned)["node"]["revision"]==run["node"]["revision"]

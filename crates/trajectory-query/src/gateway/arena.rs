@@ -150,8 +150,9 @@ impl Gateway {
             if batches.is_empty() {
                 batches.push(RecordBatch::new_empty(schema(name)));
             }
-            ctx.register_table(
-                *name,
+            self.register_projection(
+                &ctx,
+                name,
                 Arc::new(MemTable::try_new(schema(name), vec![batches])?),
             )?;
         }

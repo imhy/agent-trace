@@ -1,6 +1,6 @@
 use crate::{FAILED_RUNS, handles, release_id, rows};
 use anyhow::{Context, Result, ensure};
-use arrow_array::{RecordBatch, StringArray, TimestampNanosecondArray};
+use arrow_array::RecordBatch;
 use arrow_flight::{
     Action, ActionType, FlightDescriptor, FlightEndpoint, FlightInfo, IpcMessage, SchemaAsIpc,
     Ticket,
@@ -129,6 +129,27 @@ fn encode_parameters(batch: &RecordBatch) -> Result<String> {
     Ok(B64.encode(bytes))
 }
 impl Gateway {
+    /// A historical dataset belongs to the immutable owner of its catalog.
+    /// Expose that scope in SQL for every release and live snapshot.
+    fn register_projection(
+        &self,
+        ctx: &SessionContext,
+        name: &str,
+        provider: Arc<dyn datafusion::datasource::TableProvider>,
+    ) -> Result<()> {
+        let provider = if name == "runs" && provider.schema().index_of("tenant_id").is_err() {
+            ctx.read_table(provider)?
+                .with_column(
+                    "tenant_id",
+                    datafusion::prelude::lit(self.catalog.1.tenant.clone()),
+                )?
+                .into_view()
+        } else {
+            provider
+        };
+        ctx.register_table(name, provider)?;
+        Ok(())
+    }
     async fn context(&self, release: &Release) -> Result<SessionContext> {
         if release.id < 0 {
             return self.live_context(release.id, None).await;
@@ -152,7 +173,7 @@ impl Gateway {
                 .load()
                 .await?;
             let provider = lance::datafusion::LanceTableProvider::new(Arc::new(ds), false, false);
-            ctx.register_table(name.as_str(), Arc::new(provider))?;
+            self.register_projection(&ctx, name, Arc::new(provider))?;
         }
         *self.pinned.lock().unwrap() = Some((release.id, ctx.clone()));
         Ok(ctx)
@@ -164,7 +185,7 @@ impl Gateway {
             self.context(release).await
         }
     }
-    async fn plan(&self, stmt: &Statement, execute: bool) -> Result<(i64, DataFrame)> {
+    async fn plan(&self, stmt: &Statement) -> Result<(i64, DataFrame)> {
         let release = self.pin(stmt.release).await?;
         let mut values = Vec::new();
         if let Some(params) = &stmt.parameters {
@@ -174,48 +195,6 @@ impl Gateway {
             for a in batch.columns() {
                 values.push(ScalarValue::try_from_array(a, 0)?);
             }
-        }
-        if stmt.sql == FAILED_RUNS
-            && release.index_base.is_some()
-            && let [
-                ScalarValue::Utf8(Some(project)),
-                ScalarValue::TimestampNanosecond(Some(start), _),
-                ScalarValue::TimestampNanosecond(Some(end), _),
-            ] = values.as_slice()
-        {
-            let hits = if execute && project == &self.catalog.1.project && start < end {
-                directory::scan(
-                    &self.catalog,
-                    self.objects.as_ref(),
-                    &release,
-                    directory::FAILURES,
-                    &format!("{}~", directory::newest_first(*end)),
-                    &format!("{}~", directory::newest_first(*start)),
-                    20,
-                )
-                .await?
-            } else {
-                vec![]
-            };
-            let mut ids = Vec::new();
-            let mut starts = Vec::new();
-            for (_, row) in &hits {
-                ids.push(row["run_id"].as_str().context("missing run")?);
-                starts.push(crate::nanos(
-                    row["start_time"]
-                        .as_str()
-                        .context("missing start")?
-                        .parse()?,
-                )?);
-            }
-            let batch = RecordBatch::try_new(
-                failed_schema(),
-                vec![
-                    Arc::new(StringArray::from(ids)),
-                    Arc::new(TimestampNanosecondArray::from(starts).with_timezone("UTC")),
-                ],
-            )?;
-            return Ok((release.id, SessionContext::new().read_batch(batch)?));
         }
         let ctx = self.context(&release).await?;
         let opts = SQLOptions::new()
@@ -229,7 +208,7 @@ impl Gateway {
         Ok((release.id, df))
     }
     async fn info(&self, mut stmt: Statement, descriptor: FlightDescriptor) -> Result<FlightInfo> {
-        let (id, df) = self.plan(&stmt, false).await?;
+        let (id, df) = self.plan(&stmt).await?;
         stmt.release = Some(id);
         let handle = handles::sign(&self.secret, "ticket", &stmt)?;
         let ticket = sql::TicketStatementQuery {
@@ -417,7 +396,7 @@ impl FlightSqlService for Gateway {
     ) -> Result<Response<<Self as FlightService>::DoGetStream>, Status> {
         let handle = std::str::from_utf8(&ticket.statement_handle).map_err(invalid)?;
         let stmt = handles::open(&self.secret, "ticket", handle).map_err(invalid)?;
-        let (_, df) = self.plan(&stmt, true).await.map_err(invalid)?;
+        let (_, df) = self.plan(&stmt).await.map_err(invalid)?;
         let schema = Arc::new(df.schema().as_arrow().clone());
         let batches = df
             .execute_stream()
@@ -454,7 +433,7 @@ impl FlightSqlService for Gateway {
                 parameter_schema: ipc_schema(&params).map_err(invalid)?,
             });
         }
-        let (_, df) = self.plan(&stmt, false).await.map_err(invalid)?;
+        let (_, df) = self.plan(&stmt).await.map_err(invalid)?;
         let types = df.logical_plan().get_parameter_fields().map_err(invalid)?;
         let fields = (1..=types.len())
             .map(|i| {

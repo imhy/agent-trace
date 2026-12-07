@@ -22,7 +22,8 @@ def failed_page(trial, release):
     reference = trial.sql(
         f"""SELECT run_id,start_time FROM runs WHERE project_id='trajectory'
         AND status='error' AND start_time >= TIMESTAMP '{START}'
-        AND start_time < TIMESTAMP '{END}' ORDER BY start_time DESC,run_id ASC LIMIT 20""",
+        AND start_time < TIMESTAMP '{END}'
+        ORDER BY start_time DESC NULLS LAST,run_id,tenant_id,project_id,source_ns,trace_id LIMIT 20""",
         release,
     )
     assert fast == reference, (fast, reference)
@@ -72,6 +73,9 @@ def check():
         trial.accept(batch("higher-partition", 1, tie))
         trial.publish()
         check_trace_index(trial, "R1")
+        assert trial.sql("SELECT DISTINCT tenant_id,project_id FROM runs", "R1")["rows"] == [
+            {"tenant_id": "default", "project_id": "trajectory"}
+        ]
         assert trial.admin("SELECT count(*) FROM release_index_page WHERE kind=0") == "0"
         assert trial.cli("run", "tie", "tie")["node"]["status"] == "error"
         assert failed_page(trial, "R1") == [f"run-{i:02}" for i in range(20)]
