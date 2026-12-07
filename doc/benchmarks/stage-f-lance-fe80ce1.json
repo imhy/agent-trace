@@ -1,0 +1,191 @@
+{
+  "journal": "segment",
+  "seed": 42,
+  "seconds": 1800,
+  "start_utc_ns": 1796675861954825929,
+  "end_utc_ns": 1796677661954825929,
+  "target_events_per_s": 1000,
+  "events_per_batch": 100,
+  "acknowledged_batches": 18000,
+  "verified_events": 1800000,
+  "events_acknowledged_within_window": 1800000,
+  "failed_http_or_unknown_attempts_retried": 3,
+  "restart_ms": 204.79357,
+  "ack_ms": {
+    "n": 18000,
+    "p50": 10.952,
+    "p95": 15.324,
+    "p99": 18.52,
+    "max": 179.084
+  },
+  "launch_lag_ms": {
+    "n": 18000,
+    "p50": 8.703,
+    "p95": 13.524,
+    "p99": 17.089,
+    "max": 195.691
+  },
+  "final_release": "R586",
+  "first_visible_release_sql_checks": 5,
+  "demo": {
+    "before_late_event": "R1",
+    "after_late_event": "R2",
+    "stable_receipt": {
+      "incarnation": "82f1db0f-1728-4e90-9863-c258c47f7002",
+      "partition": 0,
+      "batch_seq": 1,
+      "ordinal": 0,
+      "event_count": 5
+    }
+  },
+  "publication": {
+    "ack_to_sealed_ms": {
+      "n": 18000,
+      "p50": 3567.281,
+      "p95": 5780.497,
+      "p99": 19674.154,
+      "max": 33971.479
+    },
+    "batches_visible_within_5s": 15646,
+    "releases_during_load": 583,
+    "total_releases_including_demo_and_drain": 586,
+    "drain_after_end_s": 2.379,
+    "receipt_registration_commits": 18000,
+    "receipt_registration_commits_per_s": 10.0,
+    "release_commits_per_s": 0.3239,
+    "pg_all_database_commits_delta": 39565,
+    "pg_all_database_commits_per_s": 21.9806
+  },
+  "queries": {
+    "failed_runs": {
+      "first": {
+        "latency_ms": 2542.154364,
+        "bytes": 115555482,
+        "gets": 3245,
+        "heads": 9
+      },
+      "subsequent": {
+        "latency_ms": {
+          "n": 20,
+          "p50": 1065.422,
+          "p95": 1120.757,
+          "p99": 1134.893,
+          "max": 1134.893
+        },
+        "bytes": {
+          "n": 20,
+          "p50": 32983602,
+          "p95": 32983602,
+          "p99": 32983602,
+          "max": 32983602
+        },
+        "gets": {
+          "n": 20,
+          "p50": 1168,
+          "p95": 1168,
+          "p99": 1168,
+          "max": 1168
+        },
+        "heads": {
+          "n": 20,
+          "p50": 0,
+          "p95": 0,
+          "p99": 0,
+          "max": 0
+        }
+      }
+    },
+    "trace_page": {
+      "first": {
+        "latency_ms": 53.614978,
+        "bytes": 253492,
+        "gets": 14,
+        "heads": 1
+      },
+      "subsequent": {
+        "latency_ms": {
+          "n": 20,
+          "p50": 28.348,
+          "p95": 36.951,
+          "p99": 41.636,
+          "max": 41.636
+        },
+        "bytes": {
+          "n": 20,
+          "p50": 8133,
+          "p95": 8133,
+          "p99": 8133,
+          "max": 8133
+        },
+        "gets": {
+          "n": 20,
+          "p50": 2,
+          "p95": 2,
+          "p99": 2,
+          "max": 2
+        },
+        "heads": {
+          "n": 20,
+          "p50": 0,
+          "p95": 0,
+          "p99": 0,
+          "max": 0
+        }
+      }
+    }
+  },
+  "host": {
+    "architecture": "x86_64",
+    "kernel": "7.0.0-44-generic",
+    "postgres": "16.15 (Ubuntu 16.15-0ubuntu0.24.04.1)",
+    "cpu": "AMD Ryzen 7 3700X 8-Core Processor",
+    "available_logical_cpus": 16,
+    "memory": "32803796 kB",
+    "output_device": "/dev/nvme0n1",
+    "output_filesystem": "ext4",
+    "disk_model": "Samsung SSD 990 PRO 1TB",
+    "python": "3.12.3",
+    "rust": "rustc 1.96.0 (ac68faa20 2026-05-25)",
+    "minio": "RELEASE.2025-10-15T17-29-55Z",
+    "cargo_profile_directory": "debug",
+    "checkout_commit": "fe80ce1375535cac7eb5c083576e2b832e87820e",
+    "runtime_environment": {
+      "TOKIO_WORKER_THREADS": "4",
+      "MALLOC_ARENA_MAX": "2"
+    },
+    "cargo_lock_sha256": "95455f8c9a01ff3e2c87101112db0c3697de5f66de9d5c1da3238d685a6145d6",
+    "binary_sha256": {
+      "trajectory-ingest": "9e7fab7a15d509144189fe5e9b349f581fe29078a4d786aba58e8a40e649c3df",
+      "trajectory-writer": "60de172332caed6b4289b6dab1c065e95d4a15627b3d8dc6fcd0f51d24ca23ec",
+      "trajectory-query": "a02994b586a5a9b96e400c6afa2581f505dc20f1efa39bd421c3e79a484bab71",
+      "trajectory": "2040f2d271129584afa26d24e444315f00e37b91fc5a4315874c28daa813c40f"
+    },
+    "locked_versions": {
+      "arrow-array": "58.4.0",
+      "datafusion": "54.1.0",
+      "lance": "14.0.3"
+    }
+  },
+  "evidence": {
+    "producer.jsonl": {
+      "bytes": 407473301,
+      "sha256": "e1b6ad64e8ea71a5e0c7fca455d91bb74e585f4dc52adb7ea5e2a887381446fa"
+    },
+    "load.json": {
+      "bytes": 1215,
+      "sha256": "9ee8bdc0a9c6626582728b11accb06c00d9baaef16bd6f95973bd02776882b17"
+    },
+    "release-timeline.json": {
+      "bytes": 73543,
+      "sha256": "8ec978e596a4c0283e8070ff70344814e93e23c3754d0f8f13886def6df471f6"
+    },
+    "query-latency.json": {
+      "bytes": 1891,
+      "sha256": "cbd0677ecf135ad8c938071fe17e7a823632df443bbbf688615fa515ee4e3ebd"
+    },
+    "query-io.json": {
+      "bytes": 5194,
+      "sha256": "60f61afba1a3fbdee8b6d2613ad185a465aeaa9973ae9ab557252e1f9d84c92d"
+    }
+  }
+}
