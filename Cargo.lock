@@ -6776,7 +6776,6 @@ dependencies = [
  "lance-index",
  "lance-linalg",
  "memchr",
- "object_store 0.14.2",
  "prost",
  "reqwest 0.13.4",
  "ring",
@@ -6809,17 +6808,9 @@ version = "0.1.0"
 dependencies = [
  "anyhow",
  "chrono",
- "crc",
- "fst",
  "hex",
- "object_store 0.14.2",
- "roaring",
  "serde",
  "serde_json",
- "sha2 0.10.9",
- "simd-json",
- "tokio",
- "trajectory-catalog",
  "trajectory-model",
 ]
 

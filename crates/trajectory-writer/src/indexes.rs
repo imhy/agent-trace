@@ -141,3 +141,50 @@ async fn build(
     }
     Ok(dataset)
 }
+
+/// Add a lexical segment to the detached runs version. The Lance scanner
+/// evaluates uncovered fragments until the next build or compaction.
+pub(crate) async fn index_json(mut dataset: Dataset, compact: bool) -> Result<Dataset> {
+    let name = "document_trigram_json";
+    let indices = dataset.load_indices().await?;
+    let prior: Vec<_> = indices.iter().filter(|i| i.name == name).cloned().collect();
+    let unknown = prior.iter().any(|i| i.fragment_bitmap.is_none());
+    let mut fragments = Vec::new();
+    for fragment in dataset.fragments().iter() {
+        let id = u32::try_from(fragment.id)?;
+        if unknown
+            || !prior
+                .iter()
+                .any(|i| i.fragment_bitmap.as_ref().is_some_and(|f| f.contains(id)))
+        {
+            fragments.push(id);
+        }
+    }
+    let threshold: usize =
+        trajectory_model::setting("TRAJECTORY_LEXICAL_MIN_FRAGMENTS", "1").parse()?;
+    if fragments.is_empty()
+        || (!compact && !unknown && !prior.is_empty() && fragments.len() < threshold)
+    {
+        return Ok(dataset);
+    }
+    let params = ScalarIndexParams::new("trigramjson".into());
+    let segment = dataset
+        .create_index_builder(&["document"], IndexType::TrigramJson, &params)
+        .name(name.to_owned())
+        .replace(true)
+        .fragments(fragments)
+        .execute_uncommitted()
+        .await?;
+    let txn = Transaction::new(
+        dataset.version_id(),
+        Operation::CreateIndex {
+            new_indices: vec![segment],
+            removed_indices: if unknown { prior } else { Vec::new() },
+        },
+        None,
+    );
+    Ok(CommitBuilder::new(Arc::new(dataset))
+        .with_detached(true)
+        .execute(txn)
+        .await?)
+}

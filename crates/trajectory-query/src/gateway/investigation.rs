@@ -266,57 +266,68 @@ impl Server {
         let release = cut(g, v).await?;
         let mut ids = Vec::new();
         let mut counters = search::Counters::default();
-        let mut io = trajectory_trace::sidecar::Io::default();
-        let mut indexed = false;
+        let mut io = lance_index::scalar::trigram_json::Io::default();
+        let mut plan = None;
+        let mut coverage = None;
         if release.id < 0 || release.tables.contains_key(trajectory_model::LATENCY) {
             let literal = string(v, "literal")?;
-            let candidates = if trajectory_model::setting("TRAJECTORY_LEXICAL_SIDECAR", "off")
-                == "on"
+            let records = if trajectory_model::setting("TRAJECTORY_LEXICAL_SIDECAR", "off") == "on"
+                && v["index"] != "residual"
                 && v["exhaustive"] != true
                 && v["validity"] != true
+                && release.id >= 0
                 && let Some(table) = release.tables.get("runs")
             {
-                let key = trajectory_trace::sidecar::locator(&g.catalog.1, table);
+                use lance::dataset::builder::DatasetBuilder;
+                use lance::index::DatasetIndexExt;
+                use lance_index::scalar::trigram_json::TrigramQuery;
+                let ds = DatasetBuilder::from_uri(&table.uri)
+                    .with_version(table.version)
+                    .with_storage_options(g.storage.options())
+                    .load()
+                    .await?;
                 let grant = trajectory_model::setting("TRAJECTORY_SIDECAR_GRANT", "16777216")
                     .parse::<u64>()?;
-                trajectory_trace::sidecar::candidates(
-                    g.objects.as_ref(),
-                    &key,
-                    &path,
-                    literal,
-                    v["byte_grant"].as_u64().unwrap_or(grant).min(grant),
-                    262144,
-                    &mut io,
-                )
-                .await
-                .ok()
-                .filter(|v| v.len() <= 4096)
-            } else {
-                None
-            };
-            let mut query = String::from(
-                "SELECT source_ns,trace_id,run_id,document FROM runs WHERE document IS NOT NULL",
-            );
-            let mut params = vec![];
-            if let Some(keys) = candidates {
-                indexed = true;
-                for k in keys {
-                    if r.visible(scope, &Value::String(k.clone())) {
-                        params.push(ScalarValue::Utf8(Some(k)));
+                let budget = v["byte_grant"].as_u64().unwrap_or(grant).min(grant);
+                let gap = v["range_gap"].as_u64().unwrap_or(262144);
+                let query = TrigramQuery::new(path.clone(), literal.to_string(), budget, gap);
+                let mut scan = ds.scan();
+                scan.project(&["source_ns", "trace_id", "run_id", "document"])?
+                    .filter_expr(query.filter("document"));
+                let batches = scan.try_into_batch().await?;
+                io = query.metrics().await;
+                if v["explain"] == true {
+                    // Give the independently executed diagnostic plan its own byte grant.
+                    let audit = TrigramQuery::new(path.clone(), literal.to_string(), budget, gap);
+                    scan.filter_expr(audit.filter("document"));
+                    plan = Some(scan.analyze_plan().await?);
+                    if ds
+                        .load_indices()
+                        .await?
+                        .iter()
+                        .any(|i| i.name == "document_trigram_json")
+                    {
+                        coverage = Some(serde_json::from_str::<Value>(
+                            &ds.index_statistics("document_trigram_json").await?,
+                        )?);
                     }
                 }
-                if params.is_empty() {
-                    query.push_str(" AND FALSE");
-                } else {
-                    let slots = (1..=params.len())
-                        .map(|i| format!("${i}"))
-                        .collect::<Vec<_>>()
-                        .join(",");
-                    query.push_str(&format!(" AND run_id IN ({slots})"));
-                }
-            }
-            query.push_str(" ORDER BY run_id,source_ns,trace_id");
-            let records = pinned_rows(g, &release, &query, params).await?;
+                let mut found = rows(&[batches])?;
+                found.sort_by(|a, b| {
+                    ["run_id", "source_ns", "trace_id"]
+                        .into_iter()
+                        .map(|k| a[k].as_str())
+                        .cmp(
+                            ["run_id", "source_ns", "trace_id"]
+                                .into_iter()
+                                .map(|k| b[k].as_str()),
+                        )
+                });
+                found
+            } else {
+                pinned_rows(g, &release,
+                    "SELECT source_ns,trace_id,run_id,document FROM runs WHERE document IS NOT NULL ORDER BY run_id,source_ns,trace_id", vec![]).await?
+            };
             for row in records {
                 if r.visible(scope, &row["run_id"])
                     && search::evaluate(
@@ -337,7 +348,7 @@ impl Server {
             }
         }
         Ok(
-            json!({"release":release.id,"ids":ids,"counters":counters,"sidecar_used":indexed,"sidecar_io":io}),
+            json!({"release":release.id,"ids":ids,"counters":counters,"sidecar_used":io.segments_used>0,"sidecar_io":io,"index_plan":plan,"index_coverage":coverage}),
         )
     }
 

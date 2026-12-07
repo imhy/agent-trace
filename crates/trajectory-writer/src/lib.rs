@@ -243,23 +243,13 @@ async fn read_rows(
     Ok(serde_json::from_slice(&writer.into_inner())?)
 }
 
-async fn stage_lexical(catalog: &Catalog, storage: &Storage, table: &TableVersion) -> Result<()> {
+async fn stage_lexical(storage: &Storage, manifest: &mut Tables, compact: bool) -> Result<()> {
     if trajectory_model::setting("TRAJECTORY_LEXICAL_SIDECAR", "off") == "on" {
-        use object_store::{ObjectStoreExt, path::Path};
-        let key = trajectory_trace::sidecar::locator(&catalog.1, table);
-        let mut documents = read_rows(
-            storage,
-            table,
-            &["run_id", "trace_id", "source_ns", "document"],
-            None,
-        )
-        .await?;
-        documents.sort_by(|a, b| run_key(a).cmp(&run_key(b)));
-        let index = trajectory_trace::sidecar::build(&key, &documents)?;
-        storage
-            .object_store()?
-            .put(&Path::from(key), index.into())
-            .await?;
+        let table = manifest
+            .get_mut("runs")
+            .context("missing runs projection")?;
+        let dataset = indexes::index_json(open(storage, table).await?, compact).await?;
+        table.version = dataset.version_id();
     }
     Ok(())
 }
@@ -412,8 +402,8 @@ async fn stage(
     let incremental =
         tables.is_some_and(|tables| TABLES.iter().all(|name| tables.contains_key(*name)));
     if compact && let Some(release) = previous.as_ref().filter(|_| incremental) {
-        let manifest = compaction::compact_tables(catalog, storage, &release.tables).await?;
-        stage_lexical(catalog, storage, &manifest["runs"]).await?;
+        let mut manifest = compaction::compact_tables(catalog, storage, &release.tables).await?;
+        stage_lexical(storage, &mut manifest, true).await?;
         trajectory_model::crash_checkpoint("after-staging");
         let id = catalog.publish(&claim, &manifest).await?;
         trajectory_model::crash_checkpoint("after-publish");
@@ -569,8 +559,8 @@ async fn stage(
             ))
         }
     }));
-    let manifest: Tables = datasets.await?.into_iter().collect();
-    stage_lexical(catalog, storage, &manifest["runs"]).await?;
+    let mut manifest: Tables = datasets.await?.into_iter().collect();
+    stage_lexical(storage, &mut manifest, false).await?;
     trajectory_model::crash_checkpoint("after-staging");
     let id = catalog.publish(&claim, &manifest).await?;
     trajectory_model::crash_checkpoint("after-publish");

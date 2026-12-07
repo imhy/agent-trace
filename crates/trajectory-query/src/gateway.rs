@@ -48,7 +48,6 @@ mod run_search;
 struct Gateway {
     arena: Arc<tokio::sync::Mutex<arena::Arena>>,
     pinned: Arc<Mutex<Option<(i64, SessionContext)>>>,
-    objects: Arc<dyn object_store::ObjectStore>,
     catalog: Catalog,
     storage: Storage,
     secret: String,
@@ -648,7 +647,6 @@ pub async fn serve(catalog: Catalog, addr: SocketAddr) -> Result<()> {
     let storage = Storage::from_env();
     let gateway = Gateway {
         arena: Default::default(),
-        objects: storage.object_store()?,
         pinned: Default::default(),
         catalog,
         storage,
