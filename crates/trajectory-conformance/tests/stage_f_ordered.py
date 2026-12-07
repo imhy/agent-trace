@@ -136,6 +136,24 @@ def samples(stack, cut, case, expected, sql, repeats, counter=None):
     return result
 
 
+def fragment_metrics(plan):
+    scans = []
+    for line in plan.splitlines():
+        if "LanceRead:" in line:
+            scanned = int(re.search(r"fragments_scanned=(\d+)", line)[1])
+            total = re.search(r"num_fragments=(\d+)", line)
+            if total:
+                available = int(total[1])
+                scans.append({"fragments": available, "scanned": scanned, "skipped": available - scanned})
+            else:
+                # A late column fetch reports the fragments touched by its row-ID stream.
+                # Its input has no independently enumerated fragment population.
+                assert "source=stream(" in line, line
+                scans.append({"source": "row stream", "scanned": scanned})
+    assert scans
+    return scans
+
+
 def measure(stack, cut, name, case, pairs):
     expected, exhaustive, sql = reference(stack, cut, case)
     timing = samples(stack, cut, case, expected, sql, pairs)
@@ -167,17 +185,10 @@ def measure(stack, cut, name, case, pairs):
             summary[arm][phase] = {k: distribution([x[k] for x in values]) for k in values[0]}
     print(f"R{cut} {name} returned {len(expected)} rows,"
           f" cold P95 {summary['indexed']['cold']['bytes']['p95']} bytes", flush=True)
-    scans = []
-    for line in plan.splitlines():
-        if "LanceRead:" in line:
-            total = int(re.search(r"num_fragments=(\d+)", line)[1])
-            scanned = int(re.search(r"fragments_scanned=(\d+)", line)[1])
-            scans.append({"fragments": total, "scanned": scanned, "skipped": total - scanned})
-    assert scans
     return {"release": cut, "eligible": case["eligible"], "matches": case["matches"], "rows": expected,
             "selectivity": case["matches"] / case["eligible"], "identities": case["identities"],
             "samples": raw, "summary": summary, "executed_plan": plan, "exhaustive_plan": exhaustive,
-            "fragment_scans": scans}
+            "fragment_scans": fragment_metrics(plan)}
 
 
 def run(output):

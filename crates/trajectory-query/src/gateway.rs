@@ -511,6 +511,8 @@ impl Gateway {
     }
     async fn run(&self, req: RunRequest, include_thread: bool) -> Result<Value> {
         ensure!(req.project == self.catalog.1.project, "invalid project");
+        let measure = (std::env::var("TRAJECTORY_MEASURE_POINT_SCAN").as_deref() == Ok("1"))
+            .then(|| (std::time::SystemTime::now(), std::time::Instant::now()));
         let release = self
             .pin(req.release.as_deref().map(release_id).transpose()?)
             .await?;
@@ -538,12 +540,24 @@ impl Gateway {
         let args = [req.trace_id, req.source_ns, req.run_id]
             .map(|v| ScalarValue::Utf8(Some(v)))
             .to_vec();
-        let batches = ctx
-            .sql(&sql)
-            .await?
-            .with_param_values(args)?
-            .collect()
-            .await?;
+        let frame = ctx.sql(&sql).await?.with_param_values(args)?;
+        let batches = if let Some((started, elapsed)) = measure {
+            let plan = frame.create_physical_plan().await?;
+            let planning_ms = elapsed.elapsed().as_secs_f64() * 1000.0;
+            let ready = std::time::SystemTime::now();
+            let batches =
+                datafusion::physical_plan::collect(plan.clone(), Arc::new(frame.task_ctx()))
+                    .await?;
+            let report = json!({
+                "release":release.id, "start_ns":started.duration_since(std::time::UNIX_EPOCH)?.as_nanos() as u64,
+                "ready_ns":ready.duration_since(std::time::UNIX_EPOCH)?.as_nanos() as u64, "planning_ms":planning_ms,
+                "plan":datafusion::physical_plan::display::DisplayableExecutionPlan::with_metrics(plan.as_ref()).indent(false).to_string()
+            });
+            eprintln!("point_scan_metrics {report}");
+            batches
+        } else {
+            frame.collect().await?
+        };
         let node = rows(&batches)?.pop();
         Ok(json!({"release":crate::release_label(release.id),"node":node}))
     }

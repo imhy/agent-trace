@@ -157,6 +157,7 @@ def identity(capture):
         TESTS / "stage_e_meter.py",
         TESTS / "stage_f.py",
         TESTS / "stage_f_ordered.py",
+        TESTS / "stage_f_point.py",
         TESTS / "stage_g.py",
         TESTS / "stage_h.py",
         TESTS / "stage_l.py",

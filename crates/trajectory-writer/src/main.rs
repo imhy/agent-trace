@@ -19,6 +19,7 @@ async fn main() -> Result<()> {
         state.request_compaction();
     }
     loop {
+        let next_poll = tokio::time::Instant::now() + Duration::from_secs(1);
         if let Some(id) =
             trajectory_writer::project_once(&catalog, &journal, &storage, &mut state).await?
         {
@@ -27,6 +28,6 @@ async fn main() -> Result<()> {
         if once {
             return Ok(());
         }
-        tokio::time::sleep(Duration::from_secs(1)).await;
+        tokio::time::sleep_until(next_poll).await;
     }
 }
