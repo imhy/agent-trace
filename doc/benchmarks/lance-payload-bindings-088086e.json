@@ -1,0 +1,490 @@
+{
+  "Q01": {
+    "actual_ids": [
+      "a",
+      "b"
+    ],
+    "attachment_sha256": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
+    "batch_request": {
+      "keys": [
+        {
+          "run_id": "b",
+          "source_ns": "native",
+          "trace_id": "trace"
+        },
+        {
+          "run_id": "hidden",
+          "source_ns": "native",
+          "trace_id": "trace"
+        },
+        {
+          "run_id": "a",
+          "source_ns": "native",
+          "trace_id": "trace"
+        },
+        {
+          "run_id": "b",
+          "source_ns": "native",
+          "trace_id": "trace"
+        }
+      ],
+      "release": 1,
+      "scope": "acme/red"
+    },
+    "caller": "fixture-reader",
+    "erased_attachment": "denied",
+    "expected_ids": [
+      "a",
+      "b"
+    ],
+    "family": "Q01",
+    "fetch_body_bytes": 39,
+    "fixture": "query_lookup.py",
+    "metadata_body_bytes": 0,
+    "metadata_body_gets": 0,
+    "payload_bindings": {
+      "cases": [
+        {
+          "actual": [
+            [
+              "a",
+              0
+            ],
+            [
+              "c",
+              0
+            ]
+          ],
+          "expected": [
+            [
+              "a",
+              0
+            ],
+            [
+              "c",
+              0
+            ]
+          ],
+          "release": 1,
+          "subject": "erase"
+        },
+        {
+          "actual": [
+            [
+              "a",
+              0
+            ]
+          ],
+          "expected": [
+            [
+              "a",
+              0
+            ]
+          ],
+          "release": 1,
+          "subject": "erase"
+        },
+        {
+          "actual": [
+            [
+              "c",
+              0
+            ]
+          ],
+          "expected": [
+            [
+              "c",
+              0
+            ]
+          ],
+          "release": 1,
+          "subject": "erase"
+        },
+        {
+          "actual": [
+            [
+              "c",
+              0
+            ]
+          ],
+          "expected": [
+            [
+              "c",
+              0
+            ]
+          ],
+          "release": 3,
+          "subject": "erase"
+        },
+        {
+          "actual": [
+            [
+              "a",
+              1
+            ],
+            [
+              "b",
+              0
+            ]
+          ],
+          "expected": [
+            [
+              "a",
+              1
+            ],
+            [
+              "b",
+              0
+            ]
+          ],
+          "release": 3,
+          "subject": "hold"
+        },
+        {
+          "actual": [
+            [
+              "a",
+              1
+            ],
+            [
+              "b",
+              0
+            ]
+          ],
+          "expected": [
+            [
+              "a",
+              1
+            ],
+            [
+              "b",
+              0
+            ]
+          ],
+          "release": 3,
+          "subject": "hold"
+        },
+        {
+          "actual": [
+            [
+              "c",
+              0
+            ]
+          ],
+          "expected": [
+            [
+              "c",
+              0
+            ]
+          ],
+          "release": 4,
+          "subject": "erase"
+        },
+        {
+          "actual": [],
+          "expected": [],
+          "release": 1,
+          "subject": "erase"
+        },
+        {
+          "actual": [],
+          "expected": [],
+          "release": 3,
+          "subject": "erase"
+        },
+        {
+          "actual": [],
+          "expected": [],
+          "release": 4,
+          "subject": "erase"
+        },
+        {
+          "actual": [],
+          "expected": [],
+          "release": 1,
+          "subject": "erase"
+        },
+        {
+          "actual": [
+            [
+              "a",
+              1
+            ]
+          ],
+          "expected": [
+            [
+              "a",
+              1
+            ]
+          ],
+          "release": 4,
+          "subject": "hold"
+        },
+        {
+          "actual": [
+            [
+              "b",
+              0
+            ]
+          ],
+          "expected": [
+            [
+              "b",
+              0
+            ]
+          ],
+          "release": 4,
+          "subject": "hold"
+        }
+      ],
+      "denied_body_bytes": 0,
+      "family": "Q01",
+      "index": "I15",
+      "plans": [
+        {
+          "field": "run_key",
+          "plan": [
+            {
+              "plan": "LanceRead: uri=scopes/acme/red/releases/0cd9135a-1549-401f-a97f-2f2a574a8ad9/payload_bindings.lance/data, projection=[event_id], num_fragments=1, range_before=None, range_after=None, row_id=false, row_addr=false, full_filter=run_key = Utf8(\"61636d652f726564!6e6174697665!54!61!!\"), refine_filter=--, metrics=[output_rows=1, elapsed_compute=2.90ms, output_bytes=0.0 B, output_batches=0, fragments_scanned=1, ranges_scanned=1, rows_scanned=1, bytes_read=92, iops=2, requests=2, task_wait_time=2.90ms]\n  CooperativeExec, metrics=[]\n    ScalarIndexQuery: query=[run_key = 61636d652f726564!6e6174697665!54!61!!]@run_key_btree(BTree), metrics=[output_rows=2, elapsed_compute=566.46\u00b5s, output_bytes=5.2 KB, output_batches=2, index_cache_hits=1, index_cache_misses=0, index_comparisons=4, indices_loaded=0, membership_pages_checked=0, membership_pages_skipped=0, parts_loaded=0, bytes_read=0, iops=0, requests=0, index_cpu_queue_wait_time=1ns, index_distance_topk_time=1ns, index_open_time=1ns, index_partition_load_time=1ns, index_partition_prepare_time=1ns, index_prefilter_wait_time=1ns, index_query_prepare_time=1ns, index_result_materialize_time=1ns, index_search_time=1ns, search_time=446.85\u00b5s, serialization_time=47.39\u00b5s]\n",
+              "plan_type": "Plan with Metrics"
+            }
+          ]
+        },
+        {
+          "field": "domain_id",
+          "plan": [
+            {
+              "plan": "LanceRead: uri=scopes/acme/red/releases/0cd9135a-1549-401f-a97f-2f2a574a8ad9/payload_bindings.lance/data, projection=[event_id], num_fragments=1, range_before=None, range_after=None, row_id=false, row_addr=false, full_filter=domain_id = Utf8(\"f3da725fdc292067dbef7a4489e0233a9afdc6099aa69c90141ca8d516325983\"), refine_filter=--, metrics=[output_rows=3, elapsed_compute=1.67ms, output_bytes=0.0 B, output_batches=0, fragments_scanned=1, ranges_scanned=2, rows_scanned=3, bytes_read=88, iops=1, requests=1, task_wait_time=1.67ms]\n  CooperativeExec, metrics=[]\n    ScalarIndexQuery: query=[domain_id = f3da725fdc292067dbef7a4489e0233a9afdc6099aa69c90141ca8d516325983]@domain_id_btree(BTree), metrics=[output_rows=2, elapsed_compute=3.48ms, output_bytes=5.2 KB, output_batches=2, index_cache_hits=0, index_cache_misses=1, index_comparisons=4, indices_loaded=1, membership_pages_checked=0, membership_pages_skipped=0, parts_loaded=1, bytes_read=0, iops=0, requests=0, index_cpu_queue_wait_time=1ns, index_distance_topk_time=1ns, index_open_time=1ns, index_partition_load_time=1ns, index_partition_prepare_time=1ns, index_prefilter_wait_time=1ns, index_query_prepare_time=1ns, index_result_materialize_time=1ns, index_search_time=1ns, search_time=5.74ms, serialization_time=42.56\u00b5s]\n",
+              "plan_type": "Plan with Metrics"
+            }
+          ]
+        },
+        {
+          "field": "payload_ref",
+          "plan": [
+            {
+              "plan": "LanceRead: uri=scopes/acme/red/releases/0cd9135a-1549-401f-a97f-2f2a574a8ad9/payload_bindings.lance/data, projection=[event_id], num_fragments=1, range_before=None, range_after=None, row_id=false, row_addr=false, full_filter=payload_ref = Utf8(\"25b8300709015b9935ffdf8fc4e5a53c87b88a2310679287ba4ce3de04f49d98\"), refine_filter=--, metrics=[output_rows=3, elapsed_compute=2.02ms, output_bytes=0.0 B, output_batches=0, fragments_scanned=1, ranges_scanned=2, rows_scanned=3, bytes_read=88, iops=1, requests=1, task_wait_time=2.02ms]\n  CooperativeExec, metrics=[]\n    ScalarIndexQuery: query=[payload_ref = 25b8300709015b9935ffdf8fc4e5a53c87b88a2310679287ba4ce3de04f49d98]@payload_ref_btree(BTree), metrics=[output_rows=2, elapsed_compute=2.84ms, output_bytes=5.2 KB, output_batches=2, index_cache_hits=0, index_cache_misses=1, index_comparisons=4, indices_loaded=1, membership_pages_checked=0, membership_pages_skipped=0, parts_loaded=1, bytes_read=0, iops=0, requests=0, index_cpu_queue_wait_time=1ns, index_distance_topk_time=1ns, index_open_time=1ns, index_partition_load_time=1ns, index_partition_prepare_time=1ns, index_prefilter_wait_time=1ns, index_query_prepare_time=1ns, index_result_materialize_time=1ns, index_search_time=1ns, search_time=5.69ms, serialization_time=40.34\u00b5s]\n",
+              "plan_type": "Plan with Metrics"
+            }
+          ]
+        }
+      ],
+      "rebuilt_bindings": 4,
+      "restored_ciphertext_packs": 1,
+      "retained_body_bytes": 48128
+    },
+    "point_request": {
+      "release": 1,
+      "run_id": "a",
+      "scope": "acme/red",
+      "source_ns": "native",
+      "trace_id": "trace"
+    },
+    "release": 1,
+    "revoked_attachment": "denied",
+    "scope": "acme/red"
+  },
+  "candidate": {
+    "agent_trace": "088086eed99f5ae849848e35534328bf3f88fab1",
+    "fixtures_sha256": {
+      "query_adjacency.py": "fe742618fececffda4c627478417c78e35bf5ae65484f3ad2ccf75e217e14307",
+      "query_documents.py": "56e0a408f932e13c982811aabef908e889b51d2aa64b72857682c346f20eb3a0",
+      "query_feedback.py": "0ae758a0bf55c40f13c436e22080c52b7eb5f6a23482438480bdfc8c2812c4bc",
+      "query_links.py": "092682ff6f0ab267ec69f8270bf37ae1b99125dc4aba73e6a86a8c16fe092f44",
+      "query_lookup.py": "c29f21871bf2693fc2ef486f9dd93190774d985d4df0bb337581032f29e30b0b",
+      "query_payload_bindings.py": "309e920523a7f63203406b5226ca681f71d95f4c04bc99e362b699735a6d275d",
+      "query_threads.py": "3d9ab1e90662f7e17fd04b8cca9871e986c6c6ec7c90169ee73c546bac1957c9",
+      "query_tree.py": "b833be7921279217f3fc2ac1905236b9aa4c8a5622cb8b58b293a6fbb618d37b",
+      "stage_f.py": "41cc64c4026f43394c0bbbc3a641a504881ab1bf0416ab38f2a68ae049e9bb83",
+      "stage_h.py": "d22a456c5461876045534c1b9910a068e8e1d20b53ac66334f58022155d0d547",
+      "step33.py": "1ec4e2a587cb7a43fa3a6a43b00ecb4c6e0b6eab9e6a62ffff0b8e25bfa3e053",
+      "step36.py": "dd92abaf82ceba63e359e07cc75186c0c87ae0dc7787181ed987ea7be93f568b",
+      "step38.py": "09177ca437f81780d73f33d31aac49c3fdcd651884b094a7d162da32eda66c5d"
+    },
+    "lance": {
+      "commit": "ea8f8b54cbe4306dea389532cb212a64b00971bf",
+      "dirty": false,
+      "source": null,
+      "version": "14.0.3"
+    },
+    "lock_sha256": "95455f8c9a01ff3e2c87101112db0c3697de5f66de9d5c1da3238d685a6145d6",
+    "sha256": {
+      "trajectory": "8c7bea2144e57fe3c35d995147aecebcca28b0b91955a0df95ddc1b0d6991db1",
+      "trajectory-ingest": "eda8e81afed9e8b6c90e332252c2415d2a39adac8941fb6bbb2befef0647890b",
+      "trajectory-query": "c7972b3e902065787e21e863af153093a5024694932f0e9cdb7b7dac4da2110d",
+      "trajectory-wal-replica": "0cee0540b871118c67495d5a37006d60c3a65482c1b1a82477db432cf1424bce",
+      "trajectory-writer": "2e70c45bb244da4e3df133363132271d30d3512d458e765e08997c2709ec8cec"
+    }
+  },
+  "index_requirements": {
+    "I01": {
+      "mechanism": "exact event B-tree with active Cuckoo and sealed Ribbon filters",
+      "reference": "producer receipts and exact revision fold",
+      "status": "trial passed",
+      "trial": "E22"
+    },
+    "I02": {
+      "mechanism": "Lance B-trees on run and trace identity with exact scoped residuals",
+      "reference": "colliding external IDs and denied scope at the old cut and after compaction",
+      "releases": [
+        1,
+        3
+      ],
+      "remaining": "measure cold and warm planning at tenfold history on the same candidate",
+      "status": "partial",
+      "trial": "Q02"
+    },
+    "I03": {
+      "status": "pending"
+    },
+    "I04": {
+      "cross_trace_cases": 23,
+      "mechanism": "Lance B-trees on forward and reverse typed endpoints",
+      "public_cases": 15,
+      "reference": "scoped endpoint ledger, independent witness sets and pinned thread membership",
+      "reverse_membership_cases": 5,
+      "status": "trial passed",
+      "thread_trial": "Q08",
+      "tier": "sealed",
+      "trial": "Q02",
+      "trials": [
+        "Q02",
+        "Q04",
+        "Q08"
+      ],
+      "witness_cases": 6
+    },
+    "I05": {
+      "mechanism": "Lance zone-map range and null filtering plus uncovered-row evaluation",
+      "reference": "exhaustive ordered scan and independent rank-20 ledger across rewrite",
+      "status": "trial passed",
+      "tier": "sealed",
+      "trial": "pruning_trial"
+    },
+    "I06": {
+      "mechanism": "optional bitmap and label-list",
+      "reference": "scalar status predicates and exact decoded facet membership",
+      "status": "disabled"
+    },
+    "I07": {
+      "mechanism": "typed Lance B-trees on IDs, timestamps, durations and scaled decimals",
+      "reference": "exhaustive scans and row ledger across promotion correction, missing coverage and rebuild",
+      "status": "trial passed",
+      "tier": "sealed",
+      "trial": "scalar_range_trial"
+    },
+    "I08": {
+      "byte_budget_fallback_cases": 1,
+      "mechanism": "Lance TRJSIDX1 typed path postings and ordered decimal intervals",
+      "reference": "strict JSON decoder at the same pinned cut and grant",
+      "status": "trial passed",
+      "trial": "Q06",
+      "typed_index_cases": 8
+    },
+    "I09": {
+      "mechanism": "Lance path dictionary and row-ordinal presence postings",
+      "public_cases": {
+        "analyzed": 1,
+        "cases": 7,
+        "family": "Q05",
+        "indexed_and_exact_agree": true
+      },
+      "reference": "literal dotted key, nested component, null, empty object and pinned complement",
+      "status": "trial passed",
+      "trial": "Q05"
+    },
+    "I10": {
+      "mechanism": "TRJSIDX1 decoded leaf positions",
+      "public_cases": {
+        "analyzed": 1,
+        "cases": 18,
+        "family": "Q06",
+        "indexed_and_exact_agree": true
+      },
+      "reference": "decoded literal at one authorized path",
+      "status": "trial passed",
+      "trial": "E25"
+    },
+    "I11": {
+      "mechanism": "TRJSIDX1 substring candidates and residual",
+      "public_cases": {
+        "analyzed": 2,
+        "cases": 14,
+        "family": "Q07",
+        "indexed_and_exact_agree": true
+      },
+      "reference": "decoded substring with the only permitted match in the uncovered tail",
+      "status": "trial passed",
+      "trial": "E25"
+    },
+    "I12": {
+      "mechanism": "optional Bloom-filter skipping",
+      "reference": "exact B-tree and residual scan",
+      "status": "disabled"
+    },
+    "I13": {
+      "mechanism": "Lance B-trees on winning feedback instances and typed scalar columns",
+      "physical_indexes": [
+        "feedback_id_btree",
+        "feedback_key_btree",
+        "revision_btree",
+        "score_btree",
+        "subject_key_btree",
+        "value_bool_btree",
+        "value_number_btree",
+        "value_text_btree"
+      ],
+      "public_cases": 18,
+      "reference": "raw revision and receipt-order fold at the same cut and grant",
+      "status": "trial passed",
+      "trial": "Q10"
+    },
+    "I14": {
+      "status": "pending"
+    },
+    "I15": {
+      "dependency_cases": 13,
+      "external_sharing": "disabled",
+      "mechanism": "Lance run, reference and domain B-trees plus current key custody",
+      "physical_fields": [
+        "domain_id",
+        "payload_ref",
+        "run_key"
+      ],
+      "reference": "independent attachment bindings, held and erased domains, restored encrypted packs",
+      "status": "trial passed",
+      "tier": "sealed",
+      "trial": "Q01"
+    },
+    "I16": {
+      "status": "pending"
+    },
+    "I17": {
+      "mechanism": "IVF_HNSW_SQ over pinned visible prototypes",
+      "reference": "exact neighbors, held-out causes and exact grouping",
+      "status": "trial passed",
+      "trial": "E27"
+    },
+    "I18": {
+      "scope": "experimental list, spatial and similarity indexes",
+      "status": "deferred"
+    },
+    "I19": {
+      "mechanism": "Lance deletion files, physical row-address remap and versioned indexes",
+      "memwal": "disabled by Stage D",
+      "point_reads": 6,
+      "reference": "producer identities and pinned ordinal-20 cursor",
+      "status": "trial passed",
+      "tier": "sealed",
+      "trials": [
+        "Q01",
+        "Q03"
+      ]
+    }
+  },
+  "joint_trials": {
+    "E22": "passed",
+    "E25": "passed",
+    "E27": "passed"
+  }
+}

@@ -1,4 +1,5 @@
 //! Materialize a complete, immutable snapshot for a claimed batch cut.
+mod activity;
 mod compaction;
 pub mod contributions;
 mod experiments;
@@ -34,6 +35,9 @@ use trajectory_model::{LATENCY, Storage, TABLES, TOOL_ERRORS};
 pub fn schema(name: &str) -> Arc<Schema> {
     use DataType::{Int64, Utf8};
     let time = DataType::Timestamp(TimeUnit::Nanosecond, Some("UTC".into()));
+    if name == trajectory_model::ACTIVITY {
+        return activity::schema();
+    }
     if name == trajectory_model::PAYLOAD_BINDINGS {
         return payload_bindings::binding_schema();
     }
@@ -196,6 +200,7 @@ pub fn schema(name: &str) -> Arc<Schema> {
 
 fn indexed_columns(name: &str) -> &'static [&'static str] {
     match name {
+        trajectory_model::ACTIVITY => &["trace_id", "user_id", "window_epoch_s"],
         trajectory_model::PAYLOAD_BINDINGS => {
             &["run_key", "identity_key", "domain_id", "payload_ref"]
         }
@@ -523,6 +528,7 @@ async fn stage(
         if !manifest.contains_key(trajectory_model::REPLAY) {
             replay::bootstrap(storage, &root, &mut manifest).await?;
         }
+        activity::bootstrap(storage, &root, &mut manifest).await?;
         feedback::bootstrap(storage, &root, &mut manifest).await?;
         payload_bindings::bootstrap(catalog, storage, &root, &mut manifest).await?;
         stage_lexical(storage, &mut manifest, true).await?;
@@ -677,6 +683,15 @@ async fn stage(
     } else {
         None
     };
+    let activity = if table(trajectory_model::ACTIVITY).is_some() || !incremental {
+        Some((
+            trajectory_model::ACTIVITY,
+            activity::retractions(&prior_runs),
+            activity::rows(&runs)?,
+        ))
+    } else {
+        None
+    };
     let replay = if let Some(nodes) = replay_nodes {
         let (remove, insert) = replay::delta(storage, previous_replay, existing, nodes).await?;
         Some((trajectory_model::REPLAY, remove, insert))
@@ -721,6 +736,7 @@ async fn stage(
         (LATENCY, latency_filter, quantiles),
     ];
     output.extend(contributions);
+    output.extend(activity);
     output.extend(bindings);
     output.extend(replay);
     let experiment_table = trajectory_model::experiment::TABLE;
@@ -752,6 +768,7 @@ async fn stage(
     if !manifest.contains_key(trajectory_model::REPLAY) {
         replay::bootstrap(storage, &root, &mut manifest).await?;
     }
+    activity::bootstrap(storage, &root, &mut manifest).await?;
     payload_bindings::bootstrap(catalog, storage, &root, &mut manifest).await?;
     stage_lexical(storage, &mut manifest, false).await?;
     trajectory_model::crash_checkpoint("after-staging");
