@@ -4,6 +4,7 @@ from contextlib import ExitStack, contextmanager
 import hashlib
 import json
 import os
+import shutil
 from pathlib import Path
 import subprocess
 from urllib.error import HTTPError
@@ -128,6 +129,45 @@ class Stack:
             service("trajectory-query", self.env[0], self.path)
         )
         ready(self.query, self.http)
+
+    @contextmanager
+    def restored_catalog(self):
+        """Serve the first project's PostgreSQL backup against its retained Lance objects."""
+        _, _, original, admin = self.resources[0]
+        def client(name):
+            if shutil.which(name):
+                return [name, "--dbname", admin]
+            if admin != "postgres://trajectory:trajectory-local@127.0.0.1:5432/trajectory":
+                raise RuntimeError(f"Install the PostgreSQL {name} client to restore a custom DATABASE_URL")
+            return ["docker", "compose", "exec", "-T", "postgres", name, "-U", "trajectory", "-d", "trajectory"]
+        with isolated_stack("restored_catalog") as (dest, _, restored, _):
+            backup = subprocess.check_output([*client("pg_dump"), "--schema", original, "--no-owner",
+                                              "--no-privileges", "--quote-all-identifiers"], text=True)
+            # Only the fixture-generated schema identifier changes. COPY rows,
+            # receipt cuts, Lance URIs, versions and outbox payloads are retained.
+            create = f'CREATE SCHEMA "{original}";'
+            assert backup.count(create) == 1
+            commands = []
+            copying = False
+            for line in backup.splitlines(keepends=True):
+                if not copying:
+                    if line.strip() == create:
+                        continue
+                    line = line.replace(f'"{original}".', f'"{restored}".')
+                    copying = line.startswith("COPY ") and line.rstrip().endswith(" FROM stdin;")
+                elif line.rstrip() == r"\.":
+                    copying = False
+                commands.append(line)
+            subprocess.run([*client("psql"), "-X", "-q", "-v", "ON_ERROR_STOP=1", "--single-transaction"],
+                           input="".join(commands), text=True, check=True, stdout=subprocess.DEVNULL)
+            previous = self.env[0]["DATABASE_URL"]
+            self.env[0]["DATABASE_URL"] = dest["DATABASE_URL"]
+            try:
+                self.restart_query()
+                yield
+            finally:
+                self.env[0]["DATABASE_URL"] = previous
+                self.restart_query()
 
     def api(self, operation, value, token=TOKEN):
         return post(

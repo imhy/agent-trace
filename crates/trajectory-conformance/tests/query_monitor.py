@@ -3,6 +3,7 @@ import json
 import time
 from concurrent.futures import ThreadPoolExecutor
 
+from stage_b import sql_admin
 from scoped_stack import Rejected, batch, event, rejects, scoped_stack
 
 
@@ -12,7 +13,7 @@ def smoke():
         finished = lambda run, status, revision=0: event(
             run, "run.finished", status=status, revision=revision
         )
-        stack.send(0, batch("base", [finished("a", "error"), finished("b", "ok"),
+        receipt = stack.send(0, batch("base", [finished("a", "error"), finished("b", "ok"),
                                      finished("hidden", "error")]))
         assert stack.project().strip() == "Published R1"
         case = dict(scope=scope, name="errors", version=1, release=1)
@@ -112,6 +113,30 @@ def smoke():
         assert read("panel", delayed)["evaluations"] == [completed]
         rejects(read, "panel", {**case, "scope": stack.scopes[2]})
 
+        def catalog_pin():
+            query = """SELECT json_build_object('cut',r.input_cut,'pin',m.output_table,
+                'execution',m.execution_key,'actions',(SELECT json_agg(json_build_array(action_key,delivered,attempts)
+                    ORDER BY action_key) FROM monitor_outbox WHERE execution_key=m.execution_key))
+                FROM release r JOIN monitor_run m ON m.release_id=r.id WHERE m.rule_name='errors'
+                AND m.rule_version=1 AND r.id=1"""
+            return json.loads(sql_admin(stack.env[0]["DATABASE_URL"], query))
+        original = catalog_pin()
+        assert original["cut"][receipt["partition"]] == receipt["batch_seq"] + 1
+        assert original["execution"] == first["execution_key"] and sorted(row[0] for row in original["actions"]) == sorted(
+            action["action_key"] for action in first["actions"])
+        with stack.restored_catalog():
+            restored = catalog_pin()
+            assert restored == original
+            assert read("export", case) == export
+            assert read("sync", second_cut) == recovery
+            assert read("delivery", case, action_key=key) == ack
+            assert read("panel", delayed)["evaluations"] == [completed]
+            assert catalog_pin() == restored
+            stack.grants[scope]["hidden_runs"].append("a")
+            stack.write_policy()
+            assert read("export", case)["rows"] == []
+            stack.grants[scope]["hidden_runs"].remove("a")
+            stack.write_policy()
         grants = stack.grants[scope]
         grants["manage"] = False
         stack.write_policy()
@@ -130,6 +155,7 @@ def smoke():
                     rule=case, specification=spec, execution=first["execution_key"],
                     redeliveries=len(attempts), evaluation=score, review=review["action_key"],
                     firing=notice["action_key"], delivery=ack, pinned_export=export,
+                    restored_catalog=dict(pin=restored,export_digest=export["sha256"],redelivery=ack),
                     recovery=recovery, failed=audit, deferred=completed, revoked=masked)
 
 
