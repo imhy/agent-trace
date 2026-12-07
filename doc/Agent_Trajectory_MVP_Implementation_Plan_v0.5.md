@@ -28,6 +28,8 @@ For local and production qualification on the current candidate, follow [Stage N
 
 **Historical evidence.** On 5 December, candidate `ccba038` reconciled 1.8 million segment-journal events with P95 ACK-to-visibility of 2.207 s. Its Canvas 2D viewer reached 60 FPS on 100,000 spans. These are comparison measurements for the new journal and renderer. The v0.5 reports require fresh measurements on the expanded candidate. [v0.4 integrated report](benchmarks/mvp-local-qualification.json) · [Stage G report](benchmarks/stage-g-qualification.json)
 
+**Native build.** Agent Trace `86b1adb` pins Lance `4bb02e1a3` as a Git submodule. A fresh checkout initialized from a sibling Lance repository resolved the same locked dependency graph as the standalone I02 and I03 trials. The Docker build context includes that checkout, and Stage N checks the resolved Lance revision and working tree. Remote-only builds need a Lance repository that serves the pinned commit. [Build the pinned candidate](https://github.com/imhy/agent-trace/blob/86b1adbe6769376a07af4b7c3f97067fc7f4df84/README.md#build-the-native-lance-candidate)
+
 ### Remaining work before Stage O
 
 | Stage and steps | Task still open | Evidence or dependency |
