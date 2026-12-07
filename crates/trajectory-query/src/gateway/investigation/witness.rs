@@ -100,30 +100,41 @@ pub(super) async fn query(s: &Server, r: &Reader, v: &Value) -> Result<Value> {
         }
     }
     if super::operators::enabled(v["physical"].as_bool()) {
-        let gateway = g.clone();
-        let reader = r.clone();
         let scope = scope.to_owned();
         let id = release.id;
-        let scan = super::operators::visible(move || {
-            let (g, r) = (gateway.clone(), reader.clone());
-            async move {
-                let cut = g.pin(Some(id)).await?;
-                let mut rows = pinned_rows(
-                    &g,
-                    &cut,
-                    "SELECT * FROM runs ORDER BY source_ns,trace_id,run_id",
-                    vec![],
-                )
-                .await?;
-                rows.retain(|row| r.visible(&g.catalog.1.name(), &row["run_id"]));
-                Ok(rows)
-            }
-        });
+        let grant = &r.grants[&scope];
+        let ctx = g.context(&release).await?;
+        let mut frame = ctx.table("runs").await?;
+        if !grant.hidden_runs.is_empty() {
+            use datafusion::prelude::{col, lit};
+            frame = frame.filter(
+                col("run_id").in_list(grant.hidden_runs.iter().cloned().map(lit).collect(), true),
+            )?;
+        }
+        let mut columns = BTreeSet::from(["source_ns", "trace_id", "run_id", "parent_run_id"]);
+        if matches!(entity, Entity::Thread)
+            || clauses
+                .iter()
+                .any(|c| matches!(c.scope, Membership::Thread))
+        {
+            columns.insert("thread_id");
+        }
+        for predicate in clauses.iter().flat_map(|c| &c.predicates) {
+            columns.insert(if predicate.field.starts_with("document.") {
+                "document"
+            } else {
+                &predicate.field
+            });
+        }
+        // Older projections can lack optional fields. Their predicates observe absence.
+        columns.retain(|field| frame.schema().as_arrow().field_with_name(field).is_ok());
+        let frame = frame.select_columns(&columns.into_iter().collect::<Vec<_>>())?;
+        let scan = super::operators::visible(frame, Ok).await?;
         let reader = r.clone();
         let join = super::operators::exists(scan, move |rows| {
             evaluate(&reader, &scope, id, &clauses, entity, &rows)
         });
-        let (mut rows, plan) = super::operators::execute(join).await?;
+        let (mut rows, plan) = super::operators::execute(join, grant.manage).await?;
         let mut result = rows.remove(0);
         result["physical_plan"] = Value::String(plan);
         return Ok(result);
@@ -186,7 +197,10 @@ fn evaluate(
                 && c.predicates.iter().all(|p| m.matches(p))
                 && let Some(key) = m.group(match_kind)
             {
-                first.entry(key).or_insert(&m.id);
+                first
+                    .entry(key)
+                    .and_modify(|w| *w = std::cmp::min(*w, &m.id))
+                    .or_insert(&m.id);
             }
         }
         selected.retain(|key, witnesses| {

@@ -17,6 +17,7 @@ def smoke():
             return actual
         first=page(size=1,cuts={s.scopes[0]:0,s.scopes[1]:1})
         assert first["rows"][0]["run_id"]=="a" and first["next_cursor"]
+        assert all(term in first["physical_plan"] for term in ("ScalarIndexQuery","fragments_scanned=","DataSourceExec","output_rows="))
         s.send(0,batch("correction",[event("c"),event("a",revision=1)]))
         s.project()
         second=page(size=1,cursor=first["next_cursor"])
@@ -29,6 +30,11 @@ def smoke():
             entity,=actual["entities"]
             assert len(entity["witnesses"])==n and all(w["run_id"]=="a" for w in entity["witnesses"])
             assert "ScopedExistsSemiJoinExec" in actual["physical_plan"] and "VisibleRunScanExec" in actual["physical_plan"]
+        assert "DataSourceExec" in actual["physical_plan"] and "output_rows=" in actual["physical_plan"]
+        s.grants[s.scopes[0]]["manage"] = False
+        s.write_policy()
+        public = s.api("witness", {**q, "physical": True})
+        assert public["entities"] == actual["entities"] and public["physical_plan"] == "ScopedExistsSemiJoinExec"
         return {"check":"E26","list_plan":first["physical_plan"],"witness_plan":actual["physical_plan"],"clause_counts":[63,64,65]}
 if __name__=="__main__":
     print(json.dumps(smoke(),sort_keys=True))

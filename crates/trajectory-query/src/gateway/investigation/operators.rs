@@ -2,16 +2,17 @@
 use super::{Gateway, Reader, RunFilter};
 use anyhow::{Context, Result};
 use arrow_array::{Array, RecordBatch, StringArray};
-use datafusion::prelude::SessionContext;
 use datafusion::{
     arrow::datatypes::{DataType, Field, Schema},
     common::{DataFusionError, Result as DfResult},
     execution::TaskContext,
     physical_plan::{
         DisplayAs, DisplayFormatType, ExecutionPlan, PlanProperties, SendableRecordBatchStream,
-        collect, displayable, empty::EmptyExec, stream::RecordBatchStreamAdapter,
+        collect, display::DisplayableExecutionPlan, empty::EmptyExec,
+        stream::RecordBatchStreamAdapter,
     },
 };
+use datafusion::{dataframe::DataFrame, prelude::SessionContext};
 use futures::{FutureExt, TryStreamExt, future::BoxFuture};
 use serde_json::{Value, json};
 use std::{collections::BTreeMap, fmt, sync::Arc};
@@ -23,6 +24,7 @@ struct Node {
     name: &'static str,
     inputs: Vec<Plan>,
     eval: Evaluation,
+    decode: fn(&[RecordBatch]) -> Result<Vec<Value>>,
     properties: Arc<PlanProperties>,
 }
 impl fmt::Debug for Node {
@@ -55,6 +57,7 @@ impl ExecutionPlan for Node {
             name: self.name,
             inputs,
             eval: self.eval.clone(),
+            decode: self.decode,
             properties: self.properties.clone(),
         }))
     }
@@ -71,12 +74,13 @@ impl ExecutionPlan for Node {
         let schema = self.schema();
         let output = schema.clone();
         let eval = self.eval.clone();
+        let decode = self.decode;
         let children = self.inputs.clone();
         let future = async move {
             let mut rows = vec![];
             for child in children {
                 rows.extend(
-                    unpack(&collect(child, context.clone()).await?)
+                    decode(&collect(child, context.clone()).await?)
                         .map_err(|e| DataFusionError::External(e.into()))?,
                 );
             }
@@ -92,7 +96,12 @@ impl ExecutionPlan for Node {
         )))
     }
 }
-fn node(name: &'static str, inputs: Vec<Plan>, eval: Evaluation) -> Plan {
+fn node(
+    name: &'static str,
+    inputs: Vec<Plan>,
+    decode: fn(&[RecordBatch]) -> Result<Vec<Value>>,
+    eval: Evaluation,
+) -> Plan {
     let schema = Arc::new(Schema::new(vec![Field::new(
         "evidence",
         DataType::Utf8,
@@ -101,6 +110,7 @@ fn node(name: &'static str, inputs: Vec<Plan>, eval: Evaluation) -> Plan {
     Arc::new(Node {
         name,
         inputs,
+        decode,
         eval,
         properties: EmptyExec::new(schema).properties().clone(),
     })
@@ -124,16 +134,16 @@ pub(super) fn enabled(request: Option<bool>) -> bool {
         trajectory_model::setting("TRAJECTORY_PHYSICAL_OPERATORS", "off") == "on"
     })
 }
-pub(super) fn visible<F, Fut>(read: F) -> Plan
-where
-    F: Fn() -> Fut + Send + Sync + 'static,
-    Fut: std::future::Future<Output = Result<Vec<Value>>> + Send + 'static,
-{
-    node(
+pub(super) async fn visible(
+    frame: DataFrame,
+    select: impl Fn(Vec<Value>) -> Result<Vec<Value>> + Send + Sync + 'static,
+) -> Result<Plan> {
+    Ok(node(
         "VisibleRunScanExec",
-        vec![],
-        Arc::new(move |_| read().boxed()),
-    )
+        vec![frame.create_physical_plan().await?],
+        crate::rows,
+        Arc::new(move |rows| futures::future::ready(select(rows)).boxed()),
+    ))
 }
 pub(super) fn exists<F>(scan: Plan, join: F) -> Plan
 where
@@ -142,13 +152,20 @@ where
     node(
         "ScopedExistsSemiJoinExec",
         vec![scan],
+        unpack,
         Arc::new(move |rows| futures::future::ready(join(rows).map(|v| vec![v])).boxed()),
     )
 }
-pub(super) async fn execute(plan: Plan) -> Result<(Vec<Value>, String)> {
-    let explain = displayable(plan.as_ref()).indent(false).to_string();
-    let batches = collect(plan, SessionContext::new().task_ctx()).await?;
-    Ok((unpack(&batches)?, explain))
+pub(super) async fn execute(plan: Plan, explain: bool) -> Result<(Vec<Value>, String)> {
+    let batches = collect(plan.clone(), SessionContext::new().task_ctx()).await?;
+    let description = if explain {
+        DisplayableExecutionPlan::with_metrics(plan.as_ref())
+            .indent(false)
+            .to_string()
+    } else {
+        plan.name().to_owned()
+    };
+    Ok((unpack(&batches)?, description))
 }
 
 pub(super) async fn topk(
@@ -161,28 +178,26 @@ pub(super) async fn topk(
 ) -> Result<(BTreeMap<String, Value>, String)> {
     let mut scans = vec![];
     for (scope, id) in cuts {
-        let gateway = server.project(reader, scope)?.clone();
-        let reader = reader.clone();
-        let id = *id;
+        let gateway = server.project(reader, scope)?;
+        let frame = ordered_query(gateway, reader, *id, low, filter, limit, false).await?;
+        let project = gateway.catalog.1.clone();
         let low = low.to_owned();
-        let filter = filter.clone();
-        scans.push(visible(move || {
-            let g = gateway.clone();
-            let r = reader.clone();
-            let low = low.clone();
-            let filter = filter.clone();
-            async move {
-                let page = ordered(&g, &r, id, &low, &filter, limit, false).await?;
-                Ok(page
+        scans.push(
+            visible(frame, move |rows| {
+                Ok(ordering::list_entries(&project, &rows)?
                     .into_iter()
+                    .filter(|(key, _)| key >= &low)
+                    .take(limit)
                     .map(|(key, value)| json!({"key":key,"value":value}))
                     .collect())
-            }
-        }));
+            })
+            .await?,
+        );
     }
     let plan = node(
         "TraceTopKExec",
         scans,
+        unpack,
         Arc::new(move |rows| {
             async move {
                 let mut top = BTreeMap::new();
@@ -201,7 +216,8 @@ pub(super) async fn topk(
             .boxed()
         }),
     );
-    let (page, explain) = execute(plan).await?;
+    let authorized_plan = cuts.keys().all(|scope| reader.grants[scope].manage);
+    let (page, explain) = execute(plan, authorized_plan).await?;
     let mut out = BTreeMap::new();
     for row in page {
         out.insert(
@@ -211,7 +227,7 @@ pub(super) async fn topk(
     }
     Ok((out, explain))
 }
-pub(super) async fn ordered(
+async fn ordered_query(
     g: &Gateway,
     r: &Reader,
     id: i64,
@@ -219,7 +235,7 @@ pub(super) async fn ordered(
     filter: &RunFilter,
     limit: usize,
     exhaustive: bool,
-) -> Result<BTreeMap<String, Value>> {
+) -> Result<DataFrame> {
     let cut = g.pin(Some(id)).await?;
     let ctx = g.context(&cut).await?;
     let grant = r.grants.get(&g.catalog.1.name()).context("access denied")?;
@@ -240,7 +256,20 @@ pub(super) async fn ordered(
         "start_time",
         "status",
     ];
-    let batches = super::super::run_search::execute(df.select_columns(&public)?, id, "http_list")
+    Ok(df.select_columns(&public)?)
+}
+
+pub(super) async fn ordered(
+    g: &Gateway,
+    r: &Reader,
+    id: i64,
+    low: &str,
+    filter: &RunFilter,
+    limit: usize,
+    exhaustive: bool,
+) -> Result<BTreeMap<String, Value>> {
+    let df = ordered_query(g, r, id, low, filter, limit, exhaustive).await?;
+    let batches = super::super::run_search::execute(df, id, "http_list")
         .await?
         .try_collect::<Vec<_>>()
         .await?;
