@@ -34,6 +34,15 @@ def smoke():
         turns=get("thread-turns",req)["rows"]
         assert [(r["turn_id"],r["traces"],r["runs"][0]["run_id"]) for r in turns]==[
             ("T1",["trace-1"],"r1"),("T2",["trace-2"],"r2")]
+        reverse_memberships = []
+        def membership(run, trace, cut, expected_thread, expected_turn):
+            row = s.api("get-run", dict(scope=scope, release=cut, run_id=run, trace_id=trace,
+                                        source_ns="native"))["run"]
+            actual = [row.get("thread_id"), row.get("turn_id")]
+            assert actual == [expected_thread, expected_turn]
+            reverse_memberships.append(dict(run=run, trace=trace, release=cut, expected=[expected_thread, expected_turn], actual=actual))
+        membership("r1", "trace-1", 1, "H", "T1")
+        membership("untagged", "trace", 1, None, None)
         messages=get("thread-messages",{**req,"content":True})["rows"]
         assert [(r["id"],r["content"]) for r in messages]==[("m1","reply 1"),("m2","reply 2")]
         first=get("thread-messages",{**req,"size":1})
@@ -42,6 +51,8 @@ def smoke():
         s.send(0,batch("relink",[turn("r1",1,"J",revision=1)[0]]))
         assert s.project().strip()=="Published R2"
         assert s.project(compact=True).strip()=="Published R3"
+        membership("r1", "trace-1", 1, "H", "T1")
+        membership("r1", "trace-1", 3, "J", "T1")
         second=s.api("thread-messages",{**req,"size":1,"cursor":first["next_cursor"]})
         assert [m["id"] for m in second["rows"]]==["m2"] and second["release"]==1
         assert [r["id"] for r in get("thread-messages",{**req,"release":3})["rows"]]==["m2"]
@@ -50,8 +61,11 @@ def smoke():
         s.send(0,batch("overlap",[
             event("part",trace="another-trace",time=tie_time,thread_id="H",turn_id="T2"),
             event("part","run.finished",trace="another-trace",time="2026-01-01T10:30:00Z",status="ok"),
-            event("same-time",trace="third-trace",time=tie_time,thread_id="H",turn_id="T0")]))
+            event("same-time",trace="third-trace",time=tie_time,thread_id="H",turn_id="T0"),
+            event("implicit",trace="one-turn",time=tie_time,thread_id="K")]))
         assert s.project().strip()=="Published R4"
+        membership("implicit", "one-turn", 4, "K", "one-turn")
+        assert [t["turn_id"] for t in get("thread-turns",{**req,"release":4,"thread_id":"K"})["rows"]]==["one-turn"]
         overlapping=get("thread-turns",{**req,"release":4})["rows"]
         assert [t["turn_id"] for t in overlapping]==["T0","T2"]
         assert overlapping[1]["traces"]==["another-trace","trace-2"]
@@ -62,8 +76,17 @@ def smoke():
         rejects(s.api,"thread-messages",{**req,"cursor":first["next_cursor"]})
         s.grants[scope]["hidden_runs"].append("r2")
         s.write_policy()
+        rejects(s.api, "get-run", dict(scope=scope, release=1, run_id="r2", trace_id="trace-2", source_ns="native"))
         assert not get("query-threads",dict(scope=scope,release=1,min_errors=1))["rows"]
+        plans = {}
+        for direction, sql, index in [
+            ("thread_to_turns", "SELECT turn_id FROM run_contributions WHERE thread_id='H'", "thread_id_btree"),
+            ("run_to_thread", "SELECT thread_id FROM runs WHERE trace_id='trace-1' AND source_ns='native' AND run_id='r1'", "run_id_btree"),
+        ]:
+            plans[direction] = s.sql(f"AT RELEASE 'R3' EXPLAIN ANALYZE {sql}")
+            assert any("ScalarIndexQuery" in line["plan"] and index in line["plan"] for line in plans[direction]), plans
         return dict(family="Q08",fixture="query_threads.py",caller="fixture-reader",scope=scope,cases=cases,
+                    membership_plans=plans,reverse_memberships=reverse_memberships,
                     expected=dict(threads=["H"],turns=["T1","T2"],messages=["m1","m2"],lifetime=[2,1],window=[1,0]))
 
 
