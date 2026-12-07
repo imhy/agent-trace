@@ -7,6 +7,17 @@ from scoped_stack import batch,event,scoped_stack,Rejected
 from stage_b import ready,service,sql_admin
 
 
+def check_shared_fact(stack, release, first, second):
+    rows = stack.sql(f"""AT RELEASE 'R{release}' SELECT partition,batch_seq,event_id
+        FROM raw_receipts WHERE event_id='shared/run.finished' ORDER BY partition,batch_seq""")
+    assert rows == [{"partition": receipt["partition"], "batch_seq": receipt["batch_seq"],
+                     "event_id": "shared/run.finished"} for receipt in (first, second)]
+    facts = stack.sql(f"""AT RELEASE 'R{release}' SELECT partition,batch_seq,source_ns,trace_id,event_id
+        FROM events WHERE event_id='shared/run.finished'""")
+    assert facts == [{"partition": first["partition"], "batch_seq": first["batch_seq"],
+                      "source_ns": "native", "trace_id": "shared-trace", "event_id": "shared/run.finished"}], facts
+
+
 def smoke():
     with patch.dict(os.environ, TRAJECTORY_IDENTITY="tiered", TRAJECTORY_IDENTITY_SEGMENT="4",
                     TRAJECTORY_IDENTITY_TRACE="1"), scoped_stack() as s:
@@ -25,6 +36,14 @@ def smoke():
             assert exc.args[0]==409,exc
         else:
             raise AssertionError("conflicting retry accepted")
+        shared = [event("shared", "run.finished", trace="shared-trace", status="error", revision=3)]
+        req_a = batch("shared-a", shared)
+        req_b = {**batch("shared-b", shared), "partition": 1}
+        first = s.send(0, req_a)
+        assert s.project().strip() == "Published R1"
+        second = s.send(0, req_b)
+        assert second != first and s.project().strip() == "Published R2"
+        check_shared_fact(s, 2, first, second)
         log=(s.path/"trajectory-ingest").read_text()
         assert "negative=true" in log and "negative=false" in log and "ribbons=3" in log, log
         governed={"batch":batch("managed",[event("managed")]),"body":"cHJpdmF0ZQ==",
@@ -39,7 +58,13 @@ def smoke():
         ready(proc,s.env[0]["TRAJECTORY_INGEST_ADDR"])
         for req in requests:
             assert s.send(0,req)==ledger[req["batch_token"]]
-        assert sql_admin(db,"SELECT count(*) FROM receipt_batch")==str(len(ledger)+1)
-        return {"check":"E22","racing_requests":len(inputs),"identities":len(ledger),"rebuilt":True}
+        assert s.send(0, req_a) == first and s.send(0, req_b) == second
+        assert sql_admin(db,"SELECT count(*) FROM receipt_batch")==str(len(ledger)+3)
+        s.project()
+        s.project(compact=True)
+        check_shared_fact(s, 2, first, second)
+        check_shared_fact(s, 4, first, second)
+        return {"check":"E22","racing_requests":len(inputs),"identities":len(ledger),"rebuilt":True,
+                "shared_revision":{"receipts":2,"winning_facts":1,"pinned_releases":[2,4]}}
 if __name__=="__main__":
     print(json.dumps(smoke(),sort_keys=True))
