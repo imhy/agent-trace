@@ -28,6 +28,7 @@ pub const PROJECT: &str = "trajectory";
 pub const TOOL_ERRORS: &str = "tool_errors_per_5m";
 pub const REPLAY: &str = "trace_replay";
 pub const PAYLOAD_BINDINGS: &str = "payload_bindings";
+pub const TRACE_SUMMARIES: &str = "trace_summaries";
 pub const ACTIVITY: &str = "completed_root_usage_5m";
 pub const CONTRIBUTIONS: &str = "run_contributions";
 pub const LATENCY: &str = "latency_per_5m";

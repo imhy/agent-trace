@@ -13,17 +13,8 @@ use trajectory_catalog::Tables;
 use trajectory_model::{ACTIVITY, Storage};
 
 pub(super) fn schema() -> Arc<Schema> {
-    use DataType::{Int64, List, Struct, UInt64, Utf8};
-    let costs = Struct(
-        [
-            Field::new("currency", Utf8, false),
-            Field::new("scale", UInt64, false),
-            Field::new("units", Utf8, false),
-        ]
-        .into_iter()
-        .collect(),
-    );
-    Arc::new(Schema::new(vec![
+    use DataType::{Int64, List, UInt64, Utf8};
+    let mut fields = vec![
         Field::new("project_id", Utf8, false),
         Field::new("source_ns", Utf8, false),
         Field::new("trace_id", Utf8, false),
@@ -41,15 +32,9 @@ pub(super) fn schema() -> Arc<Schema> {
             List(Arc::new(Field::new("item", Int64, false))),
             false,
         ),
-        Field::new("tokens", Utf8, false),
-        Field::new("token_samples", UInt64, false),
-        Field::new(
-            "amounts",
-            List(Arc::new(Field::new("item", costs, false))),
-            false,
-        ),
-        Field::new("cost_samples", UInt64, false),
-    ]))
+    ];
+    fields.extend(super::contributions::Usage::fields());
+    Arc::new(Schema::new(fields))
 }
 
 #[derive(Default)]
@@ -58,10 +43,7 @@ struct Bucket {
     errors: usize,
     latest: Option<DateTime<Utc>>,
     latencies: Vec<i64>,
-    tokens: u128,
-    token_samples: usize,
-    costs: BTreeMap<(String, u64), i128>,
-    cost_samples: usize,
+    usage: super::contributions::Usage,
 }
 
 fn eligible(row: &Value) -> bool {
@@ -107,32 +89,18 @@ pub(super) fn rows(runs: &[Value]) -> Result<Vec<Value>> {
                 group.latencies.push(ns);
             }
         }
-        if let Some(n) = row["total_tokens"].as_u64() {
-            group.tokens += u128::from(n);
-            group.token_samples += 1;
-        }
-        if let (Some(n), Some(scale), Some(currency)) = (
-            row["cost_units"].as_i64(),
-            row["cost_scale"].as_u64(),
-            row["cost_currency"].as_str(),
-        ) {
-            *group.costs.entry((currency.to_owned(), scale)).or_default() += i128::from(n);
-            group.cost_samples += 1;
-        }
+        group.usage.add(row);
     }
     let mut rows = Vec::with_capacity(groups.len());
     for ((project, source, trace, user, window), mut bucket) in groups {
         bucket.latencies.sort_unstable();
-        let amounts: Vec<_> = bucket.costs.into_iter().map(|((currency, scale), units)| {
-            json!({"currency": currency, "scale": scale, "units": units.to_string()})
-        }).collect();
-        rows.push(json!({
+        let mut row = json!({
             "project_id": project, "source_ns": source, "trace_id": trace, "user_id": user,
             "window_epoch_s": window, "latest_completion": bucket.latest,
             "run_count": bucket.count, "errors": bucket.errors, "latencies_ns": bucket.latencies,
-            "tokens": bucket.tokens.to_string(), "token_samples": bucket.token_samples,
-            "amounts": amounts, "cost_samples": bucket.cost_samples
-        }));
+        });
+        bucket.usage.write(&mut row);
+        rows.push(row);
     }
     Ok(rows)
 }

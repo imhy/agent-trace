@@ -12,6 +12,7 @@ pub mod projection;
 mod replay;
 pub use replay::nodes as replay_nodes;
 mod schema_upgrade;
+mod trace_summaries;
 mod windows;
 use anyhow::{Context, Result};
 use arrow_array::{RecordBatch, RecordBatchIterator};
@@ -35,6 +36,9 @@ use trajectory_model::{LATENCY, Storage, TABLES, TOOL_ERRORS};
 pub fn schema(name: &str) -> Arc<Schema> {
     use DataType::{Int64, Utf8};
     let time = DataType::Timestamp(TimeUnit::Nanosecond, Some("UTC".into()));
+    if name == trajectory_model::TRACE_SUMMARIES {
+        return trace_summaries::schema();
+    }
     if name == trajectory_model::ACTIVITY {
         return activity::schema();
     }
@@ -200,6 +204,7 @@ pub fn schema(name: &str) -> Arc<Schema> {
 
 fn indexed_columns(name: &str) -> &'static [&'static str] {
     match name {
+        trajectory_model::TRACE_SUMMARIES => &["trace_id", "start_time", "status"],
         trajectory_model::ACTIVITY => &["trace_id", "user_id", "window_epoch_s"],
         trajectory_model::PAYLOAD_BINDINGS => {
             &["run_key", "identity_key", "domain_id", "payload_ref"]
@@ -513,6 +518,7 @@ pub async fn project_once(
             replay::bootstrap(storage, &root, &mut manifest).await?;
         }
         activity::bootstrap(storage, &root, &mut manifest).await?;
+        trace_summaries::bootstrap(storage, &root, &mut manifest).await?;
         feedback::bootstrap(storage, &root, &mut manifest).await?;
         payload_bindings::bootstrap(catalog, storage, &root, &mut manifest).await?;
         stage_lexical(catalog, storage, &manifest["runs"]).await?;
@@ -676,6 +682,15 @@ pub async fn project_once(
     } else {
         None
     };
+    let trace_summaries = if table(trajectory_model::TRACE_SUMMARIES).is_some() || !incremental {
+        Some((
+            trajectory_model::TRACE_SUMMARIES,
+            existing.clone(),
+            trace_summaries::rows(&runs)?,
+        ))
+    } else {
+        None
+    };
     let replay = if let Some(nodes) = replay_nodes {
         let (remove, insert) = replay::delta(storage, previous_replay, existing, nodes).await?;
         Some((trajectory_model::REPLAY, remove, insert))
@@ -721,6 +736,7 @@ pub async fn project_once(
     ];
     output.extend(contributions);
     output.extend(activity);
+    output.extend(trace_summaries);
     output.extend(bindings);
     output.extend(replay);
     let experiment_table = trajectory_model::experiment::TABLE;
@@ -753,6 +769,7 @@ pub async fn project_once(
         replay::bootstrap(storage, &root, &mut manifest).await?;
     }
     activity::bootstrap(storage, &root, &mut manifest).await?;
+    trace_summaries::bootstrap(storage, &root, &mut manifest).await?;
     payload_bindings::bootstrap(catalog, storage, &root, &mut manifest).await?;
     stage_lexical(catalog, storage, &manifest["runs"]).await?;
     trajectory_model::crash_checkpoint("after-staging");
