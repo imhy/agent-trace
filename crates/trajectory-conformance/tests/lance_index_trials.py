@@ -14,7 +14,7 @@ TRIALS = {"E22": "step33.py", "E25": "step36.py", "E27": "step38.py"}
 BINARIES = ("trajectory", "trajectory-ingest", "trajectory-writer", "trajectory-query", "trajectory-wal-replica")
 
 
-def record(results, families):
+def record(results, families, pruning=None):
     """Keep plan evidence attached to the actual trial and distinguish partial coverage."""
     entries = {f"I{n:02}": {"status": "pending"} for n in range(1, 20)}
     entries["I18"] = {"status": "deferred", "scope": "experimental list, spatial and similarity indexes"}
@@ -68,6 +68,35 @@ def record(results, families):
                       "mechanism": "Lance B-trees on winning feedback instances and typed scalar columns",
                       "reference": "raw revision and receipt-order fold at the same cut and grant",
                       "public_cases": len(feedback), "physical_indexes": sorted(physical)}
+    adjacency = families.get("Q02", {}).get("adjacency", {}).get("cases", [])
+    edges = {(case["request"]["kind"], case["request"]["direction"]) for case in adjacency
+             if case["expected"] == case["actual"] and "ScalarIndexQuery" in case["plan"]}
+    typed_edges = {(kind, direction) for kind in ("parent", "attempt_of", "retry_of")
+                   for direction in ("outgoing", "incoming")}
+    if edges == typed_edges:
+        entries["I04"] = {"status": "partial", "trial": "Q02", "public_cases": len(adjacency),
+                          "mechanism": "Lance B-trees on forward and reverse typed endpoints",
+                          "reference": "independent parent, attempt and retry ledger before and after relinking",
+                          "remaining": "qualify thread membership and separately scoped cross-trace links"}
+    if pruning and pruning.get("index") == "I05":
+        layouts = [pruning[order] for order in ("sorted", "shuffled")]
+        def valid_layout(layout):
+            return (layout["fragments_removed"] > 0
+                    and len(layout["missing_bounds"]["uncovered"]) == 1
+                    and layout["pinned_tail_after_rewrite"]["uncovered"] == layout["missing_bounds"]["uncovered"]
+                    and layout["rebuilt"]["uncovered"] == []
+                    and all(len(q["paths"]) == 2 and all(arm["ids"] == q["expected"] for arm in q["paths"])
+                            for cut in ("historical", "missing_bounds", "pinned_tail_after_rewrite", "rebuilt")
+                            for q in layout[cut]["queries"]))
+        entries["I05"] = {"status": "trial passed" if all(map(valid_layout, layouts)) else "pending",
+                          "tier": "sealed", "trial": "pruning_trial",
+                          "mechanism": "Lance zone-map range and null filtering plus uncovered-row evaluation",
+                          "reference": "exhaustive ordered scan and independent rank-20 ledger across rewrite"}
+    for index, mechanism, fallback in (
+        ("I06", "optional bitmap and label-list", "scalar status predicates and exact decoded facet membership"),
+        ("I12", "optional Bloom-filter skipping", "exact B-tree and residual scan"),
+    ):
+        entries[index] = {"status": "disabled", "mechanism": mechanism, "reference": fallback}
     return entries
 
 
@@ -91,7 +120,7 @@ def candidate(configuration):
     return {"agent_trace": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),
             "lance": source, "lock_sha256": sha(ROOT / "Cargo.lock"),
             "sha256": {name: sha(BIN / name) for name in BINARIES},
-            "fixtures_sha256": {name: sha(TESTS / name) for name in (*TRIALS.values(), "query_documents.py", "query_feedback.py")}}
+            "fixtures_sha256": {name: sha(TESTS / name) for name in (*TRIALS.values(), "query_documents.py", "query_feedback.py", "query_adjacency.py")}}
 
 
 def main():
@@ -118,14 +147,21 @@ def main():
                               stdout=subprocess.PIPE, text=True)
     if feedback.returncode == 0:
         families["Q10"] = {"feedback_index": json.loads(feedback.stdout)}
-    requirements = record(results, families)
+    adjacency = subprocess.run([sys.executable, TESTS / "query_adjacency.py"], cwd=ROOT,
+                               stdout=subprocess.PIPE, text=True)
+    if adjacency.returncode == 0:
+        families["Q02"] = {"adjacency": json.loads(adjacency.stdout)}
+    engine_trial = subprocess.run(["cargo", *config, "run", "--quiet", "--locked", "-p", "trajectory-writer",
+                                   "--example", "pruning_trial"], cwd=ROOT, stdout=subprocess.PIPE, text=True)
+    pruning = None if engine_trial.returncode else json.loads(engine_trial.stdout)
+    requirements = record(results, families, pruning)
     if before != candidate(config):
         raise RuntimeError("candidate changed during index qualification")
-    print(json.dumps({"candidate": before, "trials": results, "query_families": families, "index_requirements": requirements}, sort_keys=True))
-    return int(bool(run.returncode or feedback.returncode)
+    print(json.dumps({"candidate": before, "trials": results, "query_families": families, "fragment_pruning": pruning, "index_requirements": requirements}, sort_keys=True))
+    return int(bool(run.returncode or feedback.returncode or adjacency.returncode or engine_trial.returncode)
                or any(v["verdict"] != "passed" for v in results.values())
                or any(requirements[index]["status"] != "trial passed" for index in
-                      ("I01", "I08", "I09", "I10", "I11", "I13", "I17")))
+                      ("I01", "I05", "I08", "I09", "I10", "I11", "I13", "I17")))
 
 
 if __name__ == "__main__":

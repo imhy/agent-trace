@@ -541,7 +541,8 @@ class Run:
             except (RuntimeError, ValueError, KeyError) as error:
                 results[check] = {"verdict": "failed", "error": str(error)}
                 failures.append(str(error))
-        self.data["index_requirements"] = index_trial_record(results, self.data.get("query_families", {}))
+        self.data["index_requirements"] = index_trial_record(
+            results, self.data.get("query_families", {}), self.data.get("fragment_pruning"))
         self.data["blueprints"] = results
         self.save()
         return failures
