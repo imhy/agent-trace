@@ -9,3 +9,8 @@ viewer/wasm/target/
 !dev/
 !dev/Dockerfile
 **/__pycache__/
+!vendor/
+!vendor/lance/
+!vendor/lance/**
+vendor/lance/.git
+vendor/lance/target/

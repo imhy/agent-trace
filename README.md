@@ -4,6 +4,17 @@ Agent Trace records what an AI agent did during a task. A **trace** connects the
 
 The parcel example below shows why timing matters. The agent succeeds on its second tool attempt. A timeout from the first attempt arrives after the run has finished. Agent Trace lets you inspect both what was known at the time and what the late event explains. [MVP v0.5 plan](doc/Agent_Trajectory_MVP_Implementation_Plan_v0.5.md)
 
+## Build the native Lance candidate
+
+This branch pins the storage engine as the `vendor/lance` Git submodule. The pinned revision includes the native identity filters, decoded JSON index and bounded ordered reads. In a workspace with the candidate commits in the sibling `lance/` repository, use the following commands to build that revision.
+
+```sh
+git -c protocol.file.allow=always -c submodule.lance.url="$(git -C ../lance rev-parse --show-toplevel)" submodule update --init -- vendor/lance
+cargo build --workspace --locked
+```
+
+The command leaves the sibling checkout on its current branch. For CI and remote-only clones, the submodule URL must serve that same commit. The pending upstream publication is tracked in the MVP qualification record. Compose uses the checked-out sources. Stage N verifies that Cargo resolved a clean Lance checkout at the recorded Git revision.
+
 ## Try it locally
 
 You need Docker with Compose v2 and BuildKit, Make, Python 3.11+, and curl 7.84+. Run the commands from the repository root in the same shell. The first build compiles the Rust services, browser module, and MinIO image and can take a while.

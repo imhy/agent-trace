@@ -111,12 +111,15 @@ def lance_source():
     node = next(n for n in metadata["resolve"]["nodes"] if n["id"] == writer["id"])
     engine = next(d["pkg"] for d in node["deps"] if d["name"] == "lance")
     package = next(p for p in metadata["packages"] if p["id"] == engine)
-    result = {"version": package["version"], "source": package["source"]}
-    if package["source"] is None:
-        folder = Path(package["manifest_path"]).parent
-        result["commit"] = command("git", "-C", str(folder), "rev-parse", "HEAD")
-        result["dirty"] = bool(command("git", "-C", str(folder), "status", "--porcelain"))
-    return result
+    pinned = command("git", "rev-parse", "HEAD:vendor/lance")
+    if package["source"] is not None:
+        raise ValueError(f"Stage N requires the pinned Lance checkout {pinned}")
+    folder = Path(package["manifest_path"]).parent
+    commit = command("git", "-C", str(folder), "rev-parse", "HEAD")
+    dirty = bool(command("git", "-C", str(folder), "status", "--porcelain"))
+    if commit != pinned or dirty:
+        raise ValueError(f"Stage N requires clean Lance {pinned}, resolved {commit} (dirty={dirty})")
+    return {"version": package["version"], "source": package["source"], "commit": commit, "dirty": dirty}
 
 
 def identity(capture):
@@ -136,6 +139,8 @@ def identity(capture):
         ROOT / "tools/capture/collect.py",
         ROOT / "tools/capture/process.bt",
         ROOT / "Cargo.lock",
+        ROOT / "Cargo.toml",
+        ROOT / ".gitmodules",
         ROOT / "tools/capture/aya/Cargo.lock",
         TESTS / "blueprint_bench.py",
         TESTS / "fact_identity_bench.py",
@@ -186,6 +191,8 @@ def identity(capture):
             "-1",
             "--format=%H",
             "--",
+            ".gitmodules",
+            "vendor/lance",
             "Cargo.toml",
             "Cargo.lock",
             "Makefile",
