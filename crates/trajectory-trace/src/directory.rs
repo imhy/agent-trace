@@ -48,31 +48,16 @@ pub type Entries = BTreeMap<String, Value>;
 pub fn component(value: &str) -> String {
     format!("{}!", hex::encode(value))
 }
-pub fn run_key(trace: &str, source: &str, run: &str) -> String {
-    format!(
-        "{}{}{}0!{}",
-        component(trace),
-        component(source),
-        component(run),
-        component(run)
-    )
-}
 pub fn newest_first(ns: i64) -> String {
     format!("{:016x}", !((ns as u64) ^ (1 << 63)))
 }
 
-pub fn entries(runs: &[Value], edges: &[Value]) -> Result<[Entries; 2]> {
-    let mut nodes = Entries::new();
+pub fn failure_entries(runs: &[Value]) -> Result<Entries> {
     let mut failed = Entries::new();
     for r in runs {
         let source = r["source_ns"].as_str().context("source")?;
         let trace = r["trace_id"].as_str().context("trace")?;
         let run = r["run_id"].as_str().context("run")?;
-        let mut node = json!({"source_ns":source,"trace_id":trace,"run_id":run,"kind":"run","id":run,
-            "parent_id":r["parent_run_id"],"status":r["status"],"start_time":r["start_time"],
-            "end_time":r["end_time"],"failed_attempts":r["failed_attempts"],"revision":r["revision"]});
-        strip_nulls(&mut node);
-        nodes.insert(run_key(trace, source, run), node);
         if r["status"] == "error"
             && let Some(start) = r["start_time"].as_str()
         {
@@ -90,24 +75,7 @@ pub fn entries(runs: &[Value], edges: &[Value]) -> Result<[Entries; 2]> {
             failed.insert(key, json!({"run_id":run,"start_time":start}));
         }
     }
-    for r in edges.iter().filter(|r| r["kind"] == "attempt_of") {
-        let id = r["from_id"].as_str().context("attempt")?;
-        let mut key = String::new();
-        for name in ["trace_id", "source_ns", "run_id"] {
-            key.push_str(&component(r[name].as_str().context("missing node key")?));
-        }
-        key.push_str("1!");
-        key.push_str(&component(id));
-        let mut node = json!({"source_ns":r["source_ns"],"trace_id":r["trace_id"],"run_id":r["run_id"],
-            "kind":"attempt","id":id,"parent_id":r["to_id"],"retry_of":r["retry_of"],
-            "status":r["status"],"start_time":r["start_time"],"end_time":r["end_time"]});
-        strip_nulls(&mut node);
-        nodes.insert(key, node);
-    }
-    Ok([nodes, failed])
-}
-fn strip_nulls(row: &mut Value) {
-    row.as_object_mut().unwrap().retain(|_, v| !v.is_null());
+    Ok(failed)
 }
 
 pub async fn pack(

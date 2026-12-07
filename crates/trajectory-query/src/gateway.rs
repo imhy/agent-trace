@@ -151,7 +151,8 @@ impl Gateway {
                 .with_storage_options(self.storage.options())
                 .load()
                 .await?;
-            ctx.register_table(name.as_str(), Arc::new(ds))?;
+            let provider = lance::datafusion::LanceTableProvider::new(Arc::new(ds), false, false);
+            ctx.register_table(name.as_str(), Arc::new(provider))?;
         }
         *self.pinned.lock().unwrap() = Some((release.id, ctx.clone()));
         Ok(ctx)
@@ -261,58 +262,6 @@ impl Gateway {
             after = cursor.after;
         }
         let release = self.pin(id).await?;
-        if release.index_base.is_some() && (after.is_some() || offset == 0) {
-            let prefix = directory::component(&req.trace_id);
-            let low = after.map(|k| k + "\0").unwrap_or_else(|| prefix.clone());
-            let hits = directory::scan(
-                &self.catalog,
-                self.objects.as_ref(),
-                &release,
-                directory::NODES,
-                &low,
-                &(prefix + "~"),
-                req.page_size + 1,
-            )
-            .await?;
-            let mut nodes = Vec::new();
-            let mut last = None;
-            let mut bytes = 0;
-            let available = hits.len();
-            for (key, node) in hits.into_iter().take(req.page_size) {
-                bytes += serde_json::to_vec(&node)?.len() + 1;
-                if bytes > 1024 * 1024 {
-                    ensure!(
-                        !nodes.is_empty(),
-                        "one trace node exceeds the 1 MiB page payload limit"
-                    );
-                    break;
-                }
-                nodes.push(node);
-                last = Some(key);
-            }
-            let next_cursor = if nodes.len() < available {
-                // Older gateways can resume the offset at this same pinned release.
-                let mut position = CursorPosition {
-                    trace_id: req.trace_id,
-                    release: release.id,
-                    offset: offset + nodes.len(),
-                    after: last,
-                };
-                let mut token = handles::sign(&self.secret, "trace-v1", &position)?;
-                if token.len() > handles::MAX_HANDLE_BYTES {
-                    position.after = None;
-                    token = handles::sign(&self.secret, "trace-v1", &position)?;
-                }
-                Some(token)
-            } else {
-                None
-            };
-            return Ok(TracePage {
-                release: crate::release_label(release.id),
-                nodes,
-                next_cursor,
-            });
-        }
         let ctx = self.trace_context(&release, &req.trace_id).await?;
         // Four-table releases predate the run revision column.
         let revision = if release.id < 0 || release.tables.contains_key(TOOL_ERRORS) {
@@ -320,7 +269,31 @@ impl Gateway {
         } else {
             "CAST(NULL AS BIGINT) AS revision"
         };
-        // Stable node order and a pinned release make the offset reproducible across processes.
+        let mut args = vec![ScalarValue::Utf8(Some(req.trace_id.clone()))];
+        let (resume, skip) = if let Some(key) = after {
+            let parts: Vec<_> = key.split('!').collect();
+            let [trace, source, run, kind, id, ""] = parts.as_slice() else {
+                anyhow::bail!("invalid trace cursor key");
+            };
+            let decode =
+                |text: &str| -> Result<String> { Ok(String::from_utf8(hex::decode(text)?)?) };
+            ensure!(decode(trace)? == req.trace_id, "cursor trace mismatch");
+            ensure!(matches!(*kind, "0" | "1"), "invalid cursor node kind");
+            args.extend([
+                ScalarValue::Utf8(Some(decode(source)?)),
+                ScalarValue::Utf8(Some(decode(run)?)),
+                ScalarValue::Int32(Some(kind.parse()?)),
+                ScalarValue::Utf8(Some(decode(id)?)),
+            ]);
+            (
+                "WHERE source_ns > $2 OR (source_ns = $2 AND
+                (run_id > $3 OR (run_id = $3 AND
+                (node_order > $4 OR (node_order = $4 AND id > $5)))))",
+                0,
+            )
+        } else {
+            ("", offset)
+        };
         let sql=format!("SELECT * FROM (
           SELECT source_ns, trace_id, run_id, 0 AS node_order, 'run' AS kind, run_id AS id,
                  parent_run_id AS parent_id, CAST(NULL AS VARCHAR) AS retry_of, status, start_time, end_time, failed_attempts, {revision}
@@ -328,11 +301,11 @@ impl Gateway {
           UNION ALL
           SELECT source_ns, trace_id, run_id, 1, 'attempt', from_id, to_id, retry_of, status, start_time, end_time, NULL, NULL
           FROM trace_edges WHERE trace_id=$1 AND kind='attempt_of')
-          ORDER BY source_ns,run_id,node_order,id LIMIT {} OFFSET {}",req.page_size+1,offset);
+          {resume} ORDER BY source_ns,run_id,node_order,id LIMIT {} OFFSET {skip}",req.page_size+1);
         let batches = ctx
             .sql(&sql)
             .await?
-            .with_param_values(vec![ScalarValue::Utf8(Some(req.trace_id.clone()))])?
+            .with_param_values(args)?
             .collect()
             .await?;
         let mut nodes = rows(&batches)?;
@@ -354,16 +327,33 @@ impl Gateway {
         nodes.truncate(count);
         let more = count < available;
         let next = if more {
-            Some(handles::sign(
-                &self.secret,
-                "trace-v1",
-                &CursorPosition {
-                    trace_id: req.trace_id,
-                    release: release.id,
-                    offset: offset + nodes.len(),
-                    after: None,
-                },
-            )?)
+            let node = nodes.last().context("empty trace page")?;
+            let component = |field: &str| -> Result<String> {
+                Ok(directory::component(
+                    node[field].as_str().context("missing node identity")?,
+                ))
+            };
+            let kind = if node["kind"] == "run" { "0!" } else { "1!" };
+            let key = [
+                component("trace_id")?,
+                component("source_ns")?,
+                component("run_id")?,
+                kind.into(),
+                component("id")?,
+            ]
+            .concat();
+            let mut position = CursorPosition {
+                trace_id: req.trace_id,
+                release: release.id,
+                offset: offset + nodes.len(),
+                after: Some(key),
+            };
+            let mut token = handles::sign(&self.secret, "trace-v1", &position)?;
+            if token.len() > handles::MAX_HANDLE_BYTES {
+                position.after = None;
+                token = handles::sign(&self.secret, "trace-v1", &position)?;
+            }
+            Some(token)
         } else {
             None
         };
@@ -378,41 +368,25 @@ impl Gateway {
         let release = self
             .pin(req.release.as_deref().map(release_id).transpose()?)
             .await?;
-        let node = if release.index_base.is_some() {
-            let key = directory::run_key(&req.trace_id, &req.source_ns, &req.run_id);
-            directory::scan(
-                &self.catalog,
-                self.objects.as_ref(),
-                &release,
-                directory::NODES,
-                &key,
-                &(key.clone() + "\0"),
-                1,
-            )
-            .await?
-            .pop()
-            .map(|(_, v)| v)
+        let revision = if release.id < 0 || release.tables.contains_key(TOOL_ERRORS) {
+            "revision"
         } else {
-            let revision = if release.id < 0 || release.tables.contains_key(TOOL_ERRORS) {
-                "revision"
-            } else {
-                "CAST(NULL AS BIGINT) AS revision"
-            };
-            let sql = format!(
-                "SELECT source_ns,trace_id,run_id,'run' AS kind, run_id AS id,parent_run_id AS parent_id,status,start_time,end_time,failed_attempts,{revision} FROM runs WHERE trace_id=$1 AND source_ns=$2 AND run_id=$3"
-            );
-            let ctx = self.trace_context(&release, &req.trace_id).await?;
-            let args = [req.trace_id, req.source_ns, req.run_id]
-                .map(|v| ScalarValue::Utf8(Some(v)))
-                .to_vec();
-            let batches = ctx
-                .sql(&sql)
-                .await?
-                .with_param_values(args)?
-                .collect()
-                .await?;
-            rows(&batches)?.pop()
+            "CAST(NULL AS BIGINT) AS revision"
         };
+        let sql = format!(
+            "SELECT source_ns,trace_id,run_id,'run' AS kind, run_id AS id,parent_run_id AS parent_id,status,start_time,end_time,failed_attempts,{revision} FROM runs WHERE trace_id=$1 AND source_ns=$2 AND run_id=$3"
+        );
+        let ctx = self.trace_context(&release, &req.trace_id).await?;
+        let args = [req.trace_id, req.source_ns, req.run_id]
+            .map(|v| ScalarValue::Utf8(Some(v)))
+            .to_vec();
+        let batches = ctx
+            .sql(&sql)
+            .await?
+            .with_param_values(args)?
+            .collect()
+            .await?;
+        let node = rows(&batches)?.pop();
         Ok(json!({"release":crate::release_label(release.id),"node":node}))
     }
     fn prepared(&self, bytes: &[u8]) -> Result<Statement> {

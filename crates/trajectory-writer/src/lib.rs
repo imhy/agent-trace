@@ -1,5 +1,6 @@
 //! Materialize a complete, immutable snapshot for a claimed batch cut.
 mod compaction;
+mod indexes;
 pub mod latency;
 pub mod projection;
 mod windows;
@@ -116,11 +117,23 @@ async fn seal(
     remove: Option<Expr>,
     rows: Vec<Value>,
 ) -> Result<TableVersion> {
+    let indexed: &[&str] = match name {
+        "runs" => &["trace_id", "run_id"],
+        "trace_edges" | "events" => &["trace_id"],
+        _ => &[],
+    };
     if let Some(table) = previous
         && remove.is_none()
         && rows.is_empty()
     {
-        return Ok(table.clone());
+        if indexed.is_empty() {
+            return Ok(table.clone());
+        }
+        let dataset = indexes::index_columns(open(storage, table).await?, indexed).await?;
+        return Ok(TableVersion {
+            uri: table.uri.clone(),
+            version: dataset.version_id(),
+        });
     }
     let schema = schema(name);
     let mut decoder = arrow_json::ReaderBuilder::new(schema.clone()).build_decoder()?;
@@ -177,15 +190,17 @@ async fn seal(
                     .await?,
             );
         }
-        return Ok(TableVersion {
-            uri: table.uri.clone(),
-            version: ds.version_id(),
-        });
+        ds.as_ref().clone()
     } else {
         Dataset::write(RecordBatchIterator::new(batches, schema), uri, Some(params)).await?
     };
+    let dataset = if indexed.is_empty() {
+        dataset
+    } else {
+        indexes::index_columns(dataset, indexed).await?
+    };
     Ok(TableVersion {
-        uri: uri.into(),
+        uri: previous.map(|t| t.uri.as_str()).unwrap_or(uri).to_owned(),
         version: dataset.version_id(),
     })
 }
@@ -348,7 +363,7 @@ pub async fn project_once(
     let incremental =
         tables.is_some_and(|tables| TABLES.iter().all(|name| tables.contains_key(*name)));
     if compact && let Some(release) = previous.as_ref().filter(|_| incremental) {
-        let manifest = compaction::compact_tables(storage, &root, &release.tables).await?;
+        let manifest = compaction::compact_tables(catalog, storage, &release.tables).await?;
         stage_lexical(catalog, storage, &manifest["runs"]).await?;
         trajectory_model::crash_checkpoint("after-staging");
         let id = catalog
@@ -462,12 +477,12 @@ pub async fn project_once(
         latency_filter = None;
         quantiles = state.latency.snapshot(project)?;
     }
-    let [old_nodes, old_failures] = if incremental {
-        directory::entries(&prior_runs, &prior_edges)?
+    let old_failures = if incremental {
+        directory::failure_entries(&prior_runs)?
     } else {
         Default::default()
     };
-    let [nodes, failures] = directory::entries(&runs, &edges)?;
+    let failures = directory::failure_entries(&runs)?;
     let store = storage.object_store()?;
     let table = |name: &str| {
         if incremental && !(name == LATENCY && rebuild_latency) {
@@ -517,14 +532,7 @@ pub async fn project_once(
         if directory_base.is_none() {
             return Ok::<_, anyhow::Error>(Vec::new());
         }
-        let (mut pages, failed_pages, order_pages) = tokio::try_join!(
-            directory::pack(
-                store.as_ref(),
-                format!("{root}/nodes"),
-                directory::NODES,
-                old_nodes,
-                nodes
-            ),
+        let (mut pages, order_pages) = tokio::try_join!(
             directory::pack(
                 store.as_ref(),
                 format!("{root}/failures"),
@@ -540,7 +548,6 @@ pub async fn project_once(
                 ordered_after
             )
         )?;
-        pages.extend(failed_pages);
         pages.extend(order_pages);
         Ok(pages)
     };

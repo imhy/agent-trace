@@ -6836,6 +6836,7 @@ dependencies = [
  "futures",
  "hex",
  "lance",
+ "lance-index",
  "lance-io",
  "object_store 0.14.2",
  "serde_json",

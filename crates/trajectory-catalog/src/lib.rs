@@ -88,6 +88,17 @@ impl Catalog {
         self.claim_for_publish(false).await
     }
 
+    /// Ordinary writes stage detached versions. Only maintenance moves a
+    /// table's Lance mainline. Serialize restore and rewrite for this scope.
+    pub async fn lock_compaction(&self) -> Result<sqlx::Transaction<'_, sqlx::Postgres>> {
+        let mut tx = self.0.begin().await?;
+        sqlx::query("SELECT pg_advisory_xact_lock(hashtextextended($1, 0))")
+            .bind(format!("trajectory/compaction/{}", self.1.name()))
+            .execute(&mut *tx)
+            .await?;
+        Ok(tx)
+    }
+
     pub async fn claim_for_publish(&self, compact: bool) -> Result<Option<Claim>> {
         let mut tx = self.0.begin().await?;
         let (previous, generation): (i64, i64) =

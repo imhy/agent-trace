@@ -39,6 +39,15 @@ def collect_nodes(trial, trace, page):
     return nodes
 
 
+def check_trace_index(trial, release):
+    for table in ("runs", "trace_edges"):
+        plan = trial.sql(
+            f"EXPLAIN ANALYZE SELECT run_id FROM {table} WHERE trace_id='long/''trace'", release
+        )["rows"]
+        assert any("ScalarIndexQuery" in row["plan"] and "trace_id_btree" in row["plan"]
+                   for row in plan), plan
+
+
 def check():
     with isolated_stack("stage_f") as config, ExitStack() as stack:
         trial = Trial(*config)
@@ -62,6 +71,8 @@ def check():
         tie = event("tie", "tie", "same", "run.finished", END, status="error")
         trial.accept(batch("higher-partition", 1, tie))
         trial.publish()
+        check_trace_index(trial, "R1")
+        assert trial.admin("SELECT count(*) FROM release_index_page WHERE kind=0") == "0"
         assert trial.cli("run", "tie", "tie")["node"]["status"] == "error"
         assert failed_page(trial, "R1") == [f"run-{i:02}" for i in range(20)]
         first = trial.cli("trace", trace, "--release", "R1", "--page-size", "64")
@@ -151,6 +162,7 @@ def check():
         assert trial.admin("SELECT count(DISTINCT tables->'raw_receipts') "
                            "FROM release WHERE id IN (4,5)") == "2"
         assert collect_nodes(trial, trace, upgraded) == corrected_nodes
+        check_trace_index(trial, "R5")
         assert collect_nodes(trial, trace, trial.cli("trace", trace, "--release", "R5")) == corrected_nodes
         assert trial.cli("run", "pending", "pending", "--release", "R5")["node"] is None
         assert trial.publish() == "Published R6"

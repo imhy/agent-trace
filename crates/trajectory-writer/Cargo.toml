@@ -15,6 +15,7 @@ chrono.workspace = true
 hex.workspace = true
 sha2.workspace = true
 lance.workspace = true
+lance-index = { version = "=14.0.3", default-features = false }
 serde_json.workspace = true
 tokio.workspace = true
 trajectory-adapters = { path = "../trajectory-adapters" }
