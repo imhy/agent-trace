@@ -1,10 +1,10 @@
-//! Native Lance inverted-index comparator on the benchmark's single string-leaf corpus.
+//! Native Lance lexical index comparators on the benchmark's single string-leaf corpus.
 use anyhow::{Context, Result, ensure};
 use arrow_array::{Array, ArrayRef, RecordBatch, RecordBatchIterator, StringArray};
 use lance::{Dataset, index::DatasetIndexExt};
 use lance_index::{
     IndexType,
-    scalar::{FullTextSearchQuery, InvertedIndexParams},
+    scalar::{FullTextSearchQuery, InvertedIndexParams, ScalarIndexParams},
 };
 use serde::Deserialize;
 use serde_json::json;
@@ -40,7 +40,8 @@ async fn main() -> Result<()> {
         .nth(1)
         .context("expected corpus JSON filename")?;
     let corpus: Corpus = serde_json::from_slice(&std::fs::read(input)?)?;
-    if std::env::args().nth(2).as_deref() == Some("--json-kernel") {
+    let mode = std::env::args().nth(2);
+    if mode.as_deref() == Some("--json-kernel") {
         let path = vec!["output".to_owned()];
         let mut runs = vec![];
         let size: usize = corpus.documents.iter().map(String::len).sum();
@@ -89,6 +90,11 @@ async fn main() -> Result<()> {
         );
         return Ok(());
     }
+    ensure!(
+        matches!(mode.as_deref(), None | Some("--ngram")),
+        "unknown index comparator"
+    );
+    let ngram = mode.is_some();
     let mut leaves = Vec::new();
     for doc in &corpus.documents {
         let parsed: serde_json::Value = serde_json::from_str(doc)?;
@@ -114,14 +120,25 @@ async fn main() -> Result<()> {
     let schema = batch.schema();
     let mut ds =
         Dataset::write(RecordBatchIterator::new(vec![Ok(batch)], schema), uri, None).await?;
-    ds.create_index(
-        &["leaf"],
-        IndexType::Inverted,
-        Some("native_terms".into()),
-        &InvertedIndexParams::default(),
-        true,
-    )
-    .await?;
+    if ngram {
+        ds.create_index(
+            &["leaf"],
+            IndexType::NGram,
+            Some("native_grams".into()),
+            &ScalarIndexParams::new("ngram".into()),
+            true,
+        )
+        .await?;
+    } else {
+        ds.create_index(
+            &["leaf"],
+            IndexType::Inverted,
+            Some("native_terms".into()),
+            &InvertedIndexParams::default(),
+            true,
+        )
+        .await?;
+    }
     let build = start.elapsed().as_secs_f64() * 1000.;
     drop(ds);
     let mut results = vec![];
@@ -139,8 +156,14 @@ async fn main() -> Result<()> {
         for iteration in 0..=corpus.repeats {
             let start = Instant::now();
             let mut scan = ds.scan();
-            scan.project(&["id", "leaf"])?
-                .full_text_search(FullTextSearchQuery::new(literal.clone()))?;
+            scan.project(&["id", "leaf"])?;
+            if ngram {
+                use datafusion::functions::string::expr_fn::contains;
+                use datafusion::prelude::{col, lit};
+                scan.filter_expr(contains(col("leaf"), lit(literal.clone())));
+            } else {
+                scan.full_text_search(FullTextSearchQuery::new(literal.clone()))?;
+            }
             let batch = scan.try_into_batch().await?;
             let column = |name| -> Result<&StringArray> {
                 batch
@@ -163,14 +186,19 @@ async fn main() -> Result<()> {
             );
             samples.push(start.elapsed().as_secs_f64() * 1000.);
             if iteration == 0 {
-                explain = scan.explain_plan(false).await?;
+                explain = scan.analyze_plan().await?;
+                let operator = if ngram { "native_grams" } else { "MatchQuery" };
+                ensure!(
+                    explain.contains(operator),
+                    "required index missing from {explain}"
+                );
             }
         }
         results.push(json!({"literal":literal,"matches":expected.len(),"cold_ms":samples[0],"warm_ms":samples[1..],"plan":explain}));
     }
     println!(
         "{}",
-        json!({"backend":"Lance inverted index","boundary":"local dataset scan, residual and ordered IDs","build_ms":build,"queries":results})
+        json!({"backend":if ngram { "Lance NGram index" } else { "Lance inverted index" },"boundary":"local dataset scan, residual and ordered IDs","build_ms":build,"queries":results})
     );
     Ok(())
 }

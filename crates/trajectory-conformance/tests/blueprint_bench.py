@@ -449,11 +449,16 @@ def search(p, index):
             if not index:
                 args.append("--json-kernel")
             native = json.loads(subprocess.check_output(args, text=True))
+            if index:
+                grams = json.loads(subprocess.check_output([*args, "--ngram"], text=True))
+                assert [q["matches"] for q in grams["queries"]] == [q["matches"] for q in native["queries"]]
+
         return {
             "variants": variants,
             "release_build_ms": build,
             "rows": n,
             ("native_lance_comparator" if index else "kernel_comparison"): native,
+            **({"native_ngram_comparator": grams} if index else {}),
             "reference": "pinned Lance residual scan",
             "source_simd_bytes_per_core_s": 12_000_000_000,
             "source_rejection_fraction": 0.98,
