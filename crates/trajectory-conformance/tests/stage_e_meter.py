@@ -8,7 +8,7 @@ from urllib.parse import urlsplit
 
 
 @contextlib.contextmanager
-def query_meter(endpoint):
+def query_meter(endpoint, *, count_path=None):
     upstream = urlsplit(endpoint)
     condition = threading.Condition()
     counts = {"bytes": 0, "gets": 0, "heads": 0, "errors": 0}
@@ -20,6 +20,7 @@ def query_meter(endpoint):
 
         def forward(self):
             nonlocal active
+            measured = count_path is None or count_path(urlsplit(self.path).path)
             with condition:
                 active += 1
             connect = http.client.HTTPSConnection if upstream.scheme == "https" else http.client.HTTPConnection
@@ -37,11 +38,11 @@ def query_meter(endpoint):
                     self.close_connection = True
                 self.end_headers()
                 with condition:
-                    counts["heads" if self.command == "HEAD" else "gets"] += 1
-                    counts["errors"] += int(response.status >= 500)
+                    counts["heads" if self.command == "HEAD" else "gets"] += int(measured)
+                    counts["errors"] += int(measured and response.status >= 500)
                 while data := response.read(64 * 1024):
                     with condition:
-                        counts["bytes"] += len(data)
+                        counts["bytes"] += len(data) if measured else 0
                     self.wfile.write(data)
             finally:
                 conn.close()
