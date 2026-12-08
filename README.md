@@ -111,6 +111,7 @@ Quorum mode needs three additional `trajectory-wal-replica` processes. Give each
 
 | Run | Result |
 | --- | --- |
+| **v0.5 integrated smoke** · 8 December 2026 · `8c14e50` | All 13 enabled query families and nine blueprints passed with Lance `4bb02e1a3`. The two-tenant rehearsal reconciled 9,600 events with zero failed batches across a writer restart. [Smoke report](doc/benchmarks/mvp-v0.5-local-qualification.json) |
 | **v0.5 integrated smoke** · 7 December 2026 · `c2020f8` | All 13 enabled query families and nine blueprints passed. The two-tenant rehearsal reconciled 9,600 distinct events with zero failed batches across a writer restart. Capture ran on Linux and the renderer used an RTX 3060. |
 | **v0.5 scored benchmarks** · 8 December 2026 · `c2020f8` | All 1.8 million events reconciled. P95 visibility was 5.168 s against 5 s. Cold point-planning requests grew 3× and ordered-page bytes grew 5.171× against 2× at 10× history. Eight blueprints produced scored results. E23 stopped after the first trace page. E21 still needs independent replica loss. [Scored report](https://github.com/imhy/agent-trace/blob/a8b2bbb9b870af0dbf629f003e63acf92f8fe6d0/doc/benchmarks/mvp-v0.5-local-qualification.json) |
 | **Production capacity** · Stage O | Pending. The planned trial targets 100,000 logical events/s for 24 hours with 1 PB already retained. |
