@@ -1,0 +1,2399 @@
+{
+  "check": "I02 scoped point planning on retained releases",
+  "date_utc": "2026-12-08",
+  "application_source": "eaca3dc598e15c31590421a831f94ac1f6f36c65",
+  "lance_source": "a5019f15144fa2db337d3374f085078b3186bd81",
+  "baseline_application_source": "8c14e5095fecfba87fbc5baedc715c0c2728a40e",
+  "baseline_lance_source": "4bb02e1a3ca8a366ebeba427b0b0ebfefc2ef378",
+  "baseline_evidence": "stage-f-scale-8c14e50.json",
+  "baseline_evidence_sha256": "485f1152b4d916ed660dbf009df7c02563d6327375a54bfaf5109df288833c96",
+  "replay_build": "Cargo dev, opt-level 0, native debug assertions enabled. This standalone replay ran alongside a separate Lance build. Stage N scores the optimized binaries independently.",
+  "replay_query_sha256": "2c333cdbf6e2394f1b9e9a3eaae577a1a70c3d376e4dc86b92318bccce640447",
+  "method": "Restored the benchmark catalog and reused its immutable Lance objects. Replayed the same 21 producer-ledger trace IDs at both cuts through the public run command. Every response matched its expected release, scope, trace ID, run ID and status. Each plan used ScalarIndexQuery. The range census traces the parcel lookup tr7/p7 between request start and physical-plan readiness.",
+  "manifest_range_census": {
+    "before": {
+      "R181": {
+        "object": "/trajectory/releases/5bfa9c79-3488-4411-8a3c-74a89626e681/runs.lance/_versions/d14125963833827669530.manifest",
+        "sections": {
+          "size": 45713,
+          "manifest": 18743,
+          "message_length": 26950,
+          "indices": 0,
+          "transaction": 17342
+        },
+        "requests": [
+          {
+            "method": "HEAD",
+            "range": null
+          },
+          {
+            "method": "GET",
+            "range": "bytes=0-45712"
+          }
+        ]
+      },
+      "R1777": {
+        "object": "/trajectory/releases/5bfa9c79-3488-4411-8a3c-74a89626e681/runs.lance/_versions/d16781279188397787888.manifest",
+        "sections": {
+          "size": 272310,
+          "manifest": 18708,
+          "message_length": 253582,
+          "indices": 0,
+          "transaction": 17302
+        },
+        "requests": [
+          {
+            "method": "HEAD",
+            "range": null
+          },
+          {
+            "method": "GET",
+            "range": "bytes=206774-272309"
+          },
+          {
+            "method": "GET",
+            "range": "bytes=18708-84243"
+          },
+          {
+            "method": "GET",
+            "range": "bytes=84244-272293"
+          },
+          {
+            "method": "HEAD",
+            "range": null
+          },
+          {
+            "method": "GET",
+            "range": "bytes=0-65535"
+          }
+        ]
+      }
+    },
+    "after": {
+      "R181": {
+        "object": "/trajectory/releases/5bfa9c79-3488-4411-8a3c-74a89626e681/runs.lance/_versions/d14125963833827669530.manifest",
+        "sections": {
+          "size": 45713,
+          "manifest": 18743,
+          "message_length": 26950,
+          "indices": 0,
+          "transaction": 17342
+        },
+        "requests": [
+          {
+            "method": "HEAD",
+            "range": null
+          },
+          {
+            "method": "GET",
+            "range": "bytes=0-45712"
+          }
+        ]
+      },
+      "R1777": {
+        "object": "/trajectory/releases/5bfa9c79-3488-4411-8a3c-74a89626e681/runs.lance/_versions/d16781279188397787888.manifest",
+        "sections": {
+          "size": 272310,
+          "manifest": 18708,
+          "message_length": 253582,
+          "indices": 0,
+          "transaction": 17302
+        },
+        "requests": [
+          {
+            "method": "HEAD",
+            "range": null
+          },
+          {
+            "method": "GET",
+            "range": "bytes=206774-272309"
+          },
+          {
+            "method": "GET",
+            "range": "bytes=0-206773"
+          }
+        ]
+      }
+    }
+  },
+  "point_lookup": {
+    "releases": {
+      "small": "R181",
+      "large": "R1777"
+    },
+    "traces": 21,
+    "plans": {
+      "small": "ProjectionExec: expr=[source_ns@0 as source_ns, trace_id@1 as trace_id, run_id@2 as run_id, run as kind, run_id@2 as id, parent_run_id@8 as parent_id, status@9 as status, start_time@3 as start_time, end_time@4 as end_time, failed_attempts@5 as failed_attempts, revision@6 as revision], metrics=[output_rows=1, elapsed_compute=58.47\u00b5s, output_bytes=317.0 B, output_batches=1, expr_0_eval_time=3.47\u00b5s, expr_10_eval_time=441ns, expr_1_eval_time=330ns, expr_2_eval_time=311ns, expr_3_eval_time=19.74\u00b5s, expr_4_eval_time=631ns, expr_5_eval_time=511ns, expr_6_eval_time=531ns, expr_7_eval_time=450ns, expr_8_eval_time=391ns, expr_9_eval_time=481ns]\n  LanceRead: uri=releases/5bfa9c79-3488-4411-8a3c-74a89626e681/runs.lance/data, projection=[parent_run_id, status], source=stream(_rowid), metrics=[output_rows=1, elapsed_compute=76.57\u00b5s, output_bytes=253.0 B, output_batches=1, fragments_scanned=1, ranges_scanned=1, rows_scanned=1, bytes_read=22, iops=1, requests=1]\n    LanceRead: uri=releases/5bfa9c79-3488-4411-8a3c-74a89626e681/runs.lance/data, projection=[source_ns, trace_id, run_id, start_time, end_time, failed_attempts, revision], num_fragments=181, range_before=None, range_after=None, row_id=true, row_addr=false, full_filter=trace_id = Utf8(\"tr7\") AND source_ns = Utf8(\"native\") AND run_id = Utf8(\"p7\"), refine_filter=source_ns = Utf8(\"native\"), metrics=[output_rows=1, elapsed_compute=5.26ms, output_bytes=0.0 B, output_batches=0, fragments_scanned=1, ranges_scanned=1, rows_scanned=1, bytes_read=6.40 K, iops=2, requests=2, task_wait_time=5.26ms]\n      CooperativeExec, metrics=[]\n        ScalarIndexQuery: query=AND([trace_id = tr7]@trace_id_btree(BTree),[run_id = p7]@run_id_btree(BTree)), metrics=[output_rows=2, elapsed_compute=59.08ms, output_bytes=5.2 KB, output_batches=2, index_cache_hits=0, index_cache_misses=2, index_comparisons=6.18 K, indices_loaded=26, membership_pages_checked=0, membership_pages_skipped=0, parts_loaded=2, bytes_read=0, iops=0, requests=0, index_cpu_queue_wait_time=1ns, index_distance_topk_time=1ns, index_open_time=1ns, index_partition_load_time=1ns, index_partition_prepare_time=1ns, index_prefilter_wait_time=1ns, index_query_prepare_time=1ns, index_result_materialize_time=1ns, index_search_time=1ns, search_time=66.92ms, serialization_time=96.16\u00b5s]\n",
+      "large": "ProjectionExec: expr=[source_ns@0 as source_ns, trace_id@1 as trace_id, run_id@2 as run_id, run as kind, run_id@2 as id, parent_run_id@8 as parent_id, status@9 as status, start_time@3 as start_time, end_time@4 as end_time, failed_attempts@5 as failed_attempts, revision@6 as revision], metrics=[output_rows=1, elapsed_compute=52.98\u00b5s, output_bytes=317.0 B, output_batches=1, expr_0_eval_time=3.32\u00b5s, expr_10_eval_time=301ns, expr_1_eval_time=371ns, expr_2_eval_time=481ns, expr_3_eval_time=17.54\u00b5s, expr_4_eval_time=481ns, expr_5_eval_time=351ns, expr_6_eval_time=311ns, expr_7_eval_time=380ns, expr_8_eval_time=321ns, expr_9_eval_time=380ns]\n  LanceRead: uri=releases/5bfa9c79-3488-4411-8a3c-74a89626e681/runs.lance/data, projection=[parent_run_id, status], source=stream(_rowid), metrics=[output_rows=1, elapsed_compute=72.69\u00b5s, output_bytes=253.0 B, output_batches=1, fragments_scanned=1, ranges_scanned=1, rows_scanned=1, bytes_read=22, iops=1, requests=1]\n    LanceRead: uri=releases/5bfa9c79-3488-4411-8a3c-74a89626e681/runs.lance/data, projection=[source_ns, trace_id, run_id, start_time, end_time, failed_attempts, revision], num_fragments=1777, range_before=None, range_after=None, row_id=true, row_addr=false, full_filter=trace_id = Utf8(\"tr7\") AND source_ns = Utf8(\"native\") AND run_id = Utf8(\"p7\"), refine_filter=source_ns = Utf8(\"native\"), metrics=[output_rows=1, elapsed_compute=5.68ms, output_bytes=0.0 B, output_batches=0, fragments_scanned=1, ranges_scanned=1, rows_scanned=1, bytes_read=6.40 K, iops=2, requests=2, task_wait_time=5.68ms]\n      CooperativeExec, metrics=[]\n        ScalarIndexQuery: query=AND([trace_id = tr7]@trace_id_btree(BTree),[run_id = p7]@run_id_btree(BTree)), metrics=[output_rows=2, elapsed_compute=53.52ms, output_bytes=7.7 KB, output_batches=2, index_cache_hits=0, index_cache_misses=2, index_comparisons=1.95 K, indices_loaded=26, membership_pages_checked=0, membership_pages_skipped=0, parts_loaded=2, bytes_read=0, iops=0, requests=0, index_cpu_queue_wait_time=1ns, index_distance_topk_time=1ns, index_open_time=1ns, index_partition_load_time=1ns, index_partition_prepare_time=1ns, index_prefilter_wait_time=1ns, index_query_prepare_time=1ns, index_result_materialize_time=1ns, index_search_time=1ns, search_time=57.92ms, serialization_time=301.14\u00b5s]\n"
+    },
+    "samples": [
+      {
+        "source_ns": "native",
+        "trace_id": "tr7",
+        "run_id": "p7",
+        "cut": "small",
+        "mode": "direct",
+        "phase": "cold",
+        "planning_ms": 61.271455
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "tr7",
+        "run_id": "p7",
+        "cut": "small",
+        "mode": "direct",
+        "phase": "warm",
+        "planning_ms": 20.027229000000002
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "tr7",
+        "run_id": "p7",
+        "cut": "small",
+        "mode": "metered",
+        "phase": "cold",
+        "planning_requests": 2,
+        "get": 38,
+        "head": 1,
+        "list": 0,
+        "list_prefixes": [],
+        "objects": 31,
+        "response_bytes": 430430
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "tr7",
+        "run_id": "p7",
+        "cut": "small",
+        "mode": "metered",
+        "phase": "warm",
+        "planning_requests": 0,
+        "get": 0,
+        "head": 0,
+        "list": 0,
+        "list_prefixes": [],
+        "objects": 0,
+        "response_bytes": 0
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "tr7",
+        "run_id": "p7",
+        "cut": "large",
+        "mode": "direct",
+        "phase": "cold",
+        "planning_ms": 110.069611
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "tr7",
+        "run_id": "p7",
+        "cut": "large",
+        "mode": "direct",
+        "phase": "warm",
+        "planning_ms": 24.662639
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "tr7",
+        "run_id": "p7",
+        "cut": "large",
+        "mode": "metered",
+        "phase": "cold",
+        "planning_requests": 3,
+        "get": 41,
+        "head": 1,
+        "list": 0,
+        "list_prefixes": [],
+        "objects": 31,
+        "response_bytes": 489640
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "tr7",
+        "run_id": "p7",
+        "cut": "large",
+        "mode": "metered",
+        "phase": "warm",
+        "planning_requests": 0,
+        "get": 0,
+        "head": 0,
+        "list": 0,
+        "list_prefixes": [],
+        "objects": 0,
+        "response_bytes": 0
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "generated-trace-1294",
+        "run_id": "generated-run-1294",
+        "cut": "large",
+        "mode": "direct",
+        "phase": "cold",
+        "planning_ms": 116.357158
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "generated-trace-1294",
+        "run_id": "generated-run-1294",
+        "cut": "large",
+        "mode": "direct",
+        "phase": "warm",
+        "planning_ms": 24.360725
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "generated-trace-1294",
+        "run_id": "generated-run-1294",
+        "cut": "large",
+        "mode": "metered",
+        "phase": "cold",
+        "planning_requests": 3,
+        "get": 54,
+        "head": 1,
+        "list": 0,
+        "list_prefixes": [],
+        "objects": 33,
+        "response_bytes": 1033243
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "generated-trace-1294",
+        "run_id": "generated-run-1294",
+        "cut": "large",
+        "mode": "metered",
+        "phase": "warm",
+        "planning_requests": 0,
+        "get": 2,
+        "head": 0,
+        "list": 0,
+        "list_prefixes": [],
+        "objects": 1,
+        "response_bytes": 58960
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "generated-trace-1294",
+        "run_id": "generated-run-1294",
+        "cut": "small",
+        "mode": "direct",
+        "phase": "cold",
+        "planning_ms": 68.267886
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "generated-trace-1294",
+        "run_id": "generated-run-1294",
+        "cut": "small",
+        "mode": "direct",
+        "phase": "warm",
+        "planning_ms": 30.511732
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "generated-trace-1294",
+        "run_id": "generated-run-1294",
+        "cut": "small",
+        "mode": "metered",
+        "phase": "cold",
+        "planning_requests": 2,
+        "get": 43,
+        "head": 1,
+        "list": 0,
+        "list_prefixes": [],
+        "objects": 31,
+        "response_bytes": 516473
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "generated-trace-1294",
+        "run_id": "generated-run-1294",
+        "cut": "small",
+        "mode": "metered",
+        "phase": "warm",
+        "planning_requests": 0,
+        "get": 2,
+        "head": 0,
+        "list": 0,
+        "list_prefixes": [],
+        "objects": 1,
+        "response_bytes": 58960
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "generated-trace-1530",
+        "run_id": "generated-run-1530",
+        "cut": "small",
+        "mode": "direct",
+        "phase": "cold",
+        "planning_ms": 101.502258
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "generated-trace-1530",
+        "run_id": "generated-run-1530",
+        "cut": "small",
+        "mode": "direct",
+        "phase": "warm",
+        "planning_ms": 17.430359
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "generated-trace-1530",
+        "run_id": "generated-run-1530",
+        "cut": "small",
+        "mode": "metered",
+        "phase": "cold",
+        "planning_requests": 2,
+        "get": 43,
+        "head": 1,
+        "list": 0,
+        "list_prefixes": [],
+        "objects": 31,
+        "response_bytes": 508511
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "generated-trace-1530",
+        "run_id": "generated-run-1530",
+        "cut": "small",
+        "mode": "metered",
+        "phase": "warm",
+        "planning_requests": 0,
+        "get": 2,
+        "head": 0,
+        "list": 0,
+        "list_prefixes": [],
+        "objects": 1,
+        "response_bytes": 57232
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "generated-trace-1530",
+        "run_id": "generated-run-1530",
+        "cut": "large",
+        "mode": "direct",
+        "phase": "cold",
+        "planning_ms": 136.598683
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "generated-trace-1530",
+        "run_id": "generated-run-1530",
+        "cut": "large",
+        "mode": "direct",
+        "phase": "warm",
+        "planning_ms": 44.639782000000004
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "generated-trace-1530",
+        "run_id": "generated-run-1530",
+        "cut": "large",
+        "mode": "metered",
+        "phase": "cold",
+        "planning_requests": 3,
+        "get": 54,
+        "head": 1,
+        "list": 0,
+        "list_prefixes": [],
+        "objects": 33,
+        "response_bytes": 1028017
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "generated-trace-1530",
+        "run_id": "generated-run-1530",
+        "cut": "large",
+        "mode": "metered",
+        "phase": "warm",
+        "planning_requests": 0,
+        "get": 2,
+        "head": 0,
+        "list": 0,
+        "list_prefixes": [],
+        "objects": 1,
+        "response_bytes": 57232
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "generated-trace-1649",
+        "run_id": "generated-run-1649",
+        "cut": "large",
+        "mode": "direct",
+        "phase": "cold",
+        "planning_ms": 133.970303
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "generated-trace-1649",
+        "run_id": "generated-run-1649",
+        "cut": "large",
+        "mode": "direct",
+        "phase": "warm",
+        "planning_ms": 42.454674
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "generated-trace-1649",
+        "run_id": "generated-run-1649",
+        "cut": "large",
+        "mode": "metered",
+        "phase": "cold",
+        "planning_requests": 3,
+        "get": 54,
+        "head": 1,
+        "list": 0,
+        "list_prefixes": [],
+        "objects": 33,
+        "response_bytes": 1032553
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "generated-trace-1649",
+        "run_id": "generated-run-1649",
+        "cut": "large",
+        "mode": "metered",
+        "phase": "warm",
+        "planning_requests": 0,
+        "get": 2,
+        "head": 0,
+        "list": 0,
+        "list_prefixes": [],
+        "objects": 1,
+        "response_bytes": 61024
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "generated-trace-1649",
+        "run_id": "generated-run-1649",
+        "cut": "small",
+        "mode": "direct",
+        "phase": "cold",
+        "planning_ms": 67.536478
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "generated-trace-1649",
+        "run_id": "generated-run-1649",
+        "cut": "small",
+        "mode": "direct",
+        "phase": "warm",
+        "planning_ms": 27.43431
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "generated-trace-1649",
+        "run_id": "generated-run-1649",
+        "cut": "small",
+        "mode": "metered",
+        "phase": "cold",
+        "planning_requests": 2,
+        "get": 53,
+        "head": 1,
+        "list": 0,
+        "list_prefixes": [],
+        "objects": 33,
+        "response_bytes": 774903
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "generated-trace-1649",
+        "run_id": "generated-run-1649",
+        "cut": "small",
+        "mode": "metered",
+        "phase": "warm",
+        "planning_requests": 0,
+        "get": 2,
+        "head": 0,
+        "list": 0,
+        "list_prefixes": [],
+        "objects": 1,
+        "response_bytes": 61024
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "generated-trace-4468",
+        "run_id": "generated-run-4468",
+        "cut": "small",
+        "mode": "direct",
+        "phase": "cold",
+        "planning_ms": 87.22799
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "generated-trace-4468",
+        "run_id": "generated-run-4468",
+        "cut": "small",
+        "mode": "direct",
+        "phase": "warm",
+        "planning_ms": 28.548314
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "generated-trace-4468",
+        "run_id": "generated-run-4468",
+        "cut": "small",
+        "mode": "metered",
+        "phase": "cold",
+        "planning_requests": 2,
+        "get": 45,
+        "head": 1,
+        "list": 0,
+        "list_prefixes": [],
+        "objects": 33,
+        "response_bytes": 528029
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "generated-trace-4468",
+        "run_id": "generated-run-4468",
+        "cut": "small",
+        "mode": "metered",
+        "phase": "warm",
+        "planning_requests": 0,
+        "get": 2,
+        "head": 0,
+        "list": 0,
+        "list_prefixes": [],
+        "objects": 1,
+        "response_bytes": 61600
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "generated-trace-4468",
+        "run_id": "generated-run-4468",
+        "cut": "large",
+        "mode": "direct",
+        "phase": "cold",
+        "planning_ms": 92.886471
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "generated-trace-4468",
+        "run_id": "generated-run-4468",
+        "cut": "large",
+        "mode": "direct",
+        "phase": "warm",
+        "planning_ms": 25.173838
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "generated-trace-4468",
+        "run_id": "generated-run-4468",
+        "cut": "large",
+        "mode": "metered",
+        "phase": "cold",
+        "planning_requests": 3,
+        "get": 46,
+        "head": 1,
+        "list": 0,
+        "list_prefixes": [],
+        "objects": 33,
+        "response_bytes": 835475
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "generated-trace-4468",
+        "run_id": "generated-run-4468",
+        "cut": "large",
+        "mode": "metered",
+        "phase": "warm",
+        "planning_requests": 0,
+        "get": 2,
+        "head": 0,
+        "list": 0,
+        "list_prefixes": [],
+        "objects": 1,
+        "response_bytes": 61600
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "generated-trace-4797",
+        "run_id": "generated-run-4797",
+        "cut": "large",
+        "mode": "direct",
+        "phase": "cold",
+        "planning_ms": 118.19729099999999
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "generated-trace-4797",
+        "run_id": "generated-run-4797",
+        "cut": "large",
+        "mode": "direct",
+        "phase": "warm",
+        "planning_ms": 40.214832
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "generated-trace-4797",
+        "run_id": "generated-run-4797",
+        "cut": "large",
+        "mode": "metered",
+        "phase": "cold",
+        "planning_requests": 3,
+        "get": 44,
+        "head": 1,
+        "list": 0,
+        "list_prefixes": [],
+        "objects": 31,
+        "response_bytes": 761569
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "generated-trace-4797",
+        "run_id": "generated-run-4797",
+        "cut": "large",
+        "mode": "metered",
+        "phase": "warm",
+        "planning_requests": 0,
+        "get": 2,
+        "head": 0,
+        "list": 0,
+        "list_prefixes": [],
+        "objects": 1,
+        "response_bytes": 58448
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "generated-trace-4797",
+        "run_id": "generated-run-4797",
+        "cut": "small",
+        "mode": "direct",
+        "phase": "cold",
+        "planning_ms": 96.281536
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "generated-trace-4797",
+        "run_id": "generated-run-4797",
+        "cut": "small",
+        "mode": "direct",
+        "phase": "warm",
+        "planning_ms": 23.478921
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "generated-trace-4797",
+        "run_id": "generated-run-4797",
+        "cut": "small",
+        "mode": "metered",
+        "phase": "cold",
+        "planning_requests": 2,
+        "get": 43,
+        "head": 1,
+        "list": 0,
+        "list_prefixes": [],
+        "objects": 31,
+        "response_bytes": 507519
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "generated-trace-4797",
+        "run_id": "generated-run-4797",
+        "cut": "small",
+        "mode": "metered",
+        "phase": "warm",
+        "planning_requests": 0,
+        "get": 2,
+        "head": 0,
+        "list": 0,
+        "list_prefixes": [],
+        "objects": 1,
+        "response_bytes": 58448
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "generated-trace-5242",
+        "run_id": "generated-run-5242",
+        "cut": "small",
+        "mode": "direct",
+        "phase": "cold",
+        "planning_ms": 96.69846799999999
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "generated-trace-5242",
+        "run_id": "generated-run-5242",
+        "cut": "small",
+        "mode": "direct",
+        "phase": "warm",
+        "planning_ms": 26.863246
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "generated-trace-5242",
+        "run_id": "generated-run-5242",
+        "cut": "small",
+        "mode": "metered",
+        "phase": "cold",
+        "planning_requests": 2,
+        "get": 43,
+        "head": 1,
+        "list": 0,
+        "list_prefixes": [],
+        "objects": 31,
+        "response_bytes": 506497
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "generated-trace-5242",
+        "run_id": "generated-run-5242",
+        "cut": "small",
+        "mode": "metered",
+        "phase": "warm",
+        "planning_requests": 0,
+        "get": 2,
+        "head": 0,
+        "list": 0,
+        "list_prefixes": [],
+        "objects": 1,
+        "response_bytes": 57936
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "generated-trace-5242",
+        "run_id": "generated-run-5242",
+        "cut": "large",
+        "mode": "direct",
+        "phase": "cold",
+        "planning_ms": 127.99923799999999
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "generated-trace-5242",
+        "run_id": "generated-run-5242",
+        "cut": "large",
+        "mode": "direct",
+        "phase": "warm",
+        "planning_ms": 23.930288
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "generated-trace-5242",
+        "run_id": "generated-run-5242",
+        "cut": "large",
+        "mode": "metered",
+        "phase": "cold",
+        "planning_requests": 3,
+        "get": 44,
+        "head": 1,
+        "list": 0,
+        "list_prefixes": [],
+        "objects": 31,
+        "response_bytes": 760243
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "generated-trace-5242",
+        "run_id": "generated-run-5242",
+        "cut": "large",
+        "mode": "metered",
+        "phase": "warm",
+        "planning_requests": 0,
+        "get": 2,
+        "head": 0,
+        "list": 0,
+        "list_prefixes": [],
+        "objects": 1,
+        "response_bytes": 57936
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "generated-trace-5716",
+        "run_id": "generated-run-5716",
+        "cut": "large",
+        "mode": "direct",
+        "phase": "cold",
+        "planning_ms": 80.554451
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "generated-trace-5716",
+        "run_id": "generated-run-5716",
+        "cut": "large",
+        "mode": "direct",
+        "phase": "warm",
+        "planning_ms": 24.049344
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "generated-trace-5716",
+        "run_id": "generated-run-5716",
+        "cut": "large",
+        "mode": "metered",
+        "phase": "cold",
+        "planning_requests": 3,
+        "get": 44,
+        "head": 1,
+        "list": 0,
+        "list_prefixes": [],
+        "objects": 31,
+        "response_bytes": 763145
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "generated-trace-5716",
+        "run_id": "generated-run-5716",
+        "cut": "large",
+        "mode": "metered",
+        "phase": "warm",
+        "planning_requests": 0,
+        "get": 2,
+        "head": 0,
+        "list": 0,
+        "list_prefixes": [],
+        "objects": 1,
+        "response_bytes": 60640
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "generated-trace-5716",
+        "run_id": "generated-run-5716",
+        "cut": "small",
+        "mode": "direct",
+        "phase": "cold",
+        "planning_ms": 95.47370299999999
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "generated-trace-5716",
+        "run_id": "generated-run-5716",
+        "cut": "small",
+        "mode": "direct",
+        "phase": "warm",
+        "planning_ms": 16.487619
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "generated-trace-5716",
+        "run_id": "generated-run-5716",
+        "cut": "small",
+        "mode": "metered",
+        "phase": "cold",
+        "planning_requests": 2,
+        "get": 43,
+        "head": 1,
+        "list": 0,
+        "list_prefixes": [],
+        "objects": 31,
+        "response_bytes": 508815
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "generated-trace-5716",
+        "run_id": "generated-run-5716",
+        "cut": "small",
+        "mode": "metered",
+        "phase": "warm",
+        "planning_requests": 0,
+        "get": 2,
+        "head": 0,
+        "list": 0,
+        "list_prefixes": [],
+        "objects": 1,
+        "response_bytes": 60640
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "generated-trace-7145",
+        "run_id": "generated-run-7145",
+        "cut": "small",
+        "mode": "direct",
+        "phase": "cold",
+        "planning_ms": 89.798179
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "generated-trace-7145",
+        "run_id": "generated-run-7145",
+        "cut": "small",
+        "mode": "direct",
+        "phase": "warm",
+        "planning_ms": 16.485686
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "generated-trace-7145",
+        "run_id": "generated-run-7145",
+        "cut": "small",
+        "mode": "metered",
+        "phase": "cold",
+        "planning_requests": 2,
+        "get": 43,
+        "head": 1,
+        "list": 0,
+        "list_prefixes": [],
+        "objects": 31,
+        "response_bytes": 510097
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "generated-trace-7145",
+        "run_id": "generated-run-7145",
+        "cut": "small",
+        "mode": "metered",
+        "phase": "warm",
+        "planning_requests": 0,
+        "get": 2,
+        "head": 0,
+        "list": 0,
+        "list_prefixes": [],
+        "objects": 1,
+        "response_bytes": 61280
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "generated-trace-7145",
+        "run_id": "generated-run-7145",
+        "cut": "large",
+        "mode": "direct",
+        "phase": "cold",
+        "planning_ms": 128.0369
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "generated-trace-7145",
+        "run_id": "generated-run-7145",
+        "cut": "large",
+        "mode": "direct",
+        "phase": "warm",
+        "planning_ms": 38.775029
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "generated-trace-7145",
+        "run_id": "generated-run-7145",
+        "cut": "large",
+        "mode": "metered",
+        "phase": "cold",
+        "planning_requests": 3,
+        "get": 44,
+        "head": 1,
+        "list": 0,
+        "list_prefixes": [],
+        "objects": 31,
+        "response_bytes": 765267
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "generated-trace-7145",
+        "run_id": "generated-run-7145",
+        "cut": "large",
+        "mode": "metered",
+        "phase": "warm",
+        "planning_requests": 0,
+        "get": 2,
+        "head": 0,
+        "list": 0,
+        "list_prefixes": [],
+        "objects": 1,
+        "response_bytes": 61280
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "generated-trace-11188",
+        "run_id": "generated-run-11188",
+        "cut": "large",
+        "mode": "direct",
+        "phase": "cold",
+        "planning_ms": 111.816276
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "generated-trace-11188",
+        "run_id": "generated-run-11188",
+        "cut": "large",
+        "mode": "direct",
+        "phase": "warm",
+        "planning_ms": 25.369059999999998
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "generated-trace-11188",
+        "run_id": "generated-run-11188",
+        "cut": "large",
+        "mode": "metered",
+        "phase": "cold",
+        "planning_requests": 3,
+        "get": 44,
+        "head": 1,
+        "list": 0,
+        "list_prefixes": [],
+        "objects": 31,
+        "response_bytes": 771401
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "generated-trace-11188",
+        "run_id": "generated-run-11188",
+        "cut": "large",
+        "mode": "metered",
+        "phase": "warm",
+        "planning_requests": 0,
+        "get": 2,
+        "head": 0,
+        "list": 0,
+        "list_prefixes": [],
+        "objects": 1,
+        "response_bytes": 63776
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "generated-trace-11188",
+        "run_id": "generated-run-11188",
+        "cut": "small",
+        "mode": "direct",
+        "phase": "cold",
+        "planning_ms": 71.979052
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "generated-trace-11188",
+        "run_id": "generated-run-11188",
+        "cut": "small",
+        "mode": "direct",
+        "phase": "warm",
+        "planning_ms": 15.873192000000001
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "generated-trace-11188",
+        "run_id": "generated-run-11188",
+        "cut": "small",
+        "mode": "metered",
+        "phase": "cold",
+        "planning_requests": 2,
+        "get": 43,
+        "head": 1,
+        "list": 0,
+        "list_prefixes": [],
+        "objects": 31,
+        "response_bytes": 523015
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "generated-trace-11188",
+        "run_id": "generated-run-11188",
+        "cut": "small",
+        "mode": "metered",
+        "phase": "warm",
+        "planning_requests": 0,
+        "get": 2,
+        "head": 0,
+        "list": 0,
+        "list_prefixes": [],
+        "objects": 1,
+        "response_bytes": 63776
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "generated-trace-11447",
+        "run_id": "generated-run-11447",
+        "cut": "small",
+        "mode": "direct",
+        "phase": "cold",
+        "planning_ms": 52.768714
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "generated-trace-11447",
+        "run_id": "generated-run-11447",
+        "cut": "small",
+        "mode": "direct",
+        "phase": "warm",
+        "planning_ms": 16.098431
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "generated-trace-11447",
+        "run_id": "generated-run-11447",
+        "cut": "small",
+        "mode": "metered",
+        "phase": "cold",
+        "planning_requests": 2,
+        "get": 43,
+        "head": 1,
+        "list": 0,
+        "list_prefixes": [],
+        "objects": 31,
+        "response_bytes": 519817
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "generated-trace-11447",
+        "run_id": "generated-run-11447",
+        "cut": "small",
+        "mode": "metered",
+        "phase": "warm",
+        "planning_requests": 0,
+        "get": 2,
+        "head": 0,
+        "list": 0,
+        "list_prefixes": [],
+        "objects": 1,
+        "response_bytes": 62176
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "generated-trace-11447",
+        "run_id": "generated-run-11447",
+        "cut": "large",
+        "mode": "direct",
+        "phase": "cold",
+        "planning_ms": 110.410148
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "generated-trace-11447",
+        "run_id": "generated-run-11447",
+        "cut": "large",
+        "mode": "direct",
+        "phase": "warm",
+        "planning_ms": 24.270995
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "generated-trace-11447",
+        "run_id": "generated-run-11447",
+        "cut": "large",
+        "mode": "metered",
+        "phase": "cold",
+        "planning_requests": 3,
+        "get": 44,
+        "head": 1,
+        "list": 0,
+        "list_prefixes": [],
+        "objects": 31,
+        "response_bytes": 768203
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "generated-trace-11447",
+        "run_id": "generated-run-11447",
+        "cut": "large",
+        "mode": "metered",
+        "phase": "warm",
+        "planning_requests": 0,
+        "get": 2,
+        "head": 0,
+        "list": 0,
+        "list_prefixes": [],
+        "objects": 1,
+        "response_bytes": 62176
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "generated-trace-12531",
+        "run_id": "generated-run-12531",
+        "cut": "large",
+        "mode": "direct",
+        "phase": "cold",
+        "planning_ms": 128.137571
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "generated-trace-12531",
+        "run_id": "generated-run-12531",
+        "cut": "large",
+        "mode": "direct",
+        "phase": "warm",
+        "planning_ms": 23.919618
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "generated-trace-12531",
+        "run_id": "generated-run-12531",
+        "cut": "large",
+        "mode": "metered",
+        "phase": "cold",
+        "planning_requests": 3,
+        "get": 44,
+        "head": 1,
+        "list": 0,
+        "list_prefixes": [],
+        "objects": 31,
+        "response_bytes": 766049
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "generated-trace-12531",
+        "run_id": "generated-run-12531",
+        "cut": "large",
+        "mode": "metered",
+        "phase": "warm",
+        "planning_requests": 0,
+        "get": 2,
+        "head": 0,
+        "list": 0,
+        "list_prefixes": [],
+        "objects": 1,
+        "response_bytes": 59536
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "generated-trace-12531",
+        "run_id": "generated-run-12531",
+        "cut": "small",
+        "mode": "direct",
+        "phase": "cold",
+        "planning_ms": 73.676294
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "generated-trace-12531",
+        "run_id": "generated-run-12531",
+        "cut": "small",
+        "mode": "direct",
+        "phase": "warm",
+        "planning_ms": 16.432404000000002
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "generated-trace-12531",
+        "run_id": "generated-run-12531",
+        "cut": "small",
+        "mode": "metered",
+        "phase": "cold",
+        "planning_requests": 2,
+        "get": 43,
+        "head": 1,
+        "list": 0,
+        "list_prefixes": [],
+        "objects": 31,
+        "response_bytes": 517751
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "generated-trace-12531",
+        "run_id": "generated-run-12531",
+        "cut": "small",
+        "mode": "metered",
+        "phase": "warm",
+        "planning_requests": 0,
+        "get": 2,
+        "head": 0,
+        "list": 0,
+        "list_prefixes": [],
+        "objects": 1,
+        "response_bytes": 59536
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "generated-trace-14092",
+        "run_id": "generated-run-14092",
+        "cut": "small",
+        "mode": "direct",
+        "phase": "cold",
+        "planning_ms": 72.30608299999999
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "generated-trace-14092",
+        "run_id": "generated-run-14092",
+        "cut": "small",
+        "mode": "direct",
+        "phase": "warm",
+        "planning_ms": 18.862047
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "generated-trace-14092",
+        "run_id": "generated-run-14092",
+        "cut": "small",
+        "mode": "metered",
+        "phase": "cold",
+        "planning_requests": 2,
+        "get": 43,
+        "head": 1,
+        "list": 0,
+        "list_prefixes": [],
+        "objects": 31,
+        "response_bytes": 517855
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "generated-trace-14092",
+        "run_id": "generated-run-14092",
+        "cut": "small",
+        "mode": "metered",
+        "phase": "warm",
+        "planning_requests": 0,
+        "get": 2,
+        "head": 0,
+        "list": 0,
+        "list_prefixes": [],
+        "objects": 1,
+        "response_bytes": 61840
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "generated-trace-14092",
+        "run_id": "generated-run-14092",
+        "cut": "large",
+        "mode": "direct",
+        "phase": "cold",
+        "planning_ms": 103.101112
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "generated-trace-14092",
+        "run_id": "generated-run-14092",
+        "cut": "large",
+        "mode": "direct",
+        "phase": "warm",
+        "planning_ms": 42.43124
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "generated-trace-14092",
+        "run_id": "generated-run-14092",
+        "cut": "large",
+        "mode": "metered",
+        "phase": "cold",
+        "planning_requests": 3,
+        "get": 54,
+        "head": 1,
+        "list": 0,
+        "list_prefixes": [],
+        "objects": 33,
+        "response_bytes": 1039153
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "generated-trace-14092",
+        "run_id": "generated-run-14092",
+        "cut": "large",
+        "mode": "metered",
+        "phase": "warm",
+        "planning_requests": 0,
+        "get": 2,
+        "head": 0,
+        "list": 0,
+        "list_prefixes": [],
+        "objects": 1,
+        "response_bytes": 61840
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "generated-trace-21600",
+        "run_id": "generated-run-21600",
+        "cut": "large",
+        "mode": "direct",
+        "phase": "cold",
+        "planning_ms": 94.85584
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "generated-trace-21600",
+        "run_id": "generated-run-21600",
+        "cut": "large",
+        "mode": "direct",
+        "phase": "warm",
+        "planning_ms": 26.961152
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "generated-trace-21600",
+        "run_id": "generated-run-21600",
+        "cut": "large",
+        "mode": "metered",
+        "phase": "cold",
+        "planning_requests": 3,
+        "get": 54,
+        "head": 1,
+        "list": 0,
+        "list_prefixes": [],
+        "objects": 33,
+        "response_bytes": 1030251
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "generated-trace-21600",
+        "run_id": "generated-run-21600",
+        "cut": "large",
+        "mode": "metered",
+        "phase": "warm",
+        "planning_requests": 0,
+        "get": 2,
+        "head": 0,
+        "list": 0,
+        "list_prefixes": [],
+        "objects": 1,
+        "response_bytes": 58256
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "generated-trace-21600",
+        "run_id": "generated-run-21600",
+        "cut": "small",
+        "mode": "direct",
+        "phase": "cold",
+        "planning_ms": 90.04108
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "generated-trace-21600",
+        "run_id": "generated-run-21600",
+        "cut": "small",
+        "mode": "direct",
+        "phase": "warm",
+        "planning_ms": 28.818057
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "generated-trace-21600",
+        "run_id": "generated-run-21600",
+        "cut": "small",
+        "mode": "metered",
+        "phase": "cold",
+        "planning_requests": 2,
+        "get": 53,
+        "head": 1,
+        "list": 0,
+        "list_prefixes": [],
+        "objects": 33,
+        "response_bytes": 772401
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "generated-trace-21600",
+        "run_id": "generated-run-21600",
+        "cut": "small",
+        "mode": "metered",
+        "phase": "warm",
+        "planning_requests": 0,
+        "get": 2,
+        "head": 0,
+        "list": 0,
+        "list_prefixes": [],
+        "objects": 1,
+        "response_bytes": 58256
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "generated-trace-27914",
+        "run_id": "generated-run-27914",
+        "cut": "small",
+        "mode": "direct",
+        "phase": "cold",
+        "planning_ms": 95.628778
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "generated-trace-27914",
+        "run_id": "generated-run-27914",
+        "cut": "small",
+        "mode": "direct",
+        "phase": "warm",
+        "planning_ms": 16.321955
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "generated-trace-27914",
+        "run_id": "generated-run-27914",
+        "cut": "small",
+        "mode": "metered",
+        "phase": "cold",
+        "planning_requests": 2,
+        "get": 51,
+        "head": 1,
+        "list": 0,
+        "list_prefixes": [],
+        "objects": 33,
+        "response_bytes": 886199
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "generated-trace-27914",
+        "run_id": "generated-run-27914",
+        "cut": "small",
+        "mode": "metered",
+        "phase": "warm",
+        "planning_requests": 0,
+        "get": 2,
+        "head": 0,
+        "list": 0,
+        "list_prefixes": [],
+        "objects": 1,
+        "response_bytes": 58384
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "generated-trace-27914",
+        "run_id": "generated-run-27914",
+        "cut": "large",
+        "mode": "direct",
+        "phase": "cold",
+        "planning_ms": 122.574651
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "generated-trace-27914",
+        "run_id": "generated-run-27914",
+        "cut": "large",
+        "mode": "direct",
+        "phase": "warm",
+        "planning_ms": 43.378677999999994
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "generated-trace-27914",
+        "run_id": "generated-run-27914",
+        "cut": "large",
+        "mode": "metered",
+        "phase": "cold",
+        "planning_requests": 3,
+        "get": 54,
+        "head": 1,
+        "list": 0,
+        "list_prefixes": [],
+        "objects": 33,
+        "response_bytes": 1027385
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "generated-trace-27914",
+        "run_id": "generated-run-27914",
+        "cut": "large",
+        "mode": "metered",
+        "phase": "warm",
+        "planning_requests": 0,
+        "get": 2,
+        "head": 0,
+        "list": 0,
+        "list_prefixes": [],
+        "objects": 1,
+        "response_bytes": 58384
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "generated-trace-30233",
+        "run_id": "generated-run-30233",
+        "cut": "large",
+        "mode": "direct",
+        "phase": "cold",
+        "planning_ms": 127.25541600000001
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "generated-trace-30233",
+        "run_id": "generated-run-30233",
+        "cut": "large",
+        "mode": "direct",
+        "phase": "warm",
+        "planning_ms": 24.119446999999997
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "generated-trace-30233",
+        "run_id": "generated-run-30233",
+        "cut": "large",
+        "mode": "metered",
+        "phase": "cold",
+        "planning_requests": 3,
+        "get": 54,
+        "head": 1,
+        "list": 0,
+        "list_prefixes": [],
+        "objects": 33,
+        "response_bytes": 1033251
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "generated-trace-30233",
+        "run_id": "generated-run-30233",
+        "cut": "large",
+        "mode": "metered",
+        "phase": "warm",
+        "planning_requests": 0,
+        "get": 2,
+        "head": 0,
+        "list": 0,
+        "list_prefixes": [],
+        "objects": 1,
+        "response_bytes": 62560
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "generated-trace-30233",
+        "run_id": "generated-run-30233",
+        "cut": "small",
+        "mode": "direct",
+        "phase": "cold",
+        "planning_ms": 75.090859
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "generated-trace-30233",
+        "run_id": "generated-run-30233",
+        "cut": "small",
+        "mode": "direct",
+        "phase": "warm",
+        "planning_ms": 27.422487999999998
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "generated-trace-30233",
+        "run_id": "generated-run-30233",
+        "cut": "small",
+        "mode": "metered",
+        "phase": "cold",
+        "planning_requests": 2,
+        "get": 51,
+        "head": 1,
+        "list": 0,
+        "list_prefixes": [],
+        "objects": 33,
+        "response_bytes": 891337
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "generated-trace-30233",
+        "run_id": "generated-run-30233",
+        "cut": "small",
+        "mode": "metered",
+        "phase": "warm",
+        "planning_requests": 0,
+        "get": 2,
+        "head": 0,
+        "list": 0,
+        "list_prefixes": [],
+        "objects": 1,
+        "response_bytes": 62560
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "generated-trace-32732",
+        "run_id": "generated-run-32732",
+        "cut": "small",
+        "mode": "direct",
+        "phase": "cold",
+        "planning_ms": 69.292452
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "generated-trace-32732",
+        "run_id": "generated-run-32732",
+        "cut": "small",
+        "mode": "direct",
+        "phase": "warm",
+        "planning_ms": 29.554254
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "generated-trace-32732",
+        "run_id": "generated-run-32732",
+        "cut": "small",
+        "mode": "metered",
+        "phase": "cold",
+        "planning_requests": 2,
+        "get": 45,
+        "head": 1,
+        "list": 0,
+        "list_prefixes": [],
+        "objects": 33,
+        "response_bytes": 588767
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "generated-trace-32732",
+        "run_id": "generated-run-32732",
+        "cut": "small",
+        "mode": "metered",
+        "phase": "warm",
+        "planning_requests": 0,
+        "get": 2,
+        "head": 0,
+        "list": 0,
+        "list_prefixes": [],
+        "objects": 1,
+        "response_bytes": 58320
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "generated-trace-32732",
+        "run_id": "generated-run-32732",
+        "cut": "large",
+        "mode": "direct",
+        "phase": "cold",
+        "planning_ms": 100.605876
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "generated-trace-32732",
+        "run_id": "generated-run-32732",
+        "cut": "large",
+        "mode": "direct",
+        "phase": "warm",
+        "planning_ms": 37.619595
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "generated-trace-32732",
+        "run_id": "generated-run-32732",
+        "cut": "large",
+        "mode": "metered",
+        "phase": "cold",
+        "planning_requests": 3,
+        "get": 54,
+        "head": 1,
+        "list": 0,
+        "list_prefixes": [],
+        "objects": 33,
+        "response_bytes": 1027985
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "generated-trace-32732",
+        "run_id": "generated-run-32732",
+        "cut": "large",
+        "mode": "metered",
+        "phase": "warm",
+        "planning_requests": 0,
+        "get": 2,
+        "head": 0,
+        "list": 0,
+        "list_prefixes": [],
+        "objects": 1,
+        "response_bytes": 58320
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "generated-trace-34638",
+        "run_id": "generated-run-34638",
+        "cut": "large",
+        "mode": "direct",
+        "phase": "cold",
+        "planning_ms": 128.782966
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "generated-trace-34638",
+        "run_id": "generated-run-34638",
+        "cut": "large",
+        "mode": "direct",
+        "phase": "warm",
+        "planning_ms": 41.858522
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "generated-trace-34638",
+        "run_id": "generated-run-34638",
+        "cut": "large",
+        "mode": "metered",
+        "phase": "cold",
+        "planning_requests": 3,
+        "get": 54,
+        "head": 1,
+        "list": 0,
+        "list_prefixes": [],
+        "objects": 33,
+        "response_bytes": 1029939
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "generated-trace-34638",
+        "run_id": "generated-run-34638",
+        "cut": "large",
+        "mode": "metered",
+        "phase": "warm",
+        "planning_requests": 0,
+        "get": 2,
+        "head": 0,
+        "list": 0,
+        "list_prefixes": [],
+        "objects": 1,
+        "response_bytes": 59088
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "generated-trace-34638",
+        "run_id": "generated-run-34638",
+        "cut": "small",
+        "mode": "direct",
+        "phase": "cold",
+        "planning_ms": 76.588232
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "generated-trace-34638",
+        "run_id": "generated-run-34638",
+        "cut": "small",
+        "mode": "direct",
+        "phase": "warm",
+        "planning_ms": 30.292306
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "generated-trace-34638",
+        "run_id": "generated-run-34638",
+        "cut": "small",
+        "mode": "metered",
+        "phase": "cold",
+        "planning_requests": 2,
+        "get": 45,
+        "head": 1,
+        "list": 0,
+        "list_prefixes": [],
+        "objects": 33,
+        "response_bytes": 578977
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "generated-trace-34638",
+        "run_id": "generated-run-34638",
+        "cut": "small",
+        "mode": "metered",
+        "phase": "warm",
+        "planning_requests": 0,
+        "get": 2,
+        "head": 0,
+        "list": 0,
+        "list_prefixes": [],
+        "objects": 1,
+        "response_bytes": 59088
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "generated-trace-37722",
+        "run_id": "generated-run-37722",
+        "cut": "small",
+        "mode": "direct",
+        "phase": "cold",
+        "planning_ms": 97.766135
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "generated-trace-37722",
+        "run_id": "generated-run-37722",
+        "cut": "small",
+        "mode": "direct",
+        "phase": "warm",
+        "planning_ms": 17.549355
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "generated-trace-37722",
+        "run_id": "generated-run-37722",
+        "cut": "small",
+        "mode": "metered",
+        "phase": "cold",
+        "planning_requests": 2,
+        "get": 45,
+        "head": 1,
+        "list": 0,
+        "list_prefixes": [],
+        "objects": 33,
+        "response_bytes": 578623
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "generated-trace-37722",
+        "run_id": "generated-run-37722",
+        "cut": "small",
+        "mode": "metered",
+        "phase": "warm",
+        "planning_requests": 0,
+        "get": 2,
+        "head": 0,
+        "list": 0,
+        "list_prefixes": [],
+        "objects": 1,
+        "response_bytes": 60624
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "generated-trace-37722",
+        "run_id": "generated-run-37722",
+        "cut": "large",
+        "mode": "direct",
+        "phase": "cold",
+        "planning_ms": 118.44057199999999
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "generated-trace-37722",
+        "run_id": "generated-run-37722",
+        "cut": "large",
+        "mode": "direct",
+        "phase": "warm",
+        "planning_ms": 35.554494999999996
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "generated-trace-37722",
+        "run_id": "generated-run-37722",
+        "cut": "large",
+        "mode": "metered",
+        "phase": "cold",
+        "planning_requests": 3,
+        "get": 54,
+        "head": 1,
+        "list": 0,
+        "list_prefixes": [],
+        "objects": 33,
+        "response_bytes": 1032649
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "generated-trace-37722",
+        "run_id": "generated-run-37722",
+        "cut": "large",
+        "mode": "metered",
+        "phase": "warm",
+        "planning_requests": 0,
+        "get": 2,
+        "head": 0,
+        "list": 0,
+        "list_prefixes": [],
+        "objects": 1,
+        "response_bytes": 60624
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "generated-trace-37907",
+        "run_id": "generated-run-37907",
+        "cut": "large",
+        "mode": "direct",
+        "phase": "cold",
+        "planning_ms": 111.671312
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "generated-trace-37907",
+        "run_id": "generated-run-37907",
+        "cut": "large",
+        "mode": "direct",
+        "phase": "warm",
+        "planning_ms": 43.331819
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "generated-trace-37907",
+        "run_id": "generated-run-37907",
+        "cut": "large",
+        "mode": "metered",
+        "phase": "cold",
+        "planning_requests": 3,
+        "get": 54,
+        "head": 1,
+        "list": 0,
+        "list_prefixes": [],
+        "objects": 33,
+        "response_bytes": 1033675
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "generated-trace-37907",
+        "run_id": "generated-run-37907",
+        "cut": "large",
+        "mode": "metered",
+        "phase": "warm",
+        "planning_requests": 0,
+        "get": 2,
+        "head": 0,
+        "list": 0,
+        "list_prefixes": [],
+        "objects": 1,
+        "response_bytes": 61136
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "generated-trace-37907",
+        "run_id": "generated-run-37907",
+        "cut": "small",
+        "mode": "direct",
+        "phase": "cold",
+        "planning_ms": 54.074824
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "generated-trace-37907",
+        "run_id": "generated-run-37907",
+        "cut": "small",
+        "mode": "direct",
+        "phase": "warm",
+        "planning_ms": 16.010163000000002
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "generated-trace-37907",
+        "run_id": "generated-run-37907",
+        "cut": "small",
+        "mode": "metered",
+        "phase": "cold",
+        "planning_requests": 2,
+        "get": 45,
+        "head": 1,
+        "list": 0,
+        "list_prefixes": [],
+        "objects": 33,
+        "response_bytes": 579649
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "generated-trace-37907",
+        "run_id": "generated-run-37907",
+        "cut": "small",
+        "mode": "metered",
+        "phase": "warm",
+        "planning_requests": 0,
+        "get": 2,
+        "head": 0,
+        "list": 0,
+        "list_prefixes": [],
+        "objects": 1,
+        "response_bytes": 61136
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "generated-trace-37950",
+        "run_id": "generated-run-37950",
+        "cut": "small",
+        "mode": "direct",
+        "phase": "cold",
+        "planning_ms": 94.560529
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "generated-trace-37950",
+        "run_id": "generated-run-37950",
+        "cut": "small",
+        "mode": "direct",
+        "phase": "warm",
+        "planning_ms": 28.95138
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "generated-trace-37950",
+        "run_id": "generated-run-37950",
+        "cut": "small",
+        "mode": "metered",
+        "phase": "cold",
+        "planning_requests": 2,
+        "get": 45,
+        "head": 1,
+        "list": 0,
+        "list_prefixes": [],
+        "objects": 33,
+        "response_bytes": 579649
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "generated-trace-37950",
+        "run_id": "generated-run-37950",
+        "cut": "small",
+        "mode": "metered",
+        "phase": "warm",
+        "planning_requests": 0,
+        "get": 2,
+        "head": 0,
+        "list": 0,
+        "list_prefixes": [],
+        "objects": 1,
+        "response_bytes": 61136
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "generated-trace-37950",
+        "run_id": "generated-run-37950",
+        "cut": "large",
+        "mode": "direct",
+        "phase": "cold",
+        "planning_ms": 131.95623
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "generated-trace-37950",
+        "run_id": "generated-run-37950",
+        "cut": "large",
+        "mode": "direct",
+        "phase": "warm",
+        "planning_ms": 23.759975
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "generated-trace-37950",
+        "run_id": "generated-run-37950",
+        "cut": "large",
+        "mode": "metered",
+        "phase": "cold",
+        "planning_requests": 3,
+        "get": 54,
+        "head": 1,
+        "list": 0,
+        "list_prefixes": [],
+        "objects": 33,
+        "response_bytes": 1033675
+      },
+      {
+        "source_ns": "native",
+        "trace_id": "generated-trace-37950",
+        "run_id": "generated-run-37950",
+        "cut": "large",
+        "mode": "metered",
+        "phase": "warm",
+        "planning_requests": 0,
+        "get": 2,
+        "head": 0,
+        "list": 0,
+        "list_prefixes": [],
+        "objects": 1,
+        "response_bytes": 61136
+      }
+    ],
+    "summary": {
+      "cold": {
+        "planning_ms": {
+          "small": {
+            "n": 21,
+            "p50": 76.588,
+            "p95": 97.766,
+            "p99": 101.502,
+            "max": 101.502
+          },
+          "large": {
+            "n": 21,
+            "p50": 118.197,
+            "p95": 133.97,
+            "p99": 136.599,
+            "max": 136.599
+          },
+          "large_to_small_p95": 1.37,
+          "within_2x": true
+        },
+        "planning_requests": {
+          "small": {
+            "n": 21,
+            "p50": 2,
+            "p95": 2,
+            "p99": 2,
+            "max": 2
+          },
+          "large": {
+            "n": 21,
+            "p50": 3,
+            "p95": 3,
+            "p99": 3,
+            "max": 3
+          },
+          "large_to_small_p95": 1.5,
+          "within_2x": true
+        },
+        "get": {
+          "small": {
+            "n": 21,
+            "p50": 43,
+            "p95": 53,
+            "p99": 53,
+            "max": 53
+          },
+          "large": {
+            "n": 21,
+            "p50": 54,
+            "p95": 54,
+            "p99": 54,
+            "max": 54
+          },
+          "large_to_small_p95": 1.019
+        },
+        "head": {
+          "small": {
+            "n": 21,
+            "p50": 1,
+            "p95": 1,
+            "p99": 1,
+            "max": 1
+          },
+          "large": {
+            "n": 21,
+            "p50": 1,
+            "p95": 1,
+            "p99": 1,
+            "max": 1
+          },
+          "large_to_small_p95": 1.0
+        },
+        "list": {
+          "small": {
+            "n": 21,
+            "p50": 0,
+            "p95": 0,
+            "p99": 0,
+            "max": 0
+          },
+          "large": {
+            "n": 21,
+            "p50": 0,
+            "p95": 0,
+            "p99": 0,
+            "max": 0
+          },
+          "large_to_small_p95": null
+        },
+        "objects": {
+          "small": {
+            "n": 21,
+            "p50": 31,
+            "p95": 33,
+            "p99": 33,
+            "max": 33
+          },
+          "large": {
+            "n": 21,
+            "p50": 33,
+            "p95": 33,
+            "p99": 33,
+            "max": 33
+          },
+          "large_to_small_p95": 1.0
+        },
+        "response_bytes": {
+          "small": {
+            "n": 21,
+            "p50": 523015,
+            "p95": 886199,
+            "p99": 891337,
+            "max": 891337
+          },
+          "large": {
+            "n": 21,
+            "p50": 1027985,
+            "p95": 1033675,
+            "p99": 1039153,
+            "max": 1039153
+          },
+          "large_to_small_p95": 1.166
+        }
+      },
+      "warm": {
+        "planning_ms": {
+          "small": {
+            "n": 21,
+            "p50": 20.027,
+            "p95": 30.292,
+            "p99": 30.512,
+            "max": 30.512
+          },
+          "large": {
+            "n": 21,
+            "p50": 26.961,
+            "p95": 43.379,
+            "p99": 44.64,
+            "max": 44.64
+          },
+          "large_to_small_p95": 1.432,
+          "within_2x": true
+        },
+        "planning_requests": {
+          "small": {
+            "n": 21,
+            "p50": 0,
+            "p95": 0,
+            "p99": 0,
+            "max": 0
+          },
+          "large": {
+            "n": 21,
+            "p50": 0,
+            "p95": 0,
+            "p99": 0,
+            "max": 0
+          },
+          "large_to_small_p95": null,
+          "within_2x": true
+        },
+        "get": {
+          "small": {
+            "n": 21,
+            "p50": 2,
+            "p95": 2,
+            "p99": 2,
+            "max": 2
+          },
+          "large": {
+            "n": 21,
+            "p50": 2,
+            "p95": 2,
+            "p99": 2,
+            "max": 2
+          },
+          "large_to_small_p95": 1.0
+        },
+        "head": {
+          "small": {
+            "n": 21,
+            "p50": 0,
+            "p95": 0,
+            "p99": 0,
+            "max": 0
+          },
+          "large": {
+            "n": 21,
+            "p50": 0,
+            "p95": 0,
+            "p99": 0,
+            "max": 0
+          },
+          "large_to_small_p95": null
+        },
+        "list": {
+          "small": {
+            "n": 21,
+            "p50": 0,
+            "p95": 0,
+            "p99": 0,
+            "max": 0
+          },
+          "large": {
+            "n": 21,
+            "p50": 0,
+            "p95": 0,
+            "p99": 0,
+            "max": 0
+          },
+          "large_to_small_p95": null
+        },
+        "objects": {
+          "small": {
+            "n": 21,
+            "p50": 1,
+            "p95": 1,
+            "p99": 1,
+            "max": 1
+          },
+          "large": {
+            "n": 21,
+            "p50": 1,
+            "p95": 1,
+            "p99": 1,
+            "max": 1
+          },
+          "large_to_small_p95": 1.0
+        },
+        "response_bytes": {
+          "small": {
+            "n": 21,
+            "p50": 60624,
+            "p95": 62560,
+            "p99": 63776,
+            "max": 63776
+          },
+          "large": {
+            "n": 21,
+            "p50": 60624,
+            "p95": 62560,
+            "p99": 63776,
+            "max": 63776
+          },
+          "large_to_small_p95": 1.0
+        }
+      }
+    },
+    "within_planning_budget": true,
+    "planning_boundary": "Gateway receipt-cut lookup through completed physical plan, before execution",
+    "cache": "New query process per cold cell. Same process and point for warm. Shared PostgreSQL and MinIO."
+  }
+}

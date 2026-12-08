@@ -6,6 +6,8 @@ Agent Trace `8c14e50` with Lance `4bb02e1a3` sustained 1,000 events/s for 30 min
 
 Across 24 reads pinned during publication, the whole-tree median was 22.932 ms against 75 ms and the failed-page median was 22.966 ms against 65 ms. A separate trial followed 21 identical traces at R181 and R1777. At 10.050× history, P95 first-page bytes grew 1.210×. The catalog contained zero application-owned index pages. Cold point-planning requests rose from two to six, leaving I02 open. The matched failed-page workload for I03 used 1.145× cold P95 bytes at 10× history. [Matched trace reads and point plans](benchmarks/stage-f-scale-8c14e50.json) · [Ordered page plans and samples](benchmarks/stage-f-ordered-8c14e50.json)
 
+With Lance `a5019f151`, a replay of those same 21 point lookups matched the producer ledger at both cuts. At R1777 the 272,310-byte manifest took one HEAD and two nonoverlapping GETs. Cold P95 planning requests grew from two to three (1.5×), and cold P95 planning time grew from 97.766 to 133.970 ms (1.370×). Warm planning issued zero storage requests at either cut. These measurements use the unoptimized development gateway. [Retained object ranges, plans and lookup samples](benchmarks/stage-f-point-eaca3dc.json)
+
 ## Results on 24 November 2026
 
 The segment journal sustained 1,000 events/s for 30 minutes. All 18,000 batches received a durable receipt within the load window. The final release matched all 1,800,000 event identities, ordinals, receipt coordinates and evidence digests. All batches became visible within 2.025 s. The F1 target was 5 s at P95. At the midpoint, ingest restarted in 104.5 ms and request `load-9000` succeeded on retry. [Load, catalog and page measurements](benchmarks/stage-f-segment.json)
