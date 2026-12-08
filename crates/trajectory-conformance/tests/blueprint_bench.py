@@ -26,6 +26,7 @@ PROFILE = {
     "identity_segment_sizes": [16, 128],
     "identity_cold_pairs": 32,
     "spans_per_trace": 200,
+    "arena_trace_page_size": 32,
     "search_rows": 4096,
     "grants": [65536, 1048576, 16777216],
     "range_gaps": [0, 65536, 1048576],
@@ -261,6 +262,8 @@ def send_rows(s, rows):
 
 
 def arena(p):
+    from stage_f_live import full_tree
+
     with (
         patch.dict(os.environ, TRAJECTORY_HOT_ARENA="on", TRAJECTORY_ARENA_TRACE="1"),
         scoped_stack() as s,
@@ -292,19 +295,17 @@ def arena(p):
 
             variants.append(measure(s, read, oracle, p["cases"], label))
             env = dict(s.env[0], TRAJECTORY_API_TOKEN=OPERATOR)
-            _, lookup = elapsed(
+            run, lookup = elapsed(
                 subprocess.check_output,
                 [BIN / "trajectory", "run", "active", "s0", "--release", label],
                 env=env,
             )
+            assert json.loads(run)["node"]["id"] == "s0"
             variants[-1]["single_run_cli_ms"] = lookup
-            trace, trace_ms = elapsed(
-                subprocess.check_output,
-                [BIN / "trajectory", "trace", "active", "--release", label],
-                env=env,
-            )
-            assert len(json.loads(trace)["nodes"]) == len(rows)
+            nodes, trace_ms = elapsed(full_tree, env, "active", label, p["arena_trace_page_size"])
+            assert sorted(node["id"] for node in nodes) == sorted(row["run_id"] for row in rows)
             variants[-1]["trace_cli_ms"] = trace_ms
+            variants[-1]["trace_nodes_verified"] = len(nodes)
             variants[-1]["arena_timings"] = [
                 line
                 for line in (s.path / "trajectory-query").read_text().splitlines()
@@ -653,6 +654,7 @@ if __name__ == "__main__":
                 identity_segment_sizes=[2],
                 identity_cold_pairs=2,
                 spans_per_trace=8,
+                arena_trace_page_size=3,
                 search_rows=16,
                 grants=[65536, 1048576],
                 range_gaps=[0, 65536],

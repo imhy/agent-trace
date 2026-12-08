@@ -18,15 +18,19 @@ SAMPLES_PER_QUERY = 24
 MEDIAN_TARGET_MS = {"full_tree_ms": 75, "failed_runs_ms": 65}
 
 
-def full_tree(env, trace, release):
-    page = cli(env, "trace", trace, "--release", release, "--page-size", "2")
+def full_tree(env, trace, release, page_size=2):
+    size = str(page_size)
+    page = cli(env, "trace", trace, "--release", release, "--page-size", size)
+    if release == "LIVE":
+        release = page["release"]
+        assert release.startswith("L") and release[1:].isdecimal(), release
     nodes = []
     while True:
         assert page["release"] == release
         nodes.extend(page["nodes"])
         if not page.get("next_cursor"):
             return nodes
-        page = cli(env, "trace", trace, "--cursor", page["next_cursor"], "--page-size", "2")
+        page = cli(env, "trace", trace, "--cursor", page["next_cursor"], "--page-size", size)
 
 
 def observe(output, seconds, seed, stop):
