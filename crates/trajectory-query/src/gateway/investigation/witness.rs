@@ -1,5 +1,6 @@
-use super::{Reader, Server, cut, pinned_rows, string};
+use super::{Reader, Server, cut, string};
 use anyhow::{Result, ensure};
+use futures::TryStreamExt;
 use serde::Deserialize;
 use serde_json::{Value, json};
 use std::collections::{BTreeMap, BTreeSet};
@@ -139,13 +140,16 @@ pub(super) async fn query(s: &Server, r: &Reader, v: &Value) -> Result<Value> {
         result["physical_plan"] = Value::String(plan);
         return Ok(result);
     }
-    let rows = pinned_rows(
-        g,
-        &release,
-        "SELECT * FROM runs ORDER BY source_ns,trace_id,run_id",
-        vec![],
-    )
-    .await?;
+    let frame = g
+        .context(&release)
+        .await?
+        .sql("SELECT * FROM runs ORDER BY source_ns,trace_id,run_id")
+        .await?;
+    let batches = super::super::run_search::execute(frame, release.id, "http_witness")
+        .await?
+        .try_collect::<Vec<_>>()
+        .await?;
+    let rows = crate::rows(&batches)?;
     evaluate(r, scope, release.id, &clauses, entity, &rows)
 }
 fn evaluate(

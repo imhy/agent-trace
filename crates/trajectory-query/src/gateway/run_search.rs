@@ -3,8 +3,8 @@ use datafusion::{
     common::ScalarValue,
     dataframe::DataFrame,
     physical_plan::{
-        SendableRecordBatchStream, display::DisplayableExecutionPlan, execute_stream,
-        stream::RecordBatchStreamAdapter,
+        ExecutionPlan, SendableRecordBatchStream, display::DisplayableExecutionPlan,
+        execute_stream, stream::RecordBatchStreamAdapter,
     },
     prelude::{Expr, SessionContext, col, lit},
 };
@@ -22,24 +22,59 @@ pub(super) struct RunFilter {
     pub(super) end: Option<chrono::DateTime<chrono::Utc>>,
 }
 
+pub(super) fn measuring() -> bool {
+    std::env::var("TRAJECTORY_MEASURE_RUN_SCAN").as_deref() == Ok("1")
+}
+
+pub(super) fn report_scan(plan: &dyn ExecutionPlan, release: Option<i64>, operation: &str) {
+    fn counters(plan: &dyn ExecutionPlan, nodes: &mut Vec<serde_json::Value>) {
+        if let Some(metrics) = plan.metrics() {
+            let values: serde_json::Map<_, _> = [
+                "rows_scanned",
+                "fragments_scanned",
+                "bytes_read",
+                "iops",
+                "requests",
+            ]
+            .into_iter()
+            .filter_map(|name| {
+                metrics
+                    .sum_by_name(name)
+                    .map(|value| (name.to_owned(), serde_json::json!(value.as_usize())))
+            })
+            .collect();
+            if !values.is_empty() {
+                nodes.push(serde_json::json!({"node": plan.name(), "counters": values}));
+            }
+        }
+        for child in plan.children() {
+            counters(child.as_ref(), nodes);
+        }
+    }
+    let mut nodes = Vec::new();
+    counters(plan, &mut nodes);
+    let display = DisplayableExecutionPlan::with_metrics(plan);
+    let report = serde_json::json!({
+        "release": release, "operation": operation,
+        "plan": display.indent(false).to_string(), "scan_nodes": nodes,
+    });
+    eprintln!("run_scan_metrics {report}");
+}
+
 /// Report metrics for the actual completed request to the local qualification runner.
 pub(super) async fn execute(
     df: DataFrame,
     release: i64,
     operation: &'static str,
 ) -> Result<SendableRecordBatchStream> {
-    if std::env::var("TRAJECTORY_MEASURE_RUN_SCAN").as_deref() != Ok("1") {
+    if !measuring() {
         return Ok(df.execute_stream().await?);
     }
     let plan = df.create_physical_plan().await?;
     let batches = execute_stream(plan.clone(), Arc::new(df.task_ctx()))?;
     let schema = batches.schema();
     let finished = stream::poll_fn(move |_| {
-        let display = DisplayableExecutionPlan::with_metrics(plan.as_ref());
-        let report = serde_json::json!({
-            "release": release, "operation": operation, "plan": display.indent(false).to_string()
-        });
-        eprintln!("run_scan_metrics {report}");
+        report_scan(plan.as_ref(), Some(release), operation);
         Poll::Ready(None)
     });
     Ok(Box::pin(RecordBatchStreamAdapter::new(

@@ -167,6 +167,7 @@ def identity(capture, profiles):
         TESTS / "blueprint_bench.py",
         TESTS / "fact_identity_bench.py",
         TESTS / "arena_profile.py",
+        TESTS / "operator_bench.py",
         TESTS / "nvme_trial.py",
         TESTS / "stage_m.py",
         TESTS / "lance_index_trials.py",

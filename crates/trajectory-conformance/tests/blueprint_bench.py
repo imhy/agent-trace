@@ -32,6 +32,8 @@ PROFILE = {
     "grants": [65536, 1048576, 16777216],
     "range_gaps": [0, 65536, 1048576],
     "history_sizes": [200, 2000],
+    "operator_match_stride": 4,
+    "operator_stratum_rows": 100,
     "embedding_sizes": [64, 256],
     "neighbors": 8,
     "recall_floor": 0.9,
@@ -450,68 +452,8 @@ def search(p, index):
 
 
 def operators(p):
-    variants = []
-    for n in p["history_sizes"]:
-        with scoped_stack() as s:
-            send_rows(s, [event("r%07d" % i) for i in range(n)])
-            s.project()
-            for physical in [False, True]:
-                cuts = {s.scopes[0]: 1}
-
-                def list_oracle(ans):
-                    ids = [r["run_id"] for r in ans["rows"]]
-                    assert ids == ["r%07d" % i for i in range(8)]
-                    return ids
-
-                listing = lambda: s.api(
-                    "list", {"size": 8, "cuts": cuts, "physical": physical}
-                )
-                row = measure(
-                    s,
-                    listing,
-                    list_oracle,
-                    p["cases"],
-                    "physical" if physical else "reference",
-                )
-                row.update(rows=n, query="topk", plan=listing()["physical_plan"])
-                variants.append(row)
-                q = {
-                    "scope": s.scopes[0],
-                    "release": 1,
-                    "entity": "run",
-                    "physical": physical,
-                    "clauses": [
-                        {
-                            "scope": "self",
-                            "predicates": [{"field": "run_id", "eq": "r0000000"}],
-                        }
-                    ]
-                    * 65,
-                }
-
-                def witnesses(ans):
-                    matches = ans["entities"]
-                    assert len(matches) == 1 and len(matches[0]["witnesses"]) == 65
-                    return matches
-
-                request = lambda: s.api("witness", q)
-                row = measure(
-                    s,
-                    request,
-                    witnesses,
-                    p["cases"],
-                    "physical" if physical else "reference",
-                )
-                ans = request()
-                row.update(
-                    rows=n,
-                    query="scoped_exists",
-                    scanned_rows=ans["scanned_rows"],
-                    input_bytes=ans["input_bytes"],
-                    plan=ans.get("physical_plan"),
-                )
-                variants.append(row)
-    return {"variants": variants}
+    from operator_bench import paired
+    return paired(p, measure)
 
 
 def neighbors(p):
@@ -676,6 +618,7 @@ if __name__ == "__main__":
                 grants=[65536, 1048576],
                 range_gaps=[0, 65536],
                 history_sizes=[8, 80],
+                operator_stratum_rows=4,
                 embedding_sizes=[8, 16],
                 tls_pairs=1,
                 viewer_spans=256,

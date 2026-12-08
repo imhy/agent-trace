@@ -158,6 +158,9 @@ where
 }
 pub(super) async fn execute(plan: Plan, explain: bool) -> Result<(Vec<Value>, String)> {
     let batches = collect(plan.clone(), SessionContext::new().task_ctx()).await?;
+    if super::super::run_search::measuring() {
+        super::super::run_search::report_scan(plan.as_ref(), None, plan.name());
+    }
     let description = if explain {
         DisplayableExecutionPlan::with_metrics(plan.as_ref())
             .indent(false)
