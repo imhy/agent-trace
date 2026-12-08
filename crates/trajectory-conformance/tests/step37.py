@@ -31,10 +31,48 @@ def smoke():
             assert len(entity["witnesses"])==n and all(w["run_id"]=="a" for w in entity["witnesses"])
             assert "ScopedExistsSemiJoinExec" in actual["physical_plan"] and "VisibleRunScanExec" in actual["physical_plan"]
         assert "DataSourceExec" in actual["physical_plan"] and "output_rows=" in actual["physical_plan"]
+        # Distinct document fields exercise bits 63 and 64 even when identical clauses are shared.
+        fields = [f"w{i}" for i in range(65)]
+        s.grants[s.scopes[0]]["paths"].extend([[key] for key in fields])
+        s.write_policy()
+        document = json.dumps(dict.fromkeys(fields, "match"))
+        s.send(0, batch("multiword", [
+            event("many", trace="wide", document=document),
+            event("unthreaded-root", trace="left"),
+            event("left-member", trace="left", thread_id="shared", parent_run_id="unthreaded-root"),
+            event("right-member", trace="right", thread_id="shared"),
+        ]))
+        assert s.project().strip() == "Published R3"
+        distinct = [{"scope": "self", "predicates": [{"field": "document." + key, "eq": "match"}]}
+                    for key in fields]
+        distinct_cases = []
+        def check_distinct(clauses, expected):
+            query = {**q, "release": 3, "clauses": clauses}
+            for physical in (False, True):
+                rows = s.api("witness", {**query, "physical": physical})["entities"]
+                assert [entity["id"] for entity in rows] == expected
+                if rows:
+                    assert rows[0]["witnesses"] == [
+                        {"source_ns": "native", "trace_id": "wide", "run_id": "many"}] * len(clauses)
+        for n in (63, 64, 65):
+            check_distinct(distinct[:n], [["native", "wide", "many"]])
+            bad = {"scope": "self", "predicates": [{"field": "document." + fields[n-1], "eq": "missing"}]}
+            check_distinct([*distinct[:n-1], bad], [])
+            distinct_cases.append({"clauses": n, "missing_bit": n - 1})
+        # An unthreaded root can witness a clause through another member of this thread.
+        mixed = {**q, "release": 3, "entity": "thread", "clauses": [
+            {"scope": "root", "predicates": [{"field": "run_id", "eq": "unthreaded-root"}]},
+            {"scope": "thread", "predicates": [{"field": "run_id", "eq": "right-member"}]},
+        ]}
+        thread_witnesses = [{"source_ns": "native", "trace_id": trace, "run_id": run} for trace, run in
+                            [("left", "unthreaded-root"), ("right", "right-member")]]
+        for physical in (False, True):
+            assert s.api("witness", {**mixed, "physical": physical})["entities"] == [
+                {"id": ["shared"], "witnesses": thread_witnesses}]
         s.grants[s.scopes[0]]["manage"] = False
         s.write_policy()
         public = s.api("witness", {**q, "physical": True})
         assert public["entities"] == actual["entities"] and public["physical_plan"] == "ScopedExistsSemiJoinExec"
-        return {"check":"E26","list_plan":first["physical_plan"],"witness_plan":actual["physical_plan"],"clause_counts":[63,64,65]}
+        return {"check":"E26","list_plan":first["physical_plan"],"witness_plan":actual["physical_plan"],"clause_counts":[63,64,65],"distinct_clause_cases":distinct_cases,"thread_witnesses":thread_witnesses}
 if __name__=="__main__":
     print(json.dumps(smoke(),sort_keys=True))

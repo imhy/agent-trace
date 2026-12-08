@@ -1,3 +1,5 @@
+mod mask;
+
 use super::{Reader, Server, cut, string};
 use anyhow::{Result, ensure};
 use futures::TryStreamExt;
@@ -5,13 +7,13 @@ use serde::Deserialize;
 use serde_json::{Value, json};
 use std::collections::{BTreeMap, BTreeSet};
 
-#[derive(Deserialize)]
+#[derive(Deserialize, PartialEq, Eq, Hash)]
 #[serde(deny_unknown_fields)]
 struct Clause {
     scope: Membership,
     predicates: Vec<Predicate>,
 }
-#[derive(Clone, Copy, Deserialize)]
+#[derive(Clone, Copy, Deserialize, PartialEq, Eq, Hash, PartialOrd, Ord)]
 #[serde(rename_all = "lowercase")]
 enum Membership {
     #[serde(rename = "self")]
@@ -20,7 +22,7 @@ enum Membership {
     Trace,
     Thread,
 }
-#[derive(Deserialize)]
+#[derive(Deserialize, PartialEq, Eq, Hash)]
 #[serde(deny_unknown_fields)]
 struct Predicate {
     field: String,
@@ -112,29 +114,8 @@ pub(super) async fn query(s: &Server, r: &Reader, v: &Value) -> Result<Value> {
                 col("run_id").in_list(grant.hidden_runs.iter().cloned().map(lit).collect(), true),
             )?;
         }
-        let mut columns = BTreeSet::from(["source_ns", "trace_id", "run_id", "parent_run_id"]);
-        if matches!(entity, Entity::Thread)
-            || clauses
-                .iter()
-                .any(|c| matches!(c.scope, Membership::Thread))
-        {
-            columns.insert("thread_id");
-        }
-        for predicate in clauses.iter().flat_map(|c| &c.predicates) {
-            columns.insert(if predicate.field.starts_with("document.") {
-                "document"
-            } else {
-                &predicate.field
-            });
-        }
-        // Older projections can lack optional fields. Their predicates observe absence.
-        columns.retain(|field| frame.schema().as_arrow().field_with_name(field).is_ok());
-        let frame = frame.select_columns(&columns.into_iter().collect::<Vec<_>>())?;
-        let scan = super::operators::visible(frame, Ok).await?;
-        let reader = r.clone();
-        let join = super::operators::exists(scan, move |rows| {
-            evaluate(&reader, &scope, id, &clauses, entity, &rows)
-        });
+        let (frame, evaluate) = mask::compile(frame, scope, id, entity, clauses)?;
+        let join = super::operators::exists(frame, evaluate).await?;
         let (mut rows, plan) = super::operators::execute(join, grant.manage).await?;
         let mut result = rows.remove(0);
         result["physical_plan"] = Value::String(plan);

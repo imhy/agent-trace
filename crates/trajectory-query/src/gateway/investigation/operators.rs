@@ -8,7 +8,7 @@ use datafusion::{
     execution::TaskContext,
     physical_plan::{
         DisplayAs, DisplayFormatType, ExecutionPlan, PlanProperties, SendableRecordBatchStream,
-        collect, display::DisplayableExecutionPlan, empty::EmptyExec,
+        collect, display::DisplayableExecutionPlan, empty::EmptyExec, execute_stream,
         stream::RecordBatchStreamAdapter,
     },
 };
@@ -19,12 +19,21 @@ use std::{collections::BTreeMap, fmt, sync::Arc};
 use trajectory_trace::ordering;
 
 type Plan = Arc<dyn ExecutionPlan>;
-type Evaluation = Arc<dyn Fn(Vec<Value>) -> BoxFuture<'static, Result<Vec<Value>>> + Send + Sync>;
+type RowEvaluation =
+    Arc<dyn Fn(Vec<Value>) -> BoxFuture<'static, Result<Vec<Value>>> + Send + Sync>;
+pub(in crate::gateway::investigation) type StreamEvaluation =
+    Arc<dyn Fn(SendableRecordBatchStream) -> BoxFuture<'static, Result<Value>> + Send + Sync>;
+
+#[derive(Clone)]
+enum Evaluation {
+    Rows(fn(&[RecordBatch]) -> Result<Vec<Value>>, RowEvaluation),
+    VisibleBatches,
+    Witnesses(StreamEvaluation),
+}
 struct Node {
     name: &'static str,
     inputs: Vec<Plan>,
     eval: Evaluation,
-    decode: fn(&[RecordBatch]) -> Result<Vec<Value>>,
     properties: Arc<PlanProperties>,
 }
 impl fmt::Debug for Node {
@@ -53,12 +62,16 @@ impl ExecutionPlan for Node {
                 "wrong investigation node arity".into(),
             ));
         }
+        let properties = if matches!(self.eval, Evaluation::VisibleBatches) {
+            inputs[0].properties().clone()
+        } else {
+            self.properties.clone()
+        };
         Ok(Arc::new(Self {
             name: self.name,
             inputs,
             eval: self.eval.clone(),
-            decode: self.decode,
-            properties: self.properties.clone(),
+            properties,
         }))
     }
     fn execute(
@@ -66,6 +79,9 @@ impl ExecutionPlan for Node {
         partition: usize,
         context: Arc<TaskContext>,
     ) -> DfResult<SendableRecordBatchStream> {
+        if matches!(self.eval, Evaluation::VisibleBatches) {
+            return self.inputs[0].execute(partition, context);
+        }
         if partition != 0 {
             return Err(DataFusionError::Execution(
                 "invalid investigation partition".into(),
@@ -74,19 +90,26 @@ impl ExecutionPlan for Node {
         let schema = self.schema();
         let output = schema.clone();
         let eval = self.eval.clone();
-        let decode = self.decode;
         let children = self.inputs.clone();
         let future = async move {
-            let mut rows = vec![];
-            for child in children {
-                rows.extend(
-                    decode(&collect(child, context.clone()).await?)
-                        .map_err(|e| DataFusionError::External(e.into()))?,
-                );
-            }
-            let values = eval(rows)
-                .await
-                .map_err(|e| DataFusionError::External(e.into()))?;
+            let result = match eval {
+                Evaluation::Rows(decode, evaluate) => {
+                    let mut rows = vec![];
+                    for child in children {
+                        rows.extend(
+                            decode(&collect(child, context.clone()).await?)
+                                .map_err(|e| DataFusionError::External(e.into()))?,
+                        );
+                    }
+                    evaluate(rows).await
+                }
+                Evaluation::Witnesses(evaluate) => {
+                    let stream = execute_stream(children[0].clone(), context)?;
+                    evaluate(stream).await.map(|answer| vec![answer])
+                }
+                Evaluation::VisibleBatches => unreachable!(),
+            };
+            let values = result.map_err(|e| DataFusionError::External(e.into()))?;
             let array = StringArray::from_iter_values(values.iter().map(Value::to_string));
             Ok(RecordBatch::try_new(output, vec![Arc::new(array)])?)
         };
@@ -96,12 +119,7 @@ impl ExecutionPlan for Node {
         )))
     }
 }
-fn node(
-    name: &'static str,
-    inputs: Vec<Plan>,
-    decode: fn(&[RecordBatch]) -> Result<Vec<Value>>,
-    eval: Evaluation,
-) -> Plan {
+fn node(name: &'static str, inputs: Vec<Plan>, eval: Evaluation) -> Plan {
     let schema = Arc::new(Schema::new(vec![Field::new(
         "evidence",
         DataType::Utf8,
@@ -110,7 +128,6 @@ fn node(
     Arc::new(Node {
         name,
         inputs,
-        decode,
         eval,
         properties: EmptyExec::new(schema).properties().clone(),
     })
@@ -141,20 +158,25 @@ pub(super) async fn visible(
     Ok(node(
         "VisibleRunScanExec",
         vec![frame.create_physical_plan().await?],
-        crate::rows,
-        Arc::new(move |rows| futures::future::ready(select(rows)).boxed()),
+        Evaluation::Rows(
+            crate::rows,
+            Arc::new(move |rows| futures::future::ready(select(rows)).boxed()),
+        ),
     ))
 }
-pub(super) fn exists<F>(scan: Plan, join: F) -> Plan
-where
-    F: Fn(Vec<Value>) -> Result<Value> + Send + Sync + 'static,
-{
-    node(
+pub(super) async fn exists(frame: DataFrame, evaluate: StreamEvaluation) -> Result<Plan> {
+    let input = frame.create_physical_plan().await?;
+    let scan = Arc::new(Node {
+        name: "VisibleRunScanExec",
+        properties: input.properties().clone(),
+        inputs: vec![input],
+        eval: Evaluation::VisibleBatches,
+    });
+    Ok(node(
         "ScopedExistsSemiJoinExec",
         vec![scan],
-        unpack,
-        Arc::new(move |rows| futures::future::ready(join(rows).map(|v| vec![v])).boxed()),
-    )
+        Evaluation::Witnesses(evaluate),
+    ))
 }
 pub(super) async fn execute(plan: Plan, explain: bool) -> Result<(Vec<Value>, String)> {
     let batches = collect(plan.clone(), SessionContext::new().task_ctx()).await?;
@@ -201,24 +223,26 @@ pub(super) async fn topk(
     let plan = node(
         "TraceTopKExec",
         scans,
-        unpack,
-        Arc::new(move |rows| {
-            async move {
-                let mut top = BTreeMap::new();
-                for row in rows {
-                    let key = row["key"]
-                        .as_str()
-                        .context("missing complete order key")?
-                        .to_owned();
-                    top.insert(key, row);
-                    if top.len() > limit {
-                        top.pop_last();
+        Evaluation::Rows(
+            unpack,
+            Arc::new(move |rows| {
+                async move {
+                    let mut top = BTreeMap::new();
+                    for row in rows {
+                        let key = row["key"]
+                            .as_str()
+                            .context("missing complete order key")?
+                            .to_owned();
+                        top.insert(key, row);
+                        if top.len() > limit {
+                            top.pop_last();
+                        }
                     }
+                    Ok(top.into_values().collect())
                 }
-                Ok(top.into_values().collect())
-            }
-            .boxed()
-        }),
+                .boxed()
+            }),
+        ),
     );
     let authorized_plan = cuts.keys().all(|scope| reader.grants[scope].manage);
     let (page, explain) = execute(plan, authorized_plan).await?;
