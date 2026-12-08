@@ -28,7 +28,7 @@ For local and production qualification on the current candidate, follow [Stage N
 
 **Historical evidence.** On 5 December, candidate `ccba038` reconciled 1.8 million segment-journal events with P95 ACK-to-visibility of 2.207 s. Its Canvas 2D viewer reached 60 FPS on 100,000 spans. These are comparison measurements for the new journal and renderer. The v0.5 reports require fresh measurements on the expanded candidate. [v0.4 integrated report](benchmarks/mvp-local-qualification.json) · [Stage G report](benchmarks/stage-g-qualification.json)
 
-**Native build.** Agent Trace pins Lance `4bb02e1a3` in `vendor/lance`. The checkout helper fetches public v14.0.3 and installs the twelve candidate commits from the bundled Git objects. A fresh clone resolved the pinned, locked dependency graph and reused the checkout offline. Both CI jobs prepare the submodule before compiling. Stage N records the resolved engine revision, service hashes and Cargo build profiles. [Build the pinned candidate](../README.md#build-the-native-lance-candidate)
+**Native build.** Agent Trace pins Lance `a5019f151` in `vendor/lance`. The checkout helper fetches public v14.0.3 and installs the thirteen candidate commits from the bundled Git objects. A fresh clone resolved the pinned, locked dependency graph and reused the checkout offline. Both CI jobs prepare the submodule before compiling. Stage N records the resolved engine revision, service hashes and Cargo build profiles. [Build the pinned candidate](../README.md#build-the-native-lance-candidate)
 
 ### Remaining work before Stage O
 

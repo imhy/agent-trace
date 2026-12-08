@@ -13,7 +13,7 @@ dev/checkout-lance.sh
 cargo build --workspace --locked
 ```
 
-The setup fetches public Lance v14.0.3 and applies the twelve committed changes from the bundled Git objects. It verifies the resulting commit against the gitlink. An initialized checkout containing the pin can be reused offline. Compose builds from the same checkout, and Stage N verifies its revision and working tree.
+The setup fetches public Lance v14.0.3 and applies the thirteen committed changes from the bundled Git objects. It verifies the resulting commit against the gitlink. An initialized checkout containing the pin can be reused offline. Compose builds from the same checkout, and Stage N verifies its revision and working tree.
 
 ## Try it locally
 

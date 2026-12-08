@@ -17,7 +17,7 @@ temp=$(mktemp -d)
 trap 'rm -rf -- "$temp"' EXIT
 mirror="$temp/lance.git"
 git clone --bare --depth 1 --single-branch --branch v14.0.3 -- "$upstream" "$mirror"
-git -C "$mirror" fetch --no-tags "$PWD/dev/lance-4bb02e1a3.bundle" \
+git -C "$mirror" fetch --no-tags "$PWD/dev/lance-a5019f151.bundle" \
     refs/heads/feat/bounded-manifest-open:refs/heads/native-candidate
 if [ "$(git -C "$mirror" rev-parse refs/heads/native-candidate)" != "$pin" ]; then
     echo "Lance bundle does not match the vendor/lance gitlink $pin" >&2
