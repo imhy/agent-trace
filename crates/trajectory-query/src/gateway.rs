@@ -47,7 +47,7 @@ mod run_search;
 #[derive(Clone)]
 struct Gateway {
     session: Arc<lance::session::Session>,
-    arena: Arc<tokio::sync::Mutex<arena::Arena>>,
+    arena: Arc<arena::Arena>,
     pinned: Arc<Mutex<Option<(i64, SessionContext)>>>,
     point_contexts: Arc<Mutex<std::collections::BTreeMap<&'static str, (i64, SessionContext)>>>,
     catalog: Catalog,

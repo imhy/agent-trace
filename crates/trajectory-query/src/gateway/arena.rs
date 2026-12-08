@@ -1,5 +1,6 @@
 //! Incremental per-trace Arrow snapshots backed by the immutable journal cut.
 use super::*;
+use arc_swap::ArcSwapOption;
 use datafusion::datasource::MemTable;
 use std::collections::BTreeMap;
 use trajectory_journal::{Journal, SegmentJournal};
@@ -25,7 +26,12 @@ struct Shard {
 }
 #[derive(Default)]
 pub(super) struct Arena {
-    cut: Option<[i64; 2]>,
+    published: ArcSwapOption<Generation>,
+    update: tokio::sync::Mutex<()>,
+}
+
+struct Generation {
+    cut: [i64; 2],
     shards: BTreeMap<String, Arc<Shard>>,
 }
 fn columnar(name: &str, rows: &[Value]) -> Result<Vec<RecordBatch>> {
@@ -74,15 +80,24 @@ impl Gateway {
         trace: Option<&str>,
     ) -> Result<SessionContext> {
         let target = [(-id) >> 31, (-id) & MAX_SEQ];
-        let mut arena = self.arena.lock().await;
-        let before = arena.cut.unwrap_or([1, 1]);
+        let generation = self.arena.published.load_full();
+        if let Some(current) = generation.filter(|g| g.cut == target) {
+            return self.arena_view(&current, trace, 0);
+        }
+        // Only one publisher may advance the cached journal frontier. Readers of
+        // the published generation can construct their views throughout replay.
+        let update = self.arena.update.lock().await;
+        let base = self.arena.published.load_full();
+        if let Some(current) = base.as_ref().filter(|g| g.cut == target) {
+            drop(update);
+            return self.arena_view(current, trace, 0);
+        }
+        let before = base.as_ref().map_or([1, 1], |g| g.cut);
         let extends = target.iter().zip(before).all(|(end, start)| *end >= start);
         let start = if extends { before } else { [1, 1] };
-        let mut shards = if extends {
-            arena.shards.clone()
-        } else {
-            BTreeMap::new()
-        };
+        let mut shards = base
+            .filter(|_| extends)
+            .map_or_else(BTreeMap::new, |g| g.shards.clone());
         let journal = SegmentJournal::new(self.catalog.clone(), &self.storage)?;
         let mut changes: BTreeMap<String, (Vec<Value>, Vec<Fact>)> = BTreeMap::new();
         for p in 0..2 {
@@ -135,6 +150,28 @@ impl Gateway {
                 }),
             );
         }
+        let capacity: usize =
+            trajectory_model::setting("TRAJECTORY_ARENA_TRACES", "4096").parse()?;
+        let generation = Arc::new(Generation {
+            cut: target,
+            shards,
+        });
+        if extends {
+            self.arena
+                .published
+                .store((generation.shards.len() <= capacity).then(|| generation.clone()));
+        }
+        drop(update);
+        self.arena_view(&generation, trace, rebuilt)
+    }
+
+    fn arena_view(
+        &self,
+        generation: &Generation,
+        trace: Option<&str>,
+        rebuilt: usize,
+    ) -> Result<SessionContext> {
+        let shards = &generation.shards;
         let lookup = std::time::Instant::now();
         let named = trace.and_then(|key| shards.get(key));
         let lookup_ns = lookup.elapsed().as_nanos();
@@ -145,7 +182,10 @@ impl Gateway {
         for f in ctx.state().table_functions().keys() {
             ctx.deregister_udtf(f);
         }
+        let tracing = std::env::var_os("TRAJECTORY_ARENA_TRACE").is_some();
+        let mut view_ns = 0;
         for (i, name) in NAMES.iter().enumerate() {
+            let start = tracing.then(std::time::Instant::now);
             let mut batches = if trace.is_some() {
                 named
                     .map(|shard| shard.tables[i].clone())
@@ -159,28 +199,106 @@ impl Gateway {
             if batches.is_empty() {
                 batches.push(RecordBatch::new_empty(schema(name)));
             }
-            self.register_projection(
-                &ctx,
-                name,
-                Arc::new(MemTable::try_new(schema(name), vec![batches])?),
-            )?;
+            let table = Arc::new(MemTable::try_new(schema(name), vec![batches])?);
+            if let Some(start) = start {
+                view_ns += start.elapsed().as_nanos();
+            }
+            self.register_projection(&ctx, name, table)?;
         }
-        if std::env::var_os("TRAJECTORY_ARENA_TRACE").is_some() {
+        if tracing {
             eprintln!(
-                "arrow_arena cut={target:?} traces={} rebuilt={rebuilt} lookup_ns={lookup_ns} materialize_ns={}",
+                "arrow_arena cut={:?} traces={} selection={} rebuilt={rebuilt} lookup_ns={lookup_ns} arrow_view_ns={view_ns} materialize_ns={}",
+                generation.cut,
                 shards.len(),
+                if trace.is_some() { "trace" } else { "all" },
                 materialize.elapsed().as_nanos()
             );
         }
-        // MemTable retains Arrow buffer references if the current arena is evicted or updated.
-        let capacity: usize =
-            trajectory_model::setting("TRAJECTORY_ARENA_TRACES", "4096").parse()?;
-        if extends && shards.len() > capacity {
-            *arena = Arena::default();
-        } else if extends {
-            arena.cut = Some(target);
-            arena.shards = shards;
-        }
         Ok(ctx)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use sqlx::postgres::PgPoolOptions;
+    use std::time::Duration;
+
+    fn generation(cut: [i64; 2], token: &str) -> Result<Arc<Generation>> {
+        let mut shard = Shard::default();
+        shard.tables[0] = columnar(
+            "raw_receipts",
+            &[json!({
+                "project_id":"p", "source_ns":"native", "trace_id":"trace",
+                "event_id":"event", "protocol":"native", "batch_token":token, "evidence_ref":"receipt",
+                "incarnation":"first", "partition":0, "batch_seq":cut[0]-1, "ordinal":0
+            })],
+        )?;
+        Ok(Arc::new(Generation {
+            cut,
+            shards: BTreeMap::from([("trace".to_owned(), Arc::new(shard))]),
+        }))
+    }
+
+    #[tokio::test]
+    async fn published_views_keep_original_arrow_arrays_during_update_and_eviction() -> Result<()> {
+        let gateway = Gateway {
+            session: Default::default(),
+            arena: Default::default(),
+            pinned: Default::default(),
+            point_contexts: Default::default(),
+            catalog: Catalog(
+                PgPoolOptions::new().connect_lazy("postgres://localhost/unused")?,
+                trajectory_model::Scope::parse("tenant/p")?,
+            ),
+            storage: Storage::from_env(),
+            secret: String::new(),
+        };
+        let original = generation([2, 1], "before")?;
+        let arrays: Vec<_> = original.shards["trace"].tables[0][0]
+            .columns()
+            .iter()
+            .map(Arc::downgrade)
+            .collect();
+        gateway.arena.published.store(Some(original));
+
+        let updating = gateway.arena.update.lock().await;
+        let held = tokio::time::timeout(
+            Duration::from_secs(5),
+            gateway.live_context(-((2_i64 << 31) | 1), Some("trace")),
+        )
+        .await??;
+        gateway
+            .arena
+            .published
+            .store(Some(generation([3, 1], "after")?));
+        let latest = tokio::time::timeout(
+            Duration::from_secs(5),
+            gateway.live_context(-((3_i64 << 31) | 1), None),
+        )
+        .await??;
+        gateway.arena.published.store(None);
+        drop(updating);
+
+        for (ctx, token) in [(&latest, "after"), (&held, "before")] {
+            let result = ctx
+                .sql("select batch_token from raw_receipts")
+                .await?
+                .collect()
+                .await?;
+            assert_eq!(crate::rows(&result)?, vec![json!({"batch_token":token})]);
+        }
+        {
+            let provider = held.table_provider("raw_receipts").await?;
+            let table = provider.downcast_ref::<MemTable>().unwrap();
+            let batches = table.batches[0].read().await;
+            assert_eq!(arrays.len(), batches[0].num_columns());
+            for (original, view) in arrays.iter().zip(batches[0].columns()) {
+                assert!(Arc::ptr_eq(&original.upgrade().unwrap(), view));
+            }
+        }
+        drop(held);
+        assert!(arrays.iter().all(|array| array.upgrade().is_none()));
+        Ok(())
     }
 }

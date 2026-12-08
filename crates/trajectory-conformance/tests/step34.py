@@ -4,10 +4,15 @@ import os
 import subprocess
 from unittest.mock import patch
 from scoped_stack import OPERATOR,batch,event,scoped_stack,rejects
-from stage_b import BIN
+from stage_b import BIN, ROOT
 
 
 def smoke():
+    ownership = "gateway::arena::tests::published_views_keep_original_arrow_arrays_during_update_and_eviction"
+    output = subprocess.check_output(
+        ["cargo", "test", "--locked", "-p", "trajectory-query", "--lib", ownership,
+         "--", "--exact", "--format", "pretty"], cwd=ROOT, text=True)
+    assert f"test {ownership} ... ok" in output
     with patch.dict(os.environ,TRAJECTORY_HOT_ARENA="on",TRAJECTORY_ARENA_TRACE="1",TRAJECTORY_ARENA_TRACES="1"), scoped_stack() as s:
         def submit(token,cost,revision):
             s.send(0,batch(token,[event("active",revision=revision,cost_units=cost,
@@ -41,7 +46,8 @@ def smoke():
         s.grants[s.scopes[0]]["hidden_runs"].append("active")
         s.write_policy()
         rejects(s.api,"cost",{**args,"release":first["release"]})
-        return {"check":"E23","held_pin_cost":10,"corrected_cost":6,"recovered_after_seal":True}
+        return {"check":"E23","held_pin_cost":10,"corrected_cost":6,"recovered_after_seal":True,
+                "held_arrow_view_test":ownership}
 
 if __name__=="__main__":
     print(json.dumps(smoke(),sort_keys=True))

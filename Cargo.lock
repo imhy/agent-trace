@@ -6723,6 +6723,7 @@ name = "trajectory-query"
 version = "0.1.0"
 dependencies = [
  "anyhow",
+ "arc-swap",
  "arrow-array",
  "arrow-flight",
  "arrow-ipc",
