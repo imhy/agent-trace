@@ -1,6 +1,5 @@
 //! Immutable S3 segments become readable when their receipt transaction commits.
 pub mod frame;
-mod identity;
 pub mod payload;
 mod quorum;
 use anyhow::Context;
@@ -62,7 +61,6 @@ pub struct SegmentJournal {
     catalog: Catalog,
     store: Arc<dyn ObjectStore>,
     wal: Option<Quorum>,
-    identity: Option<Arc<tokio::sync::Mutex<identity::Directory>>>,
 }
 impl SegmentJournal {
     pub fn new(catalog: Catalog, storage: &Storage) -> Result<Self> {
@@ -70,8 +68,6 @@ impl SegmentJournal {
             catalog,
             store: storage.object_store()?,
             wal: Quorum::configured()?,
-            identity: identity::Directory::from_env()?
-                .map(|d| Arc::new(tokio::sync::Mutex::new(d))),
         })
     }
     async fn find(
@@ -81,18 +77,9 @@ impl SegmentJournal {
         token: &str,
         digest: &str,
     ) -> Result<Option<Receipt>> {
-        if let Some(directory) = &self.identity
-            && directory
-                .lock()
-                .await
-                .negative(conn, protocol, token)
-                .await?
-        {
-            return Ok(None);
-        }
         let result = lookup(conn, protocol, token, digest).await?;
         if std::env::var_os("TRAJECTORY_IDENTITY_TRACE").is_some() {
-            eprintln!("identity_exact hit={}", result.is_some());
+            eprintln!("receipt_exact hit={}", result.is_some());
         }
         Ok(result)
     }

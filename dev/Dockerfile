@@ -4,6 +4,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends cmake protobuf-
 WORKDIR /src
 COPY Cargo.toml Cargo.lock ./
 COPY crates crates
+COPY vendor/lance vendor/lance
 COPY viewer viewer
 RUN rustup target add wasm32-unknown-unknown && cargo build --manifest-path viewer/wasm/Cargo.toml --release --locked --target wasm32-unknown-unknown
 RUN --mount=type=cache,target=/src/target --mount=type=cache,target=/usr/local/cargo/registry \

@@ -24,9 +24,11 @@ PROFILE = {
     "journal_body_bytes": 4096,
     "duplicate_fraction": 0.5,
     "identity_segment_sizes": [16, 128],
+    "identity_cold_pairs": 32,
     "spans_per_trace": 200,
     "search_rows": 4096,
     "grants": [65536, 1048576, 16777216],
+    "range_gaps": [0, 65536, 1048576],
     "history_sizes": [200, 2000],
     "embedding_sizes": [64, 256],
     "neighbors": 8,
@@ -248,73 +250,9 @@ def journal(p):
 
 
 def identity(p):
-    rng = random.Random(p["seed"])
-    n = p["batches"]
-    stream = [batch(str(i), [event("row" + str(i))]) for i in range(n)]
-    stream += [
-        stream[int(n * rng.random() ** 3)]
-        for _ in range(int(n * p["duplicate_fraction"] / (1 - p["duplicate_fraction"])))
-    ]
-    rng.shuffle(stream)
-    results = []
-    for mode, cap in [("exact", 0)] + [
-        ("tiered", c) for c in p["identity_segment_sizes"]
-    ]:
-        with (
-            patch.dict(
-                os.environ,
-                TRAJECTORY_IDENTITY=mode,
-                TRAJECTORY_IDENTITY_SEGMENT=str(cap),
-                TRAJECTORY_IDENTITY_TRACE="1",
-            ),
-            scoped_stack() as s,
-        ):
-            ledger = {}
-            delays = []
-            before = usage(s.ingests[0])
-            start = time.perf_counter()
-            for req in stream:
-                receipt, delay = elapsed(s.send, 0, req)
-                delays.append(delay)
-                assert ledger.setdefault(req["batch_token"], receipt) == receipt
-            assert len(ledger) == n and sql_admin(
-                s.env[0]["DATABASE_URL"], "SELECT count(*) FROM receipt_batch"
-            ) == str(n)
-            duration = time.perf_counter() - start
-            cpu, rss = usage(s.ingests[0])
-            log = (s.path / "trajectory-ingest").read_text()
-            probes = log.count("identity_exact hit=")
-            negatives = log.count("identity_filter negative=true")
-            false_positive = log.count("identity_exact hit=false")
-            ingest = s.ingests[0]
-            ingest.terminate()
-            ingest.wait(timeout=10)
-            restored = s.processes.enter_context(
-                service("trajectory-ingest", s.env[0], s.path)
-            )
-            ready(restored, s.env[0]["TRAJECTORY_INGEST_ADDR"])
-            recovered, rebuild = elapsed(s.send, 0, stream[0])
-            assert recovered == ledger[stream[0]["batch_token"]]
-            fpr = false_positive / max(1, false_positive + negatives) if cap else None
-            results.append(
-                {
-                    "cold_restart_first_ack_ms": rebuild,
-                    "extrapolated_false_positive_probes_per_s_at_100k_new_tokens": 100000
-                    * fpr
-                    if cap
-                    else None,
-                    "variant": mode,
-                    "segment_capacity": cap,
-                    "ack": distribution(delays),
-                    "peak_service_kib": rss,
-                    "cpu_s": cpu - before[0],
-                    "verified_negatives": negatives,
-                    "exact_probes": probes,
-                    "exact_probes_per_s": probes / duration,
-                    "false_positive_fraction": fpr,
-                }
-            )
-    return {"variants": results, "source_cold_probes_per_s": 110, "seed": p["seed"]}
+    from fact_identity_bench import compare
+
+    return compare(p, distribution, usage)
 
 
 def send_rows(s, rows):
@@ -413,8 +351,9 @@ def search(p, index):
             settings = (
                 [("scalar", {"exhaustive": True}), ("simd", {})]
                 if not index
-                else [("residual", {"byte_grant": 0})]
-                + [("sidecar", {"byte_grant": grant}) for grant in p["grants"]]
+                else [("residual", {"index": "residual"})]
+                + [("sidecar", {"byte_grant": grant, "range_gap": gap})
+                   for grant in p["grants"] for gap in p["range_gaps"]]
             )
             for mode, opts in settings:
                 q = {
@@ -426,6 +365,23 @@ def search(p, index):
                 req = lambda: s.api("search", q)
                 row = measure(s, req, oracle, p["cases"], mode)
                 actual = req()
+                if index:
+                    from stage_e_meter import query_meter
+                    endpoint = s.env[0].get("AWS_ENDPOINT_URL", "http://127.0.0.1:9000")
+                    with query_meter(endpoint) as (proxy, snapshot), patch.dict(s.env[0], AWS_ENDPOINT_URL=proxy):
+                        s.restart_query()
+                        wire = {}
+                        for cache in ("cold", "warm"):
+                            before = snapshot()
+                            measured = req()
+                            oracle(measured)
+                            after = snapshot()
+                            wire[cache] = {k: after[k] - before[k] for k in ("gets", "heads", "bytes")}
+                        row["object_store"] = wire
+                    s.restart_query()
+                    diagnostic = s.api("search", {**q, "explain": True})
+                    oracle(diagnostic)
+                    row.update(plan=diagnostic["index_plan"], coverage=diagnostic["index_coverage"])
                 row.update(
                     literal=literal,
                     selectivity=len(expected) / n,
@@ -440,6 +396,14 @@ def search(p, index):
                     total_bytes * (1 + p["cases"]) / max(row["server_cpu_s"], 1e-9)
                 )
                 variants.append(row)
+        rebuild = None
+        if index:
+            # One additional receipt gives compaction two physical fragments.
+            s.send(0, batch("rebuild", [event("unrelated", document='{"output":"other"}')]))
+            s.project()
+            _, rebuild = elapsed(s.project, compact=True)
+            oracle(s.api("search", {**q, "explain": True}))
+        compact_reads = [r["physical_io"]["gets"] for r in variants if r["sidecar_used"]]
         with tempfile.TemporaryDirectory() as tmp:
             corpus = Path(tmp) / "corpus.json"
             corpus.write_text(
@@ -456,6 +420,9 @@ def search(p, index):
         return {
             "variants": variants,
             "release_build_ms": build,
+            "compacted_release_build_ms": rebuild,
+            "indexed_searches_with_one_or_two_ranges_fraction": (
+                sum(1 <= n <= 2 for n in compact_reads) / len(compact_reads) if compact_reads else None),
             "rows": n,
             ("native_lance_comparator" if index else "kernel_comparison"): native,
             **({"native_ngram_comparator": grams} if index else {}),
@@ -684,9 +651,11 @@ if __name__ == "__main__":
                 batches=8,
                 cases=1,
                 identity_segment_sizes=[2],
+                identity_cold_pairs=2,
                 spans_per_trace=8,
                 search_rows=16,
                 grants=[65536, 1048576],
+                range_gaps=[0, 65536],
                 history_sizes=[8, 80],
                 embedding_sizes=[8, 16],
                 tls_pairs=1,

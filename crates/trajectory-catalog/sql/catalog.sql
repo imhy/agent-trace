@@ -61,6 +61,8 @@ INSERT INTO release_head(singleton) VALUES (true) ON CONFLICT DO NOTHING;
 
 -- One catalog row per packed index page. Trace and run keys live in object storage.
 ALTER TABLE release ADD COLUMN IF NOT EXISTS index_base bigint;
+ALTER TABLE release ADD COLUMN IF NOT EXISTS event_identity_epoch bigint;
+ALTER TABLE work_intent ADD COLUMN IF NOT EXISTS event_identity_epoch bigint;
 CREATE TABLE IF NOT EXISTS release_index_page (
     release_id bigint NOT NULL REFERENCES release(id),
     kind smallint NOT NULL,

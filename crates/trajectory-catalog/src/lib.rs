@@ -16,6 +16,8 @@ pub struct Claim {
     /// Next batch exclusive for partitions zero and one.
     pub cut: [i64; 2],
     pub previous_cut: [i64; 2],
+    pub event_identity_epoch: Option<i64>,
+    pub refresh_event_index: bool,
 }
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct TableVersion {
@@ -27,6 +29,15 @@ pub struct Release {
     pub id: i64,
     pub tables: Tables,
 }
+
+#[derive(Debug)]
+pub struct IdentityEpochChanged;
+impl std::fmt::Display for IdentityEpochChanged {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("event identity epoch changed during publication")
+    }
+}
+impl std::error::Error for IdentityEpochChanged {}
 
 impl Catalog {
     pub async fn connect(url: &str) -> Result<Self> {
@@ -85,13 +96,21 @@ impl Catalog {
     }
 
     pub async fn claim_for_publish(&self, compact: bool) -> Result<Option<Claim>> {
+        self.claim_with_identity_epoch(compact, false).await
+    }
+
+    pub async fn claim_with_identity_epoch(
+        &self,
+        compact: bool,
+        track: bool,
+    ) -> Result<Option<Claim>> {
         let mut tx = self.0.begin().await?;
         let (previous, generation): (i64, i64) =
             sqlx::query_as("SELECT current_id,generation FROM release_head FOR UPDATE")
                 .fetch_one(&mut *tx)
                 .await?;
-        let old: Option<(Vec<i64>, bool)> = sqlx::query_as(
-            "SELECT input_cut, (tables ? $2 AND tables ? $3) FROM release WHERE id=$1",
+        let old: Option<(Vec<i64>, bool, Option<i64>)> = sqlx::query_as(
+            "SELECT input_cut, (tables ? $2 AND tables ? $3), event_identity_epoch FROM release WHERE id=$1",
         )
         .bind(previous)
         .bind(TOOL_ERRORS)
@@ -99,7 +118,17 @@ impl Catalog {
         .fetch_optional(&mut *tx)
         .await?;
         // A four-table predecessor gets one upgraded release even at the same cut.
-        let (old_cut, complete) = old.unwrap_or_else(|| (vec![1, 1], true));
+        let (old_cut, complete, prior_epoch) = old.unwrap_or_else(|| (vec![1, 1], true, None));
+        let epoch = if track {
+            Some(
+                sqlx::query_scalar::<_, i64>("SELECT value FROM identity_epoch WHERE singleton")
+                    .fetch_one(&mut *tx)
+                    .await?,
+            )
+        } else {
+            None
+        };
+        let refresh = track && previous > 0 && epoch != prior_epoch;
         let cut = if compact {
             old_cut.clone()
         } else {
@@ -107,12 +136,14 @@ impl Catalog {
                 .fetch_all(&mut *tx)
                 .await?
         };
-        if cut == old_cut && complete && (!compact || previous == 0) {
+        if cut == old_cut && complete && !refresh && (!compact || previous == 0) {
             tx.commit().await?;
             return Ok(None);
         }
         let claim = Claim {
             id: Uuid::new_v4(),
+            event_identity_epoch: epoch,
+            refresh_event_index: refresh,
             predecessor: previous,
             generation: generation + 1,
             previous_cut: old_cut
@@ -129,8 +160,8 @@ impl Catalog {
             .bind(claim.generation)
             .execute(&mut *tx)
             .await?;
-        sqlx::query("INSERT INTO work_intent(id, generation, predecessor, input_cut, state) VALUES($1,$2,$3,$4,'staging')")
-            .bind(claim.id).bind(claim.generation).bind(previous).bind(&claim.cut[..]).execute(&mut *tx).await?;
+        sqlx::query("INSERT INTO work_intent(id, generation, predecessor, input_cut, state, event_identity_epoch) VALUES($1,$2,$3,$4,'staging',$5)")
+            .bind(claim.id).bind(claim.generation).bind(previous).bind(&claim.cut[..]).bind(epoch).execute(&mut *tx).await?;
         tx.commit().await?;
         Ok(Some(claim))
     }
@@ -169,22 +200,33 @@ impl Catalog {
             moved.rows_affected() == 1,
             "stale generation or predecessor"
         );
+        if let Some(expected) = claim.event_identity_epoch {
+            let current: i64 =
+                sqlx::query_scalar("SELECT value FROM identity_epoch WHERE singleton FOR SHARE")
+                    .fetch_one(&mut *tx)
+                    .await?;
+            if current != expected {
+                return Err(IdentityEpochChanged.into());
+            }
+        }
         let intent = sqlx::query(
             "UPDATE work_intent SET state='published' WHERE id=$1 AND state='staging'
-            AND predecessor=$2 AND generation=$3 AND input_cut=$4",
+            AND predecessor=$2 AND generation=$3 AND input_cut=$4 AND event_identity_epoch IS NOT DISTINCT FROM $5",
         )
         .bind(claim.id)
         .bind(claim.predecessor)
         .bind(claim.generation)
         .bind(&claim.cut[..])
+        .bind(claim.event_identity_epoch)
         .execute(&mut *tx)
         .await?;
         ensure!(intent.rows_affected() == 1, "claim no longer owns this cut");
-        sqlx::query("INSERT INTO release(id,intent,input_cut,tables) VALUES($1,$2,$3,$4)")
+        sqlx::query("INSERT INTO release(id,intent,input_cut,tables,event_identity_epoch) VALUES($1,$2,$3,$4,$5)")
             .bind(id)
             .bind(claim.id)
             .bind(&claim.cut[..])
             .bind(sqlx::types::Json(tables))
+            .bind(claim.event_identity_epoch)
             .execute(&mut *tx)
             .await?;
         tx.commit().await?;

@@ -4,6 +4,17 @@ Agent Trace records what an AI agent did during a task. A **trace** connects the
 
 The parcel example below shows why timing matters. The agent succeeds on its second tool attempt. A timeout from the first attempt arrives after the run has finished. Agent Trace lets you inspect both what was known at the time and what the late event explains. [MVP v0.5 plan](doc/Agent_Trajectory_MVP_Implementation_Plan_v0.5.md)
 
+## Build the native Lance candidate
+
+This branch pins the storage engine as the `vendor/lance` Git submodule. It includes native identity filters, the decoded JSON index and bounded ordered reads. From a fresh Agent Trace clone, run the following commands.
+
+```sh
+dev/checkout-lance.sh
+cargo build --workspace --locked
+```
+
+The setup fetches public Lance v14.0.3 and applies the twelve committed changes from the bundled Git objects. It verifies the resulting commit against the gitlink. An initialized checkout containing the pin can be reused offline. Compose builds from the same checkout, and Stage N verifies its revision and working tree.
+
 ## Try it locally
 
 You need Docker with Compose v2 and BuildKit, Make, Python 3.11+, and curl 7.84+. Run the commands from the repository root in the same shell. The first build compiles the Rust services, browser module, and MinIO image and can take a while.
@@ -80,7 +91,7 @@ Compose starts one project, `default/trajectory`. In a multi-project deployment,
 
 ## Implemented blueprints
 
-All nine blueprints passed smoke on the native Lance candidate. The table describes its paths and settings. The default branch builds against released Lance 14.0.3. The integration branch pins the storage-engine changes for identity filters, decoded JSON search and bounded ordered reads. [Build the native candidate](https://github.com/imhy/agent-trace/blob/86b1adbe6769376a07af4b7c3f97067fc7f4df84/README.md#build-the-native-lance-candidate) · [Blueprint design and exit checks](doc/Agent_Trajectory_MVP_Implementation_Plan_v0.5.md#stage-m--engineering-blueprint-implementation)
+All nine blueprints passed smoke on Agent Trace `c2020f8` with Lance `cca04891d`. Set the following variables in the corresponding service environment. [Compose services](compose.yaml) · [Blueprint design and exit checks](doc/Agent_Trajectory_MVP_Implementation_Plan_v0.5.md#stage-m--engineering-blueprint-implementation)
 
 | Blueprint | What it does | Default and selection |
 | --- | --- | --- |

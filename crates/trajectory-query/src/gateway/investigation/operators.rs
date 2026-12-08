@@ -241,22 +241,20 @@ async fn ordered_query(
     let cut = g.pin(Some(id)).await?;
     let ctx = g.context(&cut).await?;
     let grant = r.grants.get(&g.catalog.1.name()).context("access denied")?;
-    let runs = ctx.table("runs").await?;
+    let eligible =
+        super::super::run_search::eligible_runs(&g.catalog.1.project, &grant.hidden_runs);
     let df = if order == ordering::RunOrder::Newest {
         super::super::run_search::ordered_frame(
-            runs,
-            filter,
-            &grant.hidden_runs,
-            low,
-            limit,
-            exhaustive,
-        )?
+            &ctx, filter, eligible, low, limit, exhaustive, true,
+        )
+        .await?
     } else {
+        let runs = ctx.table("runs").await?.filter(eligible)?;
         super::super::run_search::alternate_order_frame(
             runs,
             order,
             filter,
-            &grant.hidden_runs,
+            &Default::default(),
             low,
             limit,
             exhaustive,

@@ -8,17 +8,7 @@ publish.workspace = true
 [dependencies]
 trajectory-model = { path = "../trajectory-model" }
 serde.workspace = true
-serde_json = { workspace = true, features = ["raw_value"] }
-crc = "3"
-fst = "0.4"
-roaring = "0.11"
-simd-json = "0.19"
+serde_json.workspace = true
 anyhow.workspace = true
 chrono.workspace = true
 hex.workspace = true
-object_store.workspace = true
-trajectory-catalog = { path = "../trajectory-catalog" }
-sha2.workspace = true
-
-[dev-dependencies]
-tokio.workspace = true

@@ -2434,8 +2434,6 @@ checksum = "42703706b716c37f96a77aea830392ad231f44c9e9a67872fa5548707e11b11c"
 [[package]]
 name = "fsst"
 version = "14.0.3"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "9fd609c1983fc6edb1875561f1b39166d58bf5187a72765f705cf5759e8d84ba"
 dependencies = [
  "arrow-array",
  "rand 0.9.5",
@@ -3316,8 +3314,6 @@ dependencies = [
 [[package]]
 name = "lance"
 version = "14.0.3"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f2d220b0b8bcadec407aa4677dbfbcafee2fa69e56421d1ce07f156ad8c08503"
 dependencies = [
  "arc-swap",
  "arrow",
@@ -3392,8 +3388,6 @@ dependencies = [
 [[package]]
 name = "lance-arrow"
 version = "14.0.3"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f7c2ac36400ae791c7bf7728c802df91b444101e60600e866ae809172fa9a4b1"
 dependencies = [
  "arrow-array",
  "arrow-buffer",
@@ -3415,8 +3409,6 @@ dependencies = [
 [[package]]
 name = "lance-arrow-scalar"
 version = "58.0.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "771f68b04b47f3addf781116f65061808de94b05e1e9411c23c18f32d14ebe79"
 dependencies = [
  "arrow-array",
  "arrow-buffer",
@@ -3430,20 +3422,15 @@ dependencies = [
 [[package]]
 name = "lance-arrow-stats"
 version = "58.0.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "dd47ec33c90bf29f688fd02118e37d3a5ad5c339caa3163f89e417dc0867001f"
 dependencies = [
  "arrow-array",
  "arrow-schema",
- "half",
  "lance-arrow-scalar",
 ]
 
 [[package]]
 name = "lance-bitpacking"
 version = "14.0.3"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "69e2148a7eb856ccff32834b3c4a241515aa0d958e37020d0634d40f7b55fce3"
 dependencies = [
  "arrayref",
  "crunchy",
@@ -3454,8 +3441,6 @@ dependencies = [
 [[package]]
 name = "lance-core"
 version = "14.0.3"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "3ddcb680ecedb6b6d89d84ba1d272d0b43f64392b693f37d8bf49f25d130bd3d"
 dependencies = [
  "arrow-array",
  "arrow-buffer",
@@ -3493,8 +3478,6 @@ dependencies = [
 [[package]]
 name = "lance-datafusion"
 version = "14.0.3"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "62d76dfc24ae0b1920ccad42db45eb8536002bf34e4e5d56705572b87391667c"
 dependencies = [
  "arrow",
  "arrow-array",
@@ -3525,8 +3508,6 @@ dependencies = [
 [[package]]
 name = "lance-derive"
 version = "14.0.3"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "286f6c3edd6f22a6309439b71b0bad441e7da7e23b19ff920b6caf3bc13e6883"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -3536,8 +3517,6 @@ dependencies = [
 [[package]]
 name = "lance-encoding"
 version = "14.0.3"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "4d569708f3ccb1a0aae3d236c92a79086a7e7ffc5c705dcf7871d4e3971625d0"
 dependencies = [
  "arrow-arith",
  "arrow-array",
@@ -3571,8 +3550,6 @@ dependencies = [
 [[package]]
 name = "lance-file"
 version = "14.0.3"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "988cf3d43b2001061904f0da16419e5891f9ff8befdd282b3281c8c279ee0734"
 dependencies = [
  "arrow-arith",
  "arrow-array",
@@ -3605,9 +3582,8 @@ dependencies = [
 [[package]]
 name = "lance-index"
 version = "14.0.3"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e5e38e129ac121c7b39222d10c627f68f9020a7868a16321353cbeaf9a2a7c35"
 dependencies = [
+ "anyhow",
  "arc-swap",
  "arrow",
  "arrow-arith",
@@ -3622,6 +3598,7 @@ dependencies = [
  "bitvec",
  "blake3",
  "bytes",
+ "crc",
  "crossbeam-queue",
  "datafusion",
  "datafusion-common",
@@ -3665,18 +3642,19 @@ dependencies = [
  "roaring",
  "serde",
  "serde_json",
+ "sha2 0.10.9",
+ "simd-json",
  "smallvec",
  "tempfile",
  "tokio",
  "tracing",
  "twox-hash",
+ "uuid",
 ]
 
 [[package]]
 name = "lance-index-core"
 version = "14.0.3"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ece1e85124accf896b192ae0aedf70e3b99ce00ef25571473ae0178380402c21"
 dependencies = [
  "arrow-array",
  "arrow-schema",
@@ -3700,8 +3678,6 @@ dependencies = [
 [[package]]
 name = "lance-io"
 version = "14.0.3"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "6a2ca7e47930a87fecba7b6ddfaa3c3d9caa20e06be44a5cfe0558fbb5c25927"
 dependencies = [
  "arrow",
  "arrow-array",
@@ -3738,8 +3714,6 @@ dependencies = [
 [[package]]
 name = "lance-jsonb"
 version = "14.0.3"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d5505df8bebc102502a006b0f9815c0a5608649ead263d237e43063e454cacfe"
 dependencies = [
  "byteorder",
  "ethnum",
@@ -3757,8 +3731,6 @@ dependencies = [
 [[package]]
 name = "lance-linalg"
 version = "14.0.3"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b007c30a1fed475bf50262986c89ca7206d2b751b4f614dd7327466af1300da4"
 dependencies = [
  "arrow-array",
  "arrow-schema",
@@ -3773,8 +3745,6 @@ dependencies = [
 [[package]]
 name = "lance-namespace"
 version = "14.0.3"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "be53f1c7b3af66fa97e7d7d955187955388fcfc5caf46a1f5171f0c0da42aea2"
 dependencies = [
  "arrow",
  "async-trait",
@@ -3803,8 +3773,6 @@ dependencies = [
 [[package]]
 name = "lance-select"
 version = "14.0.3"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "341bf9bf2134dd1074be97e7b4e85a9464bc85083dedc586b325aa533a17ffc6"
 dependencies = [
  "arrow-array",
  "arrow-buffer",
@@ -3819,8 +3787,6 @@ dependencies = [
 [[package]]
 name = "lance-table"
 version = "14.0.3"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b345286da6f7a2b192b956c7542d8908b91a5d6636c754e0c3a4c92625be1e13"
 dependencies = [
  "arrow",
  "arrow-array",
@@ -3859,8 +3825,6 @@ dependencies = [
 [[package]]
 name = "lance-tokenizer"
 version = "14.0.3"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "4dae617f385491938992c4464602884e44113843cb4dd8fba8e25a2dde4e2b39"
 dependencies = [
  "frostem",
  "icu_segmenter",
@@ -6777,7 +6741,6 @@ dependencies = [
  "lance-index",
  "lance-linalg",
  "memchr",
- "object_store 0.14.2",
  "prost",
  "regex",
  "reqwest 0.13.4",
@@ -6811,17 +6774,9 @@ version = "0.1.0"
 dependencies = [
  "anyhow",
  "chrono",
- "crc",
- "fst",
  "hex",
- "object_store 0.14.2",
- "roaring",
  "serde",
  "serde_json",
- "sha2 0.10.9",
- "simd-json",
- "tokio",
- "trajectory-catalog",
  "trajectory-model",
 ]
 

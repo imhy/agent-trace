@@ -393,23 +393,13 @@ async fn read_rows(
     Ok(serde_json::from_slice(&writer.into_inner())?)
 }
 
-async fn stage_lexical(catalog: &Catalog, storage: &Storage, table: &TableVersion) -> Result<()> {
+async fn stage_lexical(storage: &Storage, manifest: &mut Tables, compact: bool) -> Result<()> {
     if trajectory_model::setting("TRAJECTORY_LEXICAL_SIDECAR", "off") == "on" {
-        use object_store::{ObjectStoreExt, path::Path};
-        let key = trajectory_trace::sidecar::locator(&catalog.1, table);
-        let mut documents = read_rows(
-            storage,
-            table,
-            &["run_id", "trace_id", "source_ns", "document"],
-            None,
-        )
-        .await?;
-        documents.sort_by(|a, b| run_key(a).cmp(&run_key(b)));
-        let index = trajectory_trace::sidecar::build(&key, &documents)?;
-        storage
-            .object_store()?
-            .put(&Path::from(key), index.into())
-            .await?;
+        let table = manifest
+            .get_mut("runs")
+            .context("missing runs projection")?;
+        let dataset = indexes::index_json(open(storage, table).await?, compact).await?;
+        table.version = dataset.version_id();
     }
     Ok(())
 }
@@ -515,7 +505,27 @@ pub async fn project_once(
     state: &mut WriterState,
 ) -> Result<Option<i64>> {
     let compact = std::mem::take(&mut state.compact);
-    let Some(claim) = catalog.claim_for_publish(compact).await? else {
+    loop {
+        match stage(catalog, journal, storage, state, compact).await {
+            Err(err) if err.is::<trajectory_catalog::IdentityEpochChanged>() => {
+                state.at = None;
+            }
+            result => return result,
+        }
+    }
+}
+
+async fn stage(
+    catalog: &Catalog,
+    journal: &dyn Journal,
+    storage: &Storage,
+    state: &mut WriterState,
+    compact: bool,
+) -> Result<Option<i64>> {
+    let Some(claim) = catalog
+        .claim_with_identity_epoch(compact, indexes::tiered()?)
+        .await?
+    else {
         return Ok(None);
     };
     let mut previous = if claim.predecessor > 0 {
@@ -547,6 +557,12 @@ pub async fn project_once(
             }
         }
     }
+    if claim.refresh_event_index
+        && let Some(events) = previous.as_mut().and_then(|r| r.tables.get_mut("events"))
+    {
+        let ds = indexes::seal_identities(open(storage, events).await?, true).await?;
+        events.version = ds.version_id();
+    }
     let tables = previous.as_ref().map(|r| &r.tables);
     // A complete projection and its journal cut suffice to resume, including
     // releases published before or after the legacy page-directory format.
@@ -567,7 +583,7 @@ pub async fn project_once(
         }
         experiment_winners::bootstrap(storage, &root, &mut manifest).await?;
         payload_bindings::bootstrap(catalog, storage, &root, &mut manifest).await?;
-        stage_lexical(catalog, storage, &manifest["runs"]).await?;
+        stage_lexical(storage, &mut manifest, true).await?;
         trajectory_model::crash_checkpoint("after-staging");
         let id = catalog.publish(&claim, &manifest).await?;
         trajectory_model::crash_checkpoint("after-publish");
@@ -854,7 +870,7 @@ pub async fn project_once(
     )
     .await?;
     payload_bindings::bootstrap(catalog, storage, &root, &mut manifest).await?;
-    stage_lexical(catalog, storage, &manifest["runs"]).await?;
+    stage_lexical(storage, &mut manifest, false).await?;
     trajectory_model::crash_checkpoint("after-staging");
     let id = catalog.publish(&claim, &manifest).await?;
     trajectory_model::crash_checkpoint("after-publish");

@@ -15,6 +15,7 @@ import tempfile
 import time
 import uuid
 from urllib.parse import urlsplit, urlunsplit
+from lance_index_trials import record as index_trial_record, scored_record
 from stage_b import BIN, ROOT, free_address, sql_admin
 import stage_n_capture
 from stage_e import write_json
@@ -119,12 +120,15 @@ def lance_source():
     node = next(n for n in metadata["resolve"]["nodes"] if n["id"] == writer["id"])
     engine = next(d["pkg"] for d in node["deps"] if d["name"] == "lance")
     package = next(p for p in metadata["packages"] if p["id"] == engine)
-    result = {"version": package["version"], "source": package["source"]}
-    if package["source"] is None:
-        folder = Path(package["manifest_path"]).parent
-        result["commit"] = command("git", "-C", str(folder), "rev-parse", "HEAD")
-        result["dirty"] = bool(command("git", "-C", str(folder), "status", "--porcelain"))
-    return result
+    pinned = command("git", "rev-parse", "HEAD:vendor/lance")
+    if package["source"] is not None:
+        raise ValueError(f"Stage N requires the pinned Lance checkout {pinned}")
+    folder = Path(package["manifest_path"]).parent
+    commit = command("git", "-C", str(folder), "rev-parse", "HEAD")
+    dirty = bool(command("git", "-C", str(folder), "status", "--porcelain"))
+    if commit != pinned or dirty:
+        raise ValueError(f"Stage N requires clean Lance {pinned}, resolved {commit} (dirty={dirty})")
+    return {"version": package["version"], "source": package["source"], "commit": commit, "dirty": dirty}
 
 
 def build_profiles():
@@ -151,10 +155,14 @@ def identity(capture, profiles):
         ROOT / "tools/capture/collect.py",
         ROOT / "tools/capture/process.bt",
         ROOT / "Cargo.lock",
+        ROOT / "Cargo.toml",
+        ROOT / ".gitmodules",
         ROOT / "tools/capture/aya/Cargo.lock",
         TESTS / "blueprint_bench.py",
+        TESTS / "fact_identity_bench.py",
         TESTS / "nvme_trial.py",
         TESTS / "stage_m.py",
+        TESTS / "lance_index_trials.py",
         TESTS / "stage_n_capture.py",
         ROOT / "crates/trajectory-writer/examples/pruning_trial.rs",
         ROOT / "crates/trajectory-writer/examples/row_mapping_trial.rs",
@@ -199,6 +207,8 @@ def identity(capture, profiles):
             "-1",
             "--format=%H",
             "--",
+            ".gitmodules",
+            "vendor/lance",
             "Cargo.toml",
             "Cargo.lock",
             "Makefile",
@@ -499,7 +509,8 @@ class Run:
         self.data["query_families"]["Q15"]["stream_repair"] = self.step(
             "stream-repair-dependencies", [sys.executable, TESTS / "query_stream_dependencies.py"], True)
         self.data["query_families"]["Q03"]["cross_project"] = self.data["stage_g_fixtures"]["E10"]
-        documents = self.step("document-predicates", [sys.executable, TESTS / "query_documents.py"], True)
+        documents = self.step("document-predicates", [sys.executable, TESTS / "query_documents.py"], True,
+                              TRAJECTORY_REQUIRE_DOCUMENT_INDEX="1")
         self.data["query_families"].update({family: documents[family] for family in ("Q05", "Q06", "Q07")})
         self.data["fragment_pruning"] = self.step(
             "fragment-pruning", ["cargo", "run", "--quiet", "--locked", "-p", "trajectory-writer",
@@ -571,11 +582,14 @@ class Run:
             except (RuntimeError, ValueError, KeyError) as error:
                 results[check] = {"verdict": "failed", "error": str(error)}
                 failures.append(str(error))
+        self.data["index_requirements"] = index_trial_record(
+            results, self.data.get("query_families", {}), self.data.get("fragment_pruning"),
+            self.data.get("scalar_ranges"))
         self.data["blueprints"] = results
         self.save()
         return failures
 
-    def bench(self):
+    def bench(self, smoke_requirements):
         failures = []
         for name, cmd in [
             ("baseline-a", ["make", "test"]),
@@ -603,6 +617,7 @@ class Run:
                 "sha256": sha(ordered), "path": str(ordered),
                 "within_read_budget": data.get("within_read_budget", False),
                 "cold_p95_byte_ratio": data.get("primary_cold_p95_byte_ratio"),
+                "history_multiplier": data["history_rows"]["large"] / data["history_rows"]["small"],
             }
         try:
             self.step(
@@ -667,7 +682,9 @@ class Run:
                 comparisons[check] = {"verdict": "failed", "error": str(error)}
                 failures.append(str(error))
         self.data["comparisons"] = comparisons
-        gates = []
+        matrix, gates = scored_record(
+            smoke_requirements, self.data.get("point_lookup"), self.data.get("ordered_first_page"))
+        self.data["index_requirements"] = matrix
         if (
             comparisons.get("E21", {}).get("results", {}).get("independent_nvme_loss")
             != "verified"
@@ -731,7 +748,7 @@ def main():
         write_json(REPORT, report)
         try:
             with run.infra():
-                failures = run.smoke() if phase == "smoke" else run.bench()
+                failures = run.smoke() if phase == "smoke" else run.bench(report["smoke"].get("index_requirements", {}))
                 if failures:
                     raise RuntimeError(" | ".join(failures))
                 assert candidate == identity(capture, profiles), "candidate artifacts changed"

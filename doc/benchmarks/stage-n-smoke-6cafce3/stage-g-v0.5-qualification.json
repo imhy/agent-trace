@@ -1,0 +1,234 @@
+{
+  "candidate": {
+    "commit": "6cafce3c8e78799875b51a2c903a3c7f7b0f48b7",
+    "sha256": {
+      "target/debug/trajectory": "944b6a3e9a2de734c6fbc62950b2690c36498c1ab518af7a0a4aa228e48eb024",
+      "target/debug/trajectory-ingest": "9e7fab7a15d509144189fe5e9b349f581fe29078a4d786aba58e8a40e649c3df",
+      "target/debug/trajectory-native-search-bench": "4cee1bb4f43f05390c6fc6d9193f7ec190918f42bffc087d7f1762f925199a46",
+      "target/debug/trajectory-query": "e65c91b6e408f74bce5723f57545917f3d4a0ff571e202617e0762950f3934f1",
+      "target/debug/trajectory-wal-archive": "a2179d82db8688265de70a92647b495af8d7a232f21ce053c0b7bf3fd91b31d3",
+      "target/debug/trajectory-wal-replica": "d70173b713835e3dc97c83ee501491de6ef735392034c0281e86240a27159ad2",
+      "target/debug/trajectory-writer": "571f2a95a327d427db565d2588790e3ed05ade4da664166cf25769208d668374",
+      "Cargo.lock": "95455f8c9a01ff3e2c87101112db0c3697de5f66de9d5c1da3238d685a6145d6",
+      "crates/trajectory-conformance/tests/blueprint_bench.py": "a65fcbe3fb6ad49b17c8e29447798658e1ef9fa9078292dde161819e91dac0b5",
+      "crates/trajectory-conformance/tests/browser.mjs": "cc79e1a1b2f444b3f44527d69c428f96aec84d5804d63dd880aef9d1bafb2f5d",
+      "crates/trajectory-conformance/tests/fact_identity_bench.py": "bac021cd3e20ebf18c410baf16629789597956a31a7fa79c2acea2a629f0e68a",
+      "crates/trajectory-conformance/tests/lance_index_trials.py": "98fb465d98841c3dce4b0419547feec2da085ff8e16d06c3a37c39f38f1b977b",
+      "crates/trajectory-conformance/tests/nvme_trial.py": "c43312705931e892292dace9d9a60fa5e93cdb346b8ff4e1ae6c2642022e2314",
+      "crates/trajectory-conformance/tests/query_activity.py": "eb022a421122876fe54ca66df7d2dc60158e01f934e5f0c523939a339da1ede1",
+      "crates/trajectory-conformance/tests/query_documents.py": "56e0a408f932e13c982811aabef908e889b51d2aa64b72857682c346f20eb3a0",
+      "crates/trajectory-conformance/tests/query_experiments.py": "e475a836821ea28c12c9ed6b9392e7bd0a3133b08e998f1267720ac10ca20890",
+      "crates/trajectory-conformance/tests/query_feedback.py": "0ae758a0bf55c40f13c436e22080c52b7eb5f6a23482438480bdfc8c2812c4bc",
+      "crates/trajectory-conformance/tests/query_lookup.py": "c29f21871bf2693fc2ef486f9dd93190774d985d4df0bb337581032f29e30b0b",
+      "crates/trajectory-conformance/tests/query_monitor.py": "9875e879fb7efa84107c31ac77f0d70a4743fadc0265ecf310a01cfceedd2d8f",
+      "crates/trajectory-conformance/tests/query_profiles.py": "2d9cda77b8fbbda24fbdd6359c103d0e727de373bb6fba078554ced2f4e1c136",
+      "crates/trajectory-conformance/tests/query_stats.py": "2f5ac07ffff82e1222fc02bdb2f12a98b7283a88e936152ce9de29d3b797ca8d",
+      "crates/trajectory-conformance/tests/query_threads.py": "8bd15406703f5a564cd2eb3fe547d8741c9318f3f71d4420658bb4f213f64947",
+      "crates/trajectory-conformance/tests/query_tree.py": "f4a23e03da7c944d90520f5d2a369480f7abf29c143cfb2b6d0b35182e2c8338",
+      "crates/trajectory-conformance/tests/query_views.py": "7389ac746641ae2f6201427b88db8aaf57a35460c80d779a1e7ab617d9d8c974",
+      "crates/trajectory-conformance/tests/stage_e_meter.py": "41d132a97bec0696a8dc584682c8aaeebde549e1268bfe97bbb43c37f9cc3461",
+      "crates/trajectory-conformance/tests/stage_f.py": "b8e6b0f98b773d5a080047e33c0d435adc79801c722d4322dc6fd197fb95e44b",
+      "crates/trajectory-conformance/tests/stage_f_ordered.py": "4a9b2d2f671a1e9303b4d37165adb99c84ebfa1469b7b932b67c1542357a9c07",
+      "crates/trajectory-conformance/tests/stage_g.py": "67d1016f11069ff4db728c50d611e4eb5a4ba734b85b33e815f2b5ea2fbb761b",
+      "crates/trajectory-conformance/tests/stage_h.py": "d22a456c5461876045534c1b9910a068e8e1d20b53ac66334f58022155d0d547",
+      "crates/trajectory-conformance/tests/stage_l.py": "286aeca7f7cdfaae68c225d14af7e404775c54d466ff9857f5e5183c79f55cfb",
+      "crates/trajectory-conformance/tests/stage_m.py": "84aa4bf7b248d17445630b3915b0c83e2dbd0fbdd45a8ed52f7d72a4e1c41a2e",
+      "crates/trajectory-conformance/tests/step32.py": "455949660e7d5348824dcfad598b005d9729e81853a40214684ca014e8969eb9",
+      "crates/trajectory-conformance/tests/step33.py": "1ec4e2a587cb7a43fa3a6a43b00ecb4c6e0b6eab9e6a62ffff0b8e25bfa3e053",
+      "crates/trajectory-conformance/tests/step34.py": "0309c8ed6c66dcf18d224b8ce626be94e5d890706dbe066dd62da0c8d01206dd",
+      "crates/trajectory-conformance/tests/step35.py": "c8b0a51cc1bbff5adf98eb06a0ceda011494e9ebe98a787183de6129c3b7c837",
+      "crates/trajectory-conformance/tests/step36.py": "dd92abaf82ceba63e359e07cc75186c0c87ae0dc7787181ed987ea7be93f568b",
+      "crates/trajectory-conformance/tests/step37.py": "de12b796d9e28cbb0f03b16b214ecaec59bf0ace0f736f97657f4f853022dac7",
+      "crates/trajectory-conformance/tests/step38.py": "09177ca437f81780d73f33d31aac49c3fdcd651884b094a7d162da32eda66c5d",
+      "crates/trajectory-conformance/tests/step39.py": "d1977cacde1862a54ff1654c6d491271786fabc045f6008f27932cc2dc8f5eed",
+      "crates/trajectory-conformance/tests/step39_control.py": "800bffd7dc523b76225369410c6851feafe97764f610476ed3dff8da41bc0b07",
+      "crates/trajectory-conformance/tests/step40.py": "d42e115755d97a804eccc480959dc268ac834a9f5a8293217f268c33d1db265e",
+      "dev/capture/Dockerfile": "5f92a26da90fc08e05cb5a39e9a220ce49899baf17c42a8ea583aa36bd77fd7e",
+      "tools/capture/aya/Cargo.lock": "ab1c94a5a5c80a70282752a41532bbdf82656561d047f7ce3c15beaac44755f8",
+      "tools/capture/collect.py": "7b35066ae65a7cbfaaad47ed94a7e6ba26759e1f6ac50b2dfdbb74fc24b3d692",
+      "tools/capture/process.bt": "66a84546d491d3a0ea4c215e619fdd7869b133431ba4b33cf82c77b36f61b080",
+      "viewer/app.js": "f793947bd8ec1dd928b558e2885539bbe6619fc4b2930e21ace76352e3683d5a",
+      "viewer/gpu.js": "980bec3e82a0fab18055570db5d862614c58a779ab739170c02ddb4e980c2c9e",
+      "viewer/wasm/Cargo.lock": "e2d61abce73b11bfa9fa906a9ccd6e9a8b9cbae377d50f11c04cb069488b2892",
+      "viewer/wasm/target/wasm32-unknown-unknown/release/trajectory_viewer.wasm": "62fa6d3c661b4fceb65f7f6014f15e73477d9cb598726396bc44b391924ac138"
+    },
+    "lance": {
+      "version": "14.0.3",
+      "source": null,
+      "commit": "4757b2a492840287036026159debea5ff422f9bb",
+      "dirty": false
+    },
+    "collector_image": null,
+    "kernel": "7.0.0-44-generic",
+    "rust": "rustc 1.96.0 (ac68faa20 2026-05-25)"
+  },
+  "smoke_verdict": "passed",
+  "fixtures": {
+    "E9": {
+      "counters": {
+        "byte_rejections": 2,
+        "decoded": 3,
+        "scalar_rows": 0,
+        "tape_rows": 3,
+        "validity": {}
+      },
+      "ids": [
+        {
+          "run_id": "long",
+          "scope": "acme/red",
+          "source_ns": "native",
+          "trace_id": "trace"
+        },
+        {
+          "run_id": "tie",
+          "scope": "acme/red",
+          "source_ns": "native",
+          "trace_id": "trace"
+        }
+      ],
+      "index_coverage": null,
+      "index_plan": null,
+      "release": 1,
+      "sidecar_io": {
+        "charged_bytes": 0,
+        "fallback_segments": 0,
+        "gap_bytes": 0,
+        "gets": 0,
+        "index_bytes": 0,
+        "scalar_postings": 0,
+        "segments_used": 0,
+        "typed_segments": 0
+      },
+      "sidecar_used": false
+    },
+    "E10": {
+      "rows": [
+        [
+          "absent",
+          "acme/red"
+        ],
+        [
+          "boundary",
+          "acme/red"
+        ],
+        [
+          "long",
+          "acme/red"
+        ],
+        [
+          "moved",
+          "acme/red"
+        ],
+        [
+          "one",
+          "acme/red"
+        ],
+        [
+          "split",
+          "acme/red"
+        ],
+        [
+          "tie",
+          "acme/blue"
+        ],
+        [
+          "tie",
+          "acme/red"
+        ],
+        [
+          "wrong",
+          "acme/red"
+        ],
+        [
+          "zero",
+          "acme/red"
+        ]
+      ],
+      "cuts": {
+        "acme/blue": 1,
+        "acme/red": 1
+      }
+    },
+    "E11": {
+      "costs": [
+        10,
+        6
+      ],
+      "evictions": 3
+    },
+    "E12": [
+      [
+        {
+          "buckets": "{\"-2147483648\":1,\"0\":1,\"461\":2}",
+          "mapping": "log-v1/ns/0.01",
+          "p50_ns": 0.99,
+          "p95_ns": 9999.16647418918,
+          "p99_ns": 9999.16647418918,
+          "project_id": "red",
+          "sample_count": 4,
+          "window_epoch_s": 1767225600
+        }
+      ],
+      [
+        {
+          "buckets": "{\"-2147483648\":1,\"0\":1,\"461\":1}",
+          "mapping": "log-v1/ns/0.01",
+          "p50_ns": 0.99,
+          "p95_ns": 9999.16647418918,
+          "p99_ns": 9999.16647418918,
+          "project_id": "red",
+          "sample_count": 3,
+          "window_epoch_s": 1767225600
+        },
+        {
+          "buckets": "{\"691\":1}",
+          "mapping": "log-v1/ns/0.01",
+          "p50_ns": 994912.7844253504,
+          "p95_ns": 994912.7844253504,
+          "p99_ns": 994912.7844253504,
+          "project_id": "red",
+          "sample_count": 1,
+          "window_epoch_s": 1767225900
+        }
+      ]
+    ],
+    "E13": {
+      "subjects": {
+        "fastcdc-erase": {
+          "reference": "51964d9b0ed1f099a60e47d8c41d55b24f9588bcc42e541e17c73a1ee9d69747",
+          "io": {
+            "bytes": 64295,
+            "gets": 7
+          },
+          "release": 4
+        },
+        "fastcdc-held": {
+          "reference": "02d96b5f2359a90ac0b5282dec8854b0f9853975758b4eb9a9bbb764504a5069",
+          "io": {
+            "bytes": 64295,
+            "gets": 7
+          },
+          "release": 4
+        },
+        "whole-erase": {
+          "reference": "1370118a8e371ea091bc9f70a7965b394b78e64351fadd6149b9db6a6da29d44",
+          "io": {
+            "bytes": 64071,
+            "gets": 1
+          },
+          "release": 4
+        },
+        "whole-held": {
+          "reference": "b6383f1736b4079a68c087dade54c687beab8118b991de33fdcdde56419fe14a",
+          "io": {
+            "bytes": 64071,
+            "gets": 1
+          },
+          "release": 4
+        }
+      },
+      "sha256": "ab4485319d38b6315c7ece88b000e5f588d62df9ce25faa1e21b9fc548a0e715"
+    }
+  },
+  "scored_benchmarks": "pending"
+}
