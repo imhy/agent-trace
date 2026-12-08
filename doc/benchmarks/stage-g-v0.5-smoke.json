@@ -1,6 +1,6 @@
 {
   "candidate": {
-    "commit": "eaca3dc598e15c31590421a831f94ac1f6f36c65",
+    "commit": "d57cf9f6d607a8234319c188ae10e4a243d074b2",
     "sha256": {
       "target/debug/trajectory": "7f7ce296a84fc83717780b3cace480c198ef68884123ddf1bace8393f7866b3f",
       "target/debug/trajectory-ingest": "90092fadc9bcc8657553413326613897fd6042865143580dcb50159d75642c8c",
@@ -44,8 +44,8 @@
       "crates/trajectory-conformance/tests/stage_g.py": "67d1016f11069ff4db728c50d611e4eb5a4ba734b85b33e815f2b5ea2fbb761b",
       "crates/trajectory-conformance/tests/stage_g_bench.py": "bdd0a3be5603f5f13c34cb1505911c5979ee0ebaaa084a72e69efcc2e62469ec",
       "crates/trajectory-conformance/tests/stage_h.py": "d22a456c5461876045534c1b9910a068e8e1d20b53ac66334f58022155d0d547",
-      "crates/trajectory-conformance/tests/stage_l.py": "d867ed0a4cf38195514a4093793796195e5d723d8b27ae38b7c657d33659ddc5",
-      "crates/trajectory-conformance/tests/stage_m.py": "61529de8532dfdd2d93024a7901c33008beb3057130d9fe060250feeb3107ef0",
+      "crates/trajectory-conformance/tests/stage_l.py": "e782a02987dce1118a0827e85c6676327c97a1a7f0501bc9c5689d91f7c0cbc2",
+      "crates/trajectory-conformance/tests/stage_m.py": "17e0940d410d620a6bd91d44002ac828f081acc5becccf48827ce52942f335b5",
       "crates/trajectory-conformance/tests/stage_n_capture.py": "97e51c65b6ad123ee082abc9be4cb0c9b70feccb9b5702a6bdb4e07af6474c29",
       "crates/trajectory-conformance/tests/step32.py": "455949660e7d5348824dcfad598b005d9729e81853a40214684ca014e8969eb9",
       "crates/trajectory-conformance/tests/step33.py": "1ec4e2a587cb7a43fa3a6a43b00ecb4c6e0b6eab9e6a62ffff0b8e25bfa3e053",
@@ -79,7 +79,7 @@
     "capture_worker": {
       "architecture": "x86_64",
       "capture_sha256": {
-        "boringssl-fixture": "1f6c0ac583ef1aab121ed9c6d28c4479060f64184f2232ce4d33534b2899538d",
+        "boringssl-fixture": "2819eea0e92edd4b9469e90e7ac497e8f9be74670c3f6cd71a8790c8fc2604db",
         "go-fixture": "035343687de14900158771e3db09dc58629328fd27b18afe0432aad61c3518bc",
         "libssl.so.0": "380ec16cf796593c3c955c29a4c158639656c3b553b2b87ccdb6fe9c76debed1",
         "libssl.so.3": "4d1e02ad7927d724df5b3d59d6ec4f5a04e871fb74daf01c18d0714e2fafed2f",
@@ -119,14 +119,14 @@
         "overflow_checks": true,
         "test": false
       },
-      "trajectory-wal-replica": {
+      "trajectory-wal-archive": {
         "opt_level": "2",
         "debuginfo": 0,
         "debug_assertions": true,
         "overflow_checks": true,
         "test": false
       },
-      "trajectory-wal-archive": {
+      "trajectory-wal-replica": {
         "opt_level": "2",
         "debuginfo": 0,
         "debug_assertions": true,
@@ -147,13 +147,6 @@
         "overflow_checks": true,
         "test": false
       },
-      "trajectory": {
-        "opt_level": "2",
-        "debuginfo": 0,
-        "debug_assertions": true,
-        "overflow_checks": true,
-        "test": false
-      },
       "trajectory-writer": {
         "opt_level": "2",
         "debuginfo": 0,
@@ -161,14 +154,21 @@
         "overflow_checks": true,
         "test": false
       },
-      "trajectory-query": {
+      "trajectory-native-search-bench": {
         "opt_level": "2",
         "debuginfo": 0,
         "debug_assertions": true,
         "overflow_checks": true,
         "test": false
       },
-      "trajectory-native-search-bench": {
+      "trajectory": {
+        "opt_level": "2",
+        "debuginfo": 0,
+        "debug_assertions": true,
+        "overflow_checks": true,
+        "test": false
+      },
+      "trajectory-query": {
         "opt_level": "2",
         "debuginfo": 0,
         "debug_assertions": true,
@@ -310,7 +310,7 @@
     "E13": {
       "subjects": {
         "fastcdc-erase": {
-          "reference": "980851b5eb6bc5794c21c03dcc636f7c86c6e410dafa9416f3e3cedf0a18019b",
+          "reference": "a25955d08aaa64e4a28d85161832fafa6a1cb76bc6032a63c376aa0d1e5522e0",
           "io": {
             "bytes": 64295,
             "gets": 7
@@ -318,7 +318,7 @@
           "release": 4
         },
         "fastcdc-held": {
-          "reference": "1ab8ec813927ef5e8fc8ba1f41325694906ca4416bf2469aa3ed68e843730698",
+          "reference": "19105df7b17694e9d58b277104a7235d8f1df6fc0c8cb6f14b3ccc6b851ab77f",
           "io": {
             "bytes": 64295,
             "gets": 7
@@ -326,7 +326,7 @@
           "release": 4
         },
         "whole-erase": {
-          "reference": "ea6c306bf838ce20017ee6b786ed8eee6c83ccafd5d08a6ea6c40334cf641638",
+          "reference": "67c9272a1e7340eb1cfc350e2a172cc7e02317a1e889770a7cef6882c347d05d",
           "io": {
             "bytes": 64071,
             "gets": 1
@@ -334,7 +334,7 @@
           "release": 4
         },
         "whole-held": {
-          "reference": "1f47d7154de258021f9dacf75dcec595bc99307a903db409102db106166b1d9e",
+          "reference": "f3767ccce0d96ed8ad6ad1ea19def67e4109cb5808bc491eecf599a8d4e5caa3",
           "io": {
             "bytes": 64071,
             "gets": 1
