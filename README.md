@@ -112,7 +112,7 @@ Quorum mode needs three additional `trajectory-wal-replica` processes. Give each
 | Run | Result |
 | --- | --- |
 | **v0.5 integrated smoke** · 7 December 2026 · `c2020f8` | All 13 enabled query families and nine blueprints passed. The two-tenant rehearsal reconciled 9,600 distinct events with zero failed batches across a writer restart. Capture ran on Linux and the renderer used an RTX 3060. |
-| **v0.5 scored benchmarks** · Stage N | The `c2020f8` benchmark is in progress. Its ordered first-page cold P95 bytes grew 5.171× at 10× history against a 2× limit. Independent NVMe loss still requires three disposable replica devices in separate failure domains. |
+| **v0.5 scored benchmarks** · 8 December 2026 · `c2020f8` | All 1.8 million events reconciled. P95 visibility was 5.168 s against 5 s. Cold point-planning requests grew 3× and ordered-page bytes grew 5.171× against 2× at 10× history. Eight blueprints produced scored results. E23 stopped after the first trace page. E21 still needs independent replica loss. [Scored report](doc/benchmarks/mvp-v0.5-local-qualification.json) |
 | **Production capacity** · Stage O | Pending. The planned trial targets 100,000 logical events/s for 24 hours with 1 PB already retained. |
 
 The E29 frame trial runs on an active display. `TRAJECTORY_BROWSER_GPU=hardware` selects physical-adapter smoke testing. On Linux, `TRAJECTORY_BROWSER_ANGLE=vulkan` selects ANGLE’s Vulkan backend, including on a dedicated X display. The report identifies the renderer that drew each variant.
@@ -121,7 +121,7 @@ Stage N can reuse local PostgreSQL and MinIO with `MVP_SERVICES=existing`. Set `
 
 Stage N records Cargo’s effective profile for each service binary and for the Lance storage and indexing crates. To qualify optimized services in the existing debug target directory, export `CARGO_PROFILE_DEV_OPT_LEVEL=2` before building the services and preparing the capture worker. Keep the same setting for `make smoke-mvp` and `make bench-mvp-local`. The report includes the optimization level, debug assertions and artifact hashes for comparing runs.
 
-The integrated report records the candidate, commands, artifact hashes and individual verdicts. The Stage G smoke report records the search, ordered-list, cost, latency and payload fixtures. [v0.5 integrated report](doc/benchmarks/mvp-v0.5-local-qualification.json) · [v0.5 Stage G smoke](doc/benchmarks/stage-g-v0.5-smoke.json)
+The integrated report records the candidate, commands, artifact hashes and individual verdicts. The Stage G smoke report records the search, ordered-list, cost, latency and payload fixtures. [v0.5 integrated report](doc/benchmarks/mvp-v0.5-local-qualification.json) · [v0.5 Stage G smoke](doc/benchmarks/stage-g-v0.5-smoke.json) · [v0.5 Stage G scores](doc/benchmarks/stage-g-v0.5-qualification.json)
 
 An earlier Stage F run on 24 November 2026 reconciled **1.8 million events in 30 minutes at 1,000 events/s**. Its P95 time from acknowledgment to first visible run was **1.822 seconds** on a Ryzen 7 3700X with a Samsung 990 PRO NVMe, using the development build from checkout `da3ac2e`. [Historical Stage F results](doc/Agent_Trajectory_Stage_F_Qualification_v0.1.md) · [Recorded hardware and build](doc/benchmarks/stage-f-segment.json)
 
