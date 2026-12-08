@@ -2,6 +2,10 @@
 
 **Step 15 complete. Step 16 awaits @Sergio’s approval.** Keep the segment journal and prioritize incremental projection. Every acknowledged event was present after the restart. P95 publication delay exceeded the 5 s F1 target.
 
+## Incremental publication on 7–8 December 2026
+
+The Stage N candidate `c2020f8` repeated the 30-minute segment workload with Lance `cca04891d` and unoptimized services. It reconciled 18,000 receipts and all 1,800,000 events at R832 after the ingest restart. Durable ACK was 11.098 ms at P50, 15.949 ms at P95 and 19.054 ms at P99. ACK to first visible run was 3.203 s, 5.168 s and 18.672 s at those percentiles. Of the 18,000 batches, 17,018 became visible within five seconds. The 5 s P95 freshness target remains open on this build. [Segment load, host and artifact hashes](benchmarks/stage-e-segment-c2020f8.json)
+
 ## Scored run on 24 November 2026
 
 The load ran from 12:35:58 to 13:05:58 UTC. All 18,000 requests received durable receipts within the 30-minute window, covering 1,800,000 events at 1,000 events/s. The ingest restart took 104.6 ms. Request `load-9000` lost its connection and obtained a 100-event receipt on retry.
