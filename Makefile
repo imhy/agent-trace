@@ -117,7 +117,7 @@ smoke-mvp:
 
 .PHONY: benchmark-manifest
 benchmark-manifest:
-	python3 crates/trajectory-conformance/tests/blueprint_bench.py --manifest
+	python3 crates/trajectory-conformance/tests/stage_m.py manifest
 
 bench-mvp-local:
 	python3 crates/trajectory-conformance/tests/stage_m.py bench

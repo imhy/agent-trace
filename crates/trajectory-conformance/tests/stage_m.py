@@ -20,6 +20,7 @@ from stage_b import BIN, ROOT, free_address, sql_admin
 import stage_n_capture
 from stage_e import write_json
 from stage_l import hardware_renderer
+from stage_f_live import MEDIAN_TARGET_MS, SAMPLES_PER_QUERY
 from stage_f_ordered import PROFILE as ORDERED_PROFILE
 from blueprint_bench import CHECKS as BLUEPRINT_CHECKS, PROFILE as BLUEPRINT_PROFILE
 
@@ -53,6 +54,11 @@ BUILD = [
 ]
 MANIFEST = {
     "seed": 42,
+    "F20": {
+        "samples_per_query": SAMPLES_PER_QUERY,
+        "concurrent_median_targets_ms": MEDIAN_TARGET_MS,
+        "measurement": "CLI launch through complete pinned answer during publication",
+    },
     "Q03": ORDERED_PROFILE,
     "blueprints": BLUEPRINT_PROFILE,
     "E14": {
@@ -182,7 +188,11 @@ def identity(capture, profiles):
         TESTS / "query_tree.py",
         TESTS / "query_adjacency.py",
         TESTS / "query_links.py",
+        TESTS / "stage_e.py",
         TESTS / "stage_e_meter.py",
+        TESTS / "stage_f_live.py",
+        TESTS / "stage_f_scale.py",
+        TESTS / "stage_g_bench.py",
         TESTS / "stage_f.py",
         TESTS / "stage_f_ordered.py",
         TESTS / "stage_f_point.py",
@@ -706,8 +716,12 @@ class Run:
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("phase", choices=["smoke", "bench"])
+    parser.add_argument("phase", choices=["smoke", "bench", "manifest"])
     phase = parser.parse_args().phase
+    if phase == "manifest":
+        public = {"profile": BLUEPRINT_PROFILE, "checks": BLUEPRINT_CHECKS, "qualification": MANIFEST}
+        print(json.dumps(public, indent=2))
+        return
     base = Path(
         os.environ.get("MVP_RUN_DIR", str(Path.home() / ".local/state/agent-trace/mvp"))
     ).resolve()

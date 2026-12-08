@@ -14,6 +14,10 @@ from stage_e import BASE, BATCH, Services, cli, local_env, write_json
 from stage_e_report import distribution, ledger_index
 
 
+SAMPLES_PER_QUERY = 24
+MEDIAN_TARGET_MS = {"full_tree_ms": 75, "failed_runs_ms": 65}
+
+
 def full_tree(env, trace, release):
     page = cli(env, "trace", trace, "--release", release, "--page-size", "2")
     nodes = []
@@ -43,7 +47,7 @@ def observe(output, seconds, seed, stop):
     rng = random.Random(seed)
     observations = []
     with ExitStack() as stack:
-        for i in range(24):
+        for i in range(SAMPLES_PER_QUERY):
             # The full trial takes one sample every ten seconds from minutes 13 to 17.
             due = first_ack + seconds * (13 / 30 + i / 180)
             if stop.wait(max(0, due - time.time())):
@@ -100,7 +104,7 @@ def observe(output, seconds, seed, stop):
 
 def verify(output, load, history):
     samples = json.loads((output / "live-queries.json").read_bytes())
-    assert len(samples) == 24
+    assert len(samples) == SAMPLES_PER_QUERY
     cuts = {row["release"]: row["next_batch_exclusive"] for row in history}
     midpoint = (load["start_ns"] + load["end_ns"]) // 2
     assert samples[0]["start_ns"] < midpoint < samples[-1]["start_ns"]
