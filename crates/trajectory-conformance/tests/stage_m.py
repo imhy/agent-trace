@@ -28,6 +28,15 @@ REPORT = Path(os.environ.get("MVP_REPORT", ROOT / "doc/benchmarks/mvp-v0.5-local
 G_SMOKE_REPORT = REPORT.with_name("stage-g-v0.5-smoke.json")
 G_REPORT = REPORT.with_name("stage-g-v0.5-qualification.json")
 WASM = ROOT / "viewer/wasm/target/wasm32-unknown-unknown/release/trajectory_viewer.wasm"
+SERVICE_BINARIES = (
+    "trajectory",
+    "trajectory-ingest",
+    "trajectory-writer",
+    "trajectory-query",
+    "trajectory-wal-replica",
+    "trajectory-wal-archive",
+    "trajectory-native-search-bench",
+)
 BUILD = [
     "cargo",
     "build",
@@ -122,19 +131,26 @@ def lance_source():
     return {"version": package["version"], "source": package["source"], "commit": commit, "dirty": dirty}
 
 
-def identity(capture):
-    files = [
-        BIN / name
-        for name in (
-            "trajectory",
-            "trajectory-ingest",
-            "trajectory-writer",
-            "trajectory-query",
-            "trajectory-wal-replica",
-            "trajectory-wal-archive",
-            "trajectory-native-search-bench",
-        )
-    ] + [
+def build_profiles():
+    output = command(*BUILD, "--message-format=json-render-diagnostics")
+    expected = {name: "bin" for name in SERVICE_BINARIES}
+    expected.update(lance="lib", lance_index="lib")
+    profiles = {}
+    for line in output.splitlines():
+        artifact = json.loads(line)
+        if artifact["reason"] != "compiler-artifact":
+            continue
+        target = artifact["target"]
+        if expected.get(target["name"]) in target["kind"]:
+            profiles[target["name"]] = artifact["profile"]
+    missing = expected.keys() - profiles.keys()
+    if missing:
+        raise RuntimeError(f"Cargo did not report build profiles for {sorted(missing)}")
+    return profiles
+
+
+def identity(capture, profiles):
+    files = [BIN / name for name in SERVICE_BINARIES] + [
         WASM,
         ROOT / "tools/capture/collect.py",
         ROOT / "tools/capture/process.bt",
@@ -211,6 +227,7 @@ def identity(capture):
         "capture_worker": worker,
         "kernel": platform.release(),
         "rust": command("rustc", "--version"),
+        "cargo_profiles": profiles,
     }
 
 
@@ -585,7 +602,8 @@ class Run:
             except RuntimeError as exc:
                 failures.append(str(exc))
         self.step("build-normal", BUILD)
-        assert identity(self.data["candidate"]["collector_image"] is not None) == self.data["candidate"], (
+        candidate = self.data["candidate"]
+        assert identity(candidate["collector_image"] is not None, candidate["cargo_profiles"]) == candidate, (
             "normal candidate changed after fault testing"
         )
         ordered = self.out / "stage-f-ordered.json"
@@ -694,14 +712,14 @@ def main():
         os.environ.get("MVP_RUN_DIR", str(Path.home() / ".local/state/agent-trace/mvp"))
     ).resolve()
     base.mkdir(parents=True, exist_ok=True)
-    subprocess.run([*BUILD], cwd=ROOT, check=True)
+    profiles = build_profiles()
     subprocess.run(["make", "viewer-wasm"], cwd=ROOT, check=True)
     remote_capture = bool(os.environ.get("MVP_CAPTURE_HOST"))
     capture = remote_capture or shutil.which("docker") is not None
     if capture and not remote_capture:
         subprocess.run(["make", "capture-image"], cwd=ROOT, check=True)
         subprocess.run(["bash", "tools/capture/fixtures/build.sh"], cwd=ROOT, check=True)
-    candidate = identity(capture)
+    candidate = identity(capture, profiles)
     previous = json.loads(REPORT.read_bytes()) if REPORT.is_file() else {}
     report = (
         previous if previous.get("candidate") == candidate else {"candidate": candidate}
@@ -733,7 +751,7 @@ def main():
                 failures = run.smoke() if phase == "smoke" else run.bench(report["smoke"].get("index_requirements", {}))
                 if failures:
                     raise RuntimeError(" | ".join(failures))
-                assert candidate == identity(capture), "candidate artifacts changed"
+                assert candidate == identity(capture, profiles), "candidate artifacts changed"
             if run.data.get("open_gates"):
                 run.data["verdict"] = "qualification open"
                 report["verdict"] = (
