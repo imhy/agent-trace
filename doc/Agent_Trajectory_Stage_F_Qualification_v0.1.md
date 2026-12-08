@@ -1,5 +1,11 @@
 # Stage F · Local qualification
 
+## Indexed publication on 8 December 2026
+
+Agent Trace `8c14e50` with Lance `4bb02e1a3` sustained 1,000 events/s for 30 minutes. After restarting ingest, the independent ledger reconciled 18,000 receipts and all 1,800,000 events at R1777. Durable ACK was 7.100 ms at P95. ACK to visibility was 1.360 s at P95 against the five-second target. Of the 18,000 batches, 17,892 became visible within five seconds. [Load, binary hashes and ledger digests](benchmarks/stage-e-segment-8c14e50.json)
+
+Across 24 reads pinned during publication, the whole-tree median was 22.932 ms against 75 ms and the failed-page median was 22.966 ms against 65 ms. A separate trial followed 21 identical traces at R181 and R1777. At 10.050× history, P95 first-page bytes grew 1.210×. The catalog contained zero application-owned index pages. Cold point-planning requests rose from two to six, leaving I02 open. The matched failed-page workload for I03 used 1.145× cold P95 bytes at 10× history. [Matched trace reads and point plans](benchmarks/stage-f-scale-8c14e50.json) · [Ordered page plans and samples](benchmarks/stage-f-ordered-8c14e50.json)
+
 ## Results on 24 November 2026
 
 The segment journal sustained 1,000 events/s for 30 minutes. All 18,000 batches received a durable receipt within the load window. The final release matched all 1,800,000 event identities, ordinals, receipt coordinates and evidence digests. All batches became visible within 2.025 s. The F1 target was 5 s at P95. At the midpoint, ingest restarted in 104.5 ms and request `load-9000` succeeded on retry. [Load, catalog and page measurements](benchmarks/stage-f-segment.json)
