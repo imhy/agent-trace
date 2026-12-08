@@ -6,8 +6,7 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
-        with:
-          submodules: true
+      - run: dev/checkout-lance.sh
       - run: sudo apt-get update && sudo apt-get install -y protobuf-compiler postgresql-client
       - run: rustup toolchain install 1.96.0 --profile minimal --component rustfmt && rustup default 1.96.0
       - run: cargo fmt --all --check
@@ -41,8 +40,7 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
-        with:
-          submodules: true
+      - run: dev/checkout-lance.sh
       - run: make up
       - name: Read the OTLP fixture through Flight SQL
         run: |

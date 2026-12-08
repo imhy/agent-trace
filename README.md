@@ -6,14 +6,14 @@ The parcel example below shows why timing matters. The agent succeeds on its sec
 
 ## Build the native Lance candidate
 
-This branch pins the storage engine as the `vendor/lance` Git submodule. The pinned revision includes the native identity filters, decoded JSON index and bounded ordered reads. In a workspace with the candidate commits in the sibling `lance/` repository, use the following commands to build that revision.
+This branch pins the storage engine as the `vendor/lance` Git submodule. It includes native identity filters, the decoded JSON index and bounded ordered reads. From a fresh Agent Trace clone, run the following commands.
 
 ```sh
-git -c protocol.file.allow=always -c submodule.lance.url="$(git -C ../lance rev-parse --show-toplevel)" submodule update --init -- vendor/lance
+dev/checkout-lance.sh
 cargo build --workspace --locked
 ```
 
-The command leaves the sibling checkout on its current branch. For CI and remote-only clones, the submodule URL must serve that same commit. The pending upstream publication is tracked in the MVP qualification record. Compose uses the checked-out sources. Stage N verifies that Cargo resolved a clean Lance checkout at the recorded Git revision.
+The setup fetches public Lance v14.0.3 and applies the twelve committed changes from the bundled Git objects. It verifies the resulting commit against the gitlink. An initialized checkout containing the pin can be reused offline. Compose builds from the same checkout, and Stage N verifies its revision and working tree.
 
 ## Try it locally
 
