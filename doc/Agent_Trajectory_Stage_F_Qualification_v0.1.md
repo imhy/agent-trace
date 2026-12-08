@@ -1,5 +1,11 @@
 # Stage F · Local qualification
 
+## Qualification on `d57cf9f`
+
+The segment journal sustained 1,000 events/s for 30 minutes. The producer ledger matched all 18,000 receipts and 1.8 million events at R1777. P95 durable acknowledgment was 6.859 ms and P95 acknowledgment to visibility was 1.361 s against a 5 s target. During publication, whole-tree and failed-page reads had medians of 22.052 and 22.646 ms against limits of 75 and 65 ms. [Load, binary hashes and ledger digests](benchmarks/stage-e-segment-d57cf9f.json)
+
+With Lance `a5019f151`, every one of the 21 matched point lookups returned the expected release and scoped run. Cold P95 planning used 2 requests at R181 and 3 at R1777 over 10.050× history. Warm planning issued zero storage requests at both cuts. The catalog contained zero application-owned index pages. For ordered failed pages, cold P95 bytes grew 1.172× over 10× history. Both I02 and I03 passed. [Matched point reads and plans](benchmarks/stage-f-scale-d57cf9f.json) · [Ordered pages and plans](benchmarks/stage-f-ordered-d57cf9f.json)
+
 ## Qualification on `eaca3dc`
 
 With Lance `a5019f151`, the 30-minute segment load reconciled all 18,000 receipts and 1.8 million events at R1776. P95 durable ACK was 6.837 ms and P95 ACK to visibility was 1.358 s. Concurrent whole-tree and failed-page reads had medians of 21.897 and 24.460 ms against targets of 75 and 65 ms. [Load, binary hashes and ledger digests](benchmarks/stage-e-segment-eaca3dc.json)
