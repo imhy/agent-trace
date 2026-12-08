@@ -1,7 +1,7 @@
 {
-  "utc": "2026-12-07T23:30:41.856774+00:00",
-  "commit": "c2020f80490b28a2eea21c266fc47b5baeda4f47",
-  "lock_sha256": "95455f8c9a01ff3e2c87101112db0c3697de5f66de9d5c1da3238d685a6145d6",
+  "utc": "2026-12-08T01:55:26.741162+00:00",
+  "commit": "8c14e5095fecfba87fbc5baedc715c0c2728a40e",
+  "lock_sha256": "bebca82b65d1bd1ff30f88a796505fe5f5a84b12bfb21af9e827a6f458150895",
   "seed": 42,
   "kernel": "7.0.0-44-generic",
   "versions": {
@@ -142,7 +142,7 @@
     "E13": {
       "subjects": {
         "fastcdc-erase": {
-          "reference": "fb90862034d7e0ff24bd1c6cbea63da99b7c82bae2c996af83b3e6c2dd6c8765",
+          "reference": "116111b9048dde6c75d2893e071b97d4246eff8b7a9228bb1f668a30c2510620",
           "io": {
             "bytes": 64295,
             "gets": 7
@@ -150,7 +150,7 @@
           "release": 4
         },
         "fastcdc-held": {
-          "reference": "9a72af7c3d943e70886ed40e3fd48e206fb32bc13ac0649a7ff8c412a9625cb1",
+          "reference": "00bf3bb9034b76eaca50881c10d5a625c23a7b0bb822f056f77b17ca9b75439f",
           "io": {
             "bytes": 64295,
             "gets": 7
@@ -158,7 +158,7 @@
           "release": 4
         },
         "whole-erase": {
-          "reference": "7d1f2c0e4670bc4e5b2539eadababf5e6c080c2ec4e2846c6f30e9324809584e",
+          "reference": "2a4ca90ddb350386085b9955bc330f16bbb6c2e257759e65a0e047e960f03c24",
           "io": {
             "bytes": 64071,
             "gets": 1
@@ -166,7 +166,7 @@
           "release": 4
         },
         "whole-held": {
-          "reference": "0ec1c54119d5893cfa0a362cbdf7907b53361a90552a7ec952a03bf08e2e3a14",
+          "reference": "2917a7cf60b913437d057de1022ac04219c85029dabe43b2c16dc1b582f8c499",
           "io": {
             "bytes": 64071,
             "gets": 1
@@ -185,18 +185,18 @@
             "get_count": 16,
             "response_body_bytes": 2163632,
             "ack_ms": {
-              "p50": 97.437374,
-              "p95": 120.379616,
-              "p99": 120.379616,
+              "p50": 36.09658,
+              "p95": 38.613367,
+              "p99": 38.613367,
               "n": 16
             },
             "read_ms": {
-              "p50": 68.643096,
-              "p95": 156.407492,
-              "p99": 156.407492,
+              "p50": 10.333015,
+              "p95": 23.7907,
+              "p99": 23.7907,
               "n": 16
             },
-            "cpu_ms_per_mib": 1095.7575757575758
+            "cpu_ms_per_mib": 150.30303030303034
           },
           "fastcdc": {
             "logical_bytes": 2162688,
@@ -206,18 +206,18 @@
             "get_count": 202,
             "response_body_bytes": 2170566,
             "ack_ms": {
-              "p50": 97.183884,
-              "p95": 184.875181,
-              "p99": 184.875181,
+              "p50": 36.362955,
+              "p95": 47.099154,
+              "p99": 47.099154,
               "n": 16
             },
             "read_ms": {
-              "p50": 92.497459,
-              "p95": 179.165084,
-              "p99": 179.165084,
+              "p50": 29.143311,
+              "p95": 48.057795,
+              "p99": 48.057795,
               "n": 16
             },
-            "cpu_ms_per_mib": 1173.3333333333335
+            "cpu_ms_per_mib": 218.18181818181822
           },
           "fraction_saved": 0.8360550399258706
         },
@@ -230,18 +230,18 @@
             "get_count": 16,
             "response_body_bytes": 2163632,
             "ack_ms": {
-              "p50": 108.980001,
-              "p95": 126.897167,
-              "p99": 126.897167,
+              "p50": 35.130255,
+              "p95": 37.065819,
+              "p99": 37.065819,
               "n": 16
             },
             "read_ms": {
-              "p50": 63.329783,
-              "p95": 119.312361,
-              "p99": 119.312361,
+              "p50": 17.683217,
+              "p95": 35.16969,
+              "p99": 35.16969,
               "n": 16
             },
-            "cpu_ms_per_mib": 1086.060606060606
+            "cpu_ms_per_mib": 193.93939393939394
           },
           "fastcdc": {
             "logical_bytes": 2162688,
@@ -251,39 +251,39 @@
             "get_count": 227,
             "response_body_bytes": 2171546,
             "ack_ms": {
-              "p50": 154.84583,
-              "p95": 202.016344,
-              "p99": 202.016344,
+              "p50": 48.919891,
+              "p95": 54.459396,
+              "p99": 54.459396,
               "n": 16
             },
             "read_ms": {
-              "p50": 95.182035,
-              "p95": 199.469441,
-              "p99": 199.469441,
+              "p50": 30.316668,
+              "p95": 51.163921,
+              "p99": 51.163921,
               "n": 16
             },
-            "cpu_ms_per_mib": 1575.757575757576
+            "cpu_ms_per_mib": 261.8181818181818
           },
           "fraction_saved": -0.03986198192086343
         }
       }
     },
     "E14": {
-      "probe": "make[2]: Entering directory '/mnt/nvme0n1/agent-trace-mvp.5hdLq4hx/e22-checkout'\ncargo run --locked -p trajectory-conformance --features memwal-probe --example memwal_positions\ngrouped flushes, shard 0ab2a791-4dea-434e-bdef-3dfbc6a3e972\nput A1 epoch 1 returned 0..1\nput A2 epoch 1 returned 1..2\nput B1 epoch 2 returned 0..1\nread A1 epoch 1 WAL entry 1 batch 0\nread A2 epoch 1 WAL entry 1 batch 1\nread B1 epoch 2 WAL entry 3 batch 0\nseparate flushes, shard 69fac21a-e918-4c96-8a9c-46859a54f4ea\nput A1 epoch 1 returned 0..1\nput A2 epoch 1 returned 1..2\nput B1 epoch 2 returned 0..1\nread A1 epoch 1 WAL entry 1 batch 0\nread A2 epoch 1 WAL entry 2 batch 0\nread B1 epoch 2 WAL entry 4 batch 0\nmake[2]: Leaving directory '/mnt/nvme0n1/agent-trace-mvp.5hdLq4hx/e22-checkout'\n",
-      "segment": "failed",
+      "probe": "make[2]: Entering directory '/mnt/nvme0n1/agent-trace-mvp.5hdLq4hx/qualification-main/agent-trace'\ncargo run --locked -p trajectory-conformance --features memwal-probe --example memwal_positions\ngrouped flushes, shard ab65bdac-b0cf-40eb-9a4c-13a921b494ef\nput A1 epoch 1 returned 0..1\nput A2 epoch 1 returned 1..2\nput B1 epoch 2 returned 0..1\nread A1 epoch 1 WAL entry 1 batch 0\nread A2 epoch 1 WAL entry 1 batch 1\nread B1 epoch 2 WAL entry 3 batch 0\nseparate flushes, shard 2e41e08a-46dd-4f62-adbc-2580c894579b\nput A1 epoch 1 returned 0..1\nput A2 epoch 1 returned 1..2\nput B1 epoch 2 returned 0..1\nread A1 epoch 1 WAL entry 1 batch 0\nread A2 epoch 1 WAL entry 2 batch 0\nread B1 epoch 2 WAL entry 4 batch 0\nmake[2]: Leaving directory '/mnt/nvme0n1/agent-trace-mvp.5hdLq4hx/qualification-main/agent-trace'\n",
+      "segment": "passed",
       "ack_ms": {
         "n": 18000,
-        "p50": 11.098,
-        "p95": 15.949,
-        "p99": 19.054,
-        "max": 179.06
+        "p50": 5.228,
+        "p95": 7.1,
+        "p99": 11.959,
+        "max": 60.852
       },
       "host": {
         "architecture": "x86_64",
         "kernel": "7.0.0-44-generic",
         "postgres": "16.15 (Ubuntu 16.15-0ubuntu0.24.04.1)",
         "cpu": "AMD Ryzen 7 3700X 8-Core Processor",
-        "available_logical_cpus": 8,
+        "available_logical_cpus": 16,
         "memory": "32803796 kB",
         "output_device": "/dev/nvme0n1",
         "output_filesystem": "ext4",
@@ -292,17 +292,17 @@
         "rust": "rustc 1.96.0 (ac68faa20 2026-05-25)",
         "minio": "minio version RELEASE.2025-10-15T17-29-55Z (commit-id=DEVELOPMENT.GOGET)",
         "cargo_profile_directory": "debug",
-        "checkout_commit": "c2020f80490b28a2eea21c266fc47b5baeda4f47",
+        "checkout_commit": "8c14e5095fecfba87fbc5baedc715c0c2728a40e",
         "runtime_environment": {
           "TOKIO_WORKER_THREADS": "4",
           "MALLOC_ARENA_MAX": "4"
         },
-        "cargo_lock_sha256": "95455f8c9a01ff3e2c87101112db0c3697de5f66de9d5c1da3238d685a6145d6",
+        "cargo_lock_sha256": "bebca82b65d1bd1ff30f88a796505fe5f5a84b12bfb21af9e827a6f458150895",
         "binary_sha256": {
-          "trajectory-ingest": "feb3de506721004a4471c893a2c3642413050d84f2059bf5704a1d0e1b103c2f",
-          "trajectory-writer": "cd68e41f57d0d38ff212bbb8530ddde7f9c5400c8410f2a926948f8c7501e907",
-          "trajectory-query": "8ea0e4e9dfd3a4d2bcdb380b00855ad4e6609be25de757a3b0a5983ce462990d",
-          "trajectory": "0578718dfe7c3d2f0f5e6f2ff9f341e83081d997d9725de44e7142bab7306c4d"
+          "trajectory-ingest": "90092fadc9bcc8657553413326613897fd6042865143580dcb50159d75642c8c",
+          "trajectory-writer": "e7454b6d772d7e6c42a838fb4baa97c995939d6ae81e9120c3bdbd21ffe62852",
+          "trajectory-query": "9f4b11da865ef987183b4fab4ed7fe0fbd2a1eb50517edab82cb7f04731d2c57",
+          "trajectory": "2453d18e0763fb2da708e82f5ca66193b9b946dc7b265f9b7adb2c0d1cc9a575"
         },
         "locked_versions": {
           "arrow-array": "58.4.0",
@@ -313,11 +313,11 @@
       "scale": {
         "seed": 42,
         "releases": {
-          "small": "R104",
-          "large": "R832"
+          "small": "R181",
+          "large": "R1777"
         },
         "load_events": {
-          "small": 178100,
+          "small": 179100,
           "large": 1800000
         },
         "trace_count": 21,
@@ -349,24 +349,24 @@
             "first_page": {
               "ms": {
                 "n": 21,
-                "p50": 34.246,
-                "p95": 42.721,
-                "p99": 97.797,
-                "max": 97.797
+                "p50": 11.483,
+                "p95": 13.501,
+                "p99": 34.24,
+                "max": 34.24
               },
               "bytes": {
                 "n": 21,
-                "p50": 224020,
-                "p95": 364524,
-                "p99": 415976,
-                "max": 415976
+                "p50": 217040,
+                "p95": 353820,
+                "p99": 392952,
+                "max": 392952
               },
               "gets": {
                 "n": 21,
-                "p50": 5,
-                "p95": 10,
-                "p99": 15,
-                "max": 15
+                "p50": 6,
+                "p95": 9,
+                "p99": 22,
+                "max": 22
               },
               "heads": {
                 "n": 21,
@@ -379,17 +379,17 @@
             "full_tree": {
               "ms": {
                 "n": 21,
-                "p50": 25.838,
-                "p95": 39.034,
-                "p99": 50.633,
-                "max": 50.633
+                "p50": 8.79,
+                "p95": 11.488,
+                "p99": 19.207,
+                "max": 19.207
               },
               "bytes": {
                 "n": 21,
-                "p50": 71896,
-                "p95": 83736,
-                "p99": 113952,
-                "max": 113952
+                "p50": 67544,
+                "p95": 67544,
+                "p99": 67672,
+                "max": 67672
               },
               "gets": {
                 "n": 21,
@@ -409,24 +409,24 @@
             "single_run": {
               "ms": {
                 "n": 21,
-                "p50": 49.729,
-                "p95": 59.29,
-                "p99": 69.737,
-                "max": 69.737
+                "p50": 13.572,
+                "p95": 16.144,
+                "p99": 20.11,
+                "max": 20.11
               },
               "bytes": {
                 "n": 21,
-                "p50": 109743,
-                "p95": 241171,
-                "p99": 247447,
-                "max": 247447
+                "p50": 193421,
+                "p95": 430430,
+                "p99": 449813,
+                "max": 449813
               },
               "gets": {
                 "n": 21,
-                "p50": 7,
-                "p95": 11,
-                "p99": 26,
-                "max": 26
+                "p50": 5,
+                "p95": 15,
+                "p99": 38,
+                "max": 38
               },
               "heads": {
                 "n": 21,
@@ -441,47 +441,47 @@
             "first_page": {
               "ms": {
                 "n": 21,
-                "p50": 37.88,
-                "p95": 48.688,
-                "p99": 68.4,
-                "max": 68.4
+                "p50": 14.877,
+                "p95": 23.604,
+                "p99": 26.095,
+                "max": 26.095
               },
               "bytes": {
                 "n": 21,
-                "p50": 87964,
-                "p95": 207268,
-                "p99": 541419,
-                "max": 541419
+                "p50": 94952,
+                "p95": 196460,
+                "p99": 932414,
+                "max": 932414
               },
               "gets": {
                 "n": 21,
-                "p50": 5,
-                "p95": 10,
-                "p99": 18,
-                "max": 18
+                "p50": 7,
+                "p95": 11,
+                "p99": 28,
+                "max": 28
               },
               "heads": {
                 "n": 21,
                 "p50": 0,
                 "p95": 0,
-                "p99": 2,
-                "max": 2
+                "p99": 1,
+                "max": 1
               }
             },
             "full_tree": {
               "ms": {
                 "n": 21,
-                "p50": 30.117,
-                "p95": 42.207,
-                "p99": 59.119,
-                "max": 59.119
+                "p50": 11.314,
+                "p95": 13.609,
+                "p99": 28.082,
+                "max": 28.082
               },
               "bytes": {
                 "n": 21,
-                "p50": 71896,
-                "p95": 83736,
-                "p99": 113952,
-                "max": 113952
+                "p50": 67544,
+                "p95": 67544,
+                "p99": 67672,
+                "max": 67672
               },
               "gets": {
                 "n": 21,
@@ -501,24 +501,24 @@
             "single_run": {
               "ms": {
                 "n": 21,
-                "p50": 63.681,
-                "p95": 82.07,
-                "p99": 89.824,
-                "max": 89.824
+                "p50": 18.076,
+                "p95": 24.316,
+                "p99": 31.41,
+                "max": 31.41
               },
               "bytes": {
                 "n": 21,
-                "p50": 153424,
-                "p95": 424744,
-                "p99": 459154,
-                "max": 459154
+                "p50": 195552,
+                "p95": 459968,
+                "p99": 588790,
+                "max": 588790
               },
               "gets": {
                 "n": 21,
-                "p50": 7,
-                "p95": 17,
-                "p99": 26,
-                "max": 26
+                "p50": 6,
+                "p95": 16,
+                "p99": 40,
+                "max": 40
               },
               "heads": {
                 "n": 21,
@@ -533,10 +533,10 @@
         "matched_page_byte_ratios": {
           "first_page": {
             "n": 21,
-            "p50": 0.391,
-            "p95": 1.327,
-            "p99": 4.197,
-            "max": 4.197
+            "p50": 0.39,
+            "p95": 1.21,
+            "p99": 6.61,
+            "max": 6.61
           },
           "full_tree": {
             "n": 21,
@@ -547,23 +547,23 @@
           },
           "single_run": {
             "n": 21,
-            "p50": 1.45,
-            "p95": 4.055,
-            "p99": 8.305,
-            "max": 8.305
+            "p50": 1.018,
+            "p95": 1.459,
+            "p99": 1.693,
+            "max": 1.693
           }
         },
-        "history_multiplier": 10.106681639528356,
+        "history_multiplier": 10.050251256281408,
         "trace_page_p95_ratio_within_2x": true,
         "point_lookup": {
           "releases": {
-            "small": "R104",
-            "large": "R832"
+            "small": "R181",
+            "large": "R1777"
           },
           "traces": 21,
           "plans": {
-            "small": "ProjectionExec: expr=[source_ns@0 as source_ns, trace_id@1 as trace_id, run_id@2 as run_id, run as kind, run_id@2 as id, parent_run_id@8 as parent_id, status@9 as status, start_time@3 as start_time, end_time@4 as end_time, failed_attempts@5 as failed_attempts, revision@6 as revision], metrics=[output_rows=1, elapsed_compute=49.04\u00b5s, output_bytes=317.0 B, output_batches=1, expr_0_eval_time=3.41\u00b5s, expr_10_eval_time=251ns, expr_1_eval_time=331ns, expr_2_eval_time=290ns, expr_3_eval_time=16.35\u00b5s, expr_4_eval_time=430ns, expr_5_eval_time=330ns, expr_6_eval_time=281ns, expr_7_eval_time=321ns, expr_8_eval_time=251ns, expr_9_eval_time=291ns]\n  LanceRead: uri=releases/6cf18bdb-6b91-442c-9ac4-a84b6f5054a3/runs.lance/data, projection=[parent_run_id, status], source=stream(_rowid), metrics=[output_rows=1, elapsed_compute=70.63\u00b5s, output_bytes=253.0 B, output_batches=1, fragments_scanned=1, ranges_scanned=1, rows_scanned=1, bytes_read=22, iops=1, requests=1]\n    LanceRead: uri=releases/6cf18bdb-6b91-442c-9ac4-a84b6f5054a3/runs.lance/data, projection=[source_ns, trace_id, run_id, start_time, end_time, failed_attempts, revision], num_fragments=104, range_before=None, range_after=None, row_id=true, row_addr=false, full_filter=trace_id = Utf8(\"tr7\") AND source_ns = Utf8(\"native\") AND run_id = Utf8(\"p7\"), refine_filter=source_ns = Utf8(\"native\"), metrics=[output_rows=1, elapsed_compute=4.55ms, output_bytes=0.0 B, output_batches=0, fragments_scanned=1, ranges_scanned=1, rows_scanned=1, bytes_read=6.40 K, iops=2, requests=2, task_wait_time=4.55ms]\n      CooperativeExec, metrics=[]\n        ScalarIndexQuery: query=AND([trace_id = tr7]@trace_id_btree(BTree),[run_id = p7]@run_id_btree(BTree)), metrics=[output_rows=2, elapsed_compute=35.82ms, output_bytes=5.2 KB, output_batches=2, index_cache_hits=0, index_cache_misses=2, index_comparisons=3.70 K, indices_loaded=12, membership_pages_checked=0, membership_pages_skipped=0, parts_loaded=2, bytes_read=0, iops=0, requests=0, index_cpu_queue_wait_time=1ns, index_distance_topk_time=1ns, index_open_time=1ns, index_partition_load_time=1ns, index_partition_prepare_time=1ns, index_prefilter_wait_time=1ns, index_query_prepare_time=1ns, index_result_materialize_time=1ns, index_search_time=1ns, search_time=43.94ms, serialization_time=82.36\u00b5s]\n",
-            "large": "ProjectionExec: expr=[source_ns@0 as source_ns, trace_id@1 as trace_id, run_id@2 as run_id, run as kind, run_id@2 as id, parent_run_id@8 as parent_id, status@9 as status, start_time@3 as start_time, end_time@4 as end_time, failed_attempts@5 as failed_attempts, revision@6 as revision], metrics=[output_rows=1, elapsed_compute=40.40\u00b5s, output_bytes=317.0 B, output_batches=1, expr_0_eval_time=2.56\u00b5s, expr_10_eval_time=161ns, expr_1_eval_time=191ns, expr_2_eval_time=311ns, expr_3_eval_time=13.22\u00b5s, expr_4_eval_time=280ns, expr_5_eval_time=210ns, expr_6_eval_time=160ns, expr_7_eval_time=251ns, expr_8_eval_time=150ns, expr_9_eval_time=240ns]\n  LanceRead: uri=releases/6cf18bdb-6b91-442c-9ac4-a84b6f5054a3/runs.lance/data, projection=[parent_run_id, status], source=stream(_rowid), metrics=[output_rows=1, elapsed_compute=45.56\u00b5s, output_bytes=253.0 B, output_batches=1, fragments_scanned=1, ranges_scanned=1, rows_scanned=1, bytes_read=22, iops=1, requests=1]\n    LanceRead: uri=releases/6cf18bdb-6b91-442c-9ac4-a84b6f5054a3/runs.lance/data, projection=[source_ns, trace_id, run_id, start_time, end_time, failed_attempts, revision], num_fragments=832, range_before=None, range_after=None, row_id=true, row_addr=false, full_filter=trace_id = Utf8(\"tr7\") AND source_ns = Utf8(\"native\") AND run_id = Utf8(\"p7\"), refine_filter=source_ns = Utf8(\"native\"), metrics=[output_rows=1, elapsed_compute=4.84ms, output_bytes=0.0 B, output_batches=0, fragments_scanned=1, ranges_scanned=1, rows_scanned=1, bytes_read=6.40 K, iops=2, requests=2, task_wait_time=4.84ms]\n      CooperativeExec, metrics=[]\n        ScalarIndexQuery: query=AND([trace_id = tr7]@trace_id_btree(BTree),[run_id = p7]@run_id_btree(BTree)), metrics=[output_rows=2, elapsed_compute=27.59ms, output_bytes=6.2 KB, output_batches=2, index_cache_hits=0, index_cache_misses=2, index_comparisons=2.55 K, indices_loaded=12, membership_pages_checked=0, membership_pages_skipped=0, parts_loaded=2, bytes_read=0, iops=0, requests=0, index_cpu_queue_wait_time=1ns, index_distance_topk_time=1ns, index_open_time=1ns, index_partition_load_time=1ns, index_partition_prepare_time=1ns, index_prefilter_wait_time=1ns, index_query_prepare_time=1ns, index_result_materialize_time=1ns, index_search_time=1ns, search_time=34.64ms, serialization_time=90.62\u00b5s]\n"
+            "small": "ProjectionExec: expr=[source_ns@0 as source_ns, trace_id@1 as trace_id, run_id@2 as run_id, run as kind, run_id@2 as id, parent_run_id@8 as parent_id, status@9 as status, start_time@3 as start_time, end_time@4 as end_time, failed_attempts@5 as failed_attempts, revision@6 as revision], metrics=[output_rows=1, elapsed_compute=8.89\u00b5s, output_bytes=317.0 B, output_batches=1, expr_0_eval_time=872ns, expr_10_eval_time=170ns, expr_1_eval_time=90ns, expr_2_eval_time=91ns, expr_3_eval_time=2.62\u00b5s, expr_4_eval_time=150ns, expr_5_eval_time=131ns, expr_6_eval_time=90ns, expr_7_eval_time=130ns, expr_8_eval_time=80ns, expr_9_eval_time=90ns]\n  LanceRead: uri=releases/5bfa9c79-3488-4411-8a3c-74a89626e681/runs.lance/data, projection=[parent_run_id, status], source=stream(_rowid), metrics=[output_rows=1, elapsed_compute=22.43\u00b5s, output_bytes=253.0 B, output_batches=1, fragments_scanned=1, ranges_scanned=1, rows_scanned=1, bytes_read=22, iops=1, requests=1]\n    LanceRead: uri=releases/5bfa9c79-3488-4411-8a3c-74a89626e681/runs.lance/data, projection=[source_ns, trace_id, run_id, start_time, end_time, failed_attempts, revision], num_fragments=181, range_before=None, range_after=None, row_id=true, row_addr=false, full_filter=trace_id = Utf8(\"tr7\") AND source_ns = Utf8(\"native\") AND run_id = Utf8(\"p7\"), refine_filter=source_ns = Utf8(\"native\"), metrics=[output_rows=1, elapsed_compute=1.56ms, output_bytes=0.0 B, output_batches=0, fragments_scanned=1, ranges_scanned=1, rows_scanned=1, bytes_read=6.40 K, iops=2, requests=2, task_wait_time=1.56ms]\n      CooperativeExec, metrics=[]\n        ScalarIndexQuery: query=AND([trace_id = tr7]@trace_id_btree(BTree),[run_id = p7]@run_id_btree(BTree)), metrics=[output_rows=2, elapsed_compute=8.80ms, output_bytes=5.2 KB, output_batches=2, index_cache_hits=0, index_cache_misses=2, index_comparisons=6.18 K, indices_loaded=26, membership_pages_checked=0, membership_pages_skipped=0, parts_loaded=2, bytes_read=0, iops=0, requests=0, index_cpu_queue_wait_time=1ns, index_distance_topk_time=1ns, index_open_time=1ns, index_partition_load_time=1ns, index_partition_prepare_time=1ns, index_prefilter_wait_time=1ns, index_query_prepare_time=1ns, index_result_materialize_time=1ns, index_search_time=1ns, search_time=12.17ms, serialization_time=14.65\u00b5s]\n",
+            "large": "ProjectionExec: expr=[source_ns@0 as source_ns, trace_id@1 as trace_id, run_id@2 as run_id, run as kind, run_id@2 as id, parent_run_id@8 as parent_id, status@9 as status, start_time@3 as start_time, end_time@4 as end_time, failed_attempts@5 as failed_attempts, revision@6 as revision], metrics=[output_rows=1, elapsed_compute=10.72\u00b5s, output_bytes=317.0 B, output_batches=1, expr_0_eval_time=1.28\u00b5s, expr_10_eval_time=80ns, expr_1_eval_time=191ns, expr_2_eval_time=80ns, expr_3_eval_time=3.43\u00b5s, expr_4_eval_time=210ns, expr_5_eval_time=200ns, expr_6_eval_time=191ns, expr_7_eval_time=200ns, expr_8_eval_time=90ns, expr_9_eval_time=171ns]\n  LanceRead: uri=releases/5bfa9c79-3488-4411-8a3c-74a89626e681/runs.lance/data, projection=[parent_run_id, status], source=stream(_rowid), metrics=[output_rows=1, elapsed_compute=18.39\u00b5s, output_bytes=253.0 B, output_batches=1, fragments_scanned=1, ranges_scanned=1, rows_scanned=1, bytes_read=22, iops=1, requests=1]\n    LanceRead: uri=releases/5bfa9c79-3488-4411-8a3c-74a89626e681/runs.lance/data, projection=[source_ns, trace_id, run_id, start_time, end_time, failed_attempts, revision], num_fragments=1777, range_before=None, range_after=None, row_id=true, row_addr=false, full_filter=trace_id = Utf8(\"tr7\") AND source_ns = Utf8(\"native\") AND run_id = Utf8(\"p7\"), refine_filter=source_ns = Utf8(\"native\"), metrics=[output_rows=1, elapsed_compute=1.77ms, output_bytes=0.0 B, output_batches=0, fragments_scanned=1, ranges_scanned=1, rows_scanned=1, bytes_read=6.40 K, iops=2, requests=2, task_wait_time=1.77ms]\n      CooperativeExec, metrics=[]\n        ScalarIndexQuery: query=AND([trace_id = tr7]@trace_id_btree(BTree),[run_id = p7]@run_id_btree(BTree)), metrics=[output_rows=2, elapsed_compute=11.16ms, output_bytes=7.7 KB, output_batches=2, index_cache_hits=0, index_cache_misses=2, index_comparisons=1.95 K, indices_loaded=26, membership_pages_checked=0, membership_pages_skipped=0, parts_loaded=2, bytes_read=0, iops=0, requests=0, index_cpu_queue_wait_time=1ns, index_distance_topk_time=1ns, index_open_time=1ns, index_partition_load_time=1ns, index_partition_prepare_time=1ns, index_prefilter_wait_time=1ns, index_query_prepare_time=1ns, index_result_materialize_time=1ns, index_search_time=1ns, search_time=16.54ms, serialization_time=25.27\u00b5s]\n"
           },
           "samples": [
             {
@@ -573,7 +573,7 @@
               "cut": "small",
               "mode": "direct",
               "phase": "cold",
-              "planning_ms": 80.401073
+              "planning_ms": 23.40148
             },
             {
               "source_ns": "native",
@@ -582,7 +582,7 @@
               "cut": "small",
               "mode": "direct",
               "phase": "warm",
-              "planning_ms": 14.957593
+              "planning_ms": 5.113457
             },
             {
               "source_ns": "native",
@@ -592,12 +592,12 @@
               "mode": "metered",
               "phase": "cold",
               "planning_requests": 2,
-              "get": 26,
+              "get": 38,
               "head": 1,
               "list": 0,
               "list_prefixes": [],
-              "objects": 17,
-              "response_bytes": 247447
+              "objects": 31,
+              "response_bytes": 430430
             },
             {
               "source_ns": "native",
@@ -621,7 +621,7 @@
               "cut": "large",
               "mode": "direct",
               "phase": "cold",
-              "planning_ms": 91.85096800000001
+              "planning_ms": 31.407727000000005
             },
             {
               "source_ns": "native",
@@ -630,7 +630,7 @@
               "cut": "large",
               "mode": "direct",
               "phase": "warm",
-              "planning_ms": 17.052650999999997
+              "planning_ms": 7.084156999999999
             },
             {
               "source_ns": "native",
@@ -640,12 +640,12 @@
               "mode": "metered",
               "phase": "cold",
               "planning_requests": 6,
-              "get": 29,
+              "get": 43,
               "head": 2,
               "list": 0,
               "list_prefixes": [],
-              "objects": 17,
-              "response_bytes": 472352
+              "objects": 31,
+              "response_bytes": 601988
             },
             {
               "source_ns": "native",
@@ -669,7 +669,7 @@
               "cut": "large",
               "mode": "direct",
               "phase": "cold",
-              "planning_ms": 84.950451
+              "planning_ms": 28.953598
             },
             {
               "source_ns": "native",
@@ -678,7 +678,7 @@
               "cut": "large",
               "mode": "direct",
               "phase": "warm",
-              "planning_ms": 16.656858
+              "planning_ms": 7.019705
             },
             {
               "source_ns": "native",
@@ -688,12 +688,12 @@
               "mode": "metered",
               "phase": "cold",
               "planning_requests": 6,
-              "get": 34,
+              "get": 56,
               "head": 2,
               "list": 0,
               "list_prefixes": [],
-              "objects": 17,
-              "response_bytes": 646565
+              "objects": 33,
+              "response_bytes": 1145591
             },
             {
               "source_ns": "native",
@@ -703,12 +703,12 @@
               "mode": "metered",
               "phase": "warm",
               "planning_requests": 0,
-              "get": 3,
+              "get": 2,
               "head": 0,
               "list": 0,
               "list_prefixes": [],
               "objects": 1,
-              "response_bytes": 18160
+              "response_bytes": 58960
             },
             {
               "source_ns": "native",
@@ -717,7 +717,7 @@
               "cut": "small",
               "mode": "direct",
               "phase": "cold",
-              "planning_ms": 56.41429
+              "planning_ms": 22.701361
             },
             {
               "source_ns": "native",
@@ -726,7 +726,7 @@
               "cut": "small",
               "mode": "direct",
               "phase": "warm",
-              "planning_ms": 15.965060999999999
+              "planning_ms": 5.815369
             },
             {
               "source_ns": "native",
@@ -736,12 +736,12 @@
               "mode": "metered",
               "phase": "cold",
               "planning_requests": 2,
-              "get": 31,
+              "get": 43,
               "head": 1,
               "list": 0,
               "list_prefixes": [],
-              "objects": 17,
-              "response_bytes": 406452
+              "objects": 31,
+              "response_bytes": 516473
             },
             {
               "source_ns": "native",
@@ -751,12 +751,12 @@
               "mode": "metered",
               "phase": "warm",
               "planning_requests": 0,
-              "get": 3,
+              "get": 2,
               "head": 0,
               "list": 0,
               "list_prefixes": [],
               "objects": 1,
-              "response_bytes": 18160
+              "response_bytes": 58960
             },
             {
               "source_ns": "native",
@@ -765,7 +765,7 @@
               "cut": "small",
               "mode": "direct",
               "phase": "cold",
-              "planning_ms": 53.400433
+              "planning_ms": 16.955634
             },
             {
               "source_ns": "native",
@@ -774,7 +774,7 @@
               "cut": "small",
               "mode": "direct",
               "phase": "warm",
-              "planning_ms": 14.904432
+              "planning_ms": 5.374141
             },
             {
               "source_ns": "native",
@@ -784,12 +784,12 @@
               "mode": "metered",
               "phase": "cold",
               "planning_requests": 2,
-              "get": 31,
+              "get": 43,
               "head": 1,
               "list": 0,
               "list_prefixes": [],
-              "objects": 17,
-              "response_bytes": 407028
+              "objects": 31,
+              "response_bytes": 508511
             },
             {
               "source_ns": "native",
@@ -799,12 +799,12 @@
               "mode": "metered",
               "phase": "warm",
               "planning_requests": 0,
-              "get": 3,
+              "get": 2,
               "head": 0,
               "list": 0,
               "list_prefixes": [],
               "objects": 1,
-              "response_bytes": 18416
+              "response_bytes": 57232
             },
             {
               "source_ns": "native",
@@ -813,7 +813,7 @@
               "cut": "large",
               "mode": "direct",
               "phase": "cold",
-              "planning_ms": 72.609629
+              "planning_ms": 34.051856
             },
             {
               "source_ns": "native",
@@ -822,7 +822,7 @@
               "cut": "large",
               "mode": "direct",
               "phase": "warm",
-              "planning_ms": 16.713756
+              "planning_ms": 6.4678569999999995
             },
             {
               "source_ns": "native",
@@ -832,12 +832,12 @@
               "mode": "metered",
               "phase": "cold",
               "planning_requests": 6,
-              "get": 34,
+              "get": 56,
               "head": 2,
               "list": 0,
               "list_prefixes": [],
-              "objects": 17,
-              "response_bytes": 646813
+              "objects": 33,
+              "response_bytes": 1140365
             },
             {
               "source_ns": "native",
@@ -847,12 +847,12 @@
               "mode": "metered",
               "phase": "warm",
               "planning_requests": 0,
-              "get": 3,
+              "get": 2,
               "head": 0,
               "list": 0,
               "list_prefixes": [],
               "objects": 1,
-              "response_bytes": 18416
+              "response_bytes": 57232
             },
             {
               "source_ns": "native",
@@ -861,7 +861,7 @@
               "cut": "large",
               "mode": "direct",
               "phase": "cold",
-              "planning_ms": 91.808946
+              "planning_ms": 28.912620999999998
             },
             {
               "source_ns": "native",
@@ -870,7 +870,7 @@
               "cut": "large",
               "mode": "direct",
               "phase": "warm",
-              "planning_ms": 17.372429
+              "planning_ms": 4.429227
             },
             {
               "source_ns": "native",
@@ -880,12 +880,12 @@
               "mode": "metered",
               "phase": "cold",
               "planning_requests": 6,
-              "get": 34,
+              "get": 56,
               "head": 2,
               "list": 0,
               "list_prefixes": [],
-              "objects": 17,
-              "response_bytes": 646589
+              "objects": 33,
+              "response_bytes": 1144901
             },
             {
               "source_ns": "native",
@@ -895,12 +895,12 @@
               "mode": "metered",
               "phase": "warm",
               "planning_requests": 0,
-              "get": 3,
+              "get": 2,
               "head": 0,
               "list": 0,
               "list_prefixes": [],
               "objects": 1,
-              "response_bytes": 18160
+              "response_bytes": 61024
             },
             {
               "source_ns": "native",
@@ -909,7 +909,7 @@
               "cut": "small",
               "mode": "direct",
               "phase": "cold",
-              "planning_ms": 90.365818
+              "planning_ms": 16.251678
             },
             {
               "source_ns": "native",
@@ -918,7 +918,7 @@
               "cut": "small",
               "mode": "direct",
               "phase": "warm",
-              "planning_ms": 14.555798
+              "planning_ms": 3.496998
             },
             {
               "source_ns": "native",
@@ -928,12 +928,12 @@
               "mode": "metered",
               "phase": "cold",
               "planning_requests": 2,
-              "get": 31,
+              "get": 53,
               "head": 1,
               "list": 0,
               "list_prefixes": [],
-              "objects": 17,
-              "response_bytes": 406772
+              "objects": 33,
+              "response_bytes": 774903
             },
             {
               "source_ns": "native",
@@ -943,12 +943,12 @@
               "mode": "metered",
               "phase": "warm",
               "planning_requests": 0,
-              "get": 3,
+              "get": 2,
               "head": 0,
               "list": 0,
               "list_prefixes": [],
               "objects": 1,
-              "response_bytes": 18160
+              "response_bytes": 61024
             },
             {
               "source_ns": "native",
@@ -957,7 +957,7 @@
               "cut": "small",
               "mode": "direct",
               "phase": "cold",
-              "planning_ms": 52.768708999999994
+              "planning_ms": 21.643442999999998
             },
             {
               "source_ns": "native",
@@ -966,7 +966,7 @@
               "cut": "small",
               "mode": "direct",
               "phase": "warm",
-              "planning_ms": 14.773723
+              "planning_ms": 5.39506
             },
             {
               "source_ns": "native",
@@ -976,12 +976,12 @@
               "mode": "metered",
               "phase": "cold",
               "planning_requests": 2,
-              "get": 31,
+              "get": 45,
               "head": 1,
               "list": 0,
               "list_prefixes": [],
-              "objects": 17,
-              "response_bytes": 404198
+              "objects": 33,
+              "response_bytes": 528029
             },
             {
               "source_ns": "native",
@@ -991,12 +991,12 @@
               "mode": "metered",
               "phase": "warm",
               "planning_requests": 0,
-              "get": 3,
+              "get": 2,
               "head": 0,
               "list": 0,
               "list_prefixes": [],
               "objects": 1,
-              "response_bytes": 19248
+              "response_bytes": 61600
             },
             {
               "source_ns": "native",
@@ -1005,7 +1005,7 @@
               "cut": "large",
               "mode": "direct",
               "phase": "cold",
-              "planning_ms": 80.40994599999999
+              "planning_ms": 30.045792000000002
             },
             {
               "source_ns": "native",
@@ -1014,7 +1014,7 @@
               "cut": "large",
               "mode": "direct",
               "phase": "warm",
-              "planning_ms": 16.795852
+              "planning_ms": 4.590694
             },
             {
               "source_ns": "native",
@@ -1024,12 +1024,12 @@
               "mode": "metered",
               "phase": "cold",
               "planning_requests": 6,
-              "get": 44,
+              "get": 48,
               "head": 2,
               "list": 0,
               "list_prefixes": [],
-              "objects": 19,
-              "response_bytes": 908943
+              "objects": 33,
+              "response_bytes": 947823
             },
             {
               "source_ns": "native",
@@ -1039,12 +1039,12 @@
               "mode": "metered",
               "phase": "warm",
               "planning_requests": 0,
-              "get": 3,
+              "get": 2,
               "head": 0,
               "list": 0,
               "list_prefixes": [],
               "objects": 1,
-              "response_bytes": 19248
+              "response_bytes": 61600
             },
             {
               "source_ns": "native",
@@ -1053,7 +1053,7 @@
               "cut": "large",
               "mode": "direct",
               "phase": "cold",
-              "planning_ms": 66.58406699999999
+              "planning_ms": 23.663007
             },
             {
               "source_ns": "native",
@@ -1062,7 +1062,7 @@
               "cut": "large",
               "mode": "direct",
               "phase": "warm",
-              "planning_ms": 21.878908
+              "planning_ms": 4.410582
             },
             {
               "source_ns": "native",
@@ -1072,12 +1072,12 @@
               "mode": "metered",
               "phase": "cold",
               "planning_requests": 6,
-              "get": 34,
+              "get": 46,
               "head": 2,
               "list": 0,
               "list_prefixes": [],
-              "objects": 17,
-              "response_bytes": 643175
+              "objects": 31,
+              "response_bytes": 873917
             },
             {
               "source_ns": "native",
@@ -1087,12 +1087,12 @@
               "mode": "metered",
               "phase": "warm",
               "planning_requests": 0,
-              "get": 3,
+              "get": 2,
               "head": 0,
               "list": 0,
               "list_prefixes": [],
               "objects": 1,
-              "response_bytes": 19504
+              "response_bytes": 58448
             },
             {
               "source_ns": "native",
@@ -1101,7 +1101,7 @@
               "cut": "small",
               "mode": "direct",
               "phase": "cold",
-              "planning_ms": 52.286860999999995
+              "planning_ms": 25.154918
             },
             {
               "source_ns": "native",
@@ -1110,7 +1110,7 @@
               "cut": "small",
               "mode": "direct",
               "phase": "warm",
-              "planning_ms": 14.717105
+              "planning_ms": 6.755782999999999
             },
             {
               "source_ns": "native",
@@ -1120,12 +1120,12 @@
               "mode": "metered",
               "phase": "cold",
               "planning_requests": 2,
-              "get": 31,
+              "get": 43,
               "head": 1,
               "list": 0,
               "list_prefixes": [],
-              "objects": 17,
-              "response_bytes": 401134
+              "objects": 31,
+              "response_bytes": 507519
             },
             {
               "source_ns": "native",
@@ -1135,12 +1135,12 @@
               "mode": "metered",
               "phase": "warm",
               "planning_requests": 0,
-              "get": 3,
+              "get": 2,
               "head": 0,
               "list": 0,
               "list_prefixes": [],
               "objects": 1,
-              "response_bytes": 19504
+              "response_bytes": 58448
             },
             {
               "source_ns": "native",
@@ -1149,7 +1149,7 @@
               "cut": "small",
               "mode": "direct",
               "phase": "cold",
-              "planning_ms": 49.792211
+              "planning_ms": 13.321126000000001
             },
             {
               "source_ns": "native",
@@ -1158,7 +1158,7 @@
               "cut": "small",
               "mode": "direct",
               "phase": "warm",
-              "planning_ms": 14.938135
+              "planning_ms": 5.187366
             },
             {
               "source_ns": "native",
@@ -1168,12 +1168,12 @@
               "mode": "metered",
               "phase": "cold",
               "planning_requests": 2,
-              "get": 31,
+              "get": 43,
               "head": 1,
               "list": 0,
               "list_prefixes": [],
-              "objects": 17,
-              "response_bytes": 408818
+              "objects": 31,
+              "response_bytes": 506497
             },
             {
               "source_ns": "native",
@@ -1183,12 +1183,12 @@
               "mode": "metered",
               "phase": "warm",
               "planning_requests": 0,
-              "get": 3,
+              "get": 2,
               "head": 0,
               "list": 0,
               "list_prefixes": [],
               "objects": 1,
-              "response_bytes": 23216
+              "response_bytes": 57936
             },
             {
               "source_ns": "native",
@@ -1197,7 +1197,7 @@
               "cut": "large",
               "mode": "direct",
               "phase": "cold",
-              "planning_ms": 86.720676
+              "planning_ms": 36.306997
             },
             {
               "source_ns": "native",
@@ -1206,7 +1206,7 @@
               "cut": "large",
               "mode": "direct",
               "phase": "warm",
-              "planning_ms": 16.736358
+              "planning_ms": 4.163133
             },
             {
               "source_ns": "native",
@@ -1216,12 +1216,12 @@
               "mode": "metered",
               "phase": "cold",
               "planning_requests": 6,
-              "get": 34,
+              "get": 46,
               "head": 2,
               "list": 0,
               "list_prefixes": [],
-              "objects": 17,
-              "response_bytes": 650763
+              "objects": 31,
+              "response_bytes": 872591
             },
             {
               "source_ns": "native",
@@ -1231,12 +1231,12 @@
               "mode": "metered",
               "phase": "warm",
               "planning_requests": 0,
-              "get": 3,
+              "get": 2,
               "head": 0,
               "list": 0,
               "list_prefixes": [],
               "objects": 1,
-              "response_bytes": 23216
+              "response_bytes": 57936
             },
             {
               "source_ns": "native",
@@ -1245,7 +1245,7 @@
               "cut": "large",
               "mode": "direct",
               "phase": "cold",
-              "planning_ms": 79.001371
+              "planning_ms": 34.696359
             },
             {
               "source_ns": "native",
@@ -1254,7 +1254,7 @@
               "cut": "large",
               "mode": "direct",
               "phase": "warm",
-              "planning_ms": 16.29102
+              "planning_ms": 4.232524
             },
             {
               "source_ns": "native",
@@ -1264,12 +1264,12 @@
               "mode": "metered",
               "phase": "cold",
               "planning_requests": 6,
-              "get": 34,
+              "get": 46,
               "head": 2,
               "list": 0,
               "list_prefixes": [],
-              "objects": 17,
-              "response_bytes": 644197
+              "objects": 31,
+              "response_bytes": 875493
             },
             {
               "source_ns": "native",
@@ -1279,12 +1279,12 @@
               "mode": "metered",
               "phase": "warm",
               "planning_requests": 0,
-              "get": 3,
+              "get": 2,
               "head": 0,
               "list": 0,
               "list_prefixes": [],
               "objects": 1,
-              "response_bytes": 19504
+              "response_bytes": 60640
             },
             {
               "source_ns": "native",
@@ -1293,7 +1293,7 @@
               "cut": "small",
               "mode": "direct",
               "phase": "cold",
-              "planning_ms": 51.607988
+              "planning_ms": 12.667054
             },
             {
               "source_ns": "native",
@@ -1302,7 +1302,7 @@
               "cut": "small",
               "mode": "direct",
               "phase": "warm",
-              "planning_ms": 15.290466
+              "planning_ms": 5.504719
             },
             {
               "source_ns": "native",
@@ -1312,12 +1312,12 @@
               "mode": "metered",
               "phase": "cold",
               "planning_requests": 2,
-              "get": 31,
+              "get": 43,
               "head": 1,
               "list": 0,
               "list_prefixes": [],
-              "objects": 17,
-              "response_bytes": 401132
+              "objects": 31,
+              "response_bytes": 508815
             },
             {
               "source_ns": "native",
@@ -1327,12 +1327,12 @@
               "mode": "metered",
               "phase": "warm",
               "planning_requests": 0,
-              "get": 3,
+              "get": 2,
               "head": 0,
               "list": 0,
               "list_prefixes": [],
               "objects": 1,
-              "response_bytes": 19504
+              "response_bytes": 60640
             },
             {
               "source_ns": "native",
@@ -1341,7 +1341,7 @@
               "cut": "small",
               "mode": "direct",
               "phase": "cold",
-              "planning_ms": 90.939475
+              "planning_ms": 15.717985
             },
             {
               "source_ns": "native",
@@ -1350,7 +1350,7 @@
               "cut": "small",
               "mode": "direct",
               "phase": "warm",
-              "planning_ms": 17.221681999999998
+              "planning_ms": 5.494910000000001
             },
             {
               "source_ns": "native",
@@ -1360,12 +1360,12 @@
               "mode": "metered",
               "phase": "cold",
               "planning_requests": 2,
-              "get": 31,
+              "get": 43,
               "head": 1,
               "list": 0,
               "list_prefixes": [],
-              "objects": 17,
-              "response_bytes": 402926
+              "objects": 31,
+              "response_bytes": 510097
             },
             {
               "source_ns": "native",
@@ -1375,12 +1375,12 @@
               "mode": "metered",
               "phase": "warm",
               "planning_requests": 0,
-              "get": 3,
+              "get": 2,
               "head": 0,
               "list": 0,
               "list_prefixes": [],
               "objects": 1,
-              "response_bytes": 20272
+              "response_bytes": 61280
             },
             {
               "source_ns": "native",
@@ -1389,7 +1389,7 @@
               "cut": "large",
               "mode": "direct",
               "phase": "cold",
-              "planning_ms": 78.908655
+              "planning_ms": 31.948654
             },
             {
               "source_ns": "native",
@@ -1398,7 +1398,7 @@
               "cut": "large",
               "mode": "direct",
               "phase": "warm",
-              "planning_ms": 16.436837999999998
+              "planning_ms": 4.248785
             },
             {
               "source_ns": "native",
@@ -1408,12 +1408,12 @@
               "mode": "metered",
               "phase": "cold",
               "planning_requests": 6,
-              "get": 34,
+              "get": 46,
               "head": 2,
               "list": 0,
               "list_prefixes": [],
-              "objects": 17,
-              "response_bytes": 645871
+              "objects": 31,
+              "response_bytes": 877615
             },
             {
               "source_ns": "native",
@@ -1423,12 +1423,12 @@
               "mode": "metered",
               "phase": "warm",
               "planning_requests": 0,
-              "get": 3,
+              "get": 2,
               "head": 0,
               "list": 0,
               "list_prefixes": [],
               "objects": 1,
-              "response_bytes": 20272
+              "response_bytes": 61280
             },
             {
               "source_ns": "native",
@@ -1437,7 +1437,7 @@
               "cut": "large",
               "mode": "direct",
               "phase": "cold",
-              "planning_ms": 67.74294
+              "planning_ms": 20.538526
             },
             {
               "source_ns": "native",
@@ -1446,7 +1446,7 @@
               "cut": "large",
               "mode": "direct",
               "phase": "warm",
-              "planning_ms": 16.843662
+              "planning_ms": 4.570615999999999
             },
             {
               "source_ns": "native",
@@ -1456,12 +1456,12 @@
               "mode": "metered",
               "phase": "cold",
               "planning_requests": 6,
-              "get": 34,
+              "get": 46,
               "head": 2,
               "list": 0,
               "list_prefixes": [],
-              "objects": 17,
-              "response_bytes": 650551
+              "objects": 31,
+              "response_bytes": 883749
             },
             {
               "source_ns": "native",
@@ -1471,12 +1471,12 @@
               "mode": "metered",
               "phase": "warm",
               "planning_requests": 0,
-              "get": 3,
+              "get": 2,
               "head": 0,
               "list": 0,
               "list_prefixes": [],
               "objects": 1,
-              "response_bytes": 21040
+              "response_bytes": 63776
             },
             {
               "source_ns": "native",
@@ -1485,7 +1485,7 @@
               "cut": "small",
               "mode": "direct",
               "phase": "cold",
-              "planning_ms": 62.417581999999996
+              "planning_ms": 20.634567999999998
             },
             {
               "source_ns": "native",
@@ -1494,7 +1494,7 @@
               "cut": "small",
               "mode": "direct",
               "phase": "warm",
-              "planning_ms": 14.936662
+              "planning_ms": 3.800464
             },
             {
               "source_ns": "native",
@@ -1504,12 +1504,12 @@
               "mode": "metered",
               "phase": "cold",
               "planning_requests": 2,
-              "get": 31,
+              "get": 43,
               "head": 1,
               "list": 0,
               "list_prefixes": [],
-              "objects": 17,
-              "response_bytes": 411830
+              "objects": 31,
+              "response_bytes": 523015
             },
             {
               "source_ns": "native",
@@ -1519,12 +1519,12 @@
               "mode": "metered",
               "phase": "warm",
               "planning_requests": 0,
-              "get": 3,
+              "get": 2,
               "head": 0,
               "list": 0,
               "list_prefixes": [],
               "objects": 1,
-              "response_bytes": 21040
+              "response_bytes": 63776
             },
             {
               "source_ns": "native",
@@ -1533,7 +1533,7 @@
               "cut": "small",
               "mode": "direct",
               "phase": "cold",
-              "planning_ms": 67.18866399999999
+              "planning_ms": 16.053483
             },
             {
               "source_ns": "native",
@@ -1542,7 +1542,7 @@
               "cut": "small",
               "mode": "direct",
               "phase": "warm",
-              "planning_ms": 14.684212
+              "planning_ms": 5.598948
             },
             {
               "source_ns": "native",
@@ -1552,12 +1552,12 @@
               "mode": "metered",
               "phase": "cold",
               "planning_requests": 2,
-              "get": 31,
+              "get": 43,
               "head": 1,
               "list": 0,
               "list_prefixes": [],
-              "objects": 17,
-              "response_bytes": 412262
+              "objects": 31,
+              "response_bytes": 519817
             },
             {
               "source_ns": "native",
@@ -1567,12 +1567,12 @@
               "mode": "metered",
               "phase": "warm",
               "planning_requests": 0,
-              "get": 3,
+              "get": 2,
               "head": 0,
               "list": 0,
               "list_prefixes": [],
               "objects": 1,
-              "response_bytes": 21472
+              "response_bytes": 62176
             },
             {
               "source_ns": "native",
@@ -1581,7 +1581,7 @@
               "cut": "large",
               "mode": "direct",
               "phase": "cold",
-              "planning_ms": 92.12118199999999
+              "planning_ms": 30.636483
             },
             {
               "source_ns": "native",
@@ -1590,7 +1590,7 @@
               "cut": "large",
               "mode": "direct",
               "phase": "warm",
-              "planning_ms": 16.610689
+              "planning_ms": 4.18839
             },
             {
               "source_ns": "native",
@@ -1600,12 +1600,12 @@
               "mode": "metered",
               "phase": "cold",
               "planning_requests": 6,
-              "get": 34,
+              "get": 46,
               "head": 2,
               "list": 0,
               "list_prefixes": [],
-              "objects": 17,
-              "response_bytes": 650983
+              "objects": 31,
+              "response_bytes": 880551
             },
             {
               "source_ns": "native",
@@ -1615,12 +1615,12 @@
               "mode": "metered",
               "phase": "warm",
               "planning_requests": 0,
-              "get": 3,
+              "get": 2,
               "head": 0,
               "list": 0,
               "list_prefixes": [],
               "objects": 1,
-              "response_bytes": 21472
+              "response_bytes": 62176
             },
             {
               "source_ns": "native",
@@ -1629,7 +1629,7 @@
               "cut": "large",
               "mode": "direct",
               "phase": "cold",
-              "planning_ms": 78.40764899999999
+              "planning_ms": 34.783896
             },
             {
               "source_ns": "native",
@@ -1638,7 +1638,7 @@
               "cut": "large",
               "mode": "direct",
               "phase": "warm",
-              "planning_ms": 16.42242
+              "planning_ms": 6.377276
             },
             {
               "source_ns": "native",
@@ -1648,12 +1648,12 @@
               "mode": "metered",
               "phase": "cold",
               "planning_requests": 6,
-              "get": 34,
+              "get": 46,
               "head": 2,
               "list": 0,
               "list_prefixes": [],
-              "objects": 17,
-              "response_bytes": 651925
+              "objects": 31,
+              "response_bytes": 878397
             },
             {
               "source_ns": "native",
@@ -1663,12 +1663,12 @@
               "mode": "metered",
               "phase": "warm",
               "planning_requests": 0,
-              "get": 3,
+              "get": 2,
               "head": 0,
               "list": 0,
               "list_prefixes": [],
               "objects": 1,
-              "response_bytes": 21040
+              "response_bytes": 59536
             },
             {
               "source_ns": "native",
@@ -1677,7 +1677,7 @@
               "cut": "small",
               "mode": "direct",
               "phase": "cold",
-              "planning_ms": 62.734885000000006
+              "planning_ms": 21.777347
             },
             {
               "source_ns": "native",
@@ -1686,7 +1686,7 @@
               "cut": "small",
               "mode": "direct",
               "phase": "warm",
-              "planning_ms": 14.5996
+              "planning_ms": 5.1219220000000005
             },
             {
               "source_ns": "native",
@@ -1696,12 +1696,12 @@
               "mode": "metered",
               "phase": "cold",
               "planning_requests": 2,
-              "get": 31,
+              "get": 43,
               "head": 1,
               "list": 0,
               "list_prefixes": [],
-              "objects": 17,
-              "response_bytes": 411828
+              "objects": 31,
+              "response_bytes": 517751
             },
             {
               "source_ns": "native",
@@ -1711,12 +1711,12 @@
               "mode": "metered",
               "phase": "warm",
               "planning_requests": 0,
-              "get": 3,
+              "get": 2,
               "head": 0,
               "list": 0,
               "list_prefixes": [],
               "objects": 1,
-              "response_bytes": 21040
+              "response_bytes": 59536
             },
             {
               "source_ns": "native",
@@ -1725,7 +1725,7 @@
               "cut": "small",
               "mode": "direct",
               "phase": "cold",
-              "planning_ms": 54.918426
+              "planning_ms": 19.020263999999997
             },
             {
               "source_ns": "native",
@@ -1734,7 +1734,7 @@
               "cut": "small",
               "mode": "direct",
               "phase": "warm",
-              "planning_ms": 14.777017
+              "planning_ms": 5.750576000000001
             },
             {
               "source_ns": "native",
@@ -1744,12 +1744,12 @@
               "mode": "metered",
               "phase": "cold",
               "planning_requests": 2,
-              "get": 31,
+              "get": 43,
               "head": 1,
               "list": 0,
               "list_prefixes": [],
-              "objects": 17,
-              "response_bytes": 412582
+              "objects": 31,
+              "response_bytes": 517855
             },
             {
               "source_ns": "native",
@@ -1759,12 +1759,12 @@
               "mode": "metered",
               "phase": "warm",
               "planning_requests": 0,
-              "get": 3,
+              "get": 2,
               "head": 0,
               "list": 0,
               "list_prefixes": [],
               "objects": 1,
-              "response_bytes": 21472
+              "response_bytes": 61840
             },
             {
               "source_ns": "native",
@@ -1773,7 +1773,7 @@
               "cut": "large",
               "mode": "direct",
               "phase": "cold",
-              "planning_ms": 64.753306
+              "planning_ms": 33.2635
             },
             {
               "source_ns": "native",
@@ -1782,7 +1782,7 @@
               "cut": "large",
               "mode": "direct",
               "phase": "warm",
-              "planning_ms": 16.555283
+              "planning_ms": 4.481496
             },
             {
               "source_ns": "native",
@@ -1792,12 +1792,12 @@
               "mode": "metered",
               "phase": "cold",
               "planning_requests": 6,
-              "get": 34,
+              "get": 56,
               "head": 2,
               "list": 0,
               "list_prefixes": [],
-              "objects": 17,
-              "response_bytes": 652359
+              "objects": 33,
+              "response_bytes": 1151501
             },
             {
               "source_ns": "native",
@@ -1807,12 +1807,12 @@
               "mode": "metered",
               "phase": "warm",
               "planning_requests": 0,
-              "get": 3,
+              "get": 2,
               "head": 0,
               "list": 0,
               "list_prefixes": [],
               "objects": 1,
-              "response_bytes": 21472
+              "response_bytes": 61840
             },
             {
               "source_ns": "native",
@@ -1821,7 +1821,7 @@
               "cut": "large",
               "mode": "direct",
               "phase": "cold",
-              "planning_ms": 77.834186
+              "planning_ms": 36.579464
             },
             {
               "source_ns": "native",
@@ -1830,7 +1830,7 @@
               "cut": "large",
               "mode": "direct",
               "phase": "warm",
-              "planning_ms": 16.561374
+              "planning_ms": 6.333632
             },
             {
               "source_ns": "native",
@@ -1840,12 +1840,12 @@
               "mode": "metered",
               "phase": "cold",
               "planning_requests": 6,
-              "get": 34,
+              "get": 56,
               "head": 2,
               "list": 0,
               "list_prefixes": [],
-              "objects": 17,
-              "response_bytes": 651695
+              "objects": 33,
+              "response_bytes": 1142599
             },
             {
               "source_ns": "native",
@@ -1855,12 +1855,12 @@
               "mode": "metered",
               "phase": "warm",
               "planning_requests": 0,
-              "get": 3,
+              "get": 2,
               "head": 0,
               "list": 0,
               "list_prefixes": [],
               "objects": 1,
-              "response_bytes": 20784
+              "response_bytes": 58256
             },
             {
               "source_ns": "native",
@@ -1869,7 +1869,7 @@
               "cut": "small",
               "mode": "direct",
               "phase": "cold",
-              "planning_ms": 69.969114
+              "planning_ms": 20.644196
             },
             {
               "source_ns": "native",
@@ -1878,7 +1878,7 @@
               "cut": "small",
               "mode": "direct",
               "phase": "warm",
-              "planning_ms": 14.337842
+              "planning_ms": 5.650926
             },
             {
               "source_ns": "native",
@@ -1888,12 +1888,12 @@
               "mode": "metered",
               "phase": "cold",
               "planning_requests": 2,
-              "get": 31,
+              "get": 53,
               "head": 1,
               "list": 0,
               "list_prefixes": [],
-              "objects": 17,
-              "response_bytes": 411502
+              "objects": 33,
+              "response_bytes": 772401
             },
             {
               "source_ns": "native",
@@ -1903,12 +1903,12 @@
               "mode": "metered",
               "phase": "warm",
               "planning_requests": 0,
-              "get": 3,
+              "get": 2,
               "head": 0,
               "list": 0,
               "list_prefixes": [],
               "objects": 1,
-              "response_bytes": 20784
+              "response_bytes": 58256
             },
             {
               "source_ns": "native",
@@ -1917,7 +1917,7 @@
               "cut": "small",
               "mode": "direct",
               "phase": "cold",
-              "planning_ms": 59.965161
+              "planning_ms": 18.780699000000002
             },
             {
               "source_ns": "native",
@@ -1926,7 +1926,7 @@
               "cut": "small",
               "mode": "direct",
               "phase": "warm",
-              "planning_ms": 24.652816
+              "planning_ms": 3.8328149999999996
             },
             {
               "source_ns": "native",
@@ -1936,12 +1936,12 @@
               "mode": "metered",
               "phase": "cold",
               "planning_requests": 2,
-              "get": 33,
+              "get": 51,
               "head": 1,
               "list": 0,
               "list_prefixes": [],
-              "objects": 19,
-              "response_bytes": 543566
+              "objects": 33,
+              "response_bytes": 886199
             },
             {
               "source_ns": "native",
@@ -1951,12 +1951,12 @@
               "mode": "metered",
               "phase": "warm",
               "planning_requests": 0,
-              "get": 3,
+              "get": 2,
               "head": 0,
               "list": 0,
               "list_prefixes": [],
               "objects": 1,
-              "response_bytes": 20624
+              "response_bytes": 58384
             },
             {
               "source_ns": "native",
@@ -1965,7 +1965,7 @@
               "cut": "large",
               "mode": "direct",
               "phase": "cold",
-              "planning_ms": 66.86746000000001
+              "planning_ms": 28.505969
             },
             {
               "source_ns": "native",
@@ -1974,7 +1974,7 @@
               "cut": "large",
               "mode": "direct",
               "phase": "warm",
-              "planning_ms": 16.66459
+              "planning_ms": 6.9148760000000005
             },
             {
               "source_ns": "native",
@@ -1984,12 +1984,12 @@
               "mode": "metered",
               "phase": "cold",
               "planning_requests": 6,
-              "get": 44,
+              "get": 56,
               "head": 2,
               "list": 0,
               "list_prefixes": [],
-              "objects": 19,
-              "response_bytes": 920033
+              "objects": 33,
+              "response_bytes": 1139733
             },
             {
               "source_ns": "native",
@@ -1999,12 +1999,12 @@
               "mode": "metered",
               "phase": "warm",
               "planning_requests": 0,
-              "get": 3,
+              "get": 2,
               "head": 0,
               "list": 0,
               "list_prefixes": [],
               "objects": 1,
-              "response_bytes": 20624
+              "response_bytes": 58384
             },
             {
               "source_ns": "native",
@@ -2013,7 +2013,7 @@
               "cut": "large",
               "mode": "direct",
               "phase": "cold",
-              "planning_ms": 98.00942599999999
+              "planning_ms": 32.780772999999996
             },
             {
               "source_ns": "native",
@@ -2022,7 +2022,7 @@
               "cut": "large",
               "mode": "direct",
               "phase": "warm",
-              "planning_ms": 16.416498
+              "planning_ms": 4.468221
             },
             {
               "source_ns": "native",
@@ -2032,12 +2032,12 @@
               "mode": "metered",
               "phase": "cold",
               "planning_requests": 6,
-              "get": 44,
+              "get": 56,
               "head": 2,
               "list": 0,
               "list_prefixes": [],
-              "objects": 19,
-              "response_bytes": 920365
+              "objects": 33,
+              "response_bytes": 1145599
             },
             {
               "source_ns": "native",
@@ -2047,12 +2047,12 @@
               "mode": "metered",
               "phase": "warm",
               "planning_requests": 0,
-              "get": 3,
+              "get": 2,
               "head": 0,
               "list": 0,
               "list_prefixes": [],
               "objects": 1,
-              "response_bytes": 20784
+              "response_bytes": 62560
             },
             {
               "source_ns": "native",
@@ -2061,7 +2061,7 @@
               "cut": "small",
               "mode": "direct",
               "phase": "cold",
-              "planning_ms": 49.001532
+              "planning_ms": 17.635545999999998
             },
             {
               "source_ns": "native",
@@ -2070,7 +2070,7 @@
               "cut": "small",
               "mode": "direct",
               "phase": "warm",
-              "planning_ms": 14.359904
+              "planning_ms": 5.624867
             },
             {
               "source_ns": "native",
@@ -2080,12 +2080,12 @@
               "mode": "metered",
               "phase": "cold",
               "planning_requests": 2,
-              "get": 33,
+              "get": 51,
               "head": 1,
               "list": 0,
               "list_prefixes": [],
-              "objects": 19,
-              "response_bytes": 537510
+              "objects": 33,
+              "response_bytes": 891337
             },
             {
               "source_ns": "native",
@@ -2095,12 +2095,12 @@
               "mode": "metered",
               "phase": "warm",
               "planning_requests": 0,
-              "get": 3,
+              "get": 2,
               "head": 0,
               "list": 0,
               "list_prefixes": [],
               "objects": 1,
-              "response_bytes": 20784
+              "response_bytes": 62560
             },
             {
               "source_ns": "native",
@@ -2109,7 +2109,7 @@
               "cut": "small",
               "mode": "direct",
               "phase": "cold",
-              "planning_ms": 49.632012
+              "planning_ms": 22.599277
             },
             {
               "source_ns": "native",
@@ -2118,7 +2118,7 @@
               "cut": "small",
               "mode": "direct",
               "phase": "warm",
-              "planning_ms": 14.535768
+              "planning_ms": 5.857719
             },
             {
               "source_ns": "native",
@@ -2128,12 +2128,12 @@
               "mode": "metered",
               "phase": "cold",
               "planning_requests": 2,
-              "get": 33,
+              "get": 45,
               "head": 1,
               "list": 0,
               "list_prefixes": [],
-              "objects": 19,
-              "response_bytes": 522150
+              "objects": 33,
+              "response_bytes": 588767
             },
             {
               "source_ns": "native",
@@ -2143,12 +2143,12 @@
               "mode": "metered",
               "phase": "warm",
               "planning_requests": 0,
-              "get": 3,
+              "get": 2,
               "head": 0,
               "list": 0,
               "list_prefixes": [],
               "objects": 1,
-              "response_bytes": 21040
+              "response_bytes": 58320
             },
             {
               "source_ns": "native",
@@ -2157,7 +2157,7 @@
               "cut": "large",
               "mode": "direct",
               "phase": "cold",
-              "planning_ms": 65.335121
+              "planning_ms": 29.511347999999998
             },
             {
               "source_ns": "native",
@@ -2166,7 +2166,7 @@
               "cut": "large",
               "mode": "direct",
               "phase": "warm",
-              "planning_ms": 24.962986
+              "planning_ms": 6.599687
             },
             {
               "source_ns": "native",
@@ -2176,12 +2176,12 @@
               "mode": "metered",
               "phase": "cold",
               "planning_requests": 6,
-              "get": 44,
+              "get": 56,
               "head": 2,
               "list": 0,
               "list_prefixes": [],
-              "objects": 19,
-              "response_bytes": 911645
+              "objects": 33,
+              "response_bytes": 1140333
             },
             {
               "source_ns": "native",
@@ -2191,12 +2191,12 @@
               "mode": "metered",
               "phase": "warm",
               "planning_requests": 0,
-              "get": 3,
+              "get": 2,
               "head": 0,
               "list": 0,
               "list_prefixes": [],
               "objects": 1,
-              "response_bytes": 21040
+              "response_bytes": 58320
             },
             {
               "source_ns": "native",
@@ -2205,7 +2205,7 @@
               "cut": "large",
               "mode": "direct",
               "phase": "cold",
-              "planning_ms": 74.80135
+              "planning_ms": 27.205780999999998
             },
             {
               "source_ns": "native",
@@ -2214,7 +2214,7 @@
               "cut": "large",
               "mode": "direct",
               "phase": "warm",
-              "planning_ms": 16.166492
+              "planning_ms": 6.3191239999999995
             },
             {
               "source_ns": "native",
@@ -2224,12 +2224,12 @@
               "mode": "metered",
               "phase": "cold",
               "planning_requests": 6,
-              "get": 44,
+              "get": 56,
               "head": 2,
               "list": 0,
               "list_prefixes": [],
-              "objects": 19,
-              "response_bytes": 911373
+              "objects": 33,
+              "response_bytes": 1142287
             },
             {
               "source_ns": "native",
@@ -2239,12 +2239,12 @@
               "mode": "metered",
               "phase": "warm",
               "planning_requests": 0,
-              "get": 3,
+              "get": 2,
               "head": 0,
               "list": 0,
               "list_prefixes": [],
               "objects": 1,
-              "response_bytes": 20784
+              "response_bytes": 59088
             },
             {
               "source_ns": "native",
@@ -2253,7 +2253,7 @@
               "cut": "small",
               "mode": "direct",
               "phase": "cold",
-              "planning_ms": 51.751394999999995
+              "planning_ms": 17.087564999999998
             },
             {
               "source_ns": "native",
@@ -2262,7 +2262,7 @@
               "cut": "small",
               "mode": "direct",
               "phase": "warm",
-              "planning_ms": 14.535838
+              "planning_ms": 5.562589
             },
             {
               "source_ns": "native",
@@ -2272,12 +2272,12 @@
               "mode": "metered",
               "phase": "cold",
               "planning_requests": 2,
-              "get": 33,
+              "get": 45,
               "head": 1,
               "list": 0,
               "list_prefixes": [],
-              "objects": 19,
-              "response_bytes": 523494
+              "objects": 33,
+              "response_bytes": 578977
             },
             {
               "source_ns": "native",
@@ -2287,12 +2287,12 @@
               "mode": "metered",
               "phase": "warm",
               "planning_requests": 0,
-              "get": 3,
+              "get": 2,
               "head": 0,
               "list": 0,
               "list_prefixes": [],
               "objects": 1,
-              "response_bytes": 20784
+              "response_bytes": 59088
             },
             {
               "source_ns": "native",
@@ -2301,7 +2301,7 @@
               "cut": "small",
               "mode": "direct",
               "phase": "cold",
-              "planning_ms": 50.117385
+              "planning_ms": 15.964303
             },
             {
               "source_ns": "native",
@@ -2310,7 +2310,7 @@
               "cut": "small",
               "mode": "direct",
               "phase": "warm",
-              "planning_ms": 15.039096
+              "planning_ms": 5.708284999999999
             },
             {
               "source_ns": "native",
@@ -2320,12 +2320,12 @@
               "mode": "metered",
               "phase": "cold",
               "planning_requests": 2,
-              "get": 33,
+              "get": 45,
               "head": 1,
               "list": 0,
               "list_prefixes": [],
-              "objects": 19,
-              "response_bytes": 535850
+              "objects": 33,
+              "response_bytes": 578623
             },
             {
               "source_ns": "native",
@@ -2335,12 +2335,12 @@
               "mode": "metered",
               "phase": "warm",
               "planning_requests": 0,
-              "get": 3,
+              "get": 2,
               "head": 0,
               "list": 0,
               "list_prefixes": [],
               "objects": 1,
-              "response_bytes": 23600
+              "response_bytes": 60624
             },
             {
               "source_ns": "native",
@@ -2349,7 +2349,7 @@
               "cut": "large",
               "mode": "direct",
               "phase": "cold",
-              "planning_ms": 93.383839
+              "planning_ms": 26.455146999999997
             },
             {
               "source_ns": "native",
@@ -2358,7 +2358,7 @@
               "cut": "large",
               "mode": "direct",
               "phase": "warm",
-              "planning_ms": 16.740694
+              "planning_ms": 5.675352
             },
             {
               "source_ns": "native",
@@ -2368,12 +2368,12 @@
               "mode": "metered",
               "phase": "cold",
               "planning_requests": 6,
-              "get": 44,
+              "get": 56,
               "head": 2,
               "list": 0,
               "list_prefixes": [],
-              "objects": 19,
-              "response_bytes": 913741
+              "objects": 33,
+              "response_bytes": 1144997
             },
             {
               "source_ns": "native",
@@ -2383,12 +2383,12 @@
               "mode": "metered",
               "phase": "warm",
               "planning_requests": 0,
-              "get": 3,
+              "get": 2,
               "head": 0,
               "list": 0,
               "list_prefixes": [],
               "objects": 1,
-              "response_bytes": 23600
+              "response_bytes": 60624
             },
             {
               "source_ns": "native",
@@ -2397,7 +2397,7 @@
               "cut": "large",
               "mode": "direct",
               "phase": "cold",
-              "planning_ms": 91.208467
+              "planning_ms": 24.065861
             },
             {
               "source_ns": "native",
@@ -2406,7 +2406,7 @@
               "cut": "large",
               "mode": "direct",
               "phase": "warm",
-              "planning_ms": 16.596701
+              "planning_ms": 5.495
             },
             {
               "source_ns": "native",
@@ -2416,12 +2416,12 @@
               "mode": "metered",
               "phase": "cold",
               "planning_requests": 6,
-              "get": 44,
+              "get": 56,
               "head": 2,
               "list": 0,
               "list_prefixes": [],
-              "objects": 19,
-              "response_bytes": 913205
+              "objects": 33,
+              "response_bytes": 1146023
             },
             {
               "source_ns": "native",
@@ -2431,12 +2431,12 @@
               "mode": "metered",
               "phase": "warm",
               "planning_requests": 0,
-              "get": 3,
+              "get": 2,
               "head": 0,
               "list": 0,
               "list_prefixes": [],
               "objects": 1,
-              "response_bytes": 23064
+              "response_bytes": 61136
             },
             {
               "source_ns": "native",
@@ -2445,7 +2445,7 @@
               "cut": "small",
               "mode": "direct",
               "phase": "cold",
-              "planning_ms": 63.414674000000005
+              "planning_ms": 17.292685
             },
             {
               "source_ns": "native",
@@ -2454,7 +2454,7 @@
               "cut": "small",
               "mode": "direct",
               "phase": "warm",
-              "planning_ms": 13.924013
+              "planning_ms": 3.770927
             },
             {
               "source_ns": "native",
@@ -2464,12 +2464,12 @@
               "mode": "metered",
               "phase": "cold",
               "planning_requests": 2,
-              "get": 33,
+              "get": 45,
               "head": 1,
               "list": 0,
               "list_prefixes": [],
-              "objects": 19,
-              "response_bytes": 535314
+              "objects": 33,
+              "response_bytes": 579649
             },
             {
               "source_ns": "native",
@@ -2479,12 +2479,12 @@
               "mode": "metered",
               "phase": "warm",
               "planning_requests": 0,
-              "get": 3,
+              "get": 2,
               "head": 0,
               "list": 0,
               "list_prefixes": [],
               "objects": 1,
-              "response_bytes": 23064
+              "response_bytes": 61136
             },
             {
               "source_ns": "native",
@@ -2493,7 +2493,7 @@
               "cut": "small",
               "mode": "direct",
               "phase": "cold",
-              "planning_ms": 60.345291
+              "planning_ms": 20.932313
             },
             {
               "source_ns": "native",
@@ -2502,7 +2502,7 @@
               "cut": "small",
               "mode": "direct",
               "phase": "warm",
-              "planning_ms": 15.280946
+              "planning_ms": 3.7725720000000003
             },
             {
               "source_ns": "native",
@@ -2512,12 +2512,12 @@
               "mode": "metered",
               "phase": "cold",
               "planning_requests": 2,
-              "get": 33,
+              "get": 45,
               "head": 1,
               "list": 0,
               "list_prefixes": [],
-              "objects": 19,
-              "response_bytes": 530216
+              "objects": 33,
+              "response_bytes": 579649
             },
             {
               "source_ns": "native",
@@ -2527,12 +2527,12 @@
               "mode": "metered",
               "phase": "warm",
               "planning_requests": 0,
-              "get": 3,
+              "get": 2,
               "head": 0,
               "list": 0,
               "list_prefixes": [],
               "objects": 1,
-              "response_bytes": 21040
+              "response_bytes": 61136
             },
             {
               "source_ns": "native",
@@ -2541,7 +2541,7 @@
               "cut": "large",
               "mode": "direct",
               "phase": "cold",
-              "planning_ms": 96.702223
+              "planning_ms": 34.478366
             },
             {
               "source_ns": "native",
@@ -2550,7 +2550,7 @@
               "cut": "large",
               "mode": "direct",
               "phase": "warm",
-              "planning_ms": 16.746074
+              "planning_ms": 4.457992
             },
             {
               "source_ns": "native",
@@ -2560,12 +2560,12 @@
               "mode": "metered",
               "phase": "cold",
               "planning_requests": 6,
-              "get": 44,
+              "get": 56,
               "head": 2,
               "list": 0,
               "list_prefixes": [],
-              "objects": 19,
-              "response_bytes": 908107
+              "objects": 33,
+              "response_bytes": 1146023
             },
             {
               "source_ns": "native",
@@ -2575,12 +2575,12 @@
               "mode": "metered",
               "phase": "warm",
               "planning_requests": 0,
-              "get": 3,
+              "get": 2,
               "head": 0,
               "list": 0,
               "list_prefixes": [],
               "objects": 1,
-              "response_bytes": 21040
+              "response_bytes": 61136
             }
           ],
           "summary": {
@@ -2588,19 +2588,19 @@
               "planning_ms": {
                 "small": {
                   "n": 21,
-                  "p50": 56.414,
-                  "p95": 90.366,
-                  "p99": 90.939,
-                  "max": 90.939
+                  "p50": 18.781,
+                  "p95": 23.401,
+                  "p99": 25.155,
+                  "max": 25.155
                 },
                 "large": {
                   "n": 21,
-                  "p50": 79.001,
-                  "p95": 96.702,
-                  "p99": 98.009,
-                  "max": 98.009
+                  "p50": 30.636,
+                  "p95": 36.307,
+                  "p99": 36.579,
+                  "max": 36.579
                 },
-                "large_to_small_p95": 1.07,
+                "large_to_small_p95": 1.552,
                 "within_2x": true
               },
               "planning_requests": {
@@ -2624,19 +2624,19 @@
               "get": {
                 "small": {
                   "n": 21,
-                  "p50": 31,
-                  "p95": 33,
-                  "p99": 33,
-                  "max": 33
+                  "p50": 43,
+                  "p95": 53,
+                  "p99": 53,
+                  "max": 53
                 },
                 "large": {
                   "n": 21,
-                  "p50": 34,
-                  "p95": 44,
-                  "p99": 44,
-                  "max": 44
+                  "p50": 56,
+                  "p95": 56,
+                  "p99": 56,
+                  "max": 56
                 },
-                "large_to_small_p95": 1.333
+                "large_to_small_p95": 1.057
               },
               "head": {
                 "small": {
@@ -2675,55 +2675,55 @@
               "objects": {
                 "small": {
                   "n": 21,
-                  "p50": 17,
-                  "p95": 19,
-                  "p99": 19,
-                  "max": 19
+                  "p50": 31,
+                  "p95": 33,
+                  "p99": 33,
+                  "max": 33
                 },
                 "large": {
                   "n": 21,
-                  "p50": 17,
-                  "p95": 19,
-                  "p99": 19,
-                  "max": 19
+                  "p50": 33,
+                  "p95": 33,
+                  "p99": 33,
+                  "max": 33
                 },
                 "large_to_small_p95": 1.0
               },
               "response_bytes": {
                 "small": {
                   "n": 21,
-                  "p50": 411828,
-                  "p95": 537510,
-                  "p99": 543566,
-                  "max": 543566
+                  "p50": 523015,
+                  "p95": 886199,
+                  "p99": 891337,
+                  "max": 891337
                 },
                 "large": {
                   "n": 21,
-                  "p50": 651695,
-                  "p95": 920033,
-                  "p99": 920365,
-                  "max": 920365
+                  "p50": 1140333,
+                  "p95": 1146023,
+                  "p99": 1151501,
+                  "max": 1151501
                 },
-                "large_to_small_p95": 1.712
+                "large_to_small_p95": 1.293
               }
             },
             "warm": {
               "planning_ms": {
                 "small": {
                   "n": 21,
-                  "p50": 14.777,
-                  "p95": 17.222,
-                  "p99": 24.653,
-                  "max": 24.653
+                  "p50": 5.495,
+                  "p95": 5.858,
+                  "p99": 6.756,
+                  "max": 6.756
                 },
                 "large": {
                   "n": 21,
-                  "p50": 16.665,
-                  "p95": 21.879,
-                  "p99": 24.963,
-                  "max": 24.963
+                  "p50": 4.591,
+                  "p95": 7.02,
+                  "p99": 7.084,
+                  "max": 7.084
                 },
-                "large_to_small_p95": 1.27,
+                "large_to_small_p95": 1.198,
                 "within_2x": true
               },
               "planning_requests": {
@@ -2747,17 +2747,17 @@
               "get": {
                 "small": {
                   "n": 21,
-                  "p50": 3,
-                  "p95": 3,
-                  "p99": 3,
-                  "max": 3
+                  "p50": 2,
+                  "p95": 2,
+                  "p99": 2,
+                  "max": 2
                 },
                 "large": {
                   "n": 21,
-                  "p50": 3,
-                  "p95": 3,
-                  "p99": 3,
-                  "max": 3
+                  "p50": 2,
+                  "p95": 2,
+                  "p99": 2,
+                  "max": 2
                 },
                 "large_to_small_p95": 1.0
               },
@@ -2815,17 +2815,17 @@
               "response_bytes": {
                 "small": {
                   "n": 21,
-                  "p50": 20784,
-                  "p95": 23216,
-                  "p99": 23600,
-                  "max": 23600
+                  "p50": 60624,
+                  "p95": 62560,
+                  "p99": 63776,
+                  "max": 63776
                 },
                 "large": {
                   "n": 21,
-                  "p50": 20784,
-                  "p95": 23216,
-                  "p99": 23600,
-                  "max": 23600
+                  "p50": 60624,
+                  "p95": 62560,
+                  "p99": 63776,
+                  "max": 63776
                 },
                 "large_to_small_p95": 1.0
               }
@@ -2838,28 +2838,40 @@
         "concurrent_queries": {
           "full_tree_ms": {
             "n": 24,
-            "p50": 60.44,
-            "p95": 85.285,
-            "p99": 143.207,
-            "max": 143.207
+            "p50": 22.932,
+            "p95": 28.535,
+            "p99": 56.795,
+            "max": 56.795
           },
           "single_run_ms": {
             "n": 24,
-            "p50": 94.673,
-            "p95": 121.023,
-            "p99": 124.774,
-            "max": 124.774
+            "p50": 23.825,
+            "p95": 33.816,
+            "p99": 40.117,
+            "max": 40.117
           },
           "failed_runs_ms": {
             "n": 24,
-            "p50": 79.966,
-            "p95": 108.379,
-            "p99": 113.084,
-            "max": 113.084
+            "p50": 22.966,
+            "p95": 27.909,
+            "p99": 33.013,
+            "max": 33.013
           }
         },
-        "ack_to_visible_p95_ms": 5168.232,
-        "f1_pass": false,
+        "concurrent_median_targets": {
+          "full_tree_ms": {
+            "target_ms": 75,
+            "p50_ms": 22.932,
+            "within_target": true
+          },
+          "failed_runs_ms": {
+            "target_ms": 65,
+            "p50_ms": 22.966,
+            "within_target": true
+          }
+        },
+        "ack_to_visible_p95_ms": 1359.592,
+        "f1_pass": true,
         "all_events_verified": true,
         "directory": {
           "pages": 0,
@@ -2867,31 +2879,31 @@
           "catalog_bytes_including_indexes": 32768
         },
         "evidence_sha256": {
-          "results.json": "39351a8439e54aeff14c78ee383bc152fdaad9bf92e0782b2ce285f949fe70d5",
-          "live-queries.json": "91bbee4c26586fd13595d5b01799a8f9aafdca6d0b85112d82eaf0d1f681b4ab",
-          "stage-f-scale-samples.json": "59d964537fdd63f154e1ac27d662eb2cceb766af3d51fd758d7f00e7f4910b5f",
-          "stage-f-source.json": "7e3d0ebeb132f1df1cd48372b1cdfd061c34707464d618a9c8e58b933eebefaf"
+          "results.json": "9bf84e436458bcdc607e87482f9750bcb22ab8b4c84cc52938115cfb3560b19e",
+          "live-queries.json": "9f1a7e90136cd0875467c828bebf48e27e200bee54edc319da54f0b2aceeb5ac",
+          "stage-f-scale-samples.json": "0ba55757e9ed39bd9ab0a20b83a2fdc5a95c734c6496117462ee28ff7b66d45e",
+          "stage-f-source.json": "8be1c9915a105cb1d2359fc65c9c8be65f705f871173a0f84b377dcb4d204a05"
         }
       },
       "verified_events": 1800000,
       "batches": 18000,
       "visibility": {
         "n": 18000,
-        "p50": 3203.26,
-        "p95": 5168.232,
-        "p99": 18671.802,
-        "max": 34271.532
+        "p50": 889.165,
+        "p95": 1359.592,
+        "p99": 2587.054,
+        "max": 7826.311
       },
-      "measurement": "/mnt/nvme0n1/agent-trace-mvp.5hdLq4hx/mvp-n-c2020f8/runs/bench-45at_fr7/measurement"
+      "measurement": "/mnt/nvme0n1/agent-trace-mvp.5hdLq4hx/mvp-n-8c14e50-retry/runs/bench-hzqhvtn0/measurement"
     }
   },
   "latency_benchmark": {
     "corrections": 64,
     "default": "signed",
-    "rebuild_ns": 1561489815,
+    "rebuild_ns": 127095007,
     "samples": 4096,
     "serialized_state_bytes": 3202,
-    "signed_ns": 14770964
+    "signed_ns": 908072
   },
   "baseline": {
     "baseline-a": {
@@ -2899,44 +2911,44 @@
         "make",
         "test"
       ],
-      "log": "/mnt/nvme0n1/agent-trace-mvp.5hdLq4hx/mvp-n-c2020f8/runs/bench-45at_fr7/baseline-a.log",
-      "utc": "2026-12-07T23:15:44.838642+00:00",
-      "elapsed_s": 17.28322361699975,
+      "log": "/mnt/nvme0n1/agent-trace-mvp.5hdLq4hx/mvp-n-8c14e50-retry/runs/bench-hzqhvtn0/baseline-a.log",
+      "utc": "2026-12-08T01:47:43.573514+00:00",
+      "elapsed_s": 119.1584089809985,
       "exit": 0,
-      "sha256": "395defdf60403b193cff774351b9683b97425dde1c3a5d7df2344745e9d4965b"
+      "sha256": "ee24a9cda63b08e687f8d064fc3f7d863dd398ed89f39e9d07a1621dc8811b78"
     },
     "baseline-b": {
       "command": [
         "make",
         "test-stage-b"
       ],
-      "log": "/mnt/nvme0n1/agent-trace-mvp.5hdLq4hx/mvp-n-c2020f8/runs/bench-45at_fr7/baseline-b.log",
-      "utc": "2026-12-07T23:16:02.122952+00:00",
-      "elapsed_s": 15.589023841999733,
+      "log": "/mnt/nvme0n1/agent-trace-mvp.5hdLq4hx/mvp-n-8c14e50-retry/runs/bench-hzqhvtn0/baseline-b.log",
+      "utc": "2026-12-08T01:49:42.732829+00:00",
+      "elapsed_s": 47.39968463600235,
       "exit": 0,
-      "sha256": "5abc54bbd1bab9755b524a56ac9b8ad9c1a2f23c9ea06af857a0258c1a886685"
+      "sha256": "11a3af4465c9683691259b1b66676fe6d1b2fe98ef745680376ccf7714175c93"
     },
     "baseline-c": {
       "command": [
         "make",
         "test-stage-c"
       ],
-      "log": "/mnt/nvme0n1/agent-trace-mvp.5hdLq4hx/mvp-n-c2020f8/runs/bench-45at_fr7/baseline-c.log",
-      "utc": "2026-12-07T23:16:17.712943+00:00",
-      "elapsed_s": 402.83249492100003,
+      "log": "/mnt/nvme0n1/agent-trace-mvp.5hdLq4hx/mvp-n-8c14e50-retry/runs/bench-hzqhvtn0/baseline-c.log",
+      "utc": "2026-12-08T01:50:30.133440+00:00",
+      "elapsed_s": 145.17295770599594,
       "exit": 0,
-      "sha256": "0051a7df1661101559c468b347c5c86534e3272cc43cd36c763b5a466f4c6fd8"
+      "sha256": "d8d86f628e9b41046b9c40383f1a382f425908a0132092cda5da9f7080fd79ac"
     },
     "baseline-f": {
       "command": [
         "make",
         "test-stage-f"
       ],
-      "log": "/mnt/nvme0n1/agent-trace-mvp.5hdLq4hx/mvp-n-c2020f8/runs/bench-45at_fr7/baseline-f.log",
-      "utc": "2026-12-07T23:23:00.546279+00:00",
-      "elapsed_s": 37.799258115002885,
+      "log": "/mnt/nvme0n1/agent-trace-mvp.5hdLq4hx/mvp-n-8c14e50-retry/runs/bench-hzqhvtn0/baseline-f.log",
+      "utc": "2026-12-08T01:52:55.307430+00:00",
+      "elapsed_s": 11.490534344004118,
       "exit": 0,
-      "sha256": "b24228a1085831e6d9e131c3878f537ca85eda8927ceac09325e4bd45ef181b5"
+      "sha256": "f47de8f5ae152014965ff1bb192419414b9b6178258fa071179cff15c1650725"
     }
   },
   "manifest": {
@@ -2948,7 +2960,7 @@
     "history_multiplier_min": 10,
     "page_byte_ratio_p95_max": 2
   },
-  "raw_directory": "/mnt/nvme0n1/agent-trace-mvp.5hdLq4hx/mvp-n-c2020f8/runs/bench-45at_fr7",
+  "raw_directory": "/mnt/nvme0n1/agent-trace-mvp.5hdLq4hx/mvp-n-8c14e50-retry/runs/bench-hzqhvtn0",
   "stage_g_command": [
     "make",
     "bench-stage-g"
