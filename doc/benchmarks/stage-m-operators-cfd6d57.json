@@ -1,0 +1,1068 @@
+{
+  "candidate": "cfd6d575f5610f7d349ba6cdd989a269a9794e29",
+  "lance_commit": "4bb02e1a3ca8a366ebeba427b0b0ebfefc2ef378",
+  "conditions": "Cargo dev, opt-level 0, debug info disabled. The host also compiled the optimized Stage N candidate.",
+  "commands": [
+    "make smoke-e26",
+    "python3 crates/trajectory-conformance/tests/blueprint_bench.py --check E26"
+  ],
+  "sha256": {
+    "trajectory-query": "0461588b1aabe39286b5819a9ebdd8e1cc9df65b8e649edc05d5740c88a68491",
+    "trajectory-ingest": "feb3de506721004a4471c893a2c3642413050d84f2059bf5704a1d0e1b103c2f",
+    "trajectory-writer": "7af5dd1ab8f8d6017cfe2cffe30aeba1812d672c407319318b5d4ebee5015f74",
+    "examples/row_mapping_trial": "ac117cede441b4dad229e7465826cb3bf74eccb0eb454a8fcf27056b8e464f4e"
+  },
+  "smoke": {
+    "check": "E26",
+    "clause_counts": [
+      63,
+      64,
+      65
+    ],
+    "list_plan": "TraceTopKExec, metrics=[]\n  VisibleRunScanExec, metrics=[]\n    ProjectionExec: expr=[tenant_id@4 as tenant_id, project_id@0 as project_id, source_ns@1 as source_ns, trace_id@2 as trace_id, run_id@3 as run_id, start_time@7 as start_time, status@6 as status], metrics=[output_rows=2, elapsed_compute=14.39\u00b5s, output_bytes=136.0 B, output_batches=1, expr_0_eval_time=1.44\u00b5s, expr_1_eval_time=301ns, expr_2_eval_time=290ns, expr_3_eval_time=321ns, expr_4_eval_time=401ns, expr_5_eval_time=371ns, expr_6_eval_time=331ns]\n      SortExec: TopK(fetch=2), expr=[start_order_key@5 ASC NULLS LAST], preserve_partitioning=[false], filter=[start_order_key@5 < 67798dae1205ffff!62!61636d65!626c7565!6e6174697665!7472616365!], metrics=[output_rows=2, elapsed_compute=318.54\u00b5s, output_bytes=272.0 B, output_batches=1, row_replacements=2]\n        ProjectionExec: expr=[project_id@0 as project_id, source_ns@5 as source_ns, trace_id@6 as trace_id, run_id@1 as run_id, tenant_id@7 as tenant_id, start_order_key@2 as start_order_key, status@8 as status, start_time@3 as start_time], metrics=[output_rows=2, elapsed_compute=27.12\u00b5s, output_bytes=846.0 B, output_batches=1, expr_0_eval_time=2.62\u00b5s, expr_1_eval_time=321ns, expr_2_eval_time=311ns, expr_3_eval_time=270ns, expr_4_eval_time=300ns, expr_5_eval_time=311ns, expr_6_eval_time=401ns, expr_7_eval_time=290ns]\n          LanceRead: uri=scopes/acme/blue/releases/372e2ab0-726e-419c-9d80-42d3c17f5f56/runs.lance/data, projection=[source_ns, trace_id, tenant_id, status], source=stream(_rowid), metrics=[output_rows=2, elapsed_compute=57.55\u00b5s, output_bytes=862.0 B, output_batches=1, fragments_scanned=1, ranges_scanned=1, rows_scanned=2, bytes_read=0, iops=0, requests=0]\n            LanceRead: uri=scopes/acme/blue/releases/372e2ab0-726e-419c-9d80-42d3c17f5f56/runs.lance/data, projection=[project_id, run_id, start_order_key, start_time], num_fragments=1, range_before=None, range_after=None, row_id=true, row_addr=false, full_filter=project_id = Utf8(\"blue\") AND run_id != Utf8(\"hidden\") AND start_order_key >= Utf8(\"\"), refine_filter=project_id = Utf8(\"blue\"), metrics=[output_rows=2, elapsed_compute=4.35ms, output_bytes=0.0 B, output_batches=0, fragments_scanned=1, ranges_scanned=1, rows_scanned=2, bytes_read=420, iops=2, requests=2, task_wait_time=4.35ms]\n              CooperativeExec, metrics=[]\n                ScalarIndexQuery: query=AND(NOT([run_id = hidden]@run_id_btree(BTree)),[start_order_key >= ]@start_order_key_btree(BTree)), metrics=[output_rows=2, elapsed_compute=5.16ms, output_bytes=5.2 KB, output_batches=2, index_cache_hits=1, index_cache_misses=1, index_comparisons=3, indices_loaded=1, membership_pages_checked=0, membership_pages_skipped=0, parts_loaded=1, bytes_read=0, iops=0, requests=0, index_cpu_queue_wait_time=1ns, index_distance_topk_time=1ns, index_open_time=1ns, index_partition_load_time=1ns, index_partition_prepare_time=1ns, index_prefilter_wait_time=1ns, index_query_prepare_time=1ns, index_result_materialize_time=1ns, index_search_time=1ns, search_time=10.01ms, serialization_time=65.39\u00b5s]\n  VisibleRunScanExec, metrics=[]\n    ProjectionExec: expr=[tenant_id@4 as tenant_id, project_id@0 as project_id, source_ns@1 as source_ns, trace_id@2 as trace_id, run_id@3 as run_id, start_time@7 as start_time, status@6 as status], metrics=[output_rows=2, elapsed_compute=15.03\u00b5s, output_bytes=134.0 B, output_batches=1, expr_0_eval_time=1.42\u00b5s, expr_1_eval_time=321ns, expr_2_eval_time=281ns, expr_3_eval_time=271ns, expr_4_eval_time=271ns, expr_5_eval_time=321ns, expr_6_eval_time=291ns]\n      SortExec: TopK(fetch=2), expr=[start_order_key@5 ASC NULLS LAST], preserve_partitioning=[false], filter=[start_order_key@5 < 67798dae1205ffff!62!61636d65!726564!6e6174697665!7472616365!], metrics=[output_rows=2, elapsed_compute=235.96\u00b5s, output_bytes=266.0 B, output_batches=1, row_replacements=2]\n        FilterExec: project_id@0 = red AND run_id@3 != hidden AND start_order_key@5 >= , metrics=[output_rows=2, elapsed_compute=162.78\u00b5s, output_bytes=64.2 KB, output_batches=1, selectivity=66.67% (2/3)]\n          DataSourceExec: partitions=1, partition_sizes=[1], metrics=[]\n",
+    "witness_plan": "ScopedExistsSemiJoinExec, metrics=[]\n  VisibleRunScanExec, metrics=[]\n    FilterExec: run_id@2 != hidden, projection=[parent_run_id@3, run_id@2, source_ns@0, trace_id@1], metrics=[output_rows=3, elapsed_compute=131.49\u00b5s, output_bytes=108.0 B, output_batches=1, selectivity=75% (3/4)]\n      DataSourceExec: partitions=1, partition_sizes=[1], metrics=[]\n"
+  },
+  "bench": {
+    "check": "E26",
+    "profile": {
+      "arena_trace_page_size": 32,
+      "arena_write_rounds": 3,
+      "batches": 512,
+      "cache_states": [
+        "cold query process",
+        "warm repeated request"
+      ],
+      "cases": 24,
+      "duplicate_fraction": 0.5,
+      "embedding_sizes": [
+        64,
+        256
+      ],
+      "extra_pair_rate_max": 0.0,
+      "grants": [
+        65536,
+        1048576,
+        16777216
+      ],
+      "history_sizes": [
+        200,
+        2000
+      ],
+      "identity_cold_pairs": 32,
+      "identity_segment_sizes": [
+        16,
+        128
+      ],
+      "journal_body_bytes": 4096,
+      "missed_pair_rate_max": 0.0,
+      "neighbors": 8,
+      "operator_match_stride": 4,
+      "operator_stratum_rows": 100,
+      "range_gaps": [
+        0,
+        65536,
+        1048576
+      ],
+      "recall_floor": 0.9,
+      "search_rows": 4096,
+      "seed": 42,
+      "spans_per_trace": 200,
+      "tls_pairs": 5,
+      "viewer_spans": 100000,
+      "workers": 1
+    },
+    "results": {
+      "inventories": {
+        "200": {
+          "data_files": {
+            "000010000100110100011110004d314a278912ec2933a7560f.lance": {
+              "fragment": 0,
+              "strata": [
+                0
+              ]
+            },
+            "100110001011110110010011bf306040db9cc9b983bae7dbb8.lance": {
+              "fragment": 1,
+              "strata": [
+                1
+              ]
+            }
+          },
+          "rows_per_stratum": 100,
+          "start_times_utc": [
+            "2026-01-01T00:00:00+00:00",
+            "2026-01-01T00:01:00+00:00"
+          ],
+          "version": 16078165972048523790
+        },
+        "2000": {
+          "data_files": {
+            "0001101110100011011001108ed291464d93b3b311172f4124.lance": {
+              "fragment": 16,
+              "strata": [
+                16
+              ]
+            },
+            "00100000011000111001111045f7dd4007a2ae71d85cb1f692.lance": {
+              "fragment": 1,
+              "strata": [
+                1
+              ]
+            },
+            "001001101010111111110010b081194b5ca8069bcdf9337049.lance": {
+              "fragment": 14,
+              "strata": [
+                14
+              ]
+            },
+            "0010111111001000010011114f7c97497a8001935ff783a7b5.lance": {
+              "fragment": 4,
+              "strata": [
+                4
+              ]
+            },
+            "001110100110110110111111c18b4747528994465fdf9788c0.lance": {
+              "fragment": 8,
+              "strata": [
+                8
+              ]
+            },
+            "0101001111110110110111112b095d427e95e7a30ca0f86f0b.lance": {
+              "fragment": 18,
+              "strata": [
+                18
+              ]
+            },
+            "011111010111001000011001369b1f47aeb479b30d91b224db.lance": {
+              "fragment": 7,
+              "strata": [
+                7
+              ]
+            },
+            "10000100101011001000001122363c48a1adfc839a6c2b4d20.lance": {
+              "fragment": 5,
+              "strata": [
+                5
+              ]
+            },
+            "1001100111011000111110106b5292459dadf14fb7bc8fac97.lance": {
+              "fragment": 11,
+              "strata": [
+                11
+              ]
+            },
+            "1010001010101101011010100b20be4bce8834852f6fc2be94.lance": {
+              "fragment": 19,
+              "strata": [
+                19
+              ]
+            },
+            "101001111101000110000000023c5345a0b2c10609c15c6072.lance": {
+              "fragment": 0,
+              "strata": [
+                0
+              ]
+            },
+            "101111110110110110111010c23a754031a540870c1d6cc197.lance": {
+              "fragment": 2,
+              "strata": [
+                2
+              ]
+            },
+            "110010111100011010000001b2d04c4e84922b215a39226378.lance": {
+              "fragment": 13,
+              "strata": [
+                13
+              ]
+            },
+            "1100110100011000110011005120cd46fb9db2c8511a094afc.lance": {
+              "fragment": 6,
+              "strata": [
+                6
+              ]
+            },
+            "111000111010100111001110db94224a8faeb98e99e4f59b0e.lance": {
+              "fragment": 12,
+              "strata": [
+                12
+              ]
+            },
+            "111001000010110110001101cdb6b34293962a09be8d584a25.lance": {
+              "fragment": 3,
+              "strata": [
+                3
+              ]
+            },
+            "1110010001011101010001009cc0f2485fb00bbfa9ef62976b.lance": {
+              "fragment": 10,
+              "strata": [
+                10
+              ]
+            },
+            "1110010110101001111111013caf9c4ae5a70ee09eb947e738.lance": {
+              "fragment": 9,
+              "strata": [
+                9
+              ]
+            },
+            "11101111100000111111001144520448a3aee1639a03fac2ef.lance": {
+              "fragment": 15,
+              "strata": [
+                15
+              ]
+            },
+            "1111011101110101111011117a9a53412c919efdaae287a24b.lance": {
+              "fragment": 17,
+              "strata": [
+                17
+              ]
+            }
+          },
+          "rows_per_stratum": 100,
+          "start_times_utc": [
+            "2026-01-01T00:00:00+00:00",
+            "2026-01-01T00:01:00+00:00",
+            "2026-01-01T00:02:00+00:00",
+            "2026-01-01T00:03:00+00:00",
+            "2026-01-01T00:04:00+00:00",
+            "2026-01-01T00:05:00+00:00",
+            "2026-01-01T00:06:00+00:00",
+            "2026-01-01T00:07:00+00:00",
+            "2026-01-01T00:08:00+00:00",
+            "2026-01-01T00:09:00+00:00",
+            "2026-01-01T00:10:00+00:00",
+            "2026-01-01T00:11:00+00:00",
+            "2026-01-01T00:12:00+00:00",
+            "2026-01-01T00:13:00+00:00",
+            "2026-01-01T00:14:00+00:00",
+            "2026-01-01T00:15:00+00:00",
+            "2026-01-01T00:16:00+00:00",
+            "2026-01-01T00:17:00+00:00",
+            "2026-01-01T00:18:00+00:00",
+            "2026-01-01T00:19:00+00:00"
+          ],
+          "version": 14440235157152377536
+        }
+      },
+      "rows_boundary": "Sum of rows_scanned counters in the executed DataFusion plan. Object I/O also covers any bounds probe issued during planning.",
+      "strata_boundary": "A cold GET of any runs data file opens every time stratum with a live row in that file. All data, metadata and index requests are charged to object_store.",
+      "variants": [
+        {
+          "cold_ms": 139.597468,
+          "object_store": {
+            "bytes": 263771,
+            "errors": 0,
+            "gets": 18,
+            "heads": 12
+          },
+          "opened_run_files": [
+            "000010000100110100011110004d314a278912ec2933a7560f.lance",
+            "100110001011110110010011bf306040db9cc9b983bae7dbb8.lance"
+          ],
+          "opened_strata": [
+            0,
+            1
+          ],
+          "oracle_sha256": "b16702ad884edb5168d4a27f9a637a3e8129ab0991df17c1923f02e7d5ae2c3d",
+          "peak_service_kib": 176100,
+          "plan": "ProjectionExec: expr=[tenant_id@4 as tenant_id, project_id@0 as project_id, source_ns@1 as source_ns, trace_id@2 as trace_id, run_id@3 as run_id, start_time@6 as start_time, status@5 as status], metrics=[output_rows=9, elapsed_compute=8.23\u00b5s, output_bytes=636.0 B, output_batches=1, expr_0_eval_time=841ns, expr_1_eval_time=341ns, expr_2_eval_time=130ns, expr_3_eval_time=130ns, expr_4_eval_time=190ns, expr_5_eval_time=181ns, expr_6_eval_time=240ns]\n  SortExec: TopK(fetch=9), expr=[start_time@6 DESC NULLS LAST, run_id@3 ASC NULLS LAST, tenant_id@4 ASC NULLS LAST, project_id@0 ASC NULLS LAST, source_ns@1 ASC NULLS LAST, trace_id@2 ASC NULLS LAST], preserve_partitioning=[false], filter=[start_time@6 > 1767225660000000000 OR start_time@6 = 1767225660000000000 AND run_id@3 < r0000132 OR start_time@6 = 1767225660000000000 AND run_id@3 = r0000132 AND tenant_id@4 < acme OR start_time@6 = 1767225660000000000 AND run_id@3 = r0000132 AND tenant_id@4 = acme AND project_id@0 < red OR start_time@6 = 1767225660000000000 AND run_id@3 = r0000132 AND tenant_id@4 = acme AND project_id@0 = red AND source_ns@1 < native OR start_time@6 = 1767225660000000000 AND run_id@3 = r0000132 AND tenant_id@4 = acme AND project_id@0 = red AND source_ns@1 = native AND trace_id@2 < trace-0001], metrics=[output_rows=9, elapsed_compute=348.07\u00b5s, output_bytes=636.0 B, output_batches=1, row_replacements=18]\n    ProjectionExec: expr=[project_id@0 as project_id, source_ns@5 as source_ns, trace_id@6 as trace_id, run_id@1 as run_id, tenant_id@7 as tenant_id, status@2 as status, start_time@3 as start_time], metrics=[output_rows=50, elapsed_compute=20.33\u00b5s, output_bytes=3.3 KB, output_batches=1, expr_0_eval_time=2.38\u00b5s, expr_1_eval_time=210ns, expr_2_eval_time=190ns, expr_3_eval_time=141ns, expr_4_eval_time=130ns, expr_5_eval_time=201ns, expr_6_eval_time=140ns]\n      LanceRead: uri=scopes/acme/red/releases/aa6fe67e-f691-4c21-8e1c-3a977726a74f/runs.lance/data, projection=[source_ns, trace_id, tenant_id], source=stream(_rowid), metrics=[output_rows=50, elapsed_compute=56.79\u00b5s, output_bytes=3.7 KB, output_batches=1, fragments_scanned=2, ranges_scanned=50, rows_scanned=50, bytes_read=2.86 K, iops=2, requests=2]\n        LanceRead: uri=scopes/acme/red/releases/aa6fe67e-f691-4c21-8e1c-3a977726a74f/runs.lance/data, projection=[project_id, run_id, status, start_time], num_fragments=2, range_before=None, range_after=None, row_id=true, row_addr=false, full_filter=project_id = Utf8(\"red\") AND run_id != Utf8(\"hidden\") AND status = Utf8(\"error\"), refine_filter=project_id = Utf8(\"red\") AND status = Utf8(\"error\"), metrics=[output_rows=50, elapsed_compute=4.84ms, output_bytes=0.0 B, output_batches=0, fragments_scanned=2, ranges_scanned=2, rows_scanned=200, bytes_read=307.5 K, iops=6, requests=6, task_wait_time=4.84ms]\n          CooperativeExec, metrics=[]\n            ScalarIndexQuery: query=NOT([run_id = hidden]@run_id_btree(BTree)), metrics=[output_rows=2, elapsed_compute=3.75ms, output_bytes=5.2 KB, output_batches=2, index_cache_hits=0, index_cache_misses=0, index_comparisons=0, indices_loaded=2, membership_pages_checked=0, membership_pages_skipped=0, parts_loaded=0, bytes_read=0, iops=0, requests=0, index_cpu_queue_wait_time=1ns, index_distance_topk_time=1ns, index_open_time=1ns, index_partition_load_time=1ns, index_partition_prepare_time=1ns, index_prefilter_wait_time=1ns, index_query_prepare_time=1ns, index_result_materialize_time=1ns, index_search_time=1ns, search_time=6.62ms, serialization_time=51.17\u00b5s]\n",
+          "pruned_strata": [],
+          "qualifying_rows": 50,
+          "query": "topk",
+          "release": 2,
+          "rows": 200,
+          "rows_scanned_by_plan": 250,
+          "run_file_gets": 4,
+          "scan_nodes": [
+            {
+              "counters": {
+                "bytes_read": 2864,
+                "fragments_scanned": 2,
+                "iops": 2,
+                "requests": 2,
+                "rows_scanned": 50
+              },
+              "node": "FilteredReadExec"
+            },
+            {
+              "counters": {
+                "bytes_read": 307504,
+                "fragments_scanned": 2,
+                "iops": 6,
+                "requests": 6,
+                "rows_scanned": 200
+              },
+              "node": "FilteredReadExec"
+            },
+            {
+              "counters": {
+                "bytes_read": 0,
+                "iops": 0,
+                "requests": 0
+              },
+              "node": "ScalarIndexExec"
+            }
+          ],
+          "selectivity": 0.25,
+          "server_cpu_s": 1.0699999999999998,
+          "variant": "reference",
+          "warm": {
+            "n": 24,
+            "p50_ms": 34.58738,
+            "p95_ms": 46.715506,
+            "p99_ms": 47.187343,
+            "samples_ms": [
+              31.46783,
+              29.862343,
+              29.134461,
+              44.639918,
+              46.715506,
+              34.58738,
+              29.240152,
+              34.985425,
+              30.682651,
+              28.422731,
+              46.075752,
+              38.35513,
+              45.835136,
+              44.31982,
+              37.790048,
+              32.628793,
+              47.187343,
+              43.090136,
+              27.774972,
+              29.703301,
+              31.55733,
+              34.412168,
+              39.080567,
+              35.07201
+            ]
+          }
+        },
+        {
+          "cold_ms": 218.774171,
+          "input_bytes": 174250,
+          "object_store": {
+            "bytes": 143001,
+            "errors": 0,
+            "gets": 14,
+            "heads": 12
+          },
+          "opened_run_files": [
+            "000010000100110100011110004d314a278912ec2933a7560f.lance",
+            "100110001011110110010011bf306040db9cc9b983bae7dbb8.lance"
+          ],
+          "opened_strata": [
+            0,
+            1
+          ],
+          "oracle_sha256": "af2aa7e1c4cb2208040760ac7dbaa94176bd4fabea4a39a7a76c4a61fc8a856b",
+          "peak_service_kib": 179860,
+          "plan": "SortExec: expr=[source_ns@1 ASC NULLS LAST, trace_id@2 ASC NULLS LAST, run_id@3 ASC NULLS LAST], preserve_partitioning=[false], metrics=[output_rows=200, elapsed_compute=709.50\u00b5s, output_bytes=0.0 B, output_batches=0, spill_count=0, spilled_bytes=0.0 B, spilled_rows=0]\n  CooperativeExec, metrics=[]\n    LanceRead: uri=scopes/acme/red/releases/aa6fe67e-f691-4c21-8e1c-3a977726a74f/runs.lance/data, projection=[project_id, source_ns, trace_id, run_id, tenant_id, start_order_key, status_order_key, oldest_order_key, root_newest_key, root_oldest_key, stream_window_epoch_s, parent_run_id, status, start_time, end_time, failed_attempts, revision, fact_digest, document, cost_units, cost_currency, cost_scale, thread_id, turn_id, user_id, total_tokens, messages, payload_ref], num_fragments=2, range_before=None, range_after=None, row_id=false, row_addr=false, full_filter=--, refine_filter=--, metrics=[output_rows=200, elapsed_compute=8.60ms, output_bytes=0.0 B, output_batches=0, fragments_scanned=2, ranges_scanned=2, rows_scanned=200, bytes_read=336.1 K, iops=6, requests=6, task_wait_time=8.60ms]\n",
+          "pruned_strata": [],
+          "qualifying_rows": 50,
+          "query": "scoped_exists",
+          "release": 2,
+          "rows": 200,
+          "rows_scanned_by_plan": 200,
+          "run_file_gets": 2,
+          "scan_nodes": [
+            {
+              "counters": {
+                "bytes_read": 336106,
+                "fragments_scanned": 2,
+                "iops": 6,
+                "requests": 6,
+                "rows_scanned": 200
+              },
+              "node": "FilteredReadExec"
+            }
+          ],
+          "scanned_rows": 200,
+          "selectivity": 0.25,
+          "server_cpu_s": 2.46,
+          "variant": "reference",
+          "warm": {
+            "n": 24,
+            "p50_ms": 98.163034,
+            "p95_ms": 103.374855,
+            "p99_ms": 103.952251,
+            "samples_ms": [
+              103.374855,
+              99.951619,
+              76.97855,
+              76.345199,
+              99.0245,
+              96.445465,
+              98.163034,
+              100.878949,
+              72.833985,
+              76.395614,
+              103.952251,
+              90.153885,
+              98.977971,
+              86.972367,
+              99.797958,
+              94.748885,
+              99.581567,
+              99.966918,
+              103.053536,
+              100.282617,
+              87.529394,
+              81.332914,
+              77.400521,
+              98.493723
+            ]
+          }
+        },
+        {
+          "cold_ms": 159.215822,
+          "object_store": {
+            "bytes": 216994,
+            "errors": 0,
+            "gets": 20,
+            "heads": 12
+          },
+          "opened_run_files": [
+            "100110001011110110010011bf306040db9cc9b983bae7dbb8.lance"
+          ],
+          "opened_strata": [
+            1
+          ],
+          "oracle_sha256": "b16702ad884edb5168d4a27f9a637a3e8129ab0991df17c1923f02e7d5ae2c3d",
+          "peak_service_kib": 179712,
+          "plan": "TraceTopKExec, metrics=[]\n  VisibleRunScanExec, metrics=[]\n    ProjectionExec: expr=[tenant_id@4 as tenant_id, project_id@0 as project_id, source_ns@1 as source_ns, trace_id@2 as trace_id, run_id@3 as run_id, start_time@7 as start_time, status@6 as status], metrics=[output_rows=9, elapsed_compute=11.63\u00b5s, output_bytes=636.0 B, output_batches=1, expr_0_eval_time=1.07\u00b5s, expr_1_eval_time=241ns, expr_2_eval_time=231ns, expr_3_eval_time=251ns, expr_4_eval_time=211ns, expr_5_eval_time=260ns, expr_6_eval_time=270ns]\n      SortExec: TopK(fetch=9), expr=[status_order_key@5 ASC NULLS LAST], preserve_partitioning=[false], filter=[status_order_key@5 < 6572726f72!67798da019bea7ff!7230303030313332!61636d65!726564!6e6174697665!74726163652d30303031!], metrics=[output_rows=9, elapsed_compute=323.47\u00b5s, output_bytes=1531.0 B, output_batches=1, row_replacements=9]\n        ProjectionExec: expr=[project_id@0 as project_id, source_ns@5 as source_ns, trace_id@6 as trace_id, run_id@1 as run_id, tenant_id@7 as tenant_id, status_order_key@2 as status_order_key, status@8 as status, start_time@3 as start_time], metrics=[output_rows=9, elapsed_compute=25.05\u00b5s, output_bytes=76.0 KB, output_batches=1, expr_0_eval_time=2.56\u00b5s, expr_1_eval_time=291ns, expr_2_eval_time=251ns, expr_3_eval_time=261ns, expr_4_eval_time=221ns, expr_5_eval_time=241ns, expr_6_eval_time=221ns, expr_7_eval_time=241ns]\n          LanceRead: uri=scopes/acme/red/releases/aa6fe67e-f691-4c21-8e1c-3a977726a74f/runs.lance/data, projection=[source_ns, trace_id, tenant_id, status], source=stream(_rowid), metrics=[output_rows=9, elapsed_compute=60.08\u00b5s, output_bytes=76.1 KB, output_batches=1, fragments_scanned=1, ranges_scanned=9, rows_scanned=9, bytes_read=47.34 K, iops=2, requests=2]\n            LanceRead: uri=scopes/acme/red/releases/aa6fe67e-f691-4c21-8e1c-3a977726a74f/runs.lance/data, projection=[project_id, run_id, status_order_key, start_time], num_fragments=2, range_before=None, range_after=None, row_id=true, row_addr=false, full_filter=project_id = Utf8(\"red\") AND run_id != Utf8(\"hidden\") AND status_order_key >= Utf8(\"6572726f72!\") AND status_order_key <= Utf8(\"6572726f72!67798da019bea7ff!7230303030313332!61636d65!726564!6e6174697665!74726163652d30303031!\"), refine_filter=project_id = Utf8(\"red\"), metrics=[output_rows=9, elapsed_compute=4.17ms, output_bytes=0.0 B, output_batches=0, fragments_scanned=1, ranges_scanned=9, rows_scanned=9, bytes_read=16.38 K, iops=1, requests=1, task_wait_time=4.17ms]\n              CooperativeExec, metrics=[]\n                ScalarIndexQuery: query=AND(NOT([run_id = hidden]@run_id_btree(BTree)),[status_order_key >= 6572726f72! && status_order_key <= 6572726f72!67798da019bea7ff!7230303030313332!61636d65!726564!6e6174697665!74726163652d30303031!]@status_order_key_btree(BTree)), metrics=[output_rows=2, elapsed_compute=10.01ms, output_bytes=5.3 KB, output_batches=2, index_cache_hits=0, index_cache_misses=1, index_comparisons=100, indices_loaded=4, membership_pages_checked=0, membership_pages_skipped=0, parts_loaded=1, bytes_read=0, iops=0, requests=0, index_cpu_queue_wait_time=1ns, index_distance_topk_time=1ns, index_open_time=1ns, index_partition_load_time=1ns, index_partition_prepare_time=1ns, index_prefilter_wait_time=1ns, index_query_prepare_time=1ns, index_result_materialize_time=1ns, index_search_time=1ns, search_time=15.47ms, serialization_time=75.00\u00b5s]\n",
+          "pruned_strata": [
+            0
+          ],
+          "qualifying_rows": 50,
+          "query": "topk",
+          "release": 2,
+          "rows": 200,
+          "rows_scanned_by_plan": 18,
+          "run_file_gets": 3,
+          "scan_nodes": [
+            {
+              "counters": {
+                "bytes_read": 47342,
+                "fragments_scanned": 1,
+                "iops": 2,
+                "requests": 2,
+                "rows_scanned": 9
+              },
+              "node": "FilteredReadExec"
+            },
+            {
+              "counters": {
+                "bytes_read": 16384,
+                "fragments_scanned": 1,
+                "iops": 1,
+                "requests": 1,
+                "rows_scanned": 9
+              },
+              "node": "FilteredReadExec"
+            },
+            {
+              "counters": {
+                "bytes_read": 0,
+                "iops": 0,
+                "requests": 0
+              },
+              "node": "ScalarIndexExec"
+            }
+          ],
+          "selectivity": 0.25,
+          "server_cpu_s": 1.31,
+          "variant": "physical",
+          "warm": {
+            "n": 24,
+            "p50_ms": 52.712027,
+            "p95_ms": 56.557545,
+            "p99_ms": 58.909399,
+            "samples_ms": [
+              49.886705,
+              36.516431,
+              52.131737,
+              52.712027,
+              42.231447,
+              51.69107,
+              53.654666,
+              56.042778,
+              58.909399,
+              55.841066,
+              41.678819,
+              53.212467,
+              40.529046,
+              56.557545,
+              52.75028,
+              41.091644,
+              34.041234,
+              53.368413,
+              53.473372,
+              40.667379,
+              50.064994,
+              54.157411,
+              55.090522,
+              55.364932
+            ]
+          }
+        },
+        {
+          "cold_ms": 180.038189,
+          "input_bytes": 16150,
+          "object_store": {
+            "bytes": 144647,
+            "errors": 0,
+            "gets": 16,
+            "heads": 12
+          },
+          "opened_run_files": [
+            "000010000100110100011110004d314a278912ec2933a7560f.lance",
+            "100110001011110110010011bf306040db9cc9b983bae7dbb8.lance"
+          ],
+          "opened_strata": [
+            0,
+            1
+          ],
+          "oracle_sha256": "af2aa7e1c4cb2208040760ac7dbaa94176bd4fabea4a39a7a76c4a61fc8a856b",
+          "peak_service_kib": 177708,
+          "plan": "ScopedExistsSemiJoinExec, metrics=[]\n  VisibleRunScanExec, metrics=[]\n    ProjectionExec: expr=[parent_run_id@3 as parent_run_id, run_id@2 as run_id, source_ns@0 as source_ns, status@4 as status, trace_id@1 as trace_id], metrics=[output_rows=200, elapsed_compute=40.67\u00b5s, output_bytes=18.8 KB, output_batches=2, expr_0_eval_time=4.70\u00b5s, expr_1_eval_time=712ns, expr_2_eval_time=631ns, expr_3_eval_time=682ns, expr_4_eval_time=572ns]\n      LanceRead: uri=scopes/acme/red/releases/aa6fe67e-f691-4c21-8e1c-3a977726a74f/runs.lance/data, projection=[source_ns, trace_id, run_id, parent_run_id, status], num_fragments=2, range_before=None, range_after=None, row_id=false, row_addr=false, full_filter=run_id != Utf8(\"hidden\"), refine_filter=--, metrics=[output_rows=200, elapsed_compute=6.60ms, output_bytes=0.0 B, output_batches=0, fragments_scanned=2, ranges_scanned=2, rows_scanned=200, bytes_read=307.4 K, iops=6, requests=6, task_wait_time=6.60ms]\n        CooperativeExec, metrics=[]\n          ScalarIndexQuery: query=NOT([run_id = hidden]@run_id_btree(BTree)), metrics=[output_rows=2, elapsed_compute=4.42ms, output_bytes=5.2 KB, output_batches=2, index_cache_hits=0, index_cache_misses=0, index_comparisons=0, indices_loaded=2, membership_pages_checked=0, membership_pages_skipped=0, parts_loaded=0, bytes_read=0, iops=0, requests=0, index_cpu_queue_wait_time=1ns, index_distance_topk_time=1ns, index_open_time=1ns, index_partition_load_time=1ns, index_partition_prepare_time=1ns, index_prefilter_wait_time=1ns, index_query_prepare_time=1ns, index_result_materialize_time=1ns, index_search_time=1ns, search_time=7.76ms, serialization_time=61.26\u00b5s]\n",
+          "pruned_strata": [],
+          "qualifying_rows": 50,
+          "query": "scoped_exists",
+          "release": 2,
+          "rows": 200,
+          "rows_scanned_by_plan": 200,
+          "run_file_gets": 2,
+          "scan_nodes": [
+            {
+              "counters": {
+                "bytes_read": 307376,
+                "fragments_scanned": 2,
+                "iops": 6,
+                "requests": 6,
+                "rows_scanned": 200
+              },
+              "node": "FilteredReadExec"
+            },
+            {
+              "counters": {
+                "bytes_read": 0,
+                "iops": 0,
+                "requests": 0
+              },
+              "node": "ScalarIndexExec"
+            }
+          ],
+          "scanned_rows": 200,
+          "selectivity": 0.25,
+          "server_cpu_s": 2.29,
+          "variant": "physical",
+          "warm": {
+            "n": 24,
+            "p50_ms": 89.636945,
+            "p95_ms": 104.794111,
+            "p99_ms": 104.824699,
+            "samples_ms": [
+              104.794111,
+              89.636945,
+              102.864789,
+              76.611635,
+              81.897837,
+              100.471707,
+              100.123877,
+              76.313699,
+              104.824699,
+              91.516481,
+              103.305265,
+              77.814027,
+              81.800893,
+              101.388226,
+              92.091964,
+              81.722103,
+              102.734722,
+              74.91209,
+              78.434004,
+              103.252744,
+              86.443454,
+              76.639298,
+              77.103779,
+              95.882167
+            ]
+          }
+        },
+        {
+          "cold_ms": 171.115904,
+          "object_store": {
+            "bytes": 2437119,
+            "errors": 0,
+            "gets": 58,
+            "heads": 12
+          },
+          "opened_run_files": [
+            "0001101110100011011001108ed291464d93b3b311172f4124.lance",
+            "00100000011000111001111045f7dd4007a2ae71d85cb1f692.lance",
+            "001001101010111111110010b081194b5ca8069bcdf9337049.lance",
+            "0010111111001000010011114f7c97497a8001935ff783a7b5.lance",
+            "001110100110110110111111c18b4747528994465fdf9788c0.lance",
+            "0101001111110110110111112b095d427e95e7a30ca0f86f0b.lance",
+            "011111010111001000011001369b1f47aeb479b30d91b224db.lance",
+            "10000100101011001000001122363c48a1adfc839a6c2b4d20.lance",
+            "1001100111011000111110106b5292459dadf14fb7bc8fac97.lance",
+            "1010001010101101011010100b20be4bce8834852f6fc2be94.lance",
+            "101001111101000110000000023c5345a0b2c10609c15c6072.lance",
+            "101111110110110110111010c23a754031a540870c1d6cc197.lance",
+            "110010111100011010000001b2d04c4e84922b215a39226378.lance",
+            "1100110100011000110011005120cd46fb9db2c8511a094afc.lance",
+            "111000111010100111001110db94224a8faeb98e99e4f59b0e.lance",
+            "111001000010110110001101cdb6b34293962a09be8d584a25.lance",
+            "1110010001011101010001009cc0f2485fb00bbfa9ef62976b.lance",
+            "1110010110101001111111013caf9c4ae5a70ee09eb947e738.lance",
+            "11101111100000111111001144520448a3aee1639a03fac2ef.lance",
+            "1111011101110101111011117a9a53412c919efdaae287a24b.lance"
+          ],
+          "opened_strata": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19
+          ],
+          "oracle_sha256": "4b4f10f40ef637e338793361c99be64b58b0fbe209e4f06a7d9d540c8169aefc",
+          "peak_service_kib": 181664,
+          "plan": "ProjectionExec: expr=[tenant_id@4 as tenant_id, project_id@0 as project_id, source_ns@1 as source_ns, trace_id@2 as trace_id, run_id@3 as run_id, start_time@6 as start_time, status@5 as status], metrics=[output_rows=9, elapsed_compute=10.60\u00b5s, output_bytes=636.0 B, output_batches=1, expr_0_eval_time=942ns, expr_1_eval_time=311ns, expr_2_eval_time=141ns, expr_3_eval_time=130ns, expr_4_eval_time=120ns, expr_5_eval_time=230ns, expr_6_eval_time=200ns]\n  SortExec: TopK(fetch=9), expr=[start_time@6 DESC NULLS LAST, run_id@3 ASC NULLS LAST, tenant_id@4 ASC NULLS LAST, project_id@0 ASC NULLS LAST, source_ns@1 ASC NULLS LAST, trace_id@2 ASC NULLS LAST], preserve_partitioning=[false], filter=[start_time@6 > 1767226740000000000 OR start_time@6 = 1767226740000000000 AND run_id@3 < r0001932 OR start_time@6 = 1767226740000000000 AND run_id@3 = r0001932 AND tenant_id@4 < acme OR start_time@6 = 1767226740000000000 AND run_id@3 = r0001932 AND tenant_id@4 = acme AND project_id@0 < red OR start_time@6 = 1767226740000000000 AND run_id@3 = r0001932 AND tenant_id@4 = acme AND project_id@0 = red AND source_ns@1 < native OR start_time@6 = 1767226740000000000 AND run_id@3 = r0001932 AND tenant_id@4 = acme AND project_id@0 = red AND source_ns@1 = native AND trace_id@2 < trace-0019], metrics=[output_rows=9, elapsed_compute=1.19ms, output_bytes=636.0 B, output_batches=1, row_replacements=180]\n    ProjectionExec: expr=[project_id@0 as project_id, source_ns@5 as source_ns, trace_id@6 as trace_id, run_id@1 as run_id, tenant_id@7 as tenant_id, status@2 as status, start_time@3 as start_time], metrics=[output_rows=500, elapsed_compute=24.62\u00b5s, output_bytes=33.2 KB, output_batches=1, expr_0_eval_time=2.91\u00b5s, expr_1_eval_time=210ns, expr_2_eval_time=170ns, expr_3_eval_time=270ns, expr_4_eval_time=250ns, expr_5_eval_time=210ns, expr_6_eval_time=210ns]\n      LanceRead: uri=scopes/acme/red/releases/3055f68f-b136-4ea9-91b5-361871afdaeb/runs.lance/data, projection=[source_ns, trace_id, tenant_id], source=stream(_rowid), metrics=[output_rows=500, elapsed_compute=161.92\u00b5s, output_bytes=37.1 KB, output_batches=1, fragments_scanned=20, ranges_scanned=500, rows_scanned=500, bytes_read=28.64 K, iops=20, requests=20]\n        LanceRead: uri=scopes/acme/red/releases/3055f68f-b136-4ea9-91b5-361871afdaeb/runs.lance/data, projection=[project_id, run_id, status, start_time], num_fragments=20, range_before=None, range_after=None, row_id=true, row_addr=false, full_filter=project_id = Utf8(\"red\") AND run_id != Utf8(\"hidden\") AND status = Utf8(\"error\"), refine_filter=project_id = Utf8(\"red\") AND status = Utf8(\"error\"), metrics=[output_rows=500, elapsed_compute=23.45ms, output_bytes=0.0 B, output_batches=0, fragments_scanned=20, ranges_scanned=20, rows_scanned=2.00 K, bytes_read=3.08 M, iops=60, requests=60, task_wait_time=23.45ms]\n          CooperativeExec, metrics=[]\n            ScalarIndexQuery: query=NOT([run_id = hidden]@run_id_btree(BTree)), metrics=[output_rows=2, elapsed_compute=7.79ms, output_bytes=5.2 KB, output_batches=2, index_cache_hits=0, index_cache_misses=0, index_comparisons=0, indices_loaded=6, membership_pages_checked=0, membership_pages_skipped=0, parts_loaded=0, bytes_read=0, iops=0, requests=0, index_cpu_queue_wait_time=1ns, index_distance_topk_time=1ns, index_open_time=1ns, index_partition_load_time=1ns, index_partition_prepare_time=1ns, index_prefilter_wait_time=1ns, index_query_prepare_time=1ns, index_result_materialize_time=1ns, index_search_time=1ns, search_time=10.44ms, serialization_time=65.39\u00b5s]\n",
+          "pruned_strata": [],
+          "qualifying_rows": 500,
+          "query": "topk",
+          "release": 20,
+          "rows": 2000,
+          "rows_scanned_by_plan": 2500,
+          "run_file_gets": 40,
+          "scan_nodes": [
+            {
+              "counters": {
+                "bytes_read": 28640,
+                "fragments_scanned": 20,
+                "iops": 20,
+                "requests": 20,
+                "rows_scanned": 500
+              },
+              "node": "FilteredReadExec"
+            },
+            {
+              "counters": {
+                "bytes_read": 3075040,
+                "fragments_scanned": 20,
+                "iops": 60,
+                "requests": 60,
+                "rows_scanned": 2000
+              },
+              "node": "FilteredReadExec"
+            },
+            {
+              "counters": {
+                "bytes_read": 0,
+                "iops": 0,
+                "requests": 0
+              },
+              "node": "ScalarIndexExec"
+            }
+          ],
+          "selectivity": 0.25,
+          "server_cpu_s": 2.01,
+          "variant": "reference",
+          "warm": {
+            "n": 24,
+            "p50_ms": 52.921698,
+            "p95_ms": 55.423216,
+            "p99_ms": 63.806867,
+            "samples_ms": [
+              54.066731,
+              52.041778,
+              53.223982,
+              53.292932,
+              52.993895,
+              52.224715,
+              53.924752,
+              54.804872,
+              52.652027,
+              52.921698,
+              51.096674,
+              52.059622,
+              52.220778,
+              53.518931,
+              51.812513,
+              52.598825,
+              52.917911,
+              53.557815,
+              53.312229,
+              53.310085,
+              51.555936,
+              55.423216,
+              63.806867,
+              52.573096
+            ]
+          }
+        },
+        {
+          "cold_ms": 882.246124,
+          "input_bytes": 1743600,
+          "object_store": {
+            "bytes": 1240941,
+            "errors": 0,
+            "gets": 32,
+            "heads": 12
+          },
+          "opened_run_files": [
+            "0001101110100011011001108ed291464d93b3b311172f4124.lance",
+            "00100000011000111001111045f7dd4007a2ae71d85cb1f692.lance",
+            "001001101010111111110010b081194b5ca8069bcdf9337049.lance",
+            "0010111111001000010011114f7c97497a8001935ff783a7b5.lance",
+            "001110100110110110111111c18b4747528994465fdf9788c0.lance",
+            "0101001111110110110111112b095d427e95e7a30ca0f86f0b.lance",
+            "011111010111001000011001369b1f47aeb479b30d91b224db.lance",
+            "10000100101011001000001122363c48a1adfc839a6c2b4d20.lance",
+            "1001100111011000111110106b5292459dadf14fb7bc8fac97.lance",
+            "1010001010101101011010100b20be4bce8834852f6fc2be94.lance",
+            "101001111101000110000000023c5345a0b2c10609c15c6072.lance",
+            "101111110110110110111010c23a754031a540870c1d6cc197.lance",
+            "110010111100011010000001b2d04c4e84922b215a39226378.lance",
+            "1100110100011000110011005120cd46fb9db2c8511a094afc.lance",
+            "111000111010100111001110db94224a8faeb98e99e4f59b0e.lance",
+            "111001000010110110001101cdb6b34293962a09be8d584a25.lance",
+            "1110010001011101010001009cc0f2485fb00bbfa9ef62976b.lance",
+            "1110010110101001111111013caf9c4ae5a70ee09eb947e738.lance",
+            "11101111100000111111001144520448a3aee1639a03fac2ef.lance",
+            "1111011101110101111011117a9a53412c919efdaae287a24b.lance"
+          ],
+          "opened_strata": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19
+          ],
+          "oracle_sha256": "6c28701e2fd1a08966e0f47118cb4df000391654b7693a382b0b01e5702e5fc2",
+          "peak_service_kib": 301192,
+          "plan": "SortExec: expr=[source_ns@1 ASC NULLS LAST, trace_id@2 ASC NULLS LAST, run_id@3 ASC NULLS LAST], preserve_partitioning=[false], metrics=[output_rows=2.00 K, elapsed_compute=14.58ms, output_bytes=1308.0 KB, output_batches=1, spill_count=0, spilled_bytes=0.0 B, spilled_rows=0]\n  CooperativeExec, metrics=[]\n    LanceRead: uri=scopes/acme/red/releases/3055f68f-b136-4ea9-91b5-361871afdaeb/runs.lance/data, projection=[project_id, source_ns, trace_id, run_id, tenant_id, start_order_key, status_order_key, oldest_order_key, root_newest_key, root_oldest_key, stream_window_epoch_s, parent_run_id, status, start_time, end_time, failed_attempts, revision, fact_digest, document, cost_units, cost_currency, cost_scale, thread_id, turn_id, user_id, total_tokens, messages, payload_ref], num_fragments=20, range_before=None, range_after=None, row_id=false, row_addr=false, full_filter=--, refine_filter=--, metrics=[output_rows=2.00 K, elapsed_compute=52.38ms, output_bytes=0.0 B, output_batches=0, fragments_scanned=20, ranges_scanned=20, rows_scanned=2.00 K, bytes_read=3.36 M, iops=60, requests=60, task_wait_time=52.37ms]\n",
+          "pruned_strata": [],
+          "qualifying_rows": 500,
+          "query": "scoped_exists",
+          "release": 20,
+          "rows": 2000,
+          "rows_scanned_by_plan": 2000,
+          "run_file_gets": 20,
+          "scan_nodes": [
+            {
+              "counters": {
+                "bytes_read": 3361060,
+                "fragments_scanned": 20,
+                "iops": 60,
+                "requests": 60,
+                "rows_scanned": 2000
+              },
+              "node": "FilteredReadExec"
+            }
+          ],
+          "scanned_rows": 2000,
+          "selectivity": 0.25,
+          "server_cpu_s": 19.34,
+          "variant": "reference",
+          "warm": {
+            "n": 24,
+            "p50_ms": 736.569745,
+            "p95_ms": 777.541368,
+            "p99_ms": 791.42042,
+            "samples_ms": [
+              743.058725,
+              791.42042,
+              755.371887,
+              758.015625,
+              772.553526,
+              748.793383,
+              736.569745,
+              723.001886,
+              750.417759,
+              741.267734,
+              706.616802,
+              704.584346,
+              722.313093,
+              743.959997,
+              730.167952,
+              740.390013,
+              705.668637,
+              726.405334,
+              709.817593,
+              714.201584,
+              723.186617,
+              777.541368,
+              757.250749,
+              728.898941
+            ]
+          }
+        },
+        {
+          "cold_ms": 196.867023,
+          "object_store": {
+            "bytes": 249918,
+            "errors": 0,
+            "gets": 28,
+            "heads": 12
+          },
+          "opened_run_files": [
+            "1010001010101101011010100b20be4bce8834852f6fc2be94.lance"
+          ],
+          "opened_strata": [
+            19
+          ],
+          "oracle_sha256": "4b4f10f40ef637e338793361c99be64b58b0fbe209e4f06a7d9d540c8169aefc",
+          "peak_service_kib": 180368,
+          "plan": "TraceTopKExec, metrics=[]\n  VisibleRunScanExec, metrics=[]\n    ProjectionExec: expr=[tenant_id@4 as tenant_id, project_id@0 as project_id, source_ns@1 as source_ns, trace_id@2 as trace_id, run_id@3 as run_id, start_time@7 as start_time, status@6 as status], metrics=[output_rows=9, elapsed_compute=8.25\u00b5s, output_bytes=636.0 B, output_batches=1, expr_0_eval_time=751ns, expr_1_eval_time=150ns, expr_2_eval_time=131ns, expr_3_eval_time=401ns, expr_4_eval_time=290ns, expr_5_eval_time=170ns, expr_6_eval_time=150ns]\n      SortExec: TopK(fetch=9), expr=[status_order_key@5 ASC NULLS LAST], preserve_partitioning=[false], filter=[status_order_key@5 < 6572726f72!67798ca4a4ba77ff!7230303031393332!61636d65!726564!6e6174697665!74726163652d30303139!], metrics=[output_rows=9, elapsed_compute=255.04\u00b5s, output_bytes=1531.0 B, output_batches=1, row_replacements=9]\n        ProjectionExec: expr=[project_id@0 as project_id, source_ns@5 as source_ns, trace_id@6 as trace_id, run_id@1 as run_id, tenant_id@7 as tenant_id, status_order_key@2 as status_order_key, status@8 as status, start_time@3 as start_time], metrics=[output_rows=9, elapsed_compute=22.28\u00b5s, output_bytes=76.0 KB, output_batches=1, expr_0_eval_time=2.62\u00b5s, expr_1_eval_time=561ns, expr_2_eval_time=280ns, expr_3_eval_time=190ns, expr_4_eval_time=121ns, expr_5_eval_time=300ns, expr_6_eval_time=191ns, expr_7_eval_time=231ns]\n          LanceRead: uri=scopes/acme/red/releases/3055f68f-b136-4ea9-91b5-361871afdaeb/runs.lance/data, projection=[source_ns, trace_id, tenant_id, status], source=stream(_rowid), metrics=[output_rows=9, elapsed_compute=48.15\u00b5s, output_bytes=76.1 KB, output_batches=1, fragments_scanned=1, ranges_scanned=9, rows_scanned=9, bytes_read=47.34 K, iops=2, requests=2]\n            LanceRead: uri=scopes/acme/red/releases/3055f68f-b136-4ea9-91b5-361871afdaeb/runs.lance/data, projection=[project_id, run_id, status_order_key, start_time], num_fragments=20, range_before=None, range_after=None, row_id=true, row_addr=false, full_filter=project_id = Utf8(\"red\") AND run_id != Utf8(\"hidden\") AND status_order_key >= Utf8(\"6572726f72!\") AND status_order_key <= Utf8(\"6572726f72!67798ca4a4ba77ff!7230303031393332!61636d65!726564!6e6174697665!74726163652d30303139!\"), refine_filter=project_id = Utf8(\"red\"), metrics=[output_rows=9, elapsed_compute=4.10ms, output_bytes=0.0 B, output_batches=0, fragments_scanned=1, ranges_scanned=9, rows_scanned=9, bytes_read=16.38 K, iops=1, requests=1, task_wait_time=4.10ms]\n              CooperativeExec, metrics=[]\n                ScalarIndexQuery: query=AND(NOT([run_id = hidden]@run_id_btree(BTree)),[status_order_key >= 6572726f72! && status_order_key <= 6572726f72!67798ca4a4ba77ff!7230303031393332!61636d65!726564!6e6174697665!74726163652d30303139!]@status_order_key_btree(BTree)), metrics=[output_rows=2, elapsed_compute=19.75ms, output_bytes=5.3 KB, output_batches=2, index_cache_hits=0, index_cache_misses=1, index_comparisons=100, indices_loaded=12, membership_pages_checked=0, membership_pages_skipped=0, parts_loaded=1, bytes_read=0, iops=0, requests=0, index_cpu_queue_wait_time=1ns, index_distance_topk_time=1ns, index_open_time=1ns, index_partition_load_time=1ns, index_partition_prepare_time=1ns, index_prefilter_wait_time=1ns, index_query_prepare_time=1ns, index_result_materialize_time=1ns, index_search_time=1ns, search_time=25.31ms, serialization_time=66.81\u00b5s]\n",
+          "pruned_strata": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18
+          ],
+          "qualifying_rows": 500,
+          "query": "topk",
+          "release": 20,
+          "rows": 2000,
+          "rows_scanned_by_plan": 18,
+          "run_file_gets": 3,
+          "scan_nodes": [
+            {
+              "counters": {
+                "bytes_read": 47342,
+                "fragments_scanned": 1,
+                "iops": 2,
+                "requests": 2,
+                "rows_scanned": 9
+              },
+              "node": "FilteredReadExec"
+            },
+            {
+              "counters": {
+                "bytes_read": 16384,
+                "fragments_scanned": 1,
+                "iops": 1,
+                "requests": 1,
+                "rows_scanned": 9
+              },
+              "node": "FilteredReadExec"
+            },
+            {
+              "counters": {
+                "bytes_read": 0,
+                "iops": 0,
+                "requests": 0
+              },
+              "node": "ScalarIndexExec"
+            }
+          ],
+          "selectivity": 0.25,
+          "server_cpu_s": 1.44,
+          "variant": "physical",
+          "warm": {
+            "n": 24,
+            "p50_ms": 58.937928,
+            "p95_ms": 61.325269,
+            "p99_ms": 62.570012,
+            "samples_ms": [
+              60.205694,
+              61.03642,
+              51.608187,
+              44.084157,
+              38.865733,
+              39.558638,
+              38.216862,
+              38.951054,
+              39.926737,
+              61.325269,
+              57.680482,
+              60.072642,
+              59.177072,
+              58.60174,
+              60.772349,
+              60.308689,
+              60.629789,
+              60.051251,
+              62.570012,
+              59.848035,
+              60.166339,
+              58.937928,
+              40.214553,
+              36.849026
+            ]
+          }
+        },
+        {
+          "cold_ms": 897.304764,
+          "input_bytes": 161500,
+          "object_store": {
+            "bytes": 1245879,
+            "errors": 0,
+            "gets": 38,
+            "heads": 12
+          },
+          "opened_run_files": [
+            "0001101110100011011001108ed291464d93b3b311172f4124.lance",
+            "00100000011000111001111045f7dd4007a2ae71d85cb1f692.lance",
+            "001001101010111111110010b081194b5ca8069bcdf9337049.lance",
+            "0010111111001000010011114f7c97497a8001935ff783a7b5.lance",
+            "001110100110110110111111c18b4747528994465fdf9788c0.lance",
+            "0101001111110110110111112b095d427e95e7a30ca0f86f0b.lance",
+            "011111010111001000011001369b1f47aeb479b30d91b224db.lance",
+            "10000100101011001000001122363c48a1adfc839a6c2b4d20.lance",
+            "1001100111011000111110106b5292459dadf14fb7bc8fac97.lance",
+            "1010001010101101011010100b20be4bce8834852f6fc2be94.lance",
+            "101001111101000110000000023c5345a0b2c10609c15c6072.lance",
+            "101111110110110110111010c23a754031a540870c1d6cc197.lance",
+            "110010111100011010000001b2d04c4e84922b215a39226378.lance",
+            "1100110100011000110011005120cd46fb9db2c8511a094afc.lance",
+            "111000111010100111001110db94224a8faeb98e99e4f59b0e.lance",
+            "111001000010110110001101cdb6b34293962a09be8d584a25.lance",
+            "1110010001011101010001009cc0f2485fb00bbfa9ef62976b.lance",
+            "1110010110101001111111013caf9c4ae5a70ee09eb947e738.lance",
+            "11101111100000111111001144520448a3aee1639a03fac2ef.lance",
+            "1111011101110101111011117a9a53412c919efdaae287a24b.lance"
+          ],
+          "opened_strata": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19
+          ],
+          "oracle_sha256": "6c28701e2fd1a08966e0f47118cb4df000391654b7693a382b0b01e5702e5fc2",
+          "peak_service_kib": 238708,
+          "plan": "ScopedExistsSemiJoinExec, metrics=[]\n  VisibleRunScanExec, metrics=[]\n    ProjectionExec: expr=[parent_run_id@3 as parent_run_id, run_id@2 as run_id, source_ns@0 as source_ns, status@4 as status, trace_id@1 as trace_id], metrics=[output_rows=2.00 K, elapsed_compute=20.46\u00b5s, output_bytes=91.6 KB, output_batches=1, expr_0_eval_time=2.58\u00b5s, expr_1_eval_time=181ns, expr_2_eval_time=140ns, expr_3_eval_time=141ns, expr_4_eval_time=190ns]\n      LanceRead: uri=scopes/acme/red/releases/3055f68f-b136-4ea9-91b5-361871afdaeb/runs.lance/data, projection=[source_ns, trace_id, run_id, parent_run_id, status], num_fragments=20, range_before=None, range_after=None, row_id=false, row_addr=false, full_filter=run_id != Utf8(\"hidden\"), refine_filter=--, metrics=[output_rows=2.00 K, elapsed_compute=24.02ms, output_bytes=0.0 B, output_batches=0, fragments_scanned=20, ranges_scanned=20, rows_scanned=2.00 K, bytes_read=3.07 M, iops=60, requests=60, task_wait_time=24.01ms]\n        CooperativeExec, metrics=[]\n          ScalarIndexQuery: query=NOT([run_id = hidden]@run_id_btree(BTree)), metrics=[output_rows=2, elapsed_compute=7.97ms, output_bytes=5.2 KB, output_batches=2, index_cache_hits=0, index_cache_misses=0, index_comparisons=0, indices_loaded=6, membership_pages_checked=0, membership_pages_skipped=0, parts_loaded=0, bytes_read=0, iops=0, requests=0, index_cpu_queue_wait_time=1ns, index_distance_topk_time=1ns, index_open_time=1ns, index_partition_load_time=1ns, index_partition_prepare_time=1ns, index_prefilter_wait_time=1ns, index_query_prepare_time=1ns, index_result_materialize_time=1ns, index_search_time=1ns, search_time=9.99ms, serialization_time=61.89\u00b5s]\n",
+          "pruned_strata": [],
+          "qualifying_rows": 500,
+          "query": "scoped_exists",
+          "release": 20,
+          "rows": 2000,
+          "rows_scanned_by_plan": 2000,
+          "run_file_gets": 20,
+          "scan_nodes": [
+            {
+              "counters": {
+                "bytes_read": 3073760,
+                "fragments_scanned": 20,
+                "iops": 60,
+                "requests": 60,
+                "rows_scanned": 2000
+              },
+              "node": "FilteredReadExec"
+            },
+            {
+              "counters": {
+                "bytes_read": 0,
+                "iops": 0,
+                "requests": 0
+              },
+              "node": "ScalarIndexExec"
+            }
+          ],
+          "scanned_rows": 2000,
+          "selectivity": 0.25,
+          "server_cpu_s": 18.52,
+          "variant": "physical",
+          "warm": {
+            "n": 24,
+            "p50_ms": 744.57332,
+            "p95_ms": 773.216165,
+            "p99_ms": 777.874153,
+            "samples_ms": [
+              756.206115,
+              753.520068,
+              770.540922,
+              755.349622,
+              764.99594,
+              777.874153,
+              744.299572,
+              754.46705,
+              712.160908,
+              747.987454,
+              706.652034,
+              709.765984,
+              738.641819,
+              734.333303,
+              736.655591,
+              751.079657,
+              744.57332,
+              743.219271,
+              755.916049,
+              739.089945,
+              773.216165,
+              739.432387,
+              752.980681,
+              743.749201
+            ]
+          }
+        }
+      ]
+    },
+    "scored": true
+  }
+}
