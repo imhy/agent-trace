@@ -1,6 +1,6 @@
 {
-  "utc": "2026-12-08T03:17:51.899869+00:00",
-  "commit": "eaca3dc598e15c31590421a831f94ac1f6f36c65",
+  "utc": "2026-12-08T04:12:11.052420+00:00",
+  "commit": "d57cf9f6d607a8234319c188ae10e4a243d074b2",
   "lock_sha256": "bebca82b65d1bd1ff30f88a796505fe5f5a84b12bfb21af9e827a6f458150895",
   "seed": 42,
   "kernel": "7.0.0-44-generic",
@@ -142,7 +142,7 @@
     "E13": {
       "subjects": {
         "fastcdc-erase": {
-          "reference": "fc45d1a0710e454bb21e62ed76eb79fa8a8dbde01c86b34c722efdd1754df7b9",
+          "reference": "a43caad2d781f2b70dc63f4723c1ed8b987fcaa945bb1a77bd1c1d7e6cb7545e",
           "io": {
             "bytes": 64295,
             "gets": 7
@@ -150,7 +150,7 @@
           "release": 4
         },
         "fastcdc-held": {
-          "reference": "07755be3ab2dfb363b8596d2c529c5af72deed58351cfed5c7b8efa2db04912f",
+          "reference": "09b54a25455dfd414c59bb2f2b913bad74c04c33226e3b016c69fe720c04726e",
           "io": {
             "bytes": 64295,
             "gets": 7
@@ -158,7 +158,7 @@
           "release": 4
         },
         "whole-erase": {
-          "reference": "fe5cfc2a41f5c88ce124544b65745791f762b153029426e84fb648413217dbfa",
+          "reference": "2d14399cf558626ad2a17ed7a99b5d8433bb4fc2966933fa2a059a324b67afff",
           "io": {
             "bytes": 64071,
             "gets": 1
@@ -166,7 +166,7 @@
           "release": 4
         },
         "whole-held": {
-          "reference": "9bd09da54dcb909041b01c1ccaa04be42929d87051121cabfb8b544c338151b0",
+          "reference": "c66f4862ceb3e77106bc0dd4e3cd44c01565038e7210841d783be87be5632b70",
           "io": {
             "bytes": 64071,
             "gets": 1
@@ -185,18 +185,18 @@
             "get_count": 16,
             "response_body_bytes": 2163632,
             "ack_ms": {
-              "p50": 36.86495,
-              "p95": 38.903471,
-              "p99": 38.903471,
+              "p50": 36.224744,
+              "p95": 39.072355,
+              "p99": 39.072355,
               "n": 16
             },
             "read_ms": {
-              "p50": 18.419165,
-              "p95": 41.22533,
-              "p99": 41.22533,
+              "p50": 17.787975,
+              "p95": 38.830606,
+              "p99": 38.830606,
               "n": 16
             },
-            "cpu_ms_per_mib": 208.48484848484847
+            "cpu_ms_per_mib": 203.63636363636365
           },
           "fastcdc": {
             "logical_bytes": 2162688,
@@ -206,18 +206,18 @@
             "get_count": 202,
             "response_body_bytes": 2170566,
             "ack_ms": {
-              "p50": 35.920086,
-              "p95": 51.7162,
-              "p99": 51.7162,
+              "p50": 36.510717,
+              "p95": 49.009561,
+              "p99": 49.009561,
               "n": 16
             },
             "read_ms": {
-              "p50": 29.919001,
-              "p95": 46.712098,
-              "p99": 46.712098,
+              "p50": 30.39813,
+              "p95": 48.273592,
+              "p99": 48.273592,
               "n": 16
             },
-            "cpu_ms_per_mib": 213.33333333333337
+            "cpu_ms_per_mib": 218.18181818181816
           },
           "fraction_saved": 0.8360550399258706
         },
@@ -230,15 +230,15 @@
             "get_count": 16,
             "response_body_bytes": 2163632,
             "ack_ms": {
-              "p50": 35.654561,
-              "p95": 37.920745,
-              "p99": 37.920745,
+              "p50": 36.003493,
+              "p95": 37.267245,
+              "p99": 37.267245,
               "n": 16
             },
             "read_ms": {
-              "p50": 18.019666,
-              "p95": 37.399255,
-              "p99": 37.399255,
+              "p50": 18.323343,
+              "p95": 40.73766,
+              "p99": 40.73766,
               "n": 16
             },
             "cpu_ms_per_mib": 203.63636363636365
@@ -251,32 +251,32 @@
             "get_count": 227,
             "response_body_bytes": 2171546,
             "ack_ms": {
-              "p50": 51.750665,
-              "p95": 56.744949,
-              "p99": 56.744949,
+              "p50": 50.46202,
+              "p95": 59.111398,
+              "p99": 59.111398,
               "n": 16
             },
             "read_ms": {
-              "p50": 32.393139,
-              "p95": 47.975006,
-              "p99": 47.975006,
+              "p50": 31.185767,
+              "p95": 51.873874,
+              "p99": 51.873874,
               "n": 16
             },
-            "cpu_ms_per_mib": 256.96969696969694
+            "cpu_ms_per_mib": 261.81818181818176
           },
           "fraction_saved": -0.03986198192086343
         }
       }
     },
     "E14": {
-      "probe": "make[2]: Entering directory '/mnt/nvme0n1/agent-trace-mvp.5hdLq4hx/qualification-main/agent-trace'\ncargo run --locked -p trajectory-conformance --features memwal-probe --example memwal_positions\ngrouped flushes, shard d2cab8bd-47c7-4d1c-8ed1-5a113d971a2c\nput A1 epoch 1 returned 0..1\nput A2 epoch 1 returned 1..2\nput B1 epoch 2 returned 0..1\nread A1 epoch 1 WAL entry 1 batch 0\nread A2 epoch 1 WAL entry 1 batch 1\nread B1 epoch 2 WAL entry 3 batch 0\nseparate flushes, shard 0c08b5a5-bbf0-4d84-ad3b-5fd65af579c1\nput A1 epoch 1 returned 0..1\nput A2 epoch 1 returned 1..2\nput B1 epoch 2 returned 0..1\nread A1 epoch 1 WAL entry 1 batch 0\nread A2 epoch 1 WAL entry 2 batch 0\nread B1 epoch 2 WAL entry 4 batch 0\nmake[2]: Leaving directory '/mnt/nvme0n1/agent-trace-mvp.5hdLq4hx/qualification-main/agent-trace'\n",
+      "probe": "make[2]: Entering directory '/mnt/nvme0n1/agent-trace-mvp.5hdLq4hx/qualification-main/agent-trace'\ncargo run --locked -p trajectory-conformance --features memwal-probe --example memwal_positions\ngrouped flushes, shard 0bb6b6d3-aae5-444e-a146-6b838e5e96cf\nput A1 epoch 1 returned 0..1\nput A2 epoch 1 returned 1..2\nput B1 epoch 2 returned 0..1\nread A1 epoch 1 WAL entry 1 batch 0\nread A2 epoch 1 WAL entry 1 batch 1\nread B1 epoch 2 WAL entry 3 batch 0\nseparate flushes, shard a4683883-9f41-41fa-a446-aa146bc16871\nput A1 epoch 1 returned 0..1\nput A2 epoch 1 returned 1..2\nput B1 epoch 2 returned 0..1\nread A1 epoch 1 WAL entry 1 batch 0\nread A2 epoch 1 WAL entry 2 batch 0\nread B1 epoch 2 WAL entry 4 batch 0\nmake[2]: Leaving directory '/mnt/nvme0n1/agent-trace-mvp.5hdLq4hx/qualification-main/agent-trace'\n",
       "segment": "passed",
       "ack_ms": {
         "n": 18000,
-        "p50": 5.271,
-        "p95": 6.837,
-        "p99": 8.907,
-        "max": 63.193
+        "p50": 5.146,
+        "p95": 6.859,
+        "p99": 8.794,
+        "max": 61.738
       },
       "host": {
         "architecture": "x86_64",
@@ -292,7 +292,7 @@
         "rust": "rustc 1.96.0 (ac68faa20 2026-05-25)",
         "minio": "minio version RELEASE.2025-10-15T17-29-55Z (commit-id=DEVELOPMENT.GOGET)",
         "cargo_profile_directory": "debug",
-        "checkout_commit": "eaca3dc598e15c31590421a831f94ac1f6f36c65",
+        "checkout_commit": "d57cf9f6d607a8234319c188ae10e4a243d074b2",
         "runtime_environment": {
           "TOKIO_WORKER_THREADS": "4",
           "MALLOC_ARENA_MAX": "4"
@@ -314,10 +314,10 @@
         "seed": 42,
         "releases": {
           "small": "R181",
-          "large": "R1776"
+          "large": "R1777"
         },
         "load_events": {
-          "small": 179200,
+          "small": 179100,
           "large": 1800000
         },
         "trace_count": 21,
@@ -349,17 +349,17 @@
             "first_page": {
               "ms": {
                 "n": 21,
-                "p50": 11.194,
-                "p95": 13.028,
-                "p99": 36.851,
-                "max": 36.851
+                "p50": 11.529,
+                "p95": 15.753,
+                "p99": 31.171,
+                "max": 31.171
               },
               "bytes": {
                 "n": 21,
-                "p50": 214992,
-                "p95": 355548,
-                "p99": 393784,
-                "max": 393784
+                "p50": 215656,
+                "p95": 386428,
+                "p99": 393272,
+                "max": 393272
               },
               "gets": {
                 "n": 21,
@@ -379,17 +379,17 @@
             "full_tree": {
               "ms": {
                 "n": 21,
-                "p50": 8.461,
-                "p95": 10.553,
-                "p99": 18.811,
-                "max": 18.811
+                "p50": 8.577,
+                "p95": 10.362,
+                "p99": 22.735,
+                "max": 22.735
               },
               "bytes": {
                 "n": 21,
                 "p50": 67544,
-                "p95": 67544,
-                "p99": 67672,
-                "max": 67672
+                "p95": 67672,
+                "p99": 72024,
+                "max": 72024
               },
               "gets": {
                 "n": 21,
@@ -409,17 +409,17 @@
             "single_run": {
               "ms": {
                 "n": 21,
-                "p50": 12.859,
-                "p95": 17.286,
-                "p99": 20.035,
-                "max": 20.035
+                "p50": 13.495,
+                "p95": 17.007,
+                "p99": 22.184,
+                "max": 22.184
               },
               "bytes": {
                 "n": 21,
-                "p50": 194957,
-                "p95": 433533,
-                "p99": 450309,
-                "max": 450309
+                "p50": 200847,
+                "p95": 433445,
+                "p99": 449085,
+                "max": 449085
               },
               "gets": {
                 "n": 21,
@@ -441,24 +441,24 @@
             "first_page": {
               "ms": {
                 "n": 21,
-                "p50": 13.517,
-                "p95": 20.07,
-                "p99": 30.982,
-                "max": 30.982
+                "p50": 13.98,
+                "p95": 19.762,
+                "p99": 24.547,
+                "max": 24.547
               },
               "bytes": {
                 "n": 21,
-                "p50": 94472,
-                "p95": 260760,
-                "p99": 933034,
-                "max": 933034
+                "p50": 95552,
+                "p95": 261120,
+                "p99": 932680,
+                "max": 932680
               },
               "gets": {
                 "n": 21,
                 "p50": 7,
                 "p95": 11,
-                "p99": 27,
-                "max": 27
+                "p99": 28,
+                "max": 28
               },
               "heads": {
                 "n": 21,
@@ -471,17 +471,17 @@
             "full_tree": {
               "ms": {
                 "n": 21,
-                "p50": 10.911,
-                "p95": 14.933,
-                "p99": 30.156,
-                "max": 30.156
+                "p50": 10.837,
+                "p95": 14.479,
+                "p99": 30.782,
+                "max": 30.782
               },
               "bytes": {
                 "n": 21,
                 "p50": 67544,
-                "p95": 67544,
-                "p99": 67672,
-                "max": 67672
+                "p95": 67672,
+                "p99": 72024,
+                "max": 72024
               },
               "gets": {
                 "n": 21,
@@ -501,24 +501,24 @@
             "single_run": {
               "ms": {
                 "n": 21,
-                "p50": 18.189,
-                "p95": 28.559,
-                "p99": 35.24,
-                "max": 35.24
+                "p50": 18.852,
+                "p95": 24.52,
+                "p99": 27.398,
+                "max": 27.398
               },
               "bytes": {
                 "n": 21,
-                "p50": 193472,
-                "p95": 456208,
-                "p99": 482769,
-                "max": 482769
+                "p50": 196184,
+                "p95": 456456,
+                "p99": 475953,
+                "max": 475953
               },
               "gets": {
                 "n": 21,
                 "p50": 6,
                 "p95": 16,
-                "p99": 36,
-                "max": 36
+                "p99": 38,
+                "max": 38
               },
               "heads": {
                 "n": 21,
@@ -533,10 +533,10 @@
         "matched_page_byte_ratios": {
           "first_page": {
             "n": 21,
-            "p50": 0.378,
-            "p95": 1.204,
-            "p99": 6.516,
-            "max": 6.516
+            "p50": 0.39,
+            "p95": 1.205,
+            "p99": 6.506,
+            "max": 6.506
           },
           "full_tree": {
             "n": 21,
@@ -547,23 +547,23 @@
           },
           "single_run": {
             "n": 21,
-            "p50": 1.013,
-            "p95": 1.451,
-            "p99": 1.689,
-            "max": 1.689
+            "p50": 1.017,
+            "p95": 1.448,
+            "p99": 1.713,
+            "max": 1.713
           }
         },
-        "history_multiplier": 10.044642857142858,
+        "history_multiplier": 10.050251256281408,
         "trace_page_p95_ratio_within_2x": true,
         "point_lookup": {
           "releases": {
             "small": "R181",
-            "large": "R1776"
+            "large": "R1777"
           },
           "traces": 21,
           "plans": {
-            "small": "ProjectionExec: expr=[source_ns@0 as source_ns, trace_id@1 as trace_id, run_id@2 as run_id, run as kind, run_id@2 as id, parent_run_id@8 as parent_id, status@9 as status, start_time@3 as start_time, end_time@4 as end_time, failed_attempts@5 as failed_attempts, revision@6 as revision], metrics=[output_rows=1, elapsed_compute=12.06\u00b5s, output_bytes=317.0 B, output_batches=1, expr_0_eval_time=1.26\u00b5s, expr_10_eval_time=90ns, expr_1_eval_time=90ns, expr_2_eval_time=100ns, expr_3_eval_time=4.73\u00b5s, expr_4_eval_time=110ns, expr_5_eval_time=91ns, expr_6_eval_time=90ns, expr_7_eval_time=111ns, expr_8_eval_time=90ns, expr_9_eval_time=80ns]\n  LanceRead: uri=releases/9d122f69-11e8-41c7-8776-b85a9ffee4ca/runs.lance/data, projection=[parent_run_id, status], source=stream(_rowid), metrics=[output_rows=1, elapsed_compute=18.86\u00b5s, output_bytes=253.0 B, output_batches=1, fragments_scanned=1, ranges_scanned=1, rows_scanned=1, bytes_read=22, iops=1, requests=1]\n    LanceRead: uri=releases/9d122f69-11e8-41c7-8776-b85a9ffee4ca/runs.lance/data, projection=[source_ns, trace_id, run_id, start_time, end_time, failed_attempts, revision], num_fragments=181, range_before=None, range_after=None, row_id=true, row_addr=false, full_filter=trace_id = Utf8(\"tr7\") AND source_ns = Utf8(\"native\") AND run_id = Utf8(\"p7\"), refine_filter=source_ns = Utf8(\"native\"), metrics=[output_rows=1, elapsed_compute=1.60ms, output_bytes=0.0 B, output_batches=0, fragments_scanned=1, ranges_scanned=1, rows_scanned=1, bytes_read=6.40 K, iops=2, requests=2, task_wait_time=1.60ms]\n      CooperativeExec, metrics=[]\n        ScalarIndexQuery: query=AND([trace_id = tr7]@trace_id_btree(BTree),[run_id = p7]@run_id_btree(BTree)), metrics=[output_rows=2, elapsed_compute=11.22ms, output_bytes=5.2 KB, output_batches=2, index_cache_hits=0, index_cache_misses=2, index_comparisons=6.18 K, indices_loaded=26, membership_pages_checked=0, membership_pages_skipped=0, parts_loaded=2, bytes_read=0, iops=0, requests=0, index_cpu_queue_wait_time=1ns, index_distance_topk_time=1ns, index_open_time=1ns, index_partition_load_time=1ns, index_partition_prepare_time=1ns, index_prefilter_wait_time=1ns, index_query_prepare_time=1ns, index_result_materialize_time=1ns, index_search_time=1ns, search_time=14.79ms, serialization_time=13.73\u00b5s]\n",
-            "large": "ProjectionExec: expr=[source_ns@0 as source_ns, trace_id@1 as trace_id, run_id@2 as run_id, run as kind, run_id@2 as id, parent_run_id@8 as parent_id, status@9 as status, start_time@3 as start_time, end_time@4 as end_time, failed_attempts@5 as failed_attempts, revision@6 as revision], metrics=[output_rows=1, elapsed_compute=13.11\u00b5s, output_bytes=317.0 B, output_batches=1, expr_0_eval_time=1.40\u00b5s, expr_10_eval_time=170ns, expr_1_eval_time=220ns, expr_2_eval_time=90ns, expr_3_eval_time=4.65\u00b5s, expr_4_eval_time=220ns, expr_5_eval_time=170ns, expr_6_eval_time=191ns, expr_7_eval_time=180ns, expr_8_eval_time=161ns, expr_9_eval_time=161ns]\n  LanceRead: uri=releases/9d122f69-11e8-41c7-8776-b85a9ffee4ca/runs.lance/data, projection=[parent_run_id, status], source=stream(_rowid), metrics=[output_rows=1, elapsed_compute=24.93\u00b5s, output_bytes=253.0 B, output_batches=1, fragments_scanned=1, ranges_scanned=1, rows_scanned=1, bytes_read=22, iops=1, requests=1]\n    LanceRead: uri=releases/9d122f69-11e8-41c7-8776-b85a9ffee4ca/runs.lance/data, projection=[source_ns, trace_id, run_id, start_time, end_time, failed_attempts, revision], num_fragments=1776, range_before=None, range_after=None, row_id=true, row_addr=false, full_filter=trace_id = Utf8(\"tr7\") AND source_ns = Utf8(\"native\") AND run_id = Utf8(\"p7\"), refine_filter=source_ns = Utf8(\"native\"), metrics=[output_rows=1, elapsed_compute=1.89ms, output_bytes=0.0 B, output_batches=0, fragments_scanned=1, ranges_scanned=1, rows_scanned=1, bytes_read=6.40 K, iops=2, requests=2, task_wait_time=1.89ms]\n      CooperativeExec, metrics=[]\n        ScalarIndexQuery: query=AND([trace_id = tr7]@trace_id_btree(BTree),[run_id = p7]@run_id_btree(BTree)), metrics=[output_rows=2, elapsed_compute=10.46ms, output_bytes=7.7 KB, output_batches=2, index_cache_hits=0, index_cache_misses=2, index_comparisons=1.95 K, indices_loaded=24, membership_pages_checked=0, membership_pages_skipped=0, parts_loaded=2, bytes_read=0, iops=0, requests=0, index_cpu_queue_wait_time=1ns, index_distance_topk_time=1ns, index_open_time=1ns, index_partition_load_time=1ns, index_partition_prepare_time=1ns, index_prefilter_wait_time=1ns, index_query_prepare_time=1ns, index_result_materialize_time=1ns, index_search_time=1ns, search_time=17.57ms, serialization_time=23.03\u00b5s]\n"
+            "small": "ProjectionExec: expr=[source_ns@0 as source_ns, trace_id@1 as trace_id, run_id@2 as run_id, run as kind, run_id@2 as id, parent_run_id@8 as parent_id, status@9 as status, start_time@3 as start_time, end_time@4 as end_time, failed_attempts@5 as failed_attempts, revision@6 as revision], metrics=[output_rows=1, elapsed_compute=9.45\u00b5s, output_bytes=317.0 B, output_batches=1, expr_0_eval_time=761ns, expr_10_eval_time=180ns, expr_1_eval_time=190ns, expr_2_eval_time=101ns, expr_3_eval_time=2.65\u00b5s, expr_4_eval_time=251ns, expr_5_eval_time=90ns, expr_6_eval_time=101ns, expr_7_eval_time=140ns, expr_8_eval_time=101ns, expr_9_eval_time=110ns]\n  LanceRead: uri=releases/9ae5dfb8-69d5-4e09-a336-d5b69f6c101d/runs.lance/data, projection=[parent_run_id, status], source=stream(_rowid), metrics=[output_rows=1, elapsed_compute=24.22\u00b5s, output_bytes=253.0 B, output_batches=1, fragments_scanned=1, ranges_scanned=1, rows_scanned=1, bytes_read=22, iops=1, requests=1]\n    LanceRead: uri=releases/9ae5dfb8-69d5-4e09-a336-d5b69f6c101d/runs.lance/data, projection=[source_ns, trace_id, run_id, start_time, end_time, failed_attempts, revision], num_fragments=181, range_before=None, range_after=None, row_id=true, row_addr=false, full_filter=trace_id = Utf8(\"tr7\") AND source_ns = Utf8(\"native\") AND run_id = Utf8(\"p7\"), refine_filter=source_ns = Utf8(\"native\"), metrics=[output_rows=1, elapsed_compute=1.87ms, output_bytes=0.0 B, output_batches=0, fragments_scanned=1, ranges_scanned=1, rows_scanned=1, bytes_read=6.40 K, iops=2, requests=2, task_wait_time=1.87ms]\n      CooperativeExec, metrics=[]\n        ScalarIndexQuery: query=AND([trace_id = tr7]@trace_id_btree(BTree),[run_id = p7]@run_id_btree(BTree)), metrics=[output_rows=2, elapsed_compute=9.35ms, output_bytes=5.2 KB, output_batches=2, index_cache_hits=0, index_cache_misses=2, index_comparisons=6.18 K, indices_loaded=26, membership_pages_checked=0, membership_pages_skipped=0, parts_loaded=2, bytes_read=0, iops=0, requests=0, index_cpu_queue_wait_time=1ns, index_distance_topk_time=1ns, index_open_time=1ns, index_partition_load_time=1ns, index_partition_prepare_time=1ns, index_prefilter_wait_time=1ns, index_query_prepare_time=1ns, index_result_materialize_time=1ns, index_search_time=1ns, search_time=13.93ms, serialization_time=14.53\u00b5s]\n",
+            "large": "ProjectionExec: expr=[source_ns@0 as source_ns, trace_id@1 as trace_id, run_id@2 as run_id, run as kind, run_id@2 as id, parent_run_id@8 as parent_id, status@9 as status, start_time@3 as start_time, end_time@4 as end_time, failed_attempts@5 as failed_attempts, revision@6 as revision], metrics=[output_rows=1, elapsed_compute=11.80\u00b5s, output_bytes=317.0 B, output_batches=1, expr_0_eval_time=1.22\u00b5s, expr_10_eval_time=90ns, expr_1_eval_time=100ns, expr_2_eval_time=90ns, expr_3_eval_time=4.76\u00b5s, expr_4_eval_time=151ns, expr_5_eval_time=190ns, expr_6_eval_time=91ns, expr_7_eval_time=220ns, expr_8_eval_time=91ns, expr_9_eval_time=170ns]\n  LanceRead: uri=releases/9ae5dfb8-69d5-4e09-a336-d5b69f6c101d/runs.lance/data, projection=[parent_run_id, status], source=stream(_rowid), metrics=[output_rows=1, elapsed_compute=23.71\u00b5s, output_bytes=253.0 B, output_batches=1, fragments_scanned=1, ranges_scanned=1, rows_scanned=1, bytes_read=22, iops=1, requests=1]\n    LanceRead: uri=releases/9ae5dfb8-69d5-4e09-a336-d5b69f6c101d/runs.lance/data, projection=[source_ns, trace_id, run_id, start_time, end_time, failed_attempts, revision], num_fragments=1777, range_before=None, range_after=None, row_id=true, row_addr=false, full_filter=trace_id = Utf8(\"tr7\") AND source_ns = Utf8(\"native\") AND run_id = Utf8(\"p7\"), refine_filter=source_ns = Utf8(\"native\"), metrics=[output_rows=1, elapsed_compute=1.75ms, output_bytes=0.0 B, output_batches=0, fragments_scanned=1, ranges_scanned=1, rows_scanned=1, bytes_read=6.40 K, iops=2, requests=2, task_wait_time=1.75ms]\n      CooperativeExec, metrics=[]\n        ScalarIndexQuery: query=AND([trace_id = tr7]@trace_id_btree(BTree),[run_id = p7]@run_id_btree(BTree)), metrics=[output_rows=2, elapsed_compute=10.60ms, output_bytes=7.7 KB, output_batches=2, index_cache_hits=0, index_cache_misses=2, index_comparisons=1.90 K, indices_loaded=26, membership_pages_checked=0, membership_pages_skipped=0, parts_loaded=2, bytes_read=0, iops=0, requests=0, index_cpu_queue_wait_time=1ns, index_distance_topk_time=1ns, index_open_time=1ns, index_partition_load_time=1ns, index_partition_prepare_time=1ns, index_prefilter_wait_time=1ns, index_query_prepare_time=1ns, index_result_materialize_time=1ns, index_search_time=1ns, search_time=14.87ms, serialization_time=20.21\u00b5s]\n"
           },
           "samples": [
             {
@@ -573,7 +573,7 @@
               "cut": "small",
               "mode": "direct",
               "phase": "cold",
-              "planning_ms": 21.389614
+              "planning_ms": 17.180381
             },
             {
               "source_ns": "native",
@@ -582,7 +582,7 @@
               "cut": "small",
               "mode": "direct",
               "phase": "warm",
-              "planning_ms": 4.906461
+              "planning_ms": 3.618737
             },
             {
               "source_ns": "native",
@@ -597,7 +597,7 @@
               "list": 0,
               "list_prefixes": [],
               "objects": 31,
-              "response_bytes": 430438
+              "response_bytes": 430433
             },
             {
               "source_ns": "native",
@@ -621,7 +621,7 @@
               "cut": "large",
               "mode": "direct",
               "phase": "cold",
-              "planning_ms": 27.283549
+              "planning_ms": 30.760921
             },
             {
               "source_ns": "native",
@@ -630,7 +630,7 @@
               "cut": "large",
               "mode": "direct",
               "phase": "warm",
-              "planning_ms": 6.092272
+              "planning_ms": 4.474541
             },
             {
               "source_ns": "native",
@@ -640,12 +640,12 @@
               "mode": "metered",
               "phase": "cold",
               "planning_requests": 3,
-              "get": 39,
+              "get": 41,
               "head": 1,
               "list": 0,
               "list_prefixes": [],
-              "objects": 29,
-              "response_bytes": 495967
+              "objects": 31,
+              "response_bytes": 489151
             },
             {
               "source_ns": "native",
@@ -669,7 +669,7 @@
               "cut": "large",
               "mode": "direct",
               "phase": "cold",
-              "planning_ms": 25.322007
+              "planning_ms": 24.596122
             },
             {
               "source_ns": "native",
@@ -678,7 +678,7 @@
               "cut": "large",
               "mode": "direct",
               "phase": "warm",
-              "planning_ms": 4.416983
+              "planning_ms": 4.284811
             },
             {
               "source_ns": "native",
@@ -688,12 +688,12 @@
               "mode": "metered",
               "phase": "cold",
               "planning_requests": 3,
-              "get": 52,
+              "get": 54,
               "head": 1,
               "list": 0,
               "list_prefixes": [],
-              "objects": 31,
-              "response_bytes": 1034362
+              "objects": 33,
+              "response_bytes": 1028946
             },
             {
               "source_ns": "native",
@@ -708,7 +708,7 @@
               "list": 0,
               "list_prefixes": [],
               "objects": 1,
-              "response_bytes": 58256
+              "response_bytes": 58704
             },
             {
               "source_ns": "native",
@@ -717,7 +717,7 @@
               "cut": "small",
               "mode": "direct",
               "phase": "cold",
-              "planning_ms": 25.069537999999998
+              "planning_ms": 23.561459
             },
             {
               "source_ns": "native",
@@ -726,7 +726,7 @@
               "cut": "small",
               "mode": "direct",
               "phase": "warm",
-              "planning_ms": 5.10069
+              "planning_ms": 5.068979000000001
             },
             {
               "source_ns": "native",
@@ -741,7 +741,7 @@
               "list": 0,
               "list_prefixes": [],
               "objects": 31,
-              "response_bytes": 515185
+              "response_bytes": 516020
             },
             {
               "source_ns": "native",
@@ -756,7 +756,7 @@
               "list": 0,
               "list_prefixes": [],
               "objects": 1,
-              "response_bytes": 58256
+              "response_bytes": 58704
             },
             {
               "source_ns": "native",
@@ -765,7 +765,7 @@
               "cut": "small",
               "mode": "direct",
               "phase": "cold",
-              "planning_ms": 13.976424
+              "planning_ms": 22.311477999999997
             },
             {
               "source_ns": "native",
@@ -774,7 +774,7 @@
               "cut": "small",
               "mode": "direct",
               "phase": "warm",
-              "planning_ms": 5.462367
+              "planning_ms": 4.986282
             },
             {
               "source_ns": "native",
@@ -789,7 +789,7 @@
               "list": 0,
               "list_prefixes": [],
               "objects": 31,
-              "response_bytes": 512327
+              "response_bytes": 512546
             },
             {
               "source_ns": "native",
@@ -804,7 +804,7 @@
               "list": 0,
               "list_prefixes": [],
               "objects": 1,
-              "response_bytes": 59152
+              "response_bytes": 59216
             },
             {
               "source_ns": "native",
@@ -813,7 +813,7 @@
               "cut": "large",
               "mode": "direct",
               "phase": "cold",
-              "planning_ms": 17.711222
+              "planning_ms": 20.274200999999998
             },
             {
               "source_ns": "native",
@@ -822,7 +822,7 @@
               "cut": "large",
               "mode": "direct",
               "phase": "warm",
-              "planning_ms": 4.102075
+              "planning_ms": 4.464341999999999
             },
             {
               "source_ns": "native",
@@ -832,12 +832,12 @@
               "mode": "metered",
               "phase": "cold",
               "planning_requests": 3,
-              "get": 52,
+              "get": 54,
               "head": 1,
               "list": 0,
               "list_prefixes": [],
-              "objects": 31,
-              "response_bytes": 1033936
+              "objects": 33,
+              "response_bytes": 1027384
             },
             {
               "source_ns": "native",
@@ -852,7 +852,7 @@
               "list": 0,
               "list_prefixes": [],
               "objects": 1,
-              "response_bytes": 59152
+              "response_bytes": 59216
             },
             {
               "source_ns": "native",
@@ -861,7 +861,7 @@
               "cut": "large",
               "mode": "direct",
               "phase": "cold",
-              "planning_ms": 28.694146
+              "planning_ms": 28.823525
             },
             {
               "source_ns": "native",
@@ -870,7 +870,7 @@
               "cut": "large",
               "mode": "direct",
               "phase": "warm",
-              "planning_ms": 3.990322
+              "planning_ms": 6.353506
             },
             {
               "source_ns": "native",
@@ -880,12 +880,12 @@
               "mode": "metered",
               "phase": "cold",
               "planning_requests": 3,
-              "get": 52,
+              "get": 54,
               "head": 1,
               "list": 0,
               "list_prefixes": [],
-              "objects": 31,
-              "response_bytes": 1035232
+              "objects": 33,
+              "response_bytes": 1027320
             },
             {
               "source_ns": "native",
@@ -900,7 +900,7 @@
               "list": 0,
               "list_prefixes": [],
               "objects": 1,
-              "response_bytes": 61344
+              "response_bytes": 60704
             },
             {
               "source_ns": "native",
@@ -909,7 +909,7 @@
               "cut": "small",
               "mode": "direct",
               "phase": "cold",
-              "planning_ms": 23.072978000000003
+              "planning_ms": 24.458161
             },
             {
               "source_ns": "native",
@@ -918,7 +918,7 @@
               "cut": "small",
               "mode": "direct",
               "phase": "warm",
-              "planning_ms": 5.52755
+              "planning_ms": 3.7140570000000004
             },
             {
               "source_ns": "native",
@@ -933,7 +933,7 @@
               "list": 0,
               "list_prefixes": [],
               "objects": 33,
-              "response_bytes": 775375
+              "response_bytes": 774242
             },
             {
               "source_ns": "native",
@@ -948,7 +948,7 @@
               "list": 0,
               "list_prefixes": [],
               "objects": 1,
-              "response_bytes": 61344
+              "response_bytes": 60704
             },
             {
               "source_ns": "native",
@@ -957,7 +957,7 @@
               "cut": "small",
               "mode": "direct",
               "phase": "cold",
-              "planning_ms": 13.432132
+              "planning_ms": 17.393165
             },
             {
               "source_ns": "native",
@@ -966,7 +966,7 @@
               "cut": "small",
               "mode": "direct",
               "phase": "warm",
-              "planning_ms": 3.76753
+              "planning_ms": 5.55431
             },
             {
               "source_ns": "native",
@@ -981,7 +981,7 @@
               "list": 0,
               "list_prefixes": [],
               "objects": 33,
-              "response_bytes": 528373
+              "response_bytes": 528232
             },
             {
               "source_ns": "native",
@@ -996,7 +996,7 @@
               "list": 0,
               "list_prefixes": [],
               "objects": 1,
-              "response_bytes": 61792
+              "response_bytes": 61728
             },
             {
               "source_ns": "native",
@@ -1005,7 +1005,7 @@
               "cut": "large",
               "mode": "direct",
               "phase": "cold",
-              "planning_ms": 25.320874
+              "planning_ms": 24.531981000000002
             },
             {
               "source_ns": "native",
@@ -1014,12 +1014,60 @@
               "cut": "large",
               "mode": "direct",
               "phase": "warm",
-              "planning_ms": 4.079402
+              "planning_ms": 6.912697
             },
             {
               "source_ns": "native",
               "trace_id": "generated-trace-4468",
               "run_id": "generated-run-4468",
+              "cut": "large",
+              "mode": "metered",
+              "phase": "cold",
+              "planning_requests": 3,
+              "get": 46,
+              "head": 1,
+              "list": 0,
+              "list_prefixes": [],
+              "objects": 33,
+              "response_bytes": 834730
+            },
+            {
+              "source_ns": "native",
+              "trace_id": "generated-trace-4468",
+              "run_id": "generated-run-4468",
+              "cut": "large",
+              "mode": "metered",
+              "phase": "warm",
+              "planning_requests": 0,
+              "get": 2,
+              "head": 0,
+              "list": 0,
+              "list_prefixes": [],
+              "objects": 1,
+              "response_bytes": 61728
+            },
+            {
+              "source_ns": "native",
+              "trace_id": "generated-trace-4797",
+              "run_id": "generated-run-4797",
+              "cut": "large",
+              "mode": "direct",
+              "phase": "cold",
+              "planning_ms": 18.02301
+            },
+            {
+              "source_ns": "native",
+              "trace_id": "generated-trace-4797",
+              "run_id": "generated-run-4797",
+              "cut": "large",
+              "mode": "direct",
+              "phase": "warm",
+              "planning_ms": 4.106904
+            },
+            {
+              "source_ns": "native",
+              "trace_id": "generated-trace-4797",
+              "run_id": "generated-run-4797",
               "cut": "large",
               "mode": "metered",
               "phase": "cold",
@@ -1029,55 +1077,7 @@
               "list": 0,
               "list_prefixes": [],
               "objects": 31,
-              "response_bytes": 841194
-            },
-            {
-              "source_ns": "native",
-              "trace_id": "generated-trace-4468",
-              "run_id": "generated-run-4468",
-              "cut": "large",
-              "mode": "metered",
-              "phase": "warm",
-              "planning_requests": 0,
-              "get": 2,
-              "head": 0,
-              "list": 0,
-              "list_prefixes": [],
-              "objects": 1,
-              "response_bytes": 61792
-            },
-            {
-              "source_ns": "native",
-              "trace_id": "generated-trace-4797",
-              "run_id": "generated-run-4797",
-              "cut": "large",
-              "mode": "direct",
-              "phase": "cold",
-              "planning_ms": 18.153762
-            },
-            {
-              "source_ns": "native",
-              "trace_id": "generated-trace-4797",
-              "run_id": "generated-run-4797",
-              "cut": "large",
-              "mode": "direct",
-              "phase": "warm",
-              "planning_ms": 6.070830999999999
-            },
-            {
-              "source_ns": "native",
-              "trace_id": "generated-trace-4797",
-              "run_id": "generated-run-4797",
-              "cut": "large",
-              "mode": "metered",
-              "phase": "cold",
-              "planning_requests": 3,
-              "get": 42,
-              "head": 1,
-              "list": 0,
-              "list_prefixes": [],
-              "objects": 29,
-              "response_bytes": 767488
+              "response_bytes": 759424
             },
             {
               "source_ns": "native",
@@ -1092,7 +1092,7 @@
               "list": 0,
               "list_prefixes": [],
               "objects": 1,
-              "response_bytes": 58256
+              "response_bytes": 57424
             },
             {
               "source_ns": "native",
@@ -1101,7 +1101,7 @@
               "cut": "small",
               "mode": "direct",
               "phase": "cold",
-              "planning_ms": 20.478192999999997
+              "planning_ms": 12.671695999999999
             },
             {
               "source_ns": "native",
@@ -1110,7 +1110,7 @@
               "cut": "small",
               "mode": "direct",
               "phase": "warm",
-              "planning_ms": 4.96859
+              "planning_ms": 6.035383
             },
             {
               "source_ns": "native",
@@ -1125,7 +1125,7 @@
               "list": 0,
               "list_prefixes": [],
               "objects": 31,
-              "response_bytes": 507095
+              "response_bytes": 505418
             },
             {
               "source_ns": "native",
@@ -1140,7 +1140,7 @@
               "list": 0,
               "list_prefixes": [],
               "objects": 1,
-              "response_bytes": 58256
+              "response_bytes": 57424
             },
             {
               "source_ns": "native",
@@ -1149,7 +1149,7 @@
               "cut": "small",
               "mode": "direct",
               "phase": "cold",
-              "planning_ms": 17.40943
+              "planning_ms": 17.853468
             },
             {
               "source_ns": "native",
@@ -1158,7 +1158,7 @@
               "cut": "small",
               "mode": "direct",
               "phase": "warm",
-              "planning_ms": 5.601
+              "planning_ms": 6.077112
             },
             {
               "source_ns": "native",
@@ -1173,7 +1173,7 @@
               "list": 0,
               "list_prefixes": [],
               "objects": 31,
-              "response_bytes": 509785
+              "response_bytes": 503628
             },
             {
               "source_ns": "native",
@@ -1188,7 +1188,7 @@
               "list": 0,
               "list_prefixes": [],
               "objects": 1,
-              "response_bytes": 59600
+              "response_bytes": 56528
             },
             {
               "source_ns": "native",
@@ -1197,7 +1197,7 @@
               "cut": "large",
               "mode": "direct",
               "phase": "cold",
-              "planning_ms": 27.256818
+              "planning_ms": 20.891383
             },
             {
               "source_ns": "native",
@@ -1206,7 +1206,7 @@
               "cut": "large",
               "mode": "direct",
               "phase": "warm",
-              "planning_ms": 6.765871
+              "planning_ms": 6.070639
             },
             {
               "source_ns": "native",
@@ -1216,12 +1216,12 @@
               "mode": "metered",
               "phase": "cold",
               "planning_requests": 3,
-              "get": 42,
+              "get": 44,
               "head": 1,
               "list": 0,
               "list_prefixes": [],
-              "objects": 29,
-              "response_bytes": 770178
+              "objects": 31,
+              "response_bytes": 757714
             },
             {
               "source_ns": "native",
@@ -1236,7 +1236,7 @@
               "list": 0,
               "list_prefixes": [],
               "objects": 1,
-              "response_bytes": 59600
+              "response_bytes": 56528
             },
             {
               "source_ns": "native",
@@ -1245,7 +1245,7 @@
               "cut": "large",
               "mode": "direct",
               "phase": "cold",
-              "planning_ms": 20.905454
+              "planning_ms": 17.091321999999998
             },
             {
               "source_ns": "native",
@@ -1254,7 +1254,7 @@
               "cut": "large",
               "mode": "direct",
               "phase": "warm",
-              "planning_ms": 6.861923
+              "planning_ms": 6.672973
             },
             {
               "source_ns": "native",
@@ -1264,12 +1264,12 @@
               "mode": "metered",
               "phase": "cold",
               "planning_requests": 3,
-              "get": 42,
+              "get": 44,
               "head": 1,
               "list": 0,
               "list_prefixes": [],
-              "objects": 29,
-              "response_bytes": 771264
+              "objects": 31,
+              "response_bytes": 764272
             },
             {
               "source_ns": "native",
@@ -1284,7 +1284,7 @@
               "list": 0,
               "list_prefixes": [],
               "objects": 1,
-              "response_bytes": 61792
+              "response_bytes": 61344
             },
             {
               "source_ns": "native",
@@ -1293,7 +1293,7 @@
               "cut": "small",
               "mode": "direct",
               "phase": "cold",
-              "planning_ms": 24.505306
+              "planning_ms": 22.489486
             },
             {
               "source_ns": "native",
@@ -1302,7 +1302,7 @@
               "cut": "small",
               "mode": "direct",
               "phase": "warm",
-              "planning_ms": 3.465367
+              "planning_ms": 6.441892999999999
             },
             {
               "source_ns": "native",
@@ -1317,7 +1317,7 @@
               "list": 0,
               "list_prefixes": [],
               "objects": 31,
-              "response_bytes": 511079
+              "response_bytes": 510170
             },
             {
               "source_ns": "native",
@@ -1332,7 +1332,7 @@
               "list": 0,
               "list_prefixes": [],
               "objects": 1,
-              "response_bytes": 61792
+              "response_bytes": 61344
             },
             {
               "source_ns": "native",
@@ -1341,7 +1341,7 @@
               "cut": "small",
               "mode": "direct",
               "phase": "cold",
-              "planning_ms": 25.179726
+              "planning_ms": 22.567021999999998
             },
             {
               "source_ns": "native",
@@ -1350,7 +1350,7 @@
               "cut": "small",
               "mode": "direct",
               "phase": "warm",
-              "planning_ms": 5.188717
+              "planning_ms": 5.183075
             },
             {
               "source_ns": "native",
@@ -1365,7 +1365,7 @@
               "list": 0,
               "list_prefixes": [],
               "objects": 31,
-              "response_bytes": 511209
+              "response_bytes": 522460
             },
             {
               "source_ns": "native",
@@ -1380,7 +1380,7 @@
               "list": 0,
               "list_prefixes": [],
               "objects": 1,
-              "response_bytes": 61856
+              "response_bytes": 67488
             },
             {
               "source_ns": "native",
@@ -1389,7 +1389,7 @@
               "cut": "large",
               "mode": "direct",
               "phase": "cold",
-              "planning_ms": 32.428413000000006
+              "planning_ms": 23.644287
             },
             {
               "source_ns": "native",
@@ -1398,7 +1398,7 @@
               "cut": "large",
               "mode": "direct",
               "phase": "warm",
-              "planning_ms": 6.498012
+              "planning_ms": 7.173703
             },
             {
               "source_ns": "native",
@@ -1408,12 +1408,12 @@
               "mode": "metered",
               "phase": "cold",
               "planning_requests": 3,
-              "get": 42,
+              "get": 44,
               "head": 1,
               "list": 0,
               "list_prefixes": [],
-              "objects": 29,
-              "response_bytes": 772802
+              "objects": 31,
+              "response_bytes": 777458
             },
             {
               "source_ns": "native",
@@ -1428,7 +1428,7 @@
               "list": 0,
               "list_prefixes": [],
               "objects": 1,
-              "response_bytes": 61856
+              "response_bytes": 67488
             },
             {
               "source_ns": "native",
@@ -1437,7 +1437,7 @@
               "cut": "large",
               "mode": "direct",
               "phase": "cold",
-              "planning_ms": 28.620606
+              "planning_ms": 26.531976
             },
             {
               "source_ns": "native",
@@ -1446,7 +1446,7 @@
               "cut": "large",
               "mode": "direct",
               "phase": "warm",
-              "planning_ms": 4.1508769999999995
+              "planning_ms": 4.433743000000001
             },
             {
               "source_ns": "native",
@@ -1456,12 +1456,12 @@
               "mode": "metered",
               "phase": "cold",
               "planning_requests": 3,
-              "get": 42,
+              "get": 44,
               "head": 1,
               "list": 0,
               "list_prefixes": [],
-              "objects": 29,
-              "response_bytes": 778928
+              "objects": 31,
+              "response_bytes": 770992
             },
             {
               "source_ns": "native",
@@ -1476,7 +1476,7 @@
               "list": 0,
               "list_prefixes": [],
               "objects": 1,
-              "response_bytes": 64544
+              "response_bytes": 63584
             },
             {
               "source_ns": "native",
@@ -1485,7 +1485,7 @@
               "cut": "small",
               "mode": "direct",
               "phase": "cold",
-              "planning_ms": 23.170443
+              "planning_ms": 16.735706999999998
             },
             {
               "source_ns": "native",
@@ -1494,7 +1494,7 @@
               "cut": "small",
               "mode": "direct",
               "phase": "warm",
-              "planning_ms": 5.243321
+              "planning_ms": 5.089077
             },
             {
               "source_ns": "native",
@@ -1509,7 +1509,7 @@
               "list": 0,
               "list_prefixes": [],
               "objects": 31,
-              "response_bytes": 524671
+              "response_bytes": 522690
             },
             {
               "source_ns": "native",
@@ -1524,7 +1524,7 @@
               "list": 0,
               "list_prefixes": [],
               "objects": 1,
-              "response_bytes": 64544
+              "response_bytes": 63584
             },
             {
               "source_ns": "native",
@@ -1533,7 +1533,7 @@
               "cut": "small",
               "mode": "direct",
               "phase": "cold",
-              "planning_ms": 19.493976
+              "planning_ms": 15.002899
             },
             {
               "source_ns": "native",
@@ -1542,7 +1542,7 @@
               "cut": "small",
               "mode": "direct",
               "phase": "warm",
-              "planning_ms": 3.742683
+              "planning_ms": 3.603027
             },
             {
               "source_ns": "native",
@@ -1557,7 +1557,7 @@
               "list": 0,
               "list_prefixes": [],
               "objects": 31,
-              "response_bytes": 519681
+              "response_bytes": 520516
             },
             {
               "source_ns": "native",
@@ -1572,7 +1572,7 @@
               "list": 0,
               "list_prefixes": [],
               "objects": 1,
-              "response_bytes": 62048
+              "response_bytes": 62496
             },
             {
               "source_ns": "native",
@@ -1581,7 +1581,7 @@
               "cut": "large",
               "mode": "direct",
               "phase": "cold",
-              "planning_ms": 17.280124
+              "planning_ms": 25.22183
             },
             {
               "source_ns": "native",
@@ -1590,7 +1590,7 @@
               "cut": "large",
               "mode": "direct",
               "phase": "warm",
-              "planning_ms": 6.257745
+              "planning_ms": 6.398532
             },
             {
               "source_ns": "native",
@@ -1600,12 +1600,12 @@
               "mode": "metered",
               "phase": "cold",
               "planning_requests": 3,
-              "get": 42,
+              "get": 44,
               "head": 1,
               "list": 0,
               "list_prefixes": [],
-              "objects": 29,
-              "response_bytes": 773938
+              "objects": 31,
+              "response_bytes": 768818
             },
             {
               "source_ns": "native",
@@ -1620,7 +1620,7 @@
               "list": 0,
               "list_prefixes": [],
               "objects": 1,
-              "response_bytes": 62048
+              "response_bytes": 62496
             },
             {
               "source_ns": "native",
@@ -1629,7 +1629,7 @@
               "cut": "large",
               "mode": "direct",
               "phase": "cold",
-              "planning_ms": 30.524158999999997
+              "planning_ms": 34.873864999999995
             },
             {
               "source_ns": "native",
@@ -1638,7 +1638,7 @@
               "cut": "large",
               "mode": "direct",
               "phase": "warm",
-              "planning_ms": 6.5383890000000005
+              "planning_ms": 4.040978
             },
             {
               "source_ns": "native",
@@ -1648,12 +1648,12 @@
               "mode": "metered",
               "phase": "cold",
               "planning_requests": 3,
-              "get": 42,
+              "get": 44,
               "head": 1,
               "list": 0,
               "list_prefixes": [],
-              "objects": 29,
-              "response_bytes": 769816
+              "objects": 31,
+              "response_bytes": 764952
             },
             {
               "source_ns": "native",
@@ -1668,7 +1668,7 @@
               "list": 0,
               "list_prefixes": [],
               "objects": 1,
-              "response_bytes": 58320
+              "response_bytes": 58960
             },
             {
               "source_ns": "native",
@@ -1677,7 +1677,7 @@
               "cut": "small",
               "mode": "direct",
               "phase": "cold",
-              "planning_ms": 22.737522
+              "planning_ms": 20.027072999999998
             },
             {
               "source_ns": "native",
@@ -1686,7 +1686,7 @@
               "cut": "small",
               "mode": "direct",
               "phase": "warm",
-              "planning_ms": 6.0912500000000005
+              "planning_ms": 5.042178
             },
             {
               "source_ns": "native",
@@ -1701,7 +1701,7 @@
               "list": 0,
               "list_prefixes": [],
               "objects": 31,
-              "response_bytes": 515439
+              "response_bytes": 516658
             },
             {
               "source_ns": "native",
@@ -1716,7 +1716,7 @@
               "list": 0,
               "list_prefixes": [],
               "objects": 1,
-              "response_bytes": 58320
+              "response_bytes": 58960
             },
             {
               "source_ns": "native",
@@ -1725,7 +1725,7 @@
               "cut": "small",
               "mode": "direct",
               "phase": "cold",
-              "planning_ms": 20.92409
+              "planning_ms": 21.194929000000002
             },
             {
               "source_ns": "native",
@@ -1734,7 +1734,7 @@
               "cut": "small",
               "mode": "direct",
               "phase": "warm",
-              "planning_ms": 3.7761169999999997
+              "planning_ms": 5.811267
             },
             {
               "source_ns": "native",
@@ -1749,7 +1749,7 @@
               "list": 0,
               "list_prefixes": [],
               "objects": 31,
-              "response_bytes": 513223
+              "response_bytes": 516770
             },
             {
               "source_ns": "native",
@@ -1764,7 +1764,7 @@
               "list": 0,
               "list_prefixes": [],
               "objects": 1,
-              "response_bytes": 59536
+              "response_bytes": 61264
             },
             {
               "source_ns": "native",
@@ -1773,7 +1773,7 @@
               "cut": "large",
               "mode": "direct",
               "phase": "cold",
-              "planning_ms": 21.416826
+              "planning_ms": 23.7616
             },
             {
               "source_ns": "native",
@@ -1782,7 +1782,7 @@
               "cut": "large",
               "mode": "direct",
               "phase": "warm",
-              "planning_ms": 4.500832
+              "planning_ms": 4.185673
             },
             {
               "source_ns": "native",
@@ -1792,12 +1792,12 @@
               "mode": "metered",
               "phase": "cold",
               "planning_requests": 3,
-              "get": 52,
+              "get": 54,
               "head": 1,
               "list": 0,
               "list_prefixes": [],
-              "objects": 31,
-              "response_bytes": 1036944
+              "objects": 33,
+              "response_bytes": 1034112
             },
             {
               "source_ns": "native",
@@ -1812,7 +1812,7 @@
               "list": 0,
               "list_prefixes": [],
               "objects": 1,
-              "response_bytes": 59536
+              "response_bytes": 61264
             },
             {
               "source_ns": "native",
@@ -1821,7 +1821,7 @@
               "cut": "large",
               "mode": "direct",
               "phase": "cold",
-              "planning_ms": 23.007865
+              "planning_ms": 22.325975
             },
             {
               "source_ns": "native",
@@ -1830,7 +1830,7 @@
               "cut": "large",
               "mode": "direct",
               "phase": "warm",
-              "planning_ms": 6.950461
+              "planning_ms": 7.162691
             },
             {
               "source_ns": "native",
@@ -1840,12 +1840,12 @@
               "mode": "metered",
               "phase": "cold",
               "planning_requests": 3,
-              "get": 52,
+              "get": 54,
               "head": 1,
               "list": 0,
               "list_prefixes": [],
-              "objects": 31,
-              "response_bytes": 1036786
+              "objects": 33,
+              "response_bytes": 1026986
             },
             {
               "source_ns": "native",
@@ -1860,7 +1860,7 @@
               "list": 0,
               "list_prefixes": [],
               "objects": 1,
-              "response_bytes": 60560
+              "response_bytes": 58704
             },
             {
               "source_ns": "native",
@@ -1869,7 +1869,7 @@
               "cut": "small",
               "mode": "direct",
               "phase": "cold",
-              "planning_ms": 17.311003
+              "planning_ms": 19.916964
             },
             {
               "source_ns": "native",
@@ -1878,7 +1878,7 @@
               "cut": "small",
               "mode": "direct",
               "phase": "warm",
-              "planning_ms": 3.7779100000000003
+              "planning_ms": 5.621297
             },
             {
               "source_ns": "native",
@@ -1893,7 +1893,7 @@
               "list": 0,
               "list_prefixes": [],
               "objects": 33,
-              "response_bytes": 777153
+              "response_bytes": 773268
             },
             {
               "source_ns": "native",
@@ -1908,7 +1908,7 @@
               "list": 0,
               "list_prefixes": [],
               "objects": 1,
-              "response_bytes": 60560
+              "response_bytes": 58704
             },
             {
               "source_ns": "native",
@@ -1917,7 +1917,7 @@
               "cut": "small",
               "mode": "direct",
               "phase": "cold",
-              "planning_ms": 20.48697
+              "planning_ms": 12.962758
             },
             {
               "source_ns": "native",
@@ -1926,7 +1926,7 @@
               "cut": "small",
               "mode": "direct",
               "phase": "warm",
-              "planning_ms": 5.823652
+              "planning_ms": 3.541821
             },
             {
               "source_ns": "native",
@@ -1941,7 +1941,7 @@
               "list": 0,
               "list_prefixes": [],
               "objects": 33,
-              "response_bytes": 890303
+              "response_bytes": 890306
             },
             {
               "source_ns": "native",
@@ -1965,7 +1965,7 @@
               "cut": "large",
               "mode": "direct",
               "phase": "cold",
-              "planning_ms": 17.303839
+              "planning_ms": 23.880846000000002
             },
             {
               "source_ns": "native",
@@ -1974,7 +1974,7 @@
               "cut": "large",
               "mode": "direct",
               "phase": "warm",
-              "planning_ms": 4.388678
+              "planning_ms": 4.3688
             },
             {
               "source_ns": "native",
@@ -1984,12 +1984,12 @@
               "mode": "metered",
               "phase": "cold",
               "planning_requests": 3,
-              "get": 52,
+              "get": 54,
               "head": 1,
               "list": 0,
               "list_prefixes": [],
-              "objects": 31,
-              "response_bytes": 1037328
+              "objects": 33,
+              "response_bytes": 1031328
             },
             {
               "source_ns": "native",
@@ -2013,7 +2013,7 @@
               "cut": "large",
               "mode": "direct",
               "phase": "cold",
-              "planning_ms": 32.043752000000005
+              "planning_ms": 33.360304
             },
             {
               "source_ns": "native",
@@ -2022,7 +2022,7 @@
               "cut": "large",
               "mode": "direct",
               "phase": "warm",
-              "planning_ms": 7.2299310000000006
+              "planning_ms": 4.550193999999999
             },
             {
               "source_ns": "native",
@@ -2032,12 +2032,12 @@
               "mode": "metered",
               "phase": "cold",
               "planning_requests": 3,
-              "get": 52,
+              "get": 54,
               "head": 1,
               "list": 0,
               "list_prefixes": [],
-              "objects": 31,
-              "response_bytes": 1039650
+              "objects": 33,
+              "response_bytes": 1029466
             },
             {
               "source_ns": "native",
@@ -2052,7 +2052,7 @@
               "list": 0,
               "list_prefixes": [],
               "objects": 1,
-              "response_bytes": 62752
+              "response_bytes": 60832
             },
             {
               "source_ns": "native",
@@ -2061,7 +2061,7 @@
               "cut": "small",
               "mode": "direct",
               "phase": "cold",
-              "planning_ms": 12.349397
+              "planning_ms": 15.500043
             },
             {
               "source_ns": "native",
@@ -2070,7 +2070,7 @@
               "cut": "small",
               "mode": "direct",
               "phase": "warm",
-              "planning_ms": 3.454315
+              "planning_ms": 5.701438
             },
             {
               "source_ns": "native",
@@ -2085,7 +2085,7 @@
               "list": 0,
               "list_prefixes": [],
               "objects": 33,
-              "response_bytes": 891729
+              "response_bytes": 887892
             },
             {
               "source_ns": "native",
@@ -2100,7 +2100,7 @@
               "list": 0,
               "list_prefixes": [],
               "objects": 1,
-              "response_bytes": 62752
+              "response_bytes": 60832
             },
             {
               "source_ns": "native",
@@ -2109,7 +2109,7 @@
               "cut": "small",
               "mode": "direct",
               "phase": "cold",
-              "planning_ms": 21.702618
+              "planning_ms": 12.856867
             },
             {
               "source_ns": "native",
@@ -2118,7 +2118,7 @@
               "cut": "small",
               "mode": "direct",
               "phase": "warm",
-              "planning_ms": 3.636381
+              "planning_ms": 4.807322999999999
             },
             {
               "source_ns": "native",
@@ -2133,7 +2133,7 @@
               "list": 0,
               "list_prefixes": [],
               "objects": 33,
-              "response_bytes": 591177
+              "response_bytes": 591586
             },
             {
               "source_ns": "native",
@@ -2148,7 +2148,7 @@
               "list": 0,
               "list_prefixes": [],
               "objects": 1,
-              "response_bytes": 59344
+              "response_bytes": 59728
             },
             {
               "source_ns": "native",
@@ -2157,7 +2157,7 @@
               "cut": "large",
               "mode": "direct",
               "phase": "cold",
-              "planning_ms": 22.586105
+              "planning_ms": 29.004067000000003
             },
             {
               "source_ns": "native",
@@ -2166,7 +2166,7 @@
               "cut": "large",
               "mode": "direct",
               "phase": "warm",
-              "planning_ms": 6.310176
+              "planning_ms": 4.291073
             },
             {
               "source_ns": "native",
@@ -2176,12 +2176,12 @@
               "mode": "metered",
               "phase": "cold",
               "planning_requests": 3,
-              "get": 52,
+              "get": 54,
               "head": 1,
               "list": 0,
               "list_prefixes": [],
-              "objects": 31,
-              "response_bytes": 1036098
+              "objects": 33,
+              "response_bytes": 1030368
             },
             {
               "source_ns": "native",
@@ -2196,7 +2196,7 @@
               "list": 0,
               "list_prefixes": [],
               "objects": 1,
-              "response_bytes": 59344
+              "response_bytes": 59728
             },
             {
               "source_ns": "native",
@@ -2205,7 +2205,7 @@
               "cut": "large",
               "mode": "direct",
               "phase": "cold",
-              "planning_ms": 26.793489
+              "planning_ms": 30.478385
             },
             {
               "source_ns": "native",
@@ -2214,7 +2214,7 @@
               "cut": "large",
               "mode": "direct",
               "phase": "warm",
-              "planning_ms": 7.104543
+              "planning_ms": 4.537249999999999
             },
             {
               "source_ns": "native",
@@ -2224,12 +2224,12 @@
               "mode": "metered",
               "phase": "cold",
               "planning_requests": 3,
-              "get": 52,
+              "get": 54,
               "head": 1,
               "list": 0,
               "list_prefixes": [],
-              "objects": 31,
-              "response_bytes": 1039322
+              "objects": 33,
+              "response_bytes": 1030890
             },
             {
               "source_ns": "native",
@@ -2244,7 +2244,7 @@
               "list": 0,
               "list_prefixes": [],
               "objects": 1,
-              "response_bytes": 62432
+              "response_bytes": 59728
             },
             {
               "source_ns": "native",
@@ -2253,7 +2253,7 @@
               "cut": "small",
               "mode": "direct",
               "phase": "cold",
-              "planning_ms": 13.000162
+              "planning_ms": 17.05825
             },
             {
               "source_ns": "native",
@@ -2262,7 +2262,7 @@
               "cut": "small",
               "mode": "direct",
               "phase": "warm",
-              "planning_ms": 3.474033
+              "planning_ms": 3.6857040000000003
             },
             {
               "source_ns": "native",
@@ -2277,7 +2277,7 @@
               "list": 0,
               "list_prefixes": [],
               "objects": 33,
-              "response_bytes": 582553
+              "response_bytes": 580324
             },
             {
               "source_ns": "native",
@@ -2292,7 +2292,7 @@
               "list": 0,
               "list_prefixes": [],
               "objects": 1,
-              "response_bytes": 62432
+              "response_bytes": 59728
             },
             {
               "source_ns": "native",
@@ -2301,7 +2301,7 @@
               "cut": "small",
               "mode": "direct",
               "phase": "cold",
-              "planning_ms": 23.870151
+              "planning_ms": 19.247574
             },
             {
               "source_ns": "native",
@@ -2310,7 +2310,7 @@
               "cut": "small",
               "mode": "direct",
               "phase": "warm",
-              "planning_ms": 4.910238
+              "planning_ms": 6.664757000000001
             },
             {
               "source_ns": "native",
@@ -2325,7 +2325,7 @@
               "list": 0,
               "list_prefixes": [],
               "objects": 33,
-              "response_bytes": 576345
+              "response_bytes": 576138
             },
             {
               "source_ns": "native",
@@ -2340,7 +2340,7 @@
               "list": 0,
               "list_prefixes": [],
               "objects": 1,
-              "response_bytes": 59216
+              "response_bytes": 59152
             },
             {
               "source_ns": "native",
@@ -2349,7 +2349,7 @@
               "cut": "large",
               "mode": "direct",
               "phase": "cold",
-              "planning_ms": 26.205674000000002
+              "planning_ms": 17.344713000000002
             },
             {
               "source_ns": "native",
@@ -2358,7 +2358,7 @@
               "cut": "large",
               "mode": "direct",
               "phase": "warm",
-              "planning_ms": 4.027703
+              "planning_ms": 4.460855
             },
             {
               "source_ns": "native",
@@ -2368,12 +2368,12 @@
               "mode": "metered",
               "phase": "cold",
               "planning_requests": 3,
-              "get": 52,
+              "get": 54,
               "head": 1,
               "list": 0,
               "list_prefixes": [],
-              "objects": 31,
-              "response_bytes": 1036178
+              "objects": 33,
+              "response_bytes": 1029368
             },
             {
               "source_ns": "native",
@@ -2388,7 +2388,7 @@
               "list": 0,
               "list_prefixes": [],
               "objects": 1,
-              "response_bytes": 59216
+              "response_bytes": 59152
             },
             {
               "source_ns": "native",
@@ -2397,7 +2397,7 @@
               "cut": "large",
               "mode": "direct",
               "phase": "cold",
-              "planning_ms": 17.418096000000002
+              "planning_ms": 30.630053
             },
             {
               "source_ns": "native",
@@ -2406,7 +2406,7 @@
               "cut": "large",
               "mode": "direct",
               "phase": "warm",
-              "planning_ms": 4.267198
+              "planning_ms": 5.889777
             },
             {
               "source_ns": "native",
@@ -2416,12 +2416,12 @@
               "mode": "metered",
               "phase": "cold",
               "planning_requests": 3,
-              "get": 52,
+              "get": 54,
               "head": 1,
               "list": 0,
               "list_prefixes": [],
-              "objects": 31,
-              "response_bytes": 1034640
+              "objects": 33,
+              "response_bytes": 1030266
             },
             {
               "source_ns": "native",
@@ -2436,7 +2436,7 @@
               "list": 0,
               "list_prefixes": [],
               "objects": 1,
-              "response_bytes": 58448
+              "response_bytes": 59600
             },
             {
               "source_ns": "native",
@@ -2445,7 +2445,7 @@
               "cut": "small",
               "mode": "direct",
               "phase": "cold",
-              "planning_ms": 18.025629000000002
+              "planning_ms": 16.707915
             },
             {
               "source_ns": "native",
@@ -2454,7 +2454,7 @@
               "cut": "small",
               "mode": "direct",
               "phase": "warm",
-              "planning_ms": 5.60117
+              "planning_ms": 3.753883
             },
             {
               "source_ns": "native",
@@ -2469,7 +2469,7 @@
               "list": 0,
               "list_prefixes": [],
               "objects": 33,
-              "response_bytes": 574807
+              "response_bytes": 577036
             },
             {
               "source_ns": "native",
@@ -2484,7 +2484,7 @@
               "list": 0,
               "list_prefixes": [],
               "objects": 1,
-              "response_bytes": 58448
+              "response_bytes": 59600
             },
             {
               "source_ns": "native",
@@ -2493,7 +2493,7 @@
               "cut": "small",
               "mode": "direct",
               "phase": "cold",
-              "planning_ms": 25.949267000000003
+              "planning_ms": 25.533762000000003
             },
             {
               "source_ns": "native",
@@ -2502,7 +2502,7 @@
               "cut": "small",
               "mode": "direct",
               "phase": "warm",
-              "planning_ms": 3.539217
+              "planning_ms": 3.671717
             },
             {
               "source_ns": "native",
@@ -2517,7 +2517,7 @@
               "list": 0,
               "list_prefixes": [],
               "objects": 33,
-              "response_bytes": 574807
+              "response_bytes": 577036
             },
             {
               "source_ns": "native",
@@ -2532,7 +2532,7 @@
               "list": 0,
               "list_prefixes": [],
               "objects": 1,
-              "response_bytes": 58448
+              "response_bytes": 59600
             },
             {
               "source_ns": "native",
@@ -2541,7 +2541,7 @@
               "cut": "large",
               "mode": "direct",
               "phase": "cold",
-              "planning_ms": 25.649488
+              "planning_ms": 33.087356
             },
             {
               "source_ns": "native",
@@ -2550,7 +2550,7 @@
               "cut": "large",
               "mode": "direct",
               "phase": "warm",
-              "planning_ms": 4.448131999999999
+              "planning_ms": 7.353695
             },
             {
               "source_ns": "native",
@@ -2560,12 +2560,12 @@
               "mode": "metered",
               "phase": "cold",
               "planning_requests": 3,
-              "get": 52,
+              "get": 54,
               "head": 1,
               "list": 0,
               "list_prefixes": [],
-              "objects": 31,
-              "response_bytes": 1034640
+              "objects": 33,
+              "response_bytes": 1030266
             },
             {
               "source_ns": "native",
@@ -2580,7 +2580,7 @@
               "list": 0,
               "list_prefixes": [],
               "objects": 1,
-              "response_bytes": 58448
+              "response_bytes": 59600
             }
           ],
           "summary": {
@@ -2588,19 +2588,19 @@
               "planning_ms": {
                 "small": {
                   "n": 21,
-                  "p50": 20.924,
-                  "p95": 25.18,
-                  "p99": 25.949,
-                  "max": 25.949
+                  "p50": 17.853,
+                  "p95": 24.458,
+                  "p99": 25.534,
+                  "max": 25.534
                 },
                 "large": {
                   "n": 21,
-                  "p50": 25.322,
-                  "p95": 32.044,
-                  "p99": 32.428,
-                  "max": 32.428
+                  "p50": 24.596,
+                  "p95": 33.36,
+                  "p99": 34.874,
+                  "max": 34.874
                 },
-                "large_to_small_p95": 1.273,
+                "large_to_small_p95": 1.364,
                 "within_2x": true
               },
               "planning_requests": {
@@ -2631,12 +2631,12 @@
                 },
                 "large": {
                   "n": 21,
-                  "p50": 52,
-                  "p95": 52,
-                  "p99": 52,
-                  "max": 52
+                  "p50": 54,
+                  "p95": 54,
+                  "p99": 54,
+                  "max": 54
                 },
-                "large_to_small_p95": 0.981
+                "large_to_small_p95": 1.019
               },
               "head": {
                 "small": {
@@ -2682,48 +2682,48 @@
                 },
                 "large": {
                   "n": 21,
-                  "p50": 31,
-                  "p95": 31,
-                  "p99": 31,
-                  "max": 31
+                  "p50": 33,
+                  "p95": 33,
+                  "p99": 33,
+                  "max": 33
                 },
-                "large_to_small_p95": 0.939
+                "large_to_small_p95": 1.0
               },
               "response_bytes": {
                 "small": {
                   "n": 21,
-                  "p50": 524671,
-                  "p95": 890303,
-                  "p99": 891729,
-                  "max": 891729
+                  "p50": 522690,
+                  "p95": 887892,
+                  "p99": 890306,
+                  "max": 890306
                 },
                 "large": {
                   "n": 21,
-                  "p50": 1034362,
-                  "p95": 1039322,
-                  "p99": 1039650,
-                  "max": 1039650
+                  "p50": 1027320,
+                  "p95": 1031328,
+                  "p99": 1034112,
+                  "max": 1034112
                 },
-                "large_to_small_p95": 1.167
+                "large_to_small_p95": 1.162
               }
             },
             "warm": {
               "planning_ms": {
                 "small": {
                   "n": 21,
-                  "p50": 4.91,
-                  "p95": 5.824,
-                  "p99": 6.091,
-                  "max": 6.091
+                  "p50": 5.069,
+                  "p95": 6.442,
+                  "p99": 6.665,
+                  "max": 6.665
                 },
                 "large": {
                   "n": 21,
-                  "p50": 6.071,
-                  "p95": 7.105,
-                  "p99": 7.23,
-                  "max": 7.23
+                  "p50": 4.537,
+                  "p95": 7.174,
+                  "p99": 7.354,
+                  "max": 7.354
                 },
-                "large_to_small_p95": 1.22,
+                "large_to_small_p95": 1.114,
                 "within_2x": true
               },
               "planning_requests": {
@@ -2815,17 +2815,17 @@
               "response_bytes": {
                 "small": {
                   "n": 21,
-                  "p50": 59600,
-                  "p95": 62752,
-                  "p99": 64544,
-                  "max": 64544
+                  "p50": 59728,
+                  "p95": 63584,
+                  "p99": 67488,
+                  "max": 67488
                 },
                 "large": {
                   "n": 21,
-                  "p50": 59600,
-                  "p95": 62752,
-                  "p99": 64544,
-                  "max": 64544
+                  "p50": 59728,
+                  "p95": 63584,
+                  "p99": 67488,
+                  "max": 67488
                 },
                 "large_to_small_p95": 1.0
               }
@@ -2838,39 +2838,39 @@
         "concurrent_queries": {
           "full_tree_ms": {
             "n": 24,
-            "p50": 21.897,
-            "p95": 31.337,
-            "p99": 51.87,
-            "max": 51.87
+            "p50": 22.052,
+            "p95": 28.947,
+            "p99": 48.81,
+            "max": 48.81
           },
           "single_run_ms": {
             "n": 24,
-            "p50": 23.824,
-            "p95": 34.282,
-            "p99": 34.412,
-            "max": 34.412
+            "p50": 24.356,
+            "p95": 31.354,
+            "p99": 31.669,
+            "max": 31.669
           },
           "failed_runs_ms": {
             "n": 24,
-            "p50": 24.46,
-            "p95": 28.083,
-            "p99": 30.068,
-            "max": 30.068
+            "p50": 22.646,
+            "p95": 26.862,
+            "p99": 29.313,
+            "max": 29.313
           }
         },
         "concurrent_median_targets": {
           "full_tree_ms": {
             "target_ms": 75,
-            "p50_ms": 21.897,
+            "p50_ms": 22.052,
             "within_target": true
           },
           "failed_runs_ms": {
             "target_ms": 65,
-            "p50_ms": 24.46,
+            "p50_ms": 22.646,
             "within_target": true
           }
         },
-        "ack_to_visible_p95_ms": 1357.873,
+        "ack_to_visible_p95_ms": 1360.542,
         "f1_pass": true,
         "all_events_verified": true,
         "directory": {
@@ -2879,9 +2879,9 @@
           "catalog_bytes_including_indexes": 32768
         },
         "evidence_sha256": {
-          "results.json": "09799da95621e9ab0196d826e16430d922ee9bde30675436e1811947beb66775",
-          "live-queries.json": "e822ee719bda26e0d0d83598e950d643a87e4ecb2c7b6c5353b44673177fceaa",
-          "stage-f-scale-samples.json": "2e1d06a2c52719d6459efe3d50c4d48874b0540965efafb1b0a2a9be42643946",
+          "results.json": "31b83a9994fd2c538ce82c57d2f3fd716fda92819ce573022a8f927b54ccb7cd",
+          "live-queries.json": "0b0314cde5b1f528e82f14aa2996d2d86f585469b09223d583fa5fc30fbdcb3c",
+          "stage-f-scale-samples.json": "206b5d1fb7446a925a977098f0ef46d1a3f310075283bbfa2c0bfef61e9cb55a",
           "stage-f-source.json": "8be1c9915a105cb1d2359fc65c9c8be65f705f871173a0f84b377dcb4d204a05"
         }
       },
@@ -2889,21 +2889,21 @@
       "batches": 18000,
       "visibility": {
         "n": 18000,
-        "p50": 886.912,
-        "p95": 1357.873,
-        "p99": 2784.808,
-        "max": 7956.616
+        "p50": 889.568,
+        "p95": 1360.542,
+        "p99": 2717.082,
+        "max": 8073.839
       },
-      "measurement": "/mnt/nvme0n1/agent-trace-mvp.5hdLq4hx/mvp-n-eaca3dc/runs/bench-6y80gq23/measurement"
+      "measurement": "/mnt/nvme0n1/agent-trace-mvp.5hdLq4hx/mvp-n-d57cf9f/runs/bench-xp67aoin/measurement"
     }
   },
   "latency_benchmark": {
     "corrections": 64,
     "default": "signed",
-    "rebuild_ns": 127556657,
+    "rebuild_ns": 125271222,
     "samples": 4096,
     "serialized_state_bytes": 3202,
-    "signed_ns": 950203
+    "signed_ns": 912643
   },
   "baseline": {
     "baseline-a": {
@@ -2911,31 +2911,31 @@
         "make",
         "test"
       ],
-      "log": "/mnt/nvme0n1/agent-trace-mvp.5hdLq4hx/mvp-n-eaca3dc/runs/bench-6y80gq23/baseline-a.log",
-      "utc": "2026-12-08T03:11:18.122272+00:00",
-      "elapsed_s": 99.10222553799395,
+      "log": "/mnt/nvme0n1/agent-trace-mvp.5hdLq4hx/mvp-n-d57cf9f/runs/bench-xp67aoin/baseline-a.log",
+      "utc": "2026-12-08T04:07:06.658598+00:00",
+      "elapsed_s": 8.857637594999687,
       "exit": 0,
-      "sha256": "066924ea09a44535a8463db559ebb7c11e4a8594d9c6d7759e37502b1a608b13"
+      "sha256": "d834e693d2aee08e71ca6ccd2ccc9216c02e7c6cf9ede087af1bca2d8d713bb3"
     },
     "baseline-b": {
       "command": [
         "make",
         "test-stage-b"
       ],
-      "log": "/mnt/nvme0n1/agent-trace-mvp.5hdLq4hx/mvp-n-eaca3dc/runs/bench-6y80gq23/baseline-b.log",
-      "utc": "2026-12-08T03:12:57.225494+00:00",
-      "elapsed_s": 2.903193218000524,
+      "log": "/mnt/nvme0n1/agent-trace-mvp.5hdLq4hx/mvp-n-d57cf9f/runs/bench-xp67aoin/baseline-b.log",
+      "utc": "2026-12-08T04:07:15.517218+00:00",
+      "elapsed_s": 2.8634435560015845,
       "exit": 0,
-      "sha256": "e65830c24950c914249ea32ebf1e1e860ff86910f7da0c5585734f8fb5851be4"
+      "sha256": "a7a0efa6fcfe35c454794ca73d0bad0646e75c3a0da117bef4f4bb1b44e8e1c6"
     },
     "baseline-c": {
       "command": [
         "make",
         "test-stage-c"
       ],
-      "log": "/mnt/nvme0n1/agent-trace-mvp.5hdLq4hx/mvp-n-eaca3dc/runs/bench-6y80gq23/baseline-c.log",
-      "utc": "2026-12-08T03:13:00.129330+00:00",
-      "elapsed_s": 139.29361216600228,
+      "log": "/mnt/nvme0n1/agent-trace-mvp.5hdLq4hx/mvp-n-d57cf9f/runs/bench-xp67aoin/baseline-c.log",
+      "utc": "2026-12-08T04:07:18.381517+00:00",
+      "elapsed_s": 138.4063631129975,
       "exit": 0,
       "sha256": "921b6177f7dd716febc4b06de6e533e19a791efc6da8855a083e818ead48946b"
     },
@@ -2944,11 +2944,11 @@
         "make",
         "test-stage-f"
       ],
-      "log": "/mnt/nvme0n1/agent-trace-mvp.5hdLq4hx/mvp-n-eaca3dc/runs/bench-6y80gq23/baseline-f.log",
-      "utc": "2026-12-08T03:15:19.423966+00:00",
-      "elapsed_s": 11.579179881999153,
+      "log": "/mnt/nvme0n1/agent-trace-mvp.5hdLq4hx/mvp-n-d57cf9f/runs/bench-xp67aoin/baseline-f.log",
+      "utc": "2026-12-08T04:09:36.788506+00:00",
+      "elapsed_s": 11.494695287001377,
       "exit": 0,
-      "sha256": "0ce2b63d4201d36afcf9d42e119e743f83414b87ce757594fa127eb72a63b371"
+      "sha256": "3ab813cbcd016a3807b46e972a09db44f66edba72af1b5ad260a670860446637"
     }
   },
   "manifest": {
@@ -2960,7 +2960,7 @@
     "history_multiplier_min": 10,
     "page_byte_ratio_p95_max": 2
   },
-  "raw_directory": "/mnt/nvme0n1/agent-trace-mvp.5hdLq4hx/mvp-n-eaca3dc/runs/bench-6y80gq23",
+  "raw_directory": "/mnt/nvme0n1/agent-trace-mvp.5hdLq4hx/mvp-n-d57cf9f/runs/bench-xp67aoin",
   "stage_g_command": [
     "make",
     "bench-stage-g"
