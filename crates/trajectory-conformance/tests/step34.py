@@ -4,7 +4,7 @@ import os
 import subprocess
 from unittest.mock import patch
 from scoped_stack import OPERATOR,batch,event,scoped_stack,rejects
-from stage_b import BIN, ROOT
+from stage_b import BIN, ROOT, sql_admin
 
 
 def smoke():
@@ -32,13 +32,20 @@ def smoke():
         for label,expected in [(pinned,10),("LIVE",6)]:
             assert s.sql(f"AT RELEASE '{label}' SELECT cost_units FROM runs")==[{"cost_units":expected}]
         assert "arrow_arena" in (s.path/"trajectory-query").read_text()
-        assert "Published" in s.project()
+        assert s.project().strip() == "Published R1"
+        generation = "SELECT generation FROM release_head"
+        first_generation = int(sql_admin(s.env[0]["DATABASE_URL"], generation))
         s.send(0,batch("evict",[event("background",trace="other")]))
         assert len(s.sql("AT RELEASE 'LIVE' SELECT run_id FROM runs"))==2
         tenant, project = s.scopes[0].split("/")
         assert s.sql("AT RELEASE 'LIVE' SELECT DISTINCT tenant_id,project_id FROM runs") == [
             {"tenant_id":tenant, "project_id":project}]
         assert cli("run","trace","active","--release",pinned)["node"]["revision"]==run["node"]["revision"]
+        assert s.project().strip() == "Published R2"
+        next_generation = int(sql_admin(s.env[0]["DATABASE_URL"], generation))
+        assert next_generation > first_generation
+        assert s.sql("AT RELEASE 'R2' SELECT cost_units FROM runs WHERE run_id='active'") == [{"cost_units":6}]
+        assert s.api("cost", {**args, "release": first["release"]})["cost"]["cost_units"] == 10
         s.restart_query()
         assert cli("run","trace","active","--release",pinned)["node"]["revision"]==run["node"]["revision"]
         assert s.sql("AT RELEASE 'R1' SELECT cost_units FROM runs")==[{"cost_units":6}]
@@ -47,7 +54,7 @@ def smoke():
         s.write_policy()
         rejects(s.api,"cost",{**args,"release":first["release"]})
         return {"check":"E23","held_pin_cost":10,"corrected_cost":6,"recovered_after_seal":True,
-                "held_arrow_view_test":ownership}
+                "held_arrow_view_test":ownership,"writer_generations":[first_generation,next_generation]}
 
 if __name__=="__main__":
     print(json.dumps(smoke(),sort_keys=True))

@@ -121,6 +121,8 @@ Stage N can reuse local PostgreSQL and MinIO with `MVP_SERVICES=existing`. Set `
 
 Stage N records Cargo’s effective profile for each service binary and for the Lance storage and indexing crates. To qualify optimized services in the existing debug target directory, export `CARGO_PROFILE_DEV_OPT_LEVEL=2` before building the services and preparing the capture worker. Keep the same setting for `make smoke-mvp` and `make bench-mvp-local`. The report includes the optimization level, debug assertions and artifact hashes for comparing runs.
 
+The scored E23 comparison uses Valgrind DHAT on Linux (`apt-get install valgrind` on Ubuntu). It runs the same Flight gateway and trace corrections in separate heap and copy passes. Its report gives allocation calls and requested bytes, intercepted copy calls and bytes, and the release cuts used for each read. The ordinary gateway supplies the latency samples.
+
 The integrated report records the candidate, commands, artifact hashes and individual verdicts. The Stage G smoke report records the search, ordered-list, cost, latency and payload fixtures. [v0.5 integrated report](doc/benchmarks/mvp-v0.5-local-qualification.json) · [v0.5 Stage G smoke](doc/benchmarks/stage-g-v0.5-smoke.json) · [v0.5 Stage G scores](doc/benchmarks/stage-g-v0.5-qualification.json)
 
 An earlier Stage F run on 24 November 2026 reconciled **1.8 million events in 30 minutes at 1,000 events/s**. Its P95 time from acknowledgment to first visible run was **1.822 seconds** on a Ryzen 7 3700X with a Samsung 990 PRO NVMe, using the development build from checkout `da3ac2e`. [Historical Stage F results](doc/Agent_Trajectory_Stage_F_Qualification_v0.1.md) · [Recorded hardware and build](doc/benchmarks/stage-f-segment.json)

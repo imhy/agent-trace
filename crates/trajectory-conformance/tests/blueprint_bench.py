@@ -27,6 +27,7 @@ PROFILE = {
     "identity_cold_pairs": 32,
     "spans_per_trace": 200,
     "arena_trace_page_size": 32,
+    "arena_write_rounds": 3,
     "search_rows": 4096,
     "grants": [65536, 1048576, 16777216],
     "range_gaps": [0, 65536, 1048576],
@@ -262,6 +263,7 @@ def send_rows(s, rows):
 
 
 def arena(p):
+    from stage_e_report import distribution as percentiles
     from stage_f_live import full_tree
 
     with (
@@ -311,12 +313,26 @@ def arena(p):
                 for line in (s.path / "trajectory-query").read_text().splitlines()
                 if line.startswith("arrow_arena")
             ]
-        return {
+            if label == "LIVE":
+                named = [dict(field.split("=", 1) for field in line.split() if "=" in field)
+                         for line in variants[-1]["arena_timings"] if " selection=trace " in line]
+                assert named, "live trace reads must report their arena lookup and view construction"
+                variants[-1]["named_trace_view"] = {
+                    "spans": len(rows),
+                    "lookup_ns": percentiles([int(sample["lookup_ns"]) for sample in named]),
+                    "arrow_view_us": percentiles([int(sample["arrow_view_ns"]) / 1000 for sample in named]),
+                    "session_with_views_us": percentiles([int(sample["materialize_ns"]) / 1000 for sample in named]),
+                }
+        result = {
             "variants": variants,
             "span_count": len(rows),
             "source_lookup_ns": 200,
             "source_materialization_us": 85,
         }
+    if p["arena_write_rounds"]:
+        from arena_profile import compare
+        result["interleaved_resources"] = compare(rows, p["arena_write_rounds"], p["arena_trace_page_size"])
+    return result
 
 
 def search(p, index):
@@ -655,6 +671,7 @@ if __name__ == "__main__":
                 identity_cold_pairs=2,
                 spans_per_trace=8,
                 arena_trace_page_size=3,
+                arena_write_rounds=0,
                 search_rows=16,
                 grants=[65536, 1048576],
                 range_gaps=[0, 65536],
