@@ -64,4 +64,4 @@ The scored workload used seed 42, two journal partitions and batches of 100 even
 
 For this run, the observer started as a separate process. The reproduction target launches it from the workload harness. Ingest and writer used the same binaries throughout. The query gateway received a cursor-compatibility update after the untimed demo and before the first scored read. The report records the hashes of the scored executables.
 
-The local qualification covers these inputs on one host. The framework’s paired SmithDB trial also needs a common text corpus, equivalent phrase-search results, matched durability and independent environment runs. [Competitive protocol](Agent_Trajectory_Framework_v0.13.md#2-definition-of-better-than-langsmith)
+The local qualification covers these inputs on one host. The framework’s paired SmithDB trial also needs a common text corpus, equivalent phrase-search results, matched durability and independent environment runs. [Competitive protocol](Agent_Trajectory_Competitor_Comparison_v0.12.md#23-comparison-perimeter)

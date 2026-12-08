@@ -67,6 +67,8 @@ A matched trial must fix at least:
 
 Vendor-reported latencies, throughput, freshness, petabyte scale or sub-second response are labeled vendor-reported unless independently reproduced. No such number is a v0.12 measured result.
 
+The paired trial defines the sampling plan, four primary P95 comparisons, confidence bounds and cost criteria. [Paired benchmark protocol in the reviewed framework](https://github.com/imhy/agent-trace/blob/80eaae7f99ba9f618319a86e23f18e52f4a8cd20/doc/Agent_Trajectory_Framework_v0.13.md#2-definition-of-better-than-langsmith)
+
 ## 3. The v0.12 reference contract used for comparison
 
 The comparison tests each system against the following framework properties rather than against a generic “stores traces” checklist.
@@ -535,4 +537,4 @@ Sources were first reviewed for v0.11 and re-checked for v0.12 on **22 November 
 | C10 · Licence dimension | No matrix row. | Row added. §6. |
 | C11 · Source status | One undifferentiated register. | Per-source verification status. §11. |
 
-**Limits.** No product was installed or run and no benchmark was executed for either edition. The re-check read pages through a retrieval tool that returns summaries, so wording-level claims rest on those summaries and on search excerpts. No pricing, contract or support evidence was collected, and the cost perimeter in §2.3 is still entirely open. Vendor documentation changes without notice and several products here changed materially during 2026, so every statement is dated, and a paired trial must re-capture its sources under the framework's Part VI §4 procedure.
+**Limits.** No product was installed or run and no benchmark was executed for either edition. The re-check read pages through a retrieval tool that returns summaries, so wording-level claims rest on those summaries and on search excerpts. No pricing, contract or support evidence was collected, and the cost perimeter in §2.3 is still entirely open. Vendor documentation changes without notice and several products here changed materially during 2026, so every statement is dated, and a paired trial must re-capture its sources.
