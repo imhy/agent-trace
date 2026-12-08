@@ -22,6 +22,13 @@ def hardware_renderer(backend, metrics):
     return backend == "webgl2" and device not in {"webkit webgl", "webgl2"}
 
 
+def frame_intervals_us(timestamps_ms):
+    # requestAnimationFrame supplies millisecond timestamps on a microsecond grid.
+    # Subtract integer clock ticks so an exact 16.8 ms frame stays on the boundary.
+    ticks = [round(timestamp * 1000) for timestamp in timestamps_ms]
+    return [end - start for start, end in zip(ticks, ticks[1:])]
+
+
 class Browser:
     def __init__(self):
         self.proc = subprocess.Popen(
@@ -209,13 +216,14 @@ def trial(s, large=0):
                 const sample = async()=>{
                     const times=[];
                     for (let i=0;i<31;i++) times.push(await new Promise(requestAnimationFrame));
-                    return times.slice(1).map((t,i)=>t-times[i]);
+                    return times;
                 };
                 return Promise.race([sample(),new Promise(r=>setTimeout(()=>r(null),4000))]);
             })()""")
             if not cadence:
                 raise RuntimeError("Browser display is suspended; the frame trial needs an active compositor")
-            result["idle_frame_p95_ms"] = sorted(cadence)[math.ceil(0.95 * len(cadence)) - 1]
+            idle_us = sorted(frame_intervals_us(cadence))
+            result["idle_frame_p95_ms"] = idle_us[math.ceil(0.95 * len(idle_us)) - 1] / 1000
             trace = "large"
             for off in range(0, large, 500):
                 rows = [
@@ -240,24 +248,37 @@ def trial(s, large=0):
                 seconds=1800,
             )
             full = (time.perf_counter() - begin) * 1000
-            stats = b.js("""(async()=>{let prev;const ms=[];const sc=document.getElementById('scroll');
-            for(let i=0;i<181;i++){const t=await new Promise(requestAnimationFrame);if(prev!==undefined)ms.push(t-prev);prev=t;sc.scrollTop=5000+i*27;if(i%30===0)sc.dispatchEvent(new WheelEvent('wheel',{deltaY:i%60===0?1:-1,ctrlKey:true,cancelable:true}));}
-            return {frames:ms,js_heap:performance.memory?.usedJSHeapSize||null,wasm_bytes:Number(sc.dataset.wasmBytes),viewport:[innerWidth,innerHeight],pixel_ratio:devicePixelRatio};})()""")
-            frames = sorted(stats.pop("frames"))
-            target = 1000 / 60
+            stats = b.js("""(async () => {
+                const timestamps = [];
+                const scroll = document.getElementById('scroll');
+                for (let i = 0; i < 181; i++) {
+                    timestamps.push(await new Promise(requestAnimationFrame));
+                    scroll.scrollTop = 5000 + i * 27;
+                    if (i % 30 === 0) scroll.dispatchEvent(new WheelEvent('wheel', {
+                        deltaY: i % 60 === 0 ? 1 : -1, ctrlKey: true, cancelable: true
+                    }));
+                }
+                return {timestamps, js_heap: performance.memory?.usedJSHeapSize || null,
+                    wasm_bytes: Number(scroll.dataset.wasmBytes), viewport: [innerWidth, innerHeight],
+                    pixel_ratio: devicePixelRatio};
+            })()""")
+            intervals_us = frame_intervals_us(stats.pop("timestamps"))
+            ordered_us = sorted(intervals_us)
+            target_us = 1_000_000 / 60
             result.update(
                 spans=large,
                 sampled_peak_browser_tree_rss_kib=b.peak_rss_kib,
                 target_fps=60,
-                measured_fps=1000 * len(frames) / sum(frames),
+                measured_fps=1_000_000 * len(intervals_us) / sum(intervals_us),
                 first_page_ms=first,
                 complete_ms=full,
                 frame_time_ms={
-                    f"p{q}": frames[math.ceil(q / 100 * len(frames)) - 1]
+                    f"p{q}": ordered_us[math.ceil(q / 100 * len(ordered_us)) - 1] / 1000
                     for q in (50, 95, 99)
                 },
-                frames=len(frames),
-                dropped_frames=sum(max(0, round(ms / target) - 1) for ms in frames),
+                frame_intervals_us=intervals_us,
+                frames=len(intervals_us),
+                dropped_frames=sum(max(0, round(us / target_us) - 1) for us in intervals_us),
                 **stats,
             )
             if gpu_mode:result["renderer"]=b.js("window.trajectoryViewerMetrics")

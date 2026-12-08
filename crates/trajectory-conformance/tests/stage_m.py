@@ -709,7 +709,7 @@ class Run:
             data = arm["measurements"]
             if not hardware_renderer(arm["variant"], data.get("renderer", {})):
                 gates.append(f"E29 {arm['variant']} hardware GPU")
-            if data.get("frame_time_ms", {}).get("p95", float("inf")) > 16.8:
+            if data.get("frame_time_ms", {}).get("p95", float("inf")) > MANIFEST["E20"]["frame_p95_max_ms"]:
                 gates.append(f"E29 {arm['variant']} 60 FPS frame budget")
         self.data["open_gates"] = gates
         self.save()
