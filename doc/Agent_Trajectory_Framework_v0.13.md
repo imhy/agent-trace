@@ -49,7 +49,7 @@ Start with the [component map](#components-and-responsibilities) for the path fr
 | V05 · Descriptor digests | `cut_digest`, `set_digest` and `statement_digest` had no canonical form or hash function. | Canonical JSON, SHA-256 and type tags. [IV §1](#canonical-form-and-digests-for-cut-descriptors) |
 | V06 · Control-plane write budget | Per-range quota debits and per-batch receipts had no stated store or write-rate budget. | Leased grants, batched settlement and a frozen write budget. [II §8.1](#ledger-placement-and-the-control-plane-write-budget) |
 | V07 · Traceability | Seven requirement families exist only as ranges; SEC-02 had no named gate. | Family-level traceability matrix. [V §3](#3-requirement-traceability) |
-| V08 · Risks and provenance | No risk register; five provenance links resolve only inside one private account. | Risk register and artifact provenance. [V §4](#4-risk-register-and-artifact-provenance) |
+| V08 · Risks and provenance | No risk register; five provenance links resolve only inside one private account. | [Risk register (V §4)](#4-risk-register) |
 | V09 · Dated external facts | SmithDB self-hosting, the Lance release cadence, the GenAI conventions, ATIF and Arroyo had all moved since the cited evidence. | Dated notes in I §§2–3 and IV §§1–2 and the source register in the comparison. |
 
 **v0.10 review decisions, carried forward.**
@@ -140,7 +140,7 @@ The v0.7 review supported beginning P0/P1. Production qualification and comparat
 | C04 · Comparative evidence | Preregister paired experimental units, tail precision, failure handling, simultaneous bounds and customer TCO. | [Comparative benchmark protocol](Agent_Trajectory_Competitor_Comparison_v0.12.md#23-comparison-perimeter) |
 | C05 · Petabyte trial | Match the initial physical layout to smaller organic runs before starting the trial clock. | Part I §5, G5 |
 | C06 · Online rules | Version the rule once. Bind the input release and invocation to each evaluation. | Part III §3, MON-03 |
-| C07 · Audit provenance | Preserve the recovered roster and evidence, identify unavailable originals and define immutable capture for the next audit. | Companion audit archive and [artifact provenance](#4-risk-register-and-artifact-provenance) |
+| C07 · Audit provenance | Preserve the recovered roster and evidence, identify unavailable originals and define immutable capture for the next audit. | Companion audit archive |
 | C08 · Qualification status | The title and release decision distinguish reviewed design from measured production evidence. | This page, Part V §§1–2 |
 
 ### 2. Input, identity and evidence
@@ -2081,7 +2081,7 @@ Seven requirement families are stated as ranges in Part I and are never defined 
 | I01–I19 | [IV §2 qualification decisions](#index-qualification-decisions) | G0 matrix; G3 per index | Index/query | I17 optional, I18 deferred, I19 internal. |
 | V01–V09 | v0.12 review | As located in the v0.12 table | Owners of the amended sections | Corrections. Not a new requirement family. |
 
-### 4. Risk register and artifact provenance
+### 4. Risk register
 
 The register lists the risks most likely to change a decision in this document. Each has a fallback that the design already specifies. Review it at every gate exit. External statements were checked on 22 November 2026; the comparison document holds the sources and their verification status.
 
@@ -2097,5 +2097,3 @@ The register lists the risks most likely to change a decision in this document. 
 | R8 · Comparators move faster than the trial | SmithDB became available for self-hosted LangSmith during 2026. Brainstore, Langfuse and Arize adb each published material changes within the year. | A registered comparison cell no longer matches the comparator's current edition. | Preregistration names edition and date; a changed edition requires a [new comparison registration](Agent_Trajectory_Competitor_Comparison_v0.12.md#23-comparison-perimeter). |
 | R9 · Qualification funding and access | The 1 PB run, a licensed comparator and an independent benchmark owner are external dependencies. | Any of them is unavailable at the P5 exit. | Release only passed profiles; make no extrapolated 1 PB or comparative claim ([comparison perimeter](Agent_Trajectory_Competitor_Comparison_v0.12.md#23-comparison-perimeter)). |
 | R10 · Licence and distribution constraints | Phoenix is under Elastic License 2.0, several comparators are proprietary, and a public container image is not a licence grant. | Embedding, redistribution or hosted use of a third-party component is proposed. | Licence review in the P0 bill of materials (IMPL-01). |
-
-**Artifact provenance.** Five links in this document point to files in a private ChatGPT library: the v0.8 design, the adoption review, the v0.3 platform requirements, the v0.7 gap review and [Agent_Trajectory_Audit_Evidence_v0.7.zip](https://chatgpt.com/library?file_id=libfile_fde3_f-20b40daea0608191b5d1cbd402aa1391_805d9f63ea4c819182d6c0dd070c1cda&account_id=personal). They resolve only for the account that created them. The links are retained as identifiers. Before P0 exits, the document owner copies each artifact to the team's write-once evidence store, records its retrieval URI and SHA-256 here and replaces the private links. Until then, statements that depend on those artifacts carry the status *recorded, not independently retrievable*.
