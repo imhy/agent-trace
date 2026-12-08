@@ -1,6 +1,6 @@
 # Stage E · Segment journal measurements and decision
 
-**Step 15 complete. Step 16 awaits @Sergio’s approval.** Keep the segment journal and prioritize incremental projection. Every acknowledged event was present after the restart. P95 publication delay exceeded the 5 s F1 target.
+**Step 16 approved on 8 December 2026.** The plan owner approved the segment journal as the MVP default. Step 15 recovered every acknowledged event after restart. Its P95 publication delay exceeded the 5 s F1 target, prompting the incremental projection work in Stage F. The MemWAL fencing and comparison steps remain conditional on a recoverable per-request position.
 
 ## Incremental publication on 7–8 December 2026
 
