@@ -1,5 +1,11 @@
 # Stage F · Local qualification
 
+## Qualification on `eaca3dc`
+
+With Lance `a5019f151`, the 30-minute segment load reconciled all 18,000 receipts and 1.8 million events at R1776. P95 durable ACK was 6.837 ms and P95 ACK to visibility was 1.358 s. Concurrent whole-tree and failed-page reads had medians of 21.897 and 24.460 ms against targets of 75 and 65 ms. [Load, binary hashes and ledger digests](benchmarks/stage-e-segment-eaca3dc.json)
+
+Across 21 matched traces and 10.045× history, cold P95 point planning used two storage requests at R181 and three at R1776. P95 planning time grew from 25.180 to 32.044 ms. Warm planning issued zero storage requests at either cut. First-page P95 bytes grew 1.204×, and the catalog contained zero application-owned index pages. The ordered failed-page trial used 1.156× cold P95 bytes over 10× history. I02 and I03 both met their 2× limits. [Matched trace reads and point plans](benchmarks/stage-f-scale-eaca3dc.json) · [Ordered page samples and plans](benchmarks/stage-f-ordered-eaca3dc.json)
+
 ## Indexed publication on 8 December 2026
 
 Agent Trace `8c14e50` with Lance `4bb02e1a3` sustained 1,000 events/s for 30 minutes. After restarting ingest, the independent ledger reconciled 18,000 receipts and all 1,800,000 events at R1777. Durable ACK was 7.100 ms at P95. ACK to visibility was 1.360 s at P95 against the five-second target. Of the 18,000 batches, 17,892 became visible within five seconds. [Load, binary hashes and ledger digests](benchmarks/stage-e-segment-8c14e50.json)
