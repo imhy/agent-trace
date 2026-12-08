@@ -1,0 +1,326 @@
+{
+  "driver_commit": "e45069678ad42f5752362ad937b41f6731923003",
+  "service_commit": "c2020f80490b28a2eea21c266fc47b5baeda4f47",
+  "lance": {
+    "version": "14.0.3",
+    "source": null,
+    "commit": "cca04891d8c5ad33a4420c53a4be16a7190b9659",
+    "dirty": false
+  },
+  "binary_sha256": {
+    "trajectory": "0578718dfe7c3d2f0f5e6f2ff9f341e83081d997d9725de44e7142bab7306c4d",
+    "trajectory-query": "8ea0e4e9dfd3a4d2bcdb380b00855ad4e6609be25de757a3b0a5983ce462990d",
+    "trajectory-writer": "cd68e41f57d0d38ff212bbb8530ddde7f9c5400c8410f2a926948f8c7501e907",
+    "trajectory-ingest": "feb3de506721004a4471c893a2c3642413050d84f2059bf5704a1d0e1b103c2f"
+  },
+  "driver_sha256": {
+    "crates/trajectory-conformance/tests/blueprint_bench.py": "f8e06385aa5895d2ba0e91ce4f6ae9dcf38aef2125eb07d1464433bf456e9e85",
+    "crates/trajectory-conformance/tests/stage_f_live.py": "e84f8dd8c115d6b738f0a60540efb6653221be743ffdcc3df1d7df8a6a52a2bb"
+  },
+  "conditions": "Standalone rerun with the frozen unoptimized services. The host also compiled the next candidate.",
+  "commands": [
+    "python3 crates/trajectory-conformance/tests/blueprint_bench.py --check E23 --smoke-driver",
+    "python3 crates/trajectory-conformance/tests/blueprint_bench.py --check E23"
+  ],
+  "smoke": {
+    "check": "E23",
+    "profile": {
+      "arena_trace_page_size": 3,
+      "batches": 8,
+      "cache_states": [
+        "cold query process",
+        "warm repeated request"
+      ],
+      "cases": 1,
+      "duplicate_fraction": 0.5,
+      "embedding_sizes": [
+        8,
+        16
+      ],
+      "extra_pair_rate_max": 0.0,
+      "grants": [
+        65536,
+        1048576
+      ],
+      "history_sizes": [
+        8,
+        80
+      ],
+      "identity_cold_pairs": 2,
+      "identity_segment_sizes": [
+        2
+      ],
+      "journal_body_bytes": 4096,
+      "missed_pair_rate_max": 0.0,
+      "neighbors": 8,
+      "range_gaps": [
+        0,
+        65536
+      ],
+      "recall_floor": 0.9,
+      "search_rows": 16,
+      "seed": 42,
+      "spans_per_trace": 8,
+      "tls_pairs": 1,
+      "viewer_spans": 256,
+      "workers": 1
+    },
+    "results": {
+      "source_lookup_ns": 200,
+      "source_materialization_us": 85,
+      "span_count": 8,
+      "variants": [
+        {
+          "arena_timings": [],
+          "cold_ms": 133.803333,
+          "oracle_sha256": "c6997cca5f27b44f8d30d37c8798f635fedb28db560c9f079f34bede6cb95257",
+          "peak_service_kib": 175328,
+          "server_cpu_s": 0.13,
+          "single_run_cli_ms": 34.852559,
+          "trace_cli_ms": 104.927639,
+          "trace_nodes_verified": 8,
+          "variant": "R1",
+          "warm": {
+            "n": 1,
+            "p50_ms": 28.39915,
+            "p95_ms": 28.39915,
+            "p99_ms": 28.39915,
+            "samples_ms": [
+              28.39915
+            ]
+          }
+        },
+        {
+          "arena_timings": [
+            "arrow_arena cut=[2, 1] traces=1 rebuilt=1 lookup_ns=451 materialize_ns=3875813",
+            "arrow_arena cut=[2, 1] traces=1 rebuilt=0 lookup_ns=681 materialize_ns=1476425",
+            "arrow_arena cut=[2, 1] traces=1 rebuilt=0 lookup_ns=361 materialize_ns=1057379",
+            "arrow_arena cut=[2, 1] traces=1 rebuilt=0 lookup_ns=360 materialize_ns=1034184",
+            "arrow_arena cut=[2, 1] traces=1 rebuilt=0 lookup_ns=3106 materialize_ns=1226280",
+            "arrow_arena cut=[2, 1] traces=1 rebuilt=0 lookup_ns=2846 materialize_ns=1026149",
+            "arrow_arena cut=[2, 1] traces=1 rebuilt=0 lookup_ns=2735 materialize_ns=1040055",
+            "arrow_arena cut=[2, 1] traces=1 rebuilt=0 lookup_ns=2756 materialize_ns=1020598"
+          ],
+          "cold_ms": 137.593874,
+          "oracle_sha256": "c6997cca5f27b44f8d30d37c8798f635fedb28db560c9f079f34bede6cb95257",
+          "peak_service_kib": 136008,
+          "server_cpu_s": 0.2,
+          "single_run_cli_ms": 43.79157,
+          "trace_cli_ms": 130.394087,
+          "trace_nodes_verified": 8,
+          "variant": "LIVE",
+          "warm": {
+            "n": 1,
+            "p50_ms": 79.387401,
+            "p95_ms": 79.387401,
+            "p99_ms": 79.387401,
+            "samples_ms": [
+              79.387401
+            ]
+          }
+        }
+      ]
+    },
+    "scored": false
+  },
+  "scored": {
+    "check": "E23",
+    "profile": {
+      "arena_trace_page_size": 32,
+      "batches": 512,
+      "cache_states": [
+        "cold query process",
+        "warm repeated request"
+      ],
+      "cases": 24,
+      "duplicate_fraction": 0.5,
+      "embedding_sizes": [
+        64,
+        256
+      ],
+      "extra_pair_rate_max": 0.0,
+      "grants": [
+        65536,
+        1048576,
+        16777216
+      ],
+      "history_sizes": [
+        200,
+        2000
+      ],
+      "identity_cold_pairs": 32,
+      "identity_segment_sizes": [
+        16,
+        128
+      ],
+      "journal_body_bytes": 4096,
+      "missed_pair_rate_max": 0.0,
+      "neighbors": 8,
+      "range_gaps": [
+        0,
+        65536,
+        1048576
+      ],
+      "recall_floor": 0.9,
+      "search_rows": 4096,
+      "seed": 42,
+      "spans_per_trace": 200,
+      "tls_pairs": 5,
+      "viewer_spans": 100000,
+      "workers": 1
+    },
+    "results": {
+      "source_lookup_ns": 200,
+      "source_materialization_us": 85,
+      "span_count": 200,
+      "variants": [
+        {
+          "arena_timings": [],
+          "cold_ms": 131.084343,
+          "oracle_sha256": "5884560c829bac7775e1c3f8670f91bd9294b917ac4f7fd89f3ae2a44e543c22",
+          "peak_service_kib": 175056,
+          "server_cpu_s": 0.63,
+          "single_run_cli_ms": 48.969498,
+          "trace_cli_ms": 242.180563,
+          "trace_nodes_verified": 200,
+          "variant": "R1",
+          "warm": {
+            "n": 24,
+            "p50_ms": 28.661007,
+            "p95_ms": 31.958262,
+            "p99_ms": 32.083339,
+            "samples_ms": [
+              29.173722,
+              27.173401,
+              28.692197,
+              28.583049,
+              30.318146,
+              31.363682,
+              25.672631,
+              30.665686,
+              31.958262,
+              29.80492,
+              27.138034,
+              27.208368,
+              32.083339,
+              25.914961,
+              29.131331,
+              29.850307,
+              28.864023,
+              28.838204,
+              28.156068,
+              28.661007,
+              25.620431,
+              25.022957,
+              27.264885,
+              26.26705
+            ]
+          }
+        },
+        {
+          "arena_timings": [
+            "arrow_arena cut=[3, 1] traces=1 rebuilt=1 lookup_ns=381 materialize_ns=3401071",
+            "arrow_arena cut=[3, 1] traces=1 rebuilt=0 lookup_ns=431 materialize_ns=1469442",
+            "arrow_arena cut=[3, 1] traces=1 rebuilt=0 lookup_ns=381 materialize_ns=1127672",
+            "arrow_arena cut=[3, 1] traces=1 rebuilt=0 lookup_ns=371 materialize_ns=1056247",
+            "arrow_arena cut=[3, 1] traces=1 rebuilt=0 lookup_ns=361 materialize_ns=1068550",
+            "arrow_arena cut=[3, 1] traces=1 rebuilt=0 lookup_ns=361 materialize_ns=1105269",
+            "arrow_arena cut=[3, 1] traces=1 rebuilt=0 lookup_ns=351 materialize_ns=1097325",
+            "arrow_arena cut=[3, 1] traces=1 rebuilt=0 lookup_ns=391 materialize_ns=1052790",
+            "arrow_arena cut=[3, 1] traces=1 rebuilt=0 lookup_ns=652 materialize_ns=1119256",
+            "arrow_arena cut=[3, 1] traces=1 rebuilt=0 lookup_ns=661 materialize_ns=1175283",
+            "arrow_arena cut=[3, 1] traces=1 rebuilt=0 lookup_ns=361 materialize_ns=1076695",
+            "arrow_arena cut=[3, 1] traces=1 rebuilt=0 lookup_ns=360 materialize_ns=1054563",
+            "arrow_arena cut=[3, 1] traces=1 rebuilt=0 lookup_ns=391 materialize_ns=1080342",
+            "arrow_arena cut=[3, 1] traces=1 rebuilt=0 lookup_ns=311 materialize_ns=1022172",
+            "arrow_arena cut=[3, 1] traces=1 rebuilt=0 lookup_ns=350 materialize_ns=1068931",
+            "arrow_arena cut=[3, 1] traces=1 rebuilt=0 lookup_ns=521 materialize_ns=1063310",
+            "arrow_arena cut=[3, 1] traces=1 rebuilt=0 lookup_ns=371 materialize_ns=1087135",
+            "arrow_arena cut=[3, 1] traces=1 rebuilt=0 lookup_ns=350 materialize_ns=1064452",
+            "arrow_arena cut=[3, 1] traces=1 rebuilt=0 lookup_ns=451 materialize_ns=1122382",
+            "arrow_arena cut=[3, 1] traces=1 rebuilt=0 lookup_ns=410 materialize_ns=1063981",
+            "arrow_arena cut=[3, 1] traces=1 rebuilt=0 lookup_ns=361 materialize_ns=1090231",
+            "arrow_arena cut=[3, 1] traces=1 rebuilt=0 lookup_ns=290 materialize_ns=1029185",
+            "arrow_arena cut=[3, 1] traces=1 rebuilt=0 lookup_ns=370 materialize_ns=1100872",
+            "arrow_arena cut=[3, 1] traces=1 rebuilt=0 lookup_ns=361 materialize_ns=1156798",
+            "arrow_arena cut=[3, 1] traces=1 rebuilt=0 lookup_ns=430 materialize_ns=1071666",
+            "arrow_arena cut=[3, 1] traces=1 rebuilt=0 lookup_ns=390 materialize_ns=1076244",
+            "arrow_arena cut=[3, 1] traces=1 rebuilt=0 lookup_ns=391 materialize_ns=1069993",
+            "arrow_arena cut=[3, 1] traces=1 rebuilt=0 lookup_ns=370 materialize_ns=1084350",
+            "arrow_arena cut=[3, 1] traces=1 rebuilt=0 lookup_ns=430 materialize_ns=1090030",
+            "arrow_arena cut=[3, 1] traces=1 rebuilt=0 lookup_ns=441 materialize_ns=1086534",
+            "arrow_arena cut=[3, 1] traces=1 rebuilt=0 lookup_ns=371 materialize_ns=1152118",
+            "arrow_arena cut=[3, 1] traces=1 rebuilt=0 lookup_ns=361 materialize_ns=1062188",
+            "arrow_arena cut=[3, 1] traces=1 rebuilt=0 lookup_ns=370 materialize_ns=1070544",
+            "arrow_arena cut=[3, 1] traces=1 rebuilt=0 lookup_ns=371 materialize_ns=1060515",
+            "arrow_arena cut=[3, 1] traces=1 rebuilt=0 lookup_ns=371 materialize_ns=1110700",
+            "arrow_arena cut=[3, 1] traces=1 rebuilt=0 lookup_ns=381 materialize_ns=1052870",
+            "arrow_arena cut=[3, 1] traces=1 rebuilt=0 lookup_ns=661 materialize_ns=1049133",
+            "arrow_arena cut=[3, 1] traces=1 rebuilt=0 lookup_ns=361 materialize_ns=1062428",
+            "arrow_arena cut=[3, 1] traces=1 rebuilt=0 lookup_ns=281 materialize_ns=1076325",
+            "arrow_arena cut=[3, 1] traces=1 rebuilt=0 lookup_ns=371 materialize_ns=1053281",
+            "arrow_arena cut=[3, 1] traces=1 rebuilt=0 lookup_ns=351 materialize_ns=1119677",
+            "arrow_arena cut=[3, 1] traces=1 rebuilt=0 lookup_ns=371 materialize_ns=1069171",
+            "arrow_arena cut=[3, 1] traces=1 rebuilt=0 lookup_ns=291 materialize_ns=1052961",
+            "arrow_arena cut=[3, 1] traces=1 rebuilt=0 lookup_ns=270 materialize_ns=1053642",
+            "arrow_arena cut=[3, 1] traces=1 rebuilt=0 lookup_ns=371 materialize_ns=1041478",
+            "arrow_arena cut=[3, 1] traces=1 rebuilt=0 lookup_ns=361 materialize_ns=1025117",
+            "arrow_arena cut=[3, 1] traces=1 rebuilt=0 lookup_ns=662 materialize_ns=1219897",
+            "arrow_arena cut=[3, 1] traces=1 rebuilt=0 lookup_ns=371 materialize_ns=1074672",
+            "arrow_arena cut=[3, 1] traces=1 rebuilt=0 lookup_ns=351 materialize_ns=1067759",
+            "arrow_arena cut=[3, 1] traces=1 rebuilt=0 lookup_ns=521 materialize_ns=1051658",
+            "arrow_arena cut=[3, 1] traces=1 rebuilt=0 lookup_ns=2825 materialize_ns=1040667",
+            "arrow_arena cut=[3, 1] traces=1 rebuilt=0 lookup_ns=3126 materialize_ns=1455605",
+            "arrow_arena cut=[3, 1] traces=1 rebuilt=0 lookup_ns=2745 materialize_ns=1038724",
+            "arrow_arena cut=[3, 1] traces=1 rebuilt=0 lookup_ns=2666 materialize_ns=1091855",
+            "arrow_arena cut=[3, 1] traces=1 rebuilt=0 lookup_ns=2796 materialize_ns=1032882",
+            "arrow_arena cut=[3, 1] traces=1 rebuilt=0 lookup_ns=2785 materialize_ns=1041829",
+            "arrow_arena cut=[3, 1] traces=1 rebuilt=0 lookup_ns=2675 materialize_ns=1022642",
+            "arrow_arena cut=[3, 1] traces=1 rebuilt=0 lookup_ns=1643 materialize_ns=1040216"
+          ],
+          "cold_ms": 148.737839,
+          "oracle_sha256": "5884560c829bac7775e1c3f8670f91bd9294b917ac4f7fd89f3ae2a44e543c22",
+          "peak_service_kib": 138404,
+          "server_cpu_s": 1.92,
+          "single_run_cli_ms": 52.299093,
+          "trace_cli_ms": 380.191244,
+          "trace_nodes_verified": 200,
+          "variant": "LIVE",
+          "warm": {
+            "n": 24,
+            "p50_ms": 78.213443,
+            "p95_ms": 97.7885,
+            "p99_ms": 97.954966,
+            "samples_ms": [
+              78.805929,
+              74.44818,
+              74.377025,
+              74.447028,
+              87.729931,
+              74.004748,
+              79.493615,
+              79.594276,
+              85.775568,
+              87.072293,
+              95.518418,
+              72.501191,
+              76.503114,
+              76.045815,
+              89.063475,
+              75.217963,
+              73.03212,
+              75.366003,
+              78.673467,
+              97.7885,
+              78.213443,
+              74.980441,
+              97.954966,
+              95.52545
+            ]
+          }
+        }
+      ]
+    },
+    "scored": true
+  }
+}
